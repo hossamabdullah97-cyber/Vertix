@@ -355,35 +355,36 @@
   "quickStart": {
     "steps": {
       "identity": "About you",
-      "channels": "Contact",
-      "look": "Style"
+      "channels": "Contact"
     },
     "identity": {
-      "title": "Let's start with your name",
-      "subtitle": "This is what people see first when they open your card.",
+      "title": "Let's make your card",
+      "subtitle": "Your name, job and company, as people will see them.",
       "readTitle": "We read your card",
       "readSubtitle": "Check the details and put right anything we got wrong.",
       "checkArabic": "Arabic text and numbers are harder to read from a photo: check them carefully.",
-      "nameAlt": "Your name in the other language"
+      "nameAlt": "Your name in the other language",
+      "scan": "Fill it in from your paper card",
+      "scanHint": "Take a photo of it or pick one: we read it, you check it."
     },
     "channels": {
       "title": "How should people reach you?",
       "subtitle": "Fill in what you use. Leave the rest empty — you can add more later.",
       "hint": "Anything you fill in becomes a one-tap button on your card.",
       "whatsapp": "WhatsApp",
-      "whatsappPlaceholder": "+201001234567",
-      "call": "Phone",
-      "callPlaceholder": "+201001234567",
       "email": "Email",
       "emailPlaceholder": "name@company.com",
       "linkedin": "LinkedIn",
       "linkedinPlaceholder": "https://linkedin.com/in/username",
       "website": "Website",
-      "websitePlaceholder": "https://yoursite.com"
+      "websitePlaceholder": "https://yoursite.com",
+      "mobile": "Mobile",
+      "mobilePlaceholder": "Your mobile number",
+      "waSame": "This number is on WhatsApp",
+      "whatsappOther": "WhatsApp",
+      "whatsappOtherPlaceholder": "Another number, or leave it empty"
     },
     "look": {
-      "title": "Pick a style",
-      "subtitle": "You can change this any time, and there are more under Design.",
       "from": {
         "card": "From your card",
         "logo": "From your logo",
@@ -401,13 +402,6 @@
     "saving": "Creating…",
     "skip": "Skip to the full studio",
     "start": {
-      "title": "Let’s make your card",
-      "subtitle": "The quickest way is a photo of your paper card: we fill everything in, and you check it.",
-      "photo": "Photograph your paper card",
-      "fastest": "Fastest",
-      "photoHint": "Or upload a photo of it. We read the name, job, company, phone, email and website, and take its colours.",
-      "write": "I’ll write it myself",
-      "writeHint": "Three short steps: about you, how to reach you, and a style.",
       "reading": "Reading your card…",
       "loadingReader": "Getting the reader ready (the first time takes a moment)…",
       "readingHint": "This takes a few seconds.",
@@ -422,7 +416,9 @@
       "liveSubtitle": "Send its link, or let people scan the QR code.",
       "publish": "Publish and share",
       "see": "See it",
-      "edit": "Keep editing"
+      "edit": "Keep editing",
+      "look": "Change the look",
+      "lookHint": "Your card changes as you pick."
     }
   },
   "nfcProgram": {

@@ -25,6 +25,18 @@ type Sort = 'updated' | 'created' | 'name' | 'views';
 type Layout = 'grid' | 'table';
 
 const LAYOUT_KEY = 'vertex_cards_layout';
+
+/**
+ * The card `?new=1` is making. The page can mount twice on the way in (the
+ * workspace is added to the address right after sign-up), and each mount must
+ * wait on the one card rather than ask for another, which a one-card plan
+ * refuses. Kept briefly, for the remount, then forgotten.
+ */
+let autoCard: { at: number; card: Promise<Card> } | null = null;
+function autoStartCard(): Promise<Card> {
+  if (!autoCard || Date.now() - autoCard.at > 15_000) autoCard = { at: Date.now(), card: createBlankCard() };
+  return autoCard.card;
+}
 const STATS_CONCURRENCY = 4;
 
 const nameOf = (c: Card) => ((c.vcardData?.fullName as string) || '').trim();
@@ -75,6 +87,8 @@ export default function CardsPage() {
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [creating, setCreating] = useState(false);
+  // Making the card `?new=1` asked for: the list is not shown on the way to it.
+  const [starting, setStarting] = useState(false);
 
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Status>('all');
@@ -110,10 +124,13 @@ export default function CardsPage() {
     if (autoStarted.current || !getToken()) return;
     if (new URLSearchParams(window.location.search).get('new') !== '1') return;
     autoStarted.current = true;
-    createBlankCard()
+    setStarting(true);
+    autoStartCard()
       .then((card) => router.replace(`/cards/${card.id}`))
       .catch((e) => {
         // Usually the plan's card limit: say so, rather than land on the list in silence.
+        autoCard = null;
+        setStarting(false);
         setError((e as Error).message);
         router.replace('/cards');
       });
@@ -280,6 +297,12 @@ export default function CardsPage() {
         </button>
       }
     >
+      {starting ? (
+        <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-muted">
+          <Icon name="loader" size={16} className="animate-spin text-accent" /> {t('starting')}
+        </div>
+      ) : (
+      <>
       {cards && cards.length > 0 && (
         <p className="text-base text-muted">
           <span className="font-medium text-ink">{t('summary.cards', { count: counts.all })}</span>
@@ -422,6 +445,8 @@ export default function CardsPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      </>
+      )}
     </AppShell>
   );
 }

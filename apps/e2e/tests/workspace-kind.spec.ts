@@ -6,17 +6,15 @@ import { call, closeAccount, expect, PASSWORD, signIn, test, type Account } from
 test('a person signing up for themselves gets a workspace without team machinery, and can make it a team’s later', async ({ page }) => {
   const email = `e2e-personal-${randomBytes(4).toString('hex')}@example.test`;
   await page.goto('/login?mode=register');
-  // Nothing is assumed: the form asks who it is for.
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText('Choose one to go on.')).toBeVisible();
-
-  await page.getByText('Just me', { exact: true }).click();
+  // Most people sign up for themselves: that is the form unless they say otherwise.
   await expect(page.getByLabel('Company or team name')).toHaveCount(0);
+  await expect(page.getByTestId('register-kind')).toHaveText('Signing up a company or team?');
   await page.getByLabel('Your name').fill('Salma Solo');
   await page.locator('input[autocomplete=email]').fill(email);
   await page.locator('input[type=password]').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.waitForURL(/\/dashboard/);
+  await page.waitForURL(/\/cards\/[^/?]+/);
+  await page.goto('/dashboard');
 
   // Their workspace carries their name, and the menu has no team in it.
   await expect(page.getByText('Your personal workspace').first()).toBeVisible();
@@ -77,6 +75,6 @@ test('the pricing page’s personal button opens sign-up for oneself', async ({ 
   await page.goto('/');
   await page.getByRole('link', { name: 'Start on your own' }).click();
   await expect(page).toHaveURL(/kind=personal/);
-  await expect(page.getByRole('radio', { name: /Just me/ })).toBeChecked();
+  await expect(page.getByTestId('register-kind')).toHaveText('Signing up a company or team?');
   await expect(page.getByLabel('Company or team name')).toHaveCount(0);
 });

@@ -714,7 +714,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   // studio — the studio is one click away and the choice is remembered.
   if (guided) {
     return (
-      <AppShell title={t('shell.title')} fluid={true}>
+      <AppShell title={t('shell.title')} fluid={true} focus>
         <QuickStart
           cardId={id}
           card={card}

@@ -3,14 +3,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { authFetch, type Card as CardType } from '@/lib/client';
+import { authFetch, peek, type Card as CardType, type Me } from '@/lib/client';
 import { Icon } from '@/components/Icon';
 import { ImageUpload } from '@/components/ImageUpload';
 import ShareCard from '@/components/ShareCard';
+import { ShareButtons } from '@/components/cards/PublishedSheet';
 import type { ReadProgress } from '@/lib/card-reader';
 import { photoCanvas } from '@/lib/card-reader';
 import { paletteFromImage } from '@/lib/palette';
-import { CARD_FONTS, FONT_STACKS, type CardFont } from '@/lib/profile';
+import { FONT_STACKS, type CardFont } from '@/lib/profile';
 import { readCardPhoto, scanAvailable, type ReadBy } from '@/lib/read-card';
 
 /**
@@ -38,19 +39,20 @@ const LOOKS: Look[] = [
   { key: 'carbon', id: 'carbon',       accent: '#ffffff', mode: 'dark'  as const },
 ];
 
-/** The steps shown in the progress bar; before them, the choice of how to start; after them, the card ready. */
-const STEPS = ['identity', 'channels', 'look'] as const;
-type Stage = 'start' | (typeof STEPS)[number] | 'done';
+/** The steps shown in the progress bar; after them, the card live and ready to share. */
+const STEPS = ['identity', 'channels'] as const;
+type Stage = (typeof STEPS)[number] | 'done';
 
 const isArabic = (s: string) => /[؀-ۿ]/.test(s);
 
 /**
- * The quickest path to a usable card: a photo of the paper card fills it in
- * (its QR code, Claude on the server when there, or this device), or the
- * owner types it. Three short steps, the card's colours offered from the
- * paper card and the logo, then the card ready to publish and share. It
- * writes through the same endpoints the studio uses and commits once at the
- * end, so stepping back never leaves the card half-saved.
+ * The quickest path to a usable card, in two short steps: who you are (a
+ * photo of the paper card can fill it in) and how to reach you. What the
+ * account already knows (the owner's name and email) is filled in, one mobile
+ * number serves both calls and WhatsApp, and finishing publishes the card, so
+ * the last screen is its link and QR code, with the look to change there if
+ * wanted. It writes through the same endpoints the studio uses and commits
+ * once at the end, so stepping back never leaves the card half-saved.
  */
 export default function QuickStart({
   cardId,
@@ -67,20 +69,56 @@ export default function QuickStart({
 }) {
   const { t, i18n } = useTranslation('cardEditor');
   const uid = useId();
-  const [stage, setStage] = useState<Stage>('start');
+  const [stage, setStage] = useState<Stage>('identity');
   const step = (STEPS as readonly string[]).indexOf(stage);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const existing = (card.vcardData as Record<string, string>) ?? {};
-  const [fullName, setFullName] = useState(existing.fullName ?? '');
+  // The owner's own card starts with what the account already knows (usually
+  // in memory from the page around it), rather than asking again a minute
+  // after sign-up. A card for someone else does not.
+  const known = useMemo(() => {
+    const me = peek<Me>('/auth/me');
+    return me && me.id === card.ownerId ? me : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [fullName, setFullName] = useState(existing.fullName || known?.name?.trim() || '');
+  const nameRef = useRef<HTMLInputElement>(null);
+  /** Typed in by the owner: never written over. */
+  const nameTyped = useRef(false);
   const [nameAlt, setNameAlt] = useState('');
   const [title, setTitle] = useState(existing.title ?? existing.org ?? '');
   const [company, setCompany] = useState(existing.company ?? '');
   const [location, setLocation] = useState(existing.location ?? '');
   const [avatar, setAvatar] = useState(existing.avatar ?? '');
-  const [values, setValues] = useState<Partial<Record<ChannelKey, string>>>({});
-  const [font, setFont] = useState<CardFont>('modern');
+  const [values, setValues] = useState<Partial<Record<ChannelKey, string>>>(() => (known?.email ? { email: known.email } : {}));
+  // One mobile number for calls and WhatsApp, as for most people; unticked, WhatsApp gets its own.
+  const [waSame, setWaSame] = useState(true);
+  const [font] = useState<CardFont>('modern');
+  const titleRef = useRef<HTMLInputElement>(null);
+
+  // Not in memory yet: the form waits for it (briefly, at most), so nothing is
+  // filled in under someone already typing.
+  const [ready, setReady] = useState(Boolean(existing.fullName || known));
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    const giveUp = setTimeout(() => live && setReady(true), 2000);
+    authFetch<Me>('/auth/me')
+      .then((me) => {
+        if (!live || !me || me.id !== card.ownerId || nameTyped.current) return;
+        if (me.name?.trim()) setFullName((n) => n || me.name!.trim());
+        if (me.email) setValues((v) => (v.email === undefined ? { ...v, email: me.email } : v));
+      })
+      .catch(() => undefined)
+      .finally(() => live && setReady(true));
+    return () => {
+      live = false;
+      clearTimeout(giveUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card.ownerId]);
 
   // Reading the paper card.
   const [ai, setAi] = useState(false);
@@ -130,7 +168,12 @@ export default function QuickStart({
             ? 'ar'
             : 'en';
 
-  const chosen = useMemo(() => CHANNELS.filter((c) => (values[c.key] ?? '').trim().length > 0), [values]);
+  // What each button will hold: WhatsApp is the mobile number unless the owner gave it its own.
+  const filled = useMemo<Partial<Record<ChannelKey, string>>>(
+    () => ({ ...values, whatsapp: waSame ? values.call : values.whatsapp }),
+    [values, waSame],
+  );
+  const chosen = useMemo(() => CHANNELS.filter((c) => (filled[c.key] ?? '').trim().length > 0), [filled]);
 
   async function readPhoto(file: File | undefined) {
     if (!file) return;
@@ -161,13 +204,13 @@ export default function QuickStart({
       const linkedin = c.website && /linkedin\.com/i.test(c.website) ? c.website : '';
       setValues((v) => ({
         ...v,
-        ...(phone ? { whatsapp: phone, call: phone } : {}),
+        ...(phone ? { call: phone } : {}),
         ...(c.emails[0] ? { email: c.emails[0] } : {}),
         ...(linkedin ? { linkedin } : c.website ? { website: c.website } : {}),
       }));
+      if (phone) setWaSame(true);
       setCardColors(read.colors);
       setReadBy(read.by);
-      setStage('identity');
     } finally {
       if (current()) {
         setReading(false);
@@ -181,7 +224,7 @@ export default function QuickStart({
     try {
       const colors = paletteFromImage(await photoCanvas(file, 400), 3);
       setLogoColors(colors);
-      if (colors.length) setLookKey('logo-0');
+      if (colors.length) void applyLook('logo-0', colors[0]);
     } catch {
       /* a picture the browser cannot open: nothing offered */
     }
@@ -190,12 +233,15 @@ export default function QuickStart({
   const [slug, setSlug] = useState(card.slug);
   const [published, setPublished] = useState(false);
 
+  const themeOf = (l: Look) => ({ accent: l.accent, mode: l.mode, cover: 'gradient', lang, font });
+
+  /** Finishing makes the card and puts it live: a card is for sharing, and the next screen shares it. */
   async function commit() {
     setSaving(true);
     setError('');
     // The details typed here are the card's own too, not only its buttons: the
     // studio's Phone and Email fields and the saved contact (vCard) read them.
-    const typed = (k: ChannelKey) => (values[k] ?? '').trim();
+    const typed = (k: ChannelKey) => (filled[k] ?? '').trim();
     const contact = Object.fromEntries(
       Object.entries({
         phone: typed('call') || typed('whatsapp'),
@@ -211,7 +257,7 @@ export default function QuickStart({
         method: 'PATCH',
         body: JSON.stringify({
           templateId: look.id,
-          theme: { accent: look.accent, mode: look.mode, cover: 'gradient', lang, font },
+          theme: themeOf(look),
           vcardData: { ...existing, ...contact, ...alt, fullName: fullName.trim(), title: title.trim(), avatar },
         }),
       });
@@ -223,15 +269,39 @@ export default function QuickStart({
           method: 'POST',
           body: JSON.stringify({
             type: c.type,
-            config: { [c.field]: (values[c.key] ?? '').trim(), isQuick: true },
+            config: { [c.field]: typed(c.key), isQuick: true },
           }),
         });
       }
       setStage('done');
+      // The welcome's one step is done: it is not shown on the way out.
+      void authFetch('/account/onboarding', { method: 'PATCH', body: JSON.stringify({ welcomed: true }) }).catch(() => undefined);
+    } catch (e) {
+      setError((e as Error).message);
+      setSaving(false);
+      return;
+    }
+    // Made; publishing on its own, so a refusal (a plan's limit) still leaves the card, with the button to try again.
+    try {
+      await authFetch(`/cards/${cardId}`, { method: 'PATCH', body: JSON.stringify({ isPublished: true }) });
+      setPublished(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  /** A look picked once the card is live: it changes at once, as the preview shows. */
+  async function applyLook(key: string, accent?: string) {
+    setLookKey(key);
+    if (stage !== 'done') return;
+    const l = looks.find((x) => x.key === key) ?? (accent ? { key, id: 'swiss-blue', accent, mode: 'light' as const } : null);
+    if (!l) return;
+    try {
+      await authFetch(`/cards/${cardId}`, { method: 'PATCH', body: JSON.stringify({ templateId: l.id, theme: themeOf(l) }) });
+    } catch (e) {
+      setError((e as Error).message);
     }
   }
 
@@ -250,8 +320,8 @@ export default function QuickStart({
 
   const initial = (fullName.trim()[0] ?? '؟').toUpperCase();
   const canContinue = stage === 'identity' ? fullName.trim().length > 0 : true;
-  const next = () => setStage(STEPS[step + 1] ?? 'look');
-  const back = () => setStage(step > 0 ? STEPS[step - 1] : 'start');
+  const next = () => setStage(STEPS[step + 1] ?? 'channels');
+  const back = () => setStage(STEPS[Math.max(0, step - 1)]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -272,13 +342,18 @@ export default function QuickStart({
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         {/* ---------- panel ---------- */}
         <div>
+          {!ready ? (
+            <div role="status" className="flex items-center gap-2 py-16 text-sm text-muted">
+              <Icon name="loader" size={16} className="animate-spin text-accent" />
+            </div>
+          ) : (
           <AnimatePresence mode="wait">
             <motion.div key={stage} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-              {stage === 'start' && (
+              {stage === 'identity' && (
                 <div className="space-y-5">
                   <div>
-                    <h2 className="text-3xl font-semibold tracking-tight text-ink">{t('quickStart.start.title')}</h2>
-                    <p className="mt-1 text-base text-muted">{t('quickStart.start.subtitle')}</p>
+                    <h2 className="text-3xl font-semibold tracking-tight text-ink">{t(readBy ? 'quickStart.identity.readTitle' : 'quickStart.identity.title')}</h2>
+                    <p className="mt-1 text-base text-muted">{t(readBy ? 'quickStart.identity.readSubtitle' : 'quickStart.identity.subtitle')}</p>
                   </div>
 
                   <input
@@ -293,12 +368,11 @@ export default function QuickStart({
                       e.target.value = '';
                     }}
                   />
-
                   {reading ? (
                     <div className="flex items-center gap-4 rounded-2xl p-4 ring-1 ring-inset ring-accent/40" role="status">
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photo} alt="" className="h-20 w-32 shrink-0 rounded-lg object-cover ring-1 ring-line" />
+                        <img src={photo} alt="" className="h-16 w-24 shrink-0 rounded-lg object-cover ring-1 ring-line" />
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-2 text-base font-medium text-ink">
@@ -315,56 +389,29 @@ export default function QuickStart({
                       </div>
                     </div>
                   ) : (
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    !readBy && (
                       <button
                         type="button"
                         onClick={() => cameraRef.current?.click()}
-                        className="group flex flex-col items-start gap-3 rounded-2xl bg-accent/[0.06] p-5 text-start ring-2 ring-inset ring-accent transition-colors hover:bg-accent/[0.1]"
+                        className="flex w-full items-center gap-3 rounded-2xl bg-accent/[0.06] p-3.5 text-start ring-1 ring-inset ring-accent/30 transition-colors hover:bg-accent/[0.1]"
+                        data-testid="quickstart-scan"
                       >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-white">
-                          <Icon name="camera" size={22} />
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white">
+                          <Icon name="camera" size={19} />
                         </span>
-                        <span>
-                          <span className="flex items-center gap-2 text-lg font-semibold text-ink">
-                            {t('quickStart.start.photo')}
-                            <span className="v-badge v-badge-success">{t('quickStart.start.fastest')}</span>
-                          </span>
-                          <span className="mt-1 block text-sm leading-relaxed text-muted">{t('quickStart.start.photoHint')}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold text-ink">{t('quickStart.identity.scan')}</span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t('quickStart.identity.scanHint')}</span>
                         </span>
+                        <Icon name="arrow" size={14} className="shrink-0 text-accent rtl:rotate-180" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setStage('identity')}
-                        className="flex flex-col items-start gap-3 rounded-2xl p-5 text-start ring-1 ring-inset ring-line transition-colors hover:bg-elevated"
-                      >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-elevated text-ink ring-1 ring-inset ring-line">
-                          <Icon name="edit" size={22} />
-                        </span>
-                        <span>
-                          <span className="block text-lg font-semibold text-ink">{t('quickStart.start.write')}</span>
-                          <span className="mt-1 block text-sm leading-relaxed text-muted">{t('quickStart.start.writeHint')}</span>
-                        </span>
-                      </button>
-                    </div>
+                    )
                   )}
-
                   {readError && (
                     <p role="alert" className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
                       {t(readError === 'notCard' ? 'quickStart.start.notCard' : 'quickStart.start.readFailed')}
                     </p>
                   )}
-                  <p className="flex items-center gap-1.5 text-xs text-faint">
-                    <Icon name="lock" size={12} /> {t('quickStart.start.privacy')}
-                  </p>
-                </div>
-              )}
-
-              {stage === 'identity' && (
-                <div className="space-y-5">
-                  <div>
-                    <h2 className="text-3xl font-semibold tracking-tight text-ink">{t(readBy ? 'quickStart.identity.readTitle' : 'quickStart.identity.title')}</h2>
-                    <p className="mt-1 text-base text-muted">{t(readBy ? 'quickStart.identity.readSubtitle' : 'quickStart.identity.subtitle')}</p>
-                  </div>
                   {readBy === 'deviceArabic' && (
                     <p className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">{t('quickStart.identity.checkArabic')}</p>
                   )}
@@ -375,10 +422,14 @@ export default function QuickStart({
                     </label>
                     <input
                       id={`${uid}-name`}
-                      autoFocus
+                      ref={nameRef}
+                      autoFocus={!fullName}
                       className="v-field font-semibold"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => {
+                        nameTyped.current = true;
+                        setFullName(e.target.value);
+                      }}
                       placeholder={t('profile.fullNamePlaceholder')}
                     />
                   </div>
@@ -388,7 +439,7 @@ export default function QuickStart({
                       <label htmlFor={`${uid}-title`} className="text-2xs font-semibold text-muted">
                         {t('profile.jobTitle')}
                       </label>
-                      <input id={`${uid}-title`} className="v-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('profile.jobTitlePlaceholder')} />
+                      <input id={`${uid}-title`} ref={titleRef} autoFocus={!!fullName && !title} className="v-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('profile.jobTitlePlaceholder')} />
                     </div>
                     <div className="space-y-1.5">
                       <label htmlFor={`${uid}-company`} className="text-2xs font-semibold text-muted">
@@ -428,9 +479,39 @@ export default function QuickStart({
                   </div>
 
                   <div className="space-y-2.5">
-                    {CHANNELS.map((c) => {
+                    {/* One mobile number, for calls and, unless said otherwise, WhatsApp. */}
+                    <div className={`rounded-xl border p-3 transition-colors ${(values.call ?? '').trim() ? 'border-accent/40 bg-accent-soft/30' : 'border-line bg-surface'}`}>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#10b981' }}>
+                          <Icon name="phone" size={16} />
+                        </span>
+                        <label htmlFor={`${uid}-call`} className="w-24 shrink-0 text-sm font-semibold text-ink">
+                          {t('quickStart.channels.mobile')}
+                        </label>
+                        <input
+                          id={`${uid}-call`}
+                          dir="ltr"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          autoFocus
+                          className="v-field !h-9 flex-1 text-sm"
+                          value={values.call ?? ''}
+                          onChange={(e) => setValues((v) => ({ ...v, call: e.target.value }))}
+                          placeholder={t('quickStart.channels.mobilePlaceholder')}
+                        />
+                      </div>
+                      <label className="mt-2.5 flex cursor-pointer items-center gap-2 ps-12 text-sm text-ink">
+                        <input type="checkbox" checked={waSame} onChange={(e) => setWaSame(e.target.checked)} className="h-4 w-4 accent-[#25d366]" data-testid="quickstart-wa-same" />
+                        <Icon name="whatsapp" size={15} className="text-[#25d366]" />
+                        {t('quickStart.channels.waSame')}
+                      </label>
+                    </div>
+
+                    {CHANNELS.filter((c) => c.key !== 'call' && (c.key !== 'whatsapp' || !waSame)).map((c) => {
                       const value = values[c.key] ?? '';
                       const on = value.trim().length > 0;
+                      const other = c.key === 'whatsapp';
                       return (
                         <div
                           key={c.key}
@@ -440,15 +521,16 @@ export default function QuickStart({
                             <Icon name={c.icon} size={16} />
                           </span>
                           <label htmlFor={`${uid}-${c.key}`} className="w-24 shrink-0 text-sm font-semibold text-ink">
-                            {t(`quickStart.channels.${c.key}`)}
+                            {t(other ? 'quickStart.channels.whatsappOther' : `quickStart.channels.${c.key}`)}
                           </label>
                           <input
                             id={`${uid}-${c.key}`}
                             dir={c.dir}
+                            type={c.field === 'phone' ? 'tel' : c.field === 'email' ? 'email' : 'url'}
                             className="v-field !h-9 flex-1 text-sm"
                             value={value}
                             onChange={(e) => setValues((v) => ({ ...v, [c.key]: e.target.value }))}
-                            placeholder={t(`quickStart.channels.${c.key}Placeholder`)}
+                            placeholder={t(other ? 'quickStart.channels.whatsappOtherPlaceholder' : `quickStart.channels.${c.key}Placeholder`)}
                           />
                         </div>
                       );
@@ -459,78 +541,6 @@ export default function QuickStart({
                 </div>
               )}
 
-              {stage === 'look' && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-3xl font-semibold tracking-tight text-ink">{t('quickStart.look.title')}</h2>
-                    <p className="mt-1 text-base text-muted">{t('quickStart.look.subtitle')}</p>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                    {looks.map((l) => (
-                      <button
-                        key={l.key}
-                        onClick={() => setLookKey(l.key)}
-                        aria-pressed={look.key === l.key}
-                        aria-label={l.from ? t(`quickStart.look.from.${l.from}`) : l.id}
-                        className={`relative aspect-[3/4] rounded-xl border-2 transition-all ${
-                          look.key === l.key ? 'scale-105 border-accent shadow-md' : 'border-line hover:border-line-strong'
-                        }`}
-                        style={{ background: l.mode === 'dark' ? '#0f1115' : '#ffffff' }}
-                      >
-                        <span className="mx-auto block h-8 rounded-t-lg" style={{ background: l.accent, opacity: l.mode === 'dark' ? 0.8 : 1 }} />
-                        <span className="mx-auto mt-2 block h-6 w-6 rounded-full border-2" style={{ background: l.accent, borderColor: l.mode === 'dark' ? '#0f1115' : '#fff' }} />
-                        {l.from && (
-                          <span className="absolute inset-x-1 bottom-1.5 truncate rounded-md bg-black/60 px-1 py-0.5 text-center text-3xs font-medium text-white">
-                            {t(`quickStart.look.from.${l.from}`)}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div>
-                    <input
-                      ref={logoRef}
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      data-testid="quickstart-logo"
-                      onChange={(e) => {
-                        void readLogo(e.target.files?.[0]);
-                        e.target.value = '';
-                      }}
-                    />
-                    <button type="button" onClick={() => logoRef.current?.click()} className="v-btn v-btn-ghost">
-                      <Icon name="sparkle" size={14} /> {t('quickStart.look.logo')}
-                    </button>
-                    <p className="mt-1.5 text-xs text-faint">{t('quickStart.look.logoHint')}</p>
-                  </div>
-
-                  <div>
-                    <p className="mb-2 text-sm font-medium text-ink">{t('designTab.font')}</p>
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                      {CARD_FONTS.map((f) => (
-                        <button
-                          key={f}
-                          type="button"
-                          onClick={() => setFont(f)}
-                          aria-pressed={font === f}
-                          className={`rounded-xl px-3 py-2.5 text-start transition-colors ${
-                            font === f ? 'bg-accent/[0.05] ring-2 ring-inset ring-accent' : 'ring-1 ring-inset ring-line hover:bg-elevated'
-                          }`}
-                        >
-                          <span className="block text-lg leading-tight text-ink" style={{ fontFamily: FONT_STACKS[f] }}>
-                            Aa أب
-                          </span>
-                          <span className="mt-1 block truncate text-xs text-muted">{t(`designTab.fonts.${f}.label`)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {stage === 'done' && (
                 <div className="space-y-5">
                   <div>
@@ -538,7 +548,10 @@ export default function QuickStart({
                     <p className="mt-1 text-base text-muted">{t(published ? 'quickStart.done.liveSubtitle' : 'quickStart.done.subtitle')}</p>
                   </div>
                   {published ? (
-                    <ShareCard slug={slug} />
+                    <>
+                      <ShareButtons slug={slug} name={fullName.trim()} />
+                      <ShareCard slug={slug} />
+                    </>
                   ) : (
                     <div className="flex flex-wrap gap-2.5">
                       <button onClick={() => void publish()} disabled={saving} className="v-btn !h-11 px-6 text-sm font-semibold" data-testid="quickstart-publish">
@@ -549,41 +562,79 @@ export default function QuickStart({
                       </a>
                     </div>
                   )}
-                  <button onClick={onDone} className="v-btn v-btn-ghost !h-11 px-5 text-sm" data-testid="quickstart-edit">
-                    <Icon name="edit" size={15} /> {t('quickStart.done.edit')}
-                  </button>
+                  {published && (
+                    <section className="rounded-2xl p-4 ring-1 ring-inset ring-line" aria-labelledby={`${uid}-look`}>
+                      <h3 id={`${uid}-look`} className="text-base font-semibold text-ink">{t('quickStart.done.look')}</h3>
+                      <p className="mt-0.5 text-xs text-muted">{t('quickStart.done.lookHint')}</p>
+                      <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-9">
+                        {looks.map((l) => (
+                          <button
+                            key={l.key}
+                            type="button"
+                            onClick={() => void applyLook(l.key)}
+                            aria-pressed={look.key === l.key}
+                            aria-label={l.from ? t(`quickStart.look.from.${l.from}`) : l.id}
+                            title={l.from ? t(`quickStart.look.from.${l.from}`) : undefined}
+                            className={`relative aspect-square rounded-xl border-2 transition-all ${look.key === l.key ? 'border-accent shadow-md' : 'border-line hover:border-line-strong'}`}
+                            style={{ background: l.mode === 'dark' ? '#0f1115' : '#ffffff' }}
+                          >
+                            <span className="absolute inset-x-0 top-0 block h-1/2 rounded-t-[10px]" style={{ background: l.accent, opacity: l.mode === 'dark' ? 0.8 : 1 }} />
+                            <span className="absolute left-1/2 top-1/2 block h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2" style={{ background: l.accent, borderColor: l.mode === 'dark' ? '#0f1115' : '#fff' }} />
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        ref={logoRef}
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        data-testid="quickstart-logo"
+                        onChange={(e) => {
+                          void readLogo(e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                      />
+                      <button type="button" onClick={() => logoRef.current?.click()} className="v-btn v-btn-ghost mt-3 text-sm">
+                        <Icon name="sparkle" size={14} /> {t('quickStart.look.logo')}
+                      </button>
+                    </section>
+                  )}
+                  <div className="flex flex-wrap gap-2.5">
+                    <a href={`/c/${slug}`} target="_blank" rel="noreferrer" className={`v-btn v-btn-ghost !h-11 px-5 text-sm ${published ? '' : 'hidden'}`}>
+                      <Icon name="eye" size={15} /> {t('quickStart.done.see')}
+                    </a>
+                    <button onClick={onDone} className="v-btn v-btn-ghost !h-11 px-5 text-sm" data-testid="quickstart-edit">
+                      <Icon name="edit" size={15} /> {t('quickStart.done.edit')}
+                    </button>
+                  </div>
                 </div>
               )}
             </motion.div>
           </AnimatePresence>
+          )}
 
           {error && <p className="mt-4 text-sm font-semibold text-red-500">{error}</p>}
 
           {/* Navigation — on a phone it stays in reach above the bottom bar. */}
           {step >= 0 && (
             <div className="sticky bottom-[var(--v-dock,0px)] z-10 -mx-4 mt-8 flex items-center gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:pb-0 md:pt-5 md:backdrop-blur-none">
-              <button onClick={back} className="v-btn v-btn-ghost !h-10 px-5 text-sm font-semibold">
-                {t('quickStart.back')}
-              </button>
+              {step > 0 && (
+                <button onClick={back} className="v-btn v-btn-ghost !h-10 px-5 text-sm font-semibold">
+                  {t('quickStart.back')}
+                </button>
+              )}
 
               {step < STEPS.length - 1 ? (
                 <button onClick={next} disabled={!canContinue} className="v-btn !h-10 px-6 text-sm font-semibold disabled:opacity-40">
                   {t('quickStart.next')}
                 </button>
               ) : (
-                <button onClick={() => void commit()} disabled={saving} className="v-btn !h-10 px-6 text-sm font-semibold disabled:opacity-50">
+                <button onClick={() => void commit()} disabled={saving} className="v-btn !h-10 px-6 text-sm font-semibold disabled:opacity-50" data-testid="quickstart-finish">
                   {saving ? t('quickStart.saving') : t('quickStart.finish')}
                 </button>
               )}
 
               <button onClick={onSkip} className="ms-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
-                {t('quickStart.skip')}
-              </button>
-            </div>
-          )}
-          {stage === 'start' && (
-            <div className="mt-8 border-t border-line pt-5">
-              <button onClick={onSkip} className="text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
                 {t('quickStart.skip')}
               </button>
             </div>

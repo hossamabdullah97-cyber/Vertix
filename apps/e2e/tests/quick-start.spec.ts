@@ -1,5 +1,6 @@
 import { join } from 'node:path';
-import { expect, signIn, test } from './support';
+import { randomBytes } from 'node:crypto';
+import { call, closeAccount, expect, PASSWORD, signIn, test, type Account } from './support';
 
 test('what the guided start asks for is kept on the card, not only as its buttons', async ({ page, account }) => {
   const created = await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-indigo' } });
@@ -7,17 +8,17 @@ test('what the guided start asks for is kept on the card, not only as its button
 
   await signIn(page, account);
   await page.goto(`/cards/${created.data.id}`);
-  await page.getByRole('button', { name: /I’ll write it myself/ }).click();
   await page.getByLabel('Full name').fill('Hossam Abdullah');
   await page.getByLabel('Job title').fill('Founder');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByLabel('WhatsApp').fill('+201129052244');
-  await page.getByLabel('Phone').fill('+201029665534');
+  await page.getByLabel('Mobile').fill('+201029665534');
+  // WhatsApp on another number: untick, and its own field appears.
+  await page.getByTestId('quickstart-wa-same').uncheck();
+  await page.getByLabel('WhatsApp', { exact: true }).fill('+201129052244');
   await page.getByLabel('Email').fill('hossam@example.test');
   await page.getByLabel('Website').fill('https://vertex.example');
-  await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Create my card' }).click();
-  await expect(page.getByRole('heading', { name: /Your card is ready/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
 
   // The card's own details: what the studio's fields and the saved contact read.
   await expect
@@ -49,24 +50,68 @@ test('a photo of the paper card fills the card in, and it can go live from there
   await expect(page.getByLabel('Job title')).toHaveValue('Marketing Manager');
   await expect(page.getByLabel('Company')).toHaveValue('Nile Foods');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByLabel('WhatsApp')).toHaveValue('+201112223344');
+  await expect(page.getByLabel('Mobile')).toHaveValue('+201112223344');
+  await expect(page.getByTestId('quickstart-wa-same')).toBeChecked();
   await expect(page.getByLabel('Email')).toHaveValue('salma@nilefoods.example');
   await expect(page.getByLabel('Website')).toHaveValue('https://nilefoods.example');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  // The paper card's own colour is offered, and chosen.
-  await expect(page.getByRole('button', { name: 'From your card' }).first()).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Create my card' }).click();
-  await expect(page.getByRole('heading', { name: /Your card is ready/ })).toBeVisible();
+  // Live at once, in the paper card's own colour, which the look picker shows chosen.
+  await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'From your card' }).first()).toHaveAttribute('aria-pressed', 'true');
 
   const card = (await account.api<{ isPublished: boolean; vcardData: Record<string, string>; theme: { accent: string }; actions: { type: string }[] }>(`/cards/${id}`)).data;
   expect(card.vcardData).toMatchObject({ fullName: 'Salma Fathy', title: 'Marketing Manager', company: 'Nile Foods', phone: '+201112223344', email: 'salma@nilefoods.example' });
   expect(card.actions.map((a) => a.type)).toEqual(['WHATSAPP', 'CALL', 'EMAIL', 'WEBSITE']);
   expect(card.theme.accent).not.toBe('#534ab7');
-  expect(card.isPublished).toBe(false);
-
-  await page.getByTestId('quickstart-publish').click();
-  await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
   await expect.poll(async () => (await account.api<{ isPublished: boolean }>(`/cards/${id}`)).data.isPublished).toBe(true);
   await page.getByTestId('quickstart-edit').click();
   await expect(page.getByRole('tab', { name: 'Profile' })).toBeVisible();
+});
+
+test('from sign-up to a live card: what the account knows is not asked again', async ({ page }) => {
+  const email = `e2e-first-card-${randomBytes(4).toString('hex')}@example.test`;
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto('/login?mode=register');
+  await page.getByLabel('Your name').fill('Mona Adel');
+  await page.locator('input[autocomplete=email]').fill(email);
+  await page.locator('input[type=password]').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  // Straight into the card, with no welcome or reminder in the way, and the name already there.
+  await page.waitForURL(/\/cards\/[^/?]+/);
+  await expect(page.getByLabel('Full name')).toHaveValue('Mona Adel');
+  await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
+  await expect(page.getByText('Confirm your email')).toHaveCount(0);
+  await page.getByLabel('Job title').fill('Sales Manager');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // One number for calls and WhatsApp; the email is the account's.
+  await expect(page.getByLabel('Email')).toHaveValue(email);
+  await page.getByLabel('Mobile').fill('01001234567');
+  await page.getByRole('button', { name: 'Create my card' }).click();
+  await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
+
+  const login = await call<{ accessToken: string }>('/auth/login', { body: { email, password: PASSWORD } });
+  const claims = JSON.parse(Buffer.from(login.data.accessToken.split('.')[1]!, 'base64url').toString());
+  const a = { email, password: PASSWORD, token: login.data.accessToken, orgId: claims.orgId } as Account;
+  a.api = (path, opts = {}) => call(path, { ...opts, token: a.token, orgId: a.orgId });
+  try {
+    const cards = (await a.api<{ id: string; isPublished: boolean }[]>('/cards')).data;
+    expect(cards).toHaveLength(1);
+    expect(cards[0]!.isPublished).toBe(true);
+    const card = (await a.api<{ vcardData: Record<string, string>; actions: { type: string; config: { phone?: string } }[] }>(`/cards/${cards[0]!.id}`)).data;
+    expect(card.vcardData).toMatchObject({ fullName: 'Mona Adel', title: 'Sales Manager', phone: '01001234567', email });
+    expect(card.actions.map((x) => x.type)).toEqual(['WHATSAPP', 'CALL', 'EMAIL']);
+    expect(card.actions[0]!.config.phone).toBe('01001234567');
+
+    // A look picked on the last screen changes the live card.
+    await page.getByRole('button', { name: 'noir-amber' }).click();
+    await expect.poll(async () => (await a.api<{ theme: { accent: string; mode: string } }>(`/cards/${cards[0]!.id}`)).data.theme).toMatchObject({ accent: '#fbbf24', mode: 'dark' });
+
+    // The welcome is not waiting on the home page afterwards: its one step is done.
+    await page.goto('/dashboard');
+    await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
+  } finally {
+    await closeAccount(a);
+  }
 });
