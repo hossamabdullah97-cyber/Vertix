@@ -435,6 +435,7 @@
     "of": "{{shown}} of {{total}}"
   },
   "waiting": {
+    "underHour": "less than an hour",
     "hours_one": "an hour",
     "hours_other": "{{count}} hours",
     "days_one": "a day",

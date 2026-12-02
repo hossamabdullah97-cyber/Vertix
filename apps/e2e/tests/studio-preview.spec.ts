@@ -19,3 +19,25 @@ test('the Studio preview shows payment links and the verified badge on every tab
   await expect(preview.getByText('preview@instapay')).toBeVisible();
   await expect(preview.getByRole('img', { name: 'Verified account' }).first()).toBeVisible();
 });
+
+// On a phone the preview opens from a floating button; at the end of a part
+// it must not sit on the button that goes to the next one.
+test('on a phone, the floating Preview button leaves the Next button clear', async ({ page, account }) => {
+  const created = await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-indigo', fullName: 'Phone Person' } });
+  await page.setViewportSize({ width: 412, height: 915 });
+  await signIn(page, account);
+  await page.goto(`/cards/${created.data.id}?tab=profile`);
+  const next = page.getByRole('button', { name: /Next: contact and links/ });
+  const fab = page.getByRole('button', { name: 'Preview', exact: true });
+  await expect(next).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(fab).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [a, b] = await Promise.all([next.boundingBox(), fab.boundingBox()]);
+      if (!a || !b) return 'missing';
+      const apart = a.y + a.height <= b.y || b.y + b.height <= a.y || a.x + a.width <= b.x || b.x + b.width <= a.x;
+      return apart ? 'clear' : 'covered';
+    })
+    .toBe('clear');
+});

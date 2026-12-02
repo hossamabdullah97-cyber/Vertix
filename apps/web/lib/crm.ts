@@ -48,7 +48,8 @@ export function awaitsReply(lead: Lead, now = Date.now()): boolean {
 
 /** "a day", "3 days", "5 hours": how long, for the waiting labels. */
 export function waitingSpan(hours: number, t: (k: string, o?: Record<string, unknown>) => string): string {
-  return hours < 24 ? t('waiting.hours', { count: Math.max(1, hours) }) : t('waiting.days', { count: Math.floor(hours / 24) });
+  if (hours < 1) return t('waiting.underHour');
+  return hours < 24 ? t('waiting.hours', { count: Math.floor(hours) }) : t('waiting.days', { count: Math.floor(hours / 24) });
 }
 
 /** A wa.me link to the lead's number (Egyptian 01… understood), with a message ready. */
