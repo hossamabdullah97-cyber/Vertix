@@ -175,6 +175,7 @@ export default function AppShell({
   children,
   fluid = false,
   bleed = false,
+  focus = false,
 }: {
   /** Plain text, or a breadcrumb for pages nested under another. */
   title?: React.ReactNode;
@@ -185,6 +186,11 @@ export default function AppShell({
   bleed?: boolean;
   /** Show the title row on phones. Pages whose first line is already a heading (Home) turn it off. */
   mobileTitle?: boolean;
+  /**
+   * A task to get through without asides (making the first card): the title
+   * row, the email reminder and the welcome stay out of the way until it is done.
+   */
+  focus?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -1300,9 +1306,9 @@ export default function AppShell({
           </div>
 
           <StatusBanner />
-          <VerifyEmailBanner me={me} personal={personalWorkspace} />
+          {!focus && <VerifyEmailBanner me={me} personal={personalWorkspace} />}
 
-          {mobileTitle && (title || action) && (
+          {mobileTitle && !focus && (title || action) && (
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 md:hidden">
               <h1 className="flex min-w-0 items-center gap-2 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
               {!noWorkspace && !blocked && action}
@@ -1630,7 +1636,7 @@ export default function AppShell({
       )}
       <UndoToast />
       {/* Once, for a new account in a workspace: what the app is for, and the first step. */}
-      {onboarding.view && !onboarding.view.welcomed && !welcomeClosed && onboarding.view.workspaceKind && onboarding.view.done < onboarding.view.total && (
+      {!focus && onboarding.view && !onboarding.view.welcomed && !welcomeClosed && onboarding.view.workspaceKind && onboarding.view.done < onboarding.view.total && (
         <WelcomeDialog
           view={onboarding.view}
           name={me?.name?.split(' ')[0] ?? ''}

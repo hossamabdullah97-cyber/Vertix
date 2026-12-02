@@ -2,16 +2,17 @@ import { randomBytes } from 'node:crypto';
 import { call, closeAccount, expect, PASSWORD, signIn, test, useArabic, type Account } from './support';
 
 test.describe('signing up and signing in', () => {
-  test('a new person creates an account and lands in their workspace', async ({ page }) => {
+  test('a new person creates an account and goes straight to making their card', async ({ page }) => {
     const email = `e2e-signup-${randomBytes(4).toString('hex')}@example.test`;
     await page.goto('/login?mode=register');
-    await page.getByText('A company or team', { exact: true }).click();
+    await page.getByTestId('register-kind').click();
     await page.getByLabel('Your name').fill('Nour Signup');
     await page.getByLabel('Company or team name').fill('Nour Studio');
     await page.locator('input[autocomplete=email]').fill(email);
     await page.locator('input[type=password]').fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.waitForURL(/\/dashboard/);
+    await page.waitForURL(/\/cards\/[^/?]+/);
+    await expect(page.getByRole('heading', { name: 'Let\'s make your card' })).toBeVisible();
     await expect(page.getByText('Nour Studio').first()).toBeVisible();
 
     const login = await call<{ accessToken: string }>('/auth/login', { body: { email, password: PASSWORD } });

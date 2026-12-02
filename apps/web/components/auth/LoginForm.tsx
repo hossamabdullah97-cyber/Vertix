@@ -29,7 +29,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
   const [org, setOrg] = useState('');
   // Who the account is for: decides whether there is a company to name.
   // A pricing page's button can say which (?kind=personal).
-  const [kind, setKind] = useState<'personal' | 'team' | null>(initialKind);
+  const [kind, setKind] = useState<'personal' | 'team'>(initialKind ?? 'personal');
   const [error, setError] = useState<{ text: string; taken?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState<TwoStepChallenge | null>(null);
@@ -37,7 +37,6 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
   const isLogin = mode === 'login';
   const checks = useChecks({
     name: isLogin ? null : problemOf(name, { required: true }),
-    kind: isLogin || kind ? null : 'required',
     org: isLogin || kind !== 'team' ? null : problemOf(org, { required: true }),
     email: problemOf(email, { required: true, kind: 'email' }),
     password: problemOf(password, { required: true, min: isLogin ? undefined : 8 }),
@@ -73,8 +72,9 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
         }
         window.location.href = safeNext(next) ?? '/dashboard';
       } else {
-        await register({ email, password, name, kind: kind!, organizationName: org });
-        window.location.href = '/dashboard';
+        await register({ email, password, name, kind, organizationName: org });
+        // Straight to making the card: it is what the account is for.
+        window.location.href = safeNext(next) ?? '/cards?new=1';
       }
     } catch (err) {
       setError({ text: authErrorText(err, t, mode, locale), taken: (err as { status?: number }).status === 409 });
@@ -121,25 +121,6 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
 
         {!isLogin && (
           <>
-            <fieldset>
-              <legend className="mb-2 text-sm font-medium text-ink">{t('register.for')}</legend>
-              <div className="grid grid-cols-2 gap-2" role="radiogroup">
-                {(['personal', 'team'] as const).map((k) => (
-                  <label
-                    key={k}
-                    className={`flex cursor-pointer flex-col gap-1 rounded-xl p-3 ring-1 ring-inset transition-colors ${kind === k ? 'bg-accent/[0.06] ring-2 ring-accent' : 'ring-line hover:bg-elevated'}`}
-                  >
-                    <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-                    <span className="flex items-center gap-2 text-sm font-medium text-ink">
-                      <Icon name={k === 'personal' ? 'user' : 'users'} size={15} className={kind === k ? 'text-accent' : 'text-muted'} />
-                      {t(`register.kinds.${k}`)}
-                    </span>
-                    <span className="text-xs leading-snug text-muted">{t(`register.kinds.${k}Body`)}</span>
-                  </label>
-                ))}
-              </div>
-              {say('kind') && <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{t('register.chooseKind')}</p>}
-            </fieldset>
             <Field label={t('register.name')} error={say('name')}>
               {(p) => <input {...p} {...checks.bind('name')} className="v-field" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('register.namePlaceholder')} autoComplete="name" />}
             </Field>
@@ -148,6 +129,16 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
                 {(p) => <input {...p} {...checks.bind('org')} className="v-field" value={org} onChange={(e) => setOrg(e.target.value)} placeholder={t('register.organizationPlaceholder')} autoComplete="organization" />}
               </Field>
             )}
+            {/* Most people sign up for themselves; a company says so here. */}
+            <button
+              type="button"
+              onClick={() => setKind(kind === 'team' ? 'personal' : 'team')}
+              className="-mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+              data-testid="register-kind"
+            >
+              <Icon name={kind === 'team' ? 'user' : 'users'} size={13} />
+              {t(kind === 'team' ? 'register.personalSwitch' : 'register.teamSwitch')}
+            </button>
           </>
         )}
 
