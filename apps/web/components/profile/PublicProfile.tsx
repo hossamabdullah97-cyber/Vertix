@@ -138,6 +138,9 @@ export function PublicProfile({
     details.push({ key: 'response', label: <>{before}<bdi>{profile.meta.responseTime}</bdi>{after}</>, icon: 'clock' });
   }
 
+  // Nothing below the main buttons: no panel to show.
+  const bare = rest.length === 0 && !profile.about && details.length === 0 && profile.paymentLinks.length === 0 && profile.sections.length === 0;
+
   // 8: once the main buttons scroll away, a bar with them stays at the foot of a phone's screen.
   const actionsRef = useRef<HTMLDivElement>(null);
   const [actionsGone, setActionsGone] = useState(false);
@@ -195,9 +198,18 @@ export function PublicProfile({
         <WalletButtons profile={profile} t={t} query={vq.toString()} preview={preview} />
       </div>
 
-      {/* Everything else on a panel that rises from the bottom, the links first. */}
-      <div className={`mt-7 min-h-[45vh] rounded-t-[28px] bg-[var(--p-panel)] px-5 pb-8 pt-3 [&>section:first-of-type]:mt-5 ${preview ? '' : 'p-rise'}`}>
-        <span aria-hidden className="mx-auto block h-1 w-10 rounded-full bg-[var(--p-line-strong)]" />
+      {/* Everything else on a panel that rises from the bottom, the links first.
+          A card with nothing more (a new one) ends at its buttons instead of an empty panel. */}
+      <div
+        className={
+          bare
+            ? 'px-5 pb-8'
+            : `mt-7 min-h-[45vh] rounded-t-[28px] bg-[var(--p-panel)] px-5 pb-8 pt-3 [&>section:first-of-type]:mt-5 ${preview ? '' : 'p-rise'}`
+        }
+        data-testid="profile-panel"
+        data-bare={bare || undefined}
+      >
+        {!bare && <span aria-hidden className="mx-auto block h-1 w-10 rounded-full bg-[var(--p-line-strong)]" />}
 
         {rest.length > 0 && (
           <Block title={t.links}>
@@ -293,7 +305,7 @@ export function PublicProfile({
           />
         ))}
 
-        <footer className="mt-12 flex items-center justify-center gap-1.5 text-xs text-[var(--p-faint)]">
+        <footer className={`${bare ? 'mt-10' : 'mt-12'} flex items-center justify-center gap-1.5 text-xs text-[var(--p-faint)]`}>
           {t.poweredBy}
           <a href="/" onClick={guard} className="v-hit flex items-center gap-1 font-medium text-[var(--p-muted)]">
             <VMark size={12} strokeWidth={3} />

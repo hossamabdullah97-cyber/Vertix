@@ -152,6 +152,13 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [layout, setLayout] = useState<Layout>('classic');
   // The workspace's name and logo on the card.
   const [showBrand, setShowBrand] = useState(true);
+  // A person's own workspace puts no name or logo on the card, so there is nothing to switch.
+  const [personalWorkspace, setPersonalWorkspace] = useState(false);
+  useEffect(() => {
+    authFetch<{ kind?: string }>('/orgs/current')
+      .then((o) => setPersonalWorkspace(o?.kind === 'PERSONAL'))
+      .catch(() => undefined);
+  }, []);
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   const [linkStyle, setLinkStyle] = useState<LinkStyle>('list');
   // Teammates with this card open right now.
@@ -1299,13 +1306,15 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between gap-4 px-4 py-3.5">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-ink">{t('design.brand.title')}</p>
-                          <p className="mt-0.5 text-xs leading-snug text-faint">{t('design.brand.hint')}</p>
+                      {!personalWorkspace && (
+                        <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-ink">{t('design.brand.title')}</p>
+                            <p className="mt-0.5 text-xs leading-snug text-faint">{t('design.brand.hint')}</p>
+                          </div>
+                          <Toggle on={showBrand} onChange={() => setShowBrand((v) => !v)} label={t('design.brand.title')} />
                         </div>
-                        <Toggle on={showBrand} onChange={() => setShowBrand((v) => !v)} label={t('design.brand.title')} />
-                      </div>
+                      )}
                     </div>
                   )}
                 </section>

@@ -249,7 +249,7 @@ export class CardsService {
         vcardData: true,
         // The verified badge is earned by the owning org's plan, never
         // self-declared in vcardData.
-        org: { select: { plan: true, name: true, branding: true, settings: true } },
+        org: { select: { plan: true, name: true, kind: true, branding: true, settings: true } },
         sections: {
           where: { isVisible: true, deletedAt: null, variantId: null },
           orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
@@ -826,10 +826,12 @@ export function getABSelection(visitorKey: string, split: number): 'A' | 'B' {
 
 /**
  * The workspace a card belongs to, as the public card shows it: its name and
- * logo. Only an http(s) or uploaded logo is passed on.
+ * logo. Only an http(s) or uploaded logo is passed on. A person's own
+ * workspace is named after them, not a company, so it shows nothing: the card
+ * already carries their name, and any company is the one they wrote.
  */
-export function publicBrand(org: { name: string; branding: unknown } | null | undefined) {
-  if (!org) return null;
+export function publicBrand(org: { name: string; kind?: string; branding: unknown } | null | undefined) {
+  if (!org || org.kind === 'PERSONAL') return null;
   const b = (org.branding && typeof org.branding === 'object' ? org.branding : {}) as Record<string, unknown>;
   const logo = typeof b.logo === 'string' && /^(https?:\/\/|\/uploads\/)/.test(b.logo) ? b.logo : null;
   return { name: org.name, logo };

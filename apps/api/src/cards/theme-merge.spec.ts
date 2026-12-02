@@ -61,6 +61,9 @@ describe('publicBrand', () => {
     expect(publicBrand({ name: 'Acme', branding: { logo: 'javascript:alert(1)' } })).toEqual({ name: 'Acme', logo: null });
     expect(publicBrand({ name: 'Acme', branding: null })).toEqual({ name: 'Acme', logo: null });
     expect(publicBrand(null)).toBeNull();
+    // A person's own workspace is their name, not a company.
+    expect(publicBrand({ name: 'Mona Adel', kind: 'PERSONAL', branding: { logo: 'https://cdn.test/a.png' } })).toBeNull();
+    expect(publicBrand({ name: 'Acme', kind: 'TEAM', branding: null })).toEqual({ name: 'Acme', logo: null });
   });
 });
 

@@ -216,9 +216,10 @@ export default function LivePreview({
   const [verified, setVerified] = useState(false);
   useEffect(() => {
     if (!getActiveOrgId()) return;
-    authFetch<{ name: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
+    authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
       .then((o) => {
-        setBrand({ name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null });
+        // A person's own workspace is their name, not a company: the published card shows none.
+        setBrand(o.kind === 'PERSONAL' ? null : { name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null });
         setVerified(isPaidPlan(o.plan));
       })
       .catch(() => {});
