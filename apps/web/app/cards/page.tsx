@@ -112,7 +112,11 @@ export default function CardsPage() {
     autoStarted.current = true;
     createBlankCard()
       .then((card) => router.replace(`/cards/${card.id}`))
-      .catch(() => router.replace('/cards'));
+      .catch((e) => {
+        // Usually the plan's card limit: say so, rather than land on the list in silence.
+        setError((e as Error).message);
+        router.replace('/cards');
+      });
   }, [router]);
 
   useEffect(() => {

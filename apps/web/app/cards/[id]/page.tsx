@@ -934,7 +934,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
             })}
           </div>
 
-          <div className="mx-auto max-w-[760px] px-5 py-6 md:px-8 md:py-7">
+          <div className="mx-auto max-w-[760px] px-5 pb-28 pt-6 md:px-8 md:pt-7 lg:pb-7">
             {(activeTab === 'profile' || activeTab === 'links') && missingRecommendations.length > 0 ? (
               <div className="mb-8 flex items-center gap-3 rounded-[10px] bg-elevated px-3.5 py-3 ring-1 ring-inset ring-line">
                 <ScoreRing value={profileScore} />

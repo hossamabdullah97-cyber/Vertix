@@ -455,6 +455,7 @@
     "of": "{{shown}} من {{total}}"
   },
   "waiting": {
+    "underHour": "أقل من ساعة",
     "hours_zero": "أقل من ساعة",
     "hours_one": "ساعة",
     "hours_two": "ساعتين",
