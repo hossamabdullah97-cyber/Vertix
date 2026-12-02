@@ -108,6 +108,16 @@ test('from sign-up to a live card: what the account knows is not asked again', a
     await page.getByRole('button', { name: 'noir-amber' }).click();
     await expect.poll(async () => (await a.api<{ theme: { accent: string; mode: string } }>(`/cards/${cards[0]!.id}`)).data.theme).toMatchObject({ accent: '#fbbf24', mode: 'dark' });
 
+    // The card as visitors see it: the name once (a person's own workspace is not a
+    // company line under it), and it ends at its buttons, with no empty panel below.
+    const slug = (await a.api<{ slug: string }>(`/cards/${cards[0]!.id}`)).data.slug;
+    const visitor = await page.context().browser()!.newPage();
+    await visitor.goto(`/c/${slug}`);
+    await expect(visitor.getByRole('heading', { name: 'Mona Adel' })).toBeVisible();
+    await expect(visitor.locator('p').filter({ hasText: /^Mona Adel$/ })).toHaveCount(0);
+    await expect(visitor.getByTestId('profile-panel')).toHaveAttribute('data-bare', 'true');
+    await visitor.close();
+
     // The welcome is not waiting on the home page afterwards: its one step is done.
     await page.goto('/dashboard');
     await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
