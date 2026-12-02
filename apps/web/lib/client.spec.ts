@@ -243,6 +243,17 @@ describe('an expired session is renewed, not ended', () => {
   });
 });
 
+describe('a request without a session sends to sign in once', () => {
+  it.each([
+    ['/help', '', false, '/login?next=%2Fhelp'],
+    ['/leads', '?stage=new', true, '/login?expired=1&next=%2Fleads%3Fstage%3Dnew'],
+    ['/login', '?next=%2Fhelp', false, null],
+  ])('%s%s → %s', async (path, search, expired, expected) => {
+    const { loginRedirect } = await import('./client');
+    expect(loginRedirect(path, search, expired)).toBe(expected);
+  });
+});
+
 describe('sign-in only returns to pages of this app', () => {
   it.each([
     ['/leads?stage=new', '/leads?stage=new'],
@@ -250,7 +261,10 @@ describe('sign-in only returns to pages of this app', () => {
     ['//evil.example', null],
     ['/\\evil.example', null],
     ['https://evil.example/', null],
-    ['/login?next=/leads', null],
+    ['/login?next=/leads', '/leads'],
+    ['/login?next=%2Flogin%3Fnext%3D%252Fhelp', '/help'],
+    ['/login?next=//evil.example', null],
+    ['/login', null],
     ['/register', null],
     ['', null],
     [null, null],

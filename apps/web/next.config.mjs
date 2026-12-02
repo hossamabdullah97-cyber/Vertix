@@ -11,6 +11,23 @@ const standalone = process.env.BUILD_STANDALONE === '1';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  // The host adds none of these. No page of this app is meant to be framed by
+  // another site (the mobile app opens it in a web view, not a frame), so the
+  // sign-in page cannot be laid under someone else's clicks.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        ],
+      },
+    ];
+  },
   // Which build a browser was running when it reported an error (lib/report-error.ts).
   env: { NEXT_PUBLIC_RELEASE: process.env.RELEASE || new Date().toISOString().slice(0, 16).replace('T', ' ') },
   transpilePackages: ['@vertex/shared'],

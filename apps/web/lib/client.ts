@@ -134,7 +134,11 @@ export function renewSession(): Promise<boolean> {
 /** Where sign-in returns to: a page of this app, never another site. */
 export function safeNext(next: string | null | undefined): string | null {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return null;
-  if (/^\/(login|register)(\/|\?|$)/.test(next)) return null;
+  if (/^\/(login|register)(\/|\?|$)/.test(next)) {
+    // A link that was itself sent to sign in: the page it was going back to.
+    const inner = new URLSearchParams(next.split('?')[1] ?? '').get('next');
+    return inner && inner !== next ? safeNext(inner) : null;
+  }
   return next;
 }
 
@@ -144,6 +148,17 @@ export function safeNext(next: string | null | undefined): string | null {
  * this page afterwards.
  */
 let leaving = false;
+
+/**
+ * Where a request that found no session sends the person: to sign in, coming
+ * back here after. A request still answering once the sign-in page has opened
+ * (the page it came from was leaving) must not send them there again, or the
+ * way back becomes the sign-in page itself; null means stay put.
+ */
+export function loginRedirect(pathname: string, search: string, expired: boolean): string | null {
+  if (pathname === '/login' || pathname.startsWith('/login/')) return null;
+  return `/login?${expired ? 'expired=1&' : ''}next=${encodeURIComponent(pathname + search)}`;
+}
 
 /** A request that never got an answer (offline, server down) fails in the page's language; a cancelled one stays an AbortError. */
 async function reach(sent: Promise<Response>): Promise<Response> {
@@ -169,8 +184,8 @@ async function withSession(send: (token: string | null) => Promise<Response>): P
     if (!leaving && typeof window !== 'undefined') {
       leaving = true;
       logout();
-      const here = window.location.pathname + window.location.search;
-      window.location.href = `/login?${sentWith ? 'expired=1&' : ''}next=${encodeURIComponent(here)}`;
+      const target = loginRedirect(window.location.pathname, window.location.search, !!sentWith);
+      if (target) window.location.href = target;
     }
     throw new ApiError('Unauthorized', 401);
   }
