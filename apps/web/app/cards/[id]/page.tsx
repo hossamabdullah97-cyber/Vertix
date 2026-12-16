@@ -17,7 +17,7 @@ import { CardProfiles } from '@/components/CardProfiles';
 import PaymentLinksManager, { type PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
 import { LinksPanel } from '@/components/cards/LinksPanel';
 import { LinkComposer, type LinkDraft } from '@/components/cards/LinkComposer';
-import { LINK_CATEGORIES, LINK_KINDS, kindOf, type LinkKind } from '@/lib/link-kinds';
+import { LINK_CATEGORIES, LINK_KINDS, configFor, kindOf, quickByDefault, type Found, type LinkKind } from '@/lib/link-kinds';
 import QuickStart from '@/components/cards/QuickStart';
 import NfcProgrammer from '@/components/nfc/NfcProgrammer';
 import AppShell from '@/components/AppShell';
@@ -622,6 +622,26 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     });
     if (!action) addRecent(kind.key);
     setComposer(null);
+  };
+
+  /**
+   * Several buttons from one paste, made one after another in the order
+   * written. As with one, the first number and email also go to the saved
+   * contact when it has none.
+   */
+  const addMany = async (items: Found[]) => {
+    if (!items.length) return;
+    await run(async () => {
+      const fill: Record<string, string> = {};
+      for (const f of items) {
+        const config = { ...configFor(f.kind, f.value), isQuick: quickByDefault(f.kind) };
+        await authFetch(`/cards/${id}/actions`, { method: 'POST', body: JSON.stringify({ type: f.kind.type, config }) });
+        if ((f.kind.type === 'CALL' || f.kind.type === 'WHATSAPP') && !vcard.phone?.trim() && !fill.phone) fill.phone = f.value;
+        if (f.kind.type === 'EMAIL' && !vcard.email?.trim() && !fill.email) fill.email = f.value;
+      }
+      if (Object.keys(fill).length) await authFetch(`/cards/${id}`, { method: 'PATCH', body: JSON.stringify({ vcardData: { ...vcard, ...fill } }) });
+    });
+    items.forEach((f) => addRecent(f.kind.key));
   };
 
   const addSection = (type: string) => {
@@ -1237,6 +1257,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                     if (kind) openComposer(kind, undefined, initial);
                   }}
                   onBrowse={openPicker}
+                  onAddMany={addMany}
                   onEdit={(a) => openComposer(kindOf(a), a)}
                   onToggle={(a) =>
                     void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {})

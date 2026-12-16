@@ -7,7 +7,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Sheet } from '@/components/ui/Sheet';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import type { CardAction } from '@/lib/client';
-import { detectLink, isQuickAction, isUnfinished, kindByKey, kindOf, QUICK_ADD, summaryOf } from '@/lib/link-kinds';
+import { detectLink, detectMany, isQuickAction, isUnfinished, kindByKey, kindOf, QUICK_ADD, summaryOf, valueOf, type Found } from '@/lib/link-kinds';
 import { BrandBubble } from './LinkComposer';
 
 /**
@@ -21,6 +21,7 @@ export function LinksPanel({
   actions,
   onAdd,
   onBrowse,
+  onAddMany,
   onEdit,
   onToggle,
   onReorder,
@@ -32,6 +33,8 @@ export function LinksPanel({
   onAdd: (key: string, initial?: string) => void;
   /** Every kind, searchable. */
   onBrowse: () => void;
+  /** Several buttons at once, from a paste of several links, numbers and emails. */
+  onAddMany: (items: Found[]) => Promise<void>;
   onEdit: (a: CardAction) => void;
   onToggle: (a: CardAction) => void;
   /** The whole order, as ids. */
@@ -60,7 +63,25 @@ export function LinksPanel({
   };
   const [phone, setPhone] = useState<string | null>(null);
   const [unknown, setUnknown] = useState(false);
+  // A paste of several: what was found, each ticked unless the card has it already.
+  const [many, setMany] = useState<(Found & { on: boolean; had: boolean })[] | null>(null);
+  const [addingMany, setAddingMany] = useState(false);
+  const has = (f: Found) =>
+    actions.some((a) => {
+      const k = kindOf(a);
+      return k.key === f.kind.key && valueOf(k, a.config).trim().toLowerCase().replace(/\/+$/, '') === f.value.trim().toLowerCase().replace(/\/+$/, '');
+    });
   const take = (raw: string) => {
+    const all = detectMany(raw);
+    // Things pasted, not buttons: a number is one, though it makes two.
+    const pastedCount = new Set(all.map((f) => (f.kind.type === 'CALL' || f.kind.type === 'WHATSAPP' ? `phone:${f.value}` : `${f.kind.key}:${f.value}`))).size;
+    if (pastedCount >= 2) {
+      setMany(all.map((f) => ({ ...f, had: has(f), on: !has(f) })));
+      setPasted('');
+      setUnknown(false);
+      setPhone(null);
+      return;
+    }
     const found = detectLink(raw);
     setUnknown(false);
     setPhone(null);
@@ -102,8 +123,64 @@ export function LinksPanel({
     { key: 'list' as const, list: actions.filter((a) => !isQuickAction(a)) },
   ];
 
+  const addAll = async () => {
+    if (!many) return;
+    setAddingMany(true);
+    try {
+      await onAddMany(many.filter((f) => f.on));
+      setMany(null);
+      setAdding(false);
+    } catch {
+      // The page's banner says why; the list stays to try again.
+    } finally {
+      setAddingMany(false);
+    }
+  };
+  const chosen = many?.filter((f) => f.on).length ?? 0;
+
   // Adding one: the box for a pasted link, number or email, and the common kinds to pick.
-  const adder = (
+  // A paste of several becomes a list of them, to add together.
+  const adder = many ? (
+    <section aria-labelledby="links-many" className="space-y-3" data-testid="links-many">
+      <div>
+        <h3 id="links-many" className="text-sm font-medium text-ink">
+          {t('linksPanel.many.title', { count: many.length })}
+        </h3>
+        <p className="mt-0.5 text-xs text-faint">{t('linksPanel.many.hint')}</p>
+      </div>
+      <ul className="divide-y divide-line overflow-hidden rounded-xl ring-1 ring-inset ring-line">
+        {many.map((f, i) => (
+          <li key={`${f.kind.key}-${f.value}`}>
+            <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2">
+              <input
+                type="checkbox"
+                checked={f.on}
+                onChange={(e) => setMany((list) => list && list.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))}
+                className="h-5 w-5 shrink-0 accent-[hsl(var(--v-accent))]"
+              />
+              <BrandBubble kind={f.kind} size={32} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink">{locale === 'ar' ? f.kind.arLabel : f.kind.label}</span>
+                <span dir="ltr" className="block truncate text-start text-xs text-faint rtl:text-right">
+                  {f.value}
+                </span>
+              </span>
+              {f.had && <span className="v-badge v-badge-neutral shrink-0">{t('linksPanel.many.had')}</span>}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => void addAll()} disabled={!chosen || addingMany} className="v-btn !h-11 flex-1 text-sm" data-testid="links-many-add">
+          <Icon name={addingMany ? 'loader' : 'plus'} size={15} className={addingMany ? 'animate-spin' : undefined} />
+          {t('linksPanel.many.add', { count: chosen })}
+        </button>
+        <button type="button" onClick={() => setMany(null)} disabled={addingMany} className="v-btn v-btn-ghost !h-11 text-sm">
+          {t('linksPanel.many.cancel')}
+        </button>
+      </div>
+    </section>
+  ) : (
     <>
     <form
       className="mt-3"
