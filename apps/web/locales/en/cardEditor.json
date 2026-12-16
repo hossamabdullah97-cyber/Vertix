@@ -27,7 +27,9 @@
     "links": "Links",
     "design": "Design",
     "extras": "Extras",
-    "settings": "Settings"
+    "settings": "Settings",
+    "more": "More",
+    "card": "Card"
   },
   "quickNav": {
     "title": "On this page",
@@ -709,7 +711,14 @@
     "pasteAdd": "Add",
     "phoneAs": "Add this number as:",
     "pasteUnknown": "We couldn’t tell what that is. Paste the whole link (with the site’s address), or pick from the list below.",
-    "orPick": "Or pick one:"
+    "orPick": "Or pick one:",
+    "yours": "Your buttons",
+    "yoursEmpty": "No buttons yet. Add WhatsApp, Instagram or your website.",
+    "place": {
+      "quick": "Round button",
+      "list": "In the list"
+    },
+    "savedShort": "The number and email in your saved contact"
   },
   "composer": {
     "addTitle": "Add {{name}}",
@@ -767,7 +776,8 @@
   "nextPart": {
     "links": "Next: contact and links",
     "design": "Next: design",
-    "extras": "Next: extras"
+    "extras": "Next: extras",
+    "more": "Next: more"
   },
   "designTab": {
     "readyTitle": "Ready-made designs",
@@ -797,7 +807,8 @@
         "label": "Elegant",
         "desc": "Classic serif"
       }
-    }
+    },
+    "everyDesign": "All designs ({{count}})"
   },
   "extras": {
     "sectionsHint": "Longer content below the buttons: a gallery, a video, certificates, clients, a booking link."
@@ -809,5 +820,28 @@
     "zoom": "Zoom",
     "reset": "Reset",
     "use": "Use this"
+  },
+  "phoneBar": {
+    "share": "Share"
+  },
+  "phoneFace": {
+    "cover": "Cover",
+    "changeCover": "Change the cover picture",
+    "removeCover": "Remove the cover picture",
+    "changePhoto": "Change your photo",
+    "removePhoto": "Remove photo"
+  },
+  "onCard": {
+    "hint": "Tap any part of your card to change it.",
+    "add": "Add a button",
+    "look": "Colours and design",
+    "everything": "Every detail",
+    "mainNote": "These two are for visitors: they save your contact and send you their details.",
+    "done": "Done",
+    "sheets": {
+      "identity": "Name and job",
+      "details": "Greeting, place and languages",
+      "about": "About"
+    }
   }
 }

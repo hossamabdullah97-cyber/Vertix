@@ -177,6 +177,7 @@ export function PublicProfile({
                 href={l.href}
                 target={l.href.startsWith('http') ? '_blank' : undefined}
                 rel="noreferrer"
+                data-edit={`action:${l.a.id}`}
                 onClick={(e) => onLink(e, l)}
                 aria-label={l.label}
                 title={l.label}
@@ -191,7 +192,7 @@ export function PublicProfile({
 
         {/* One main action, the exchange (so the visitor leaves their details
             too), and saving the contact beside it. */}
-        <div ref={actionsRef} className="mt-4">
+        <div ref={actionsRef} className="mt-4" data-edit="main">
           <MainActions t={t} saved={saved} vcardUrl={vcardUrl} onSave={onSave} onExchange={() => setSheet('exchange')} />
         </div>
 
@@ -222,6 +223,7 @@ export function PublicProfile({
                       href={l.href}
                       target={/^https?:/.test(l.href) ? '_blank' : undefined}
                       rel="noreferrer"
+                      data-edit={`action:${l.a.id}`}
                       onClick={(e) => onLink(e, l)}
                       title={l.sub || l.label}
                       className="group flex flex-col items-center gap-1.5"
@@ -242,6 +244,7 @@ export function PublicProfile({
                       href={l.href}
                       target={/^https?:/.test(l.href) ? '_blank' : undefined}
                       rel="noreferrer"
+                      data-edit={`action:${l.a.id}`}
                       onClick={(e) => onLink(e, l)}
                       className="flex h-[60px] w-full items-center gap-3 rounded-[16px] bg-[var(--p-surface)] px-2.5 ring-1 ring-inset ring-[var(--p-line)] transition-transform active:scale-[0.99]"
                     >
@@ -258,6 +261,7 @@ export function PublicProfile({
                   <Row
                     key={l.a.id}
                     href={l.href}
+                    edit={`action:${l.a.id}`}
                     onClick={(e) => onLink(e, l)}
                     icon={<BrandTile icon={l.icon} color={l.color} size={42} radius={12} />}
                     label={l.label}
@@ -270,13 +274,13 @@ export function PublicProfile({
         )}
 
         {(profile.about || details.length > 0) && (
-          <Block title={t.about}>
+          <Block title={t.about} edit="about">
             <About text={profile.about} details={details} t={t} />
           </Block>
         )}
 
         {profile.paymentLinks.length > 0 && (
-          <Block title={t.payments}>
+          <Block title={t.payments} edit="payments">
             <List>
               {profile.paymentLinks.map((p) => (
                 <PaymentRow
@@ -511,7 +515,7 @@ function Header({ profile, t, meta, onShare, lang }: { profile: ProfileData; t: 
             <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-white">
               {/* The photo is the cover here, so the badge stays by the name. */}
               <Name profile={profile} t={t} className="text-4xl" badge />
-              {profile.title && <p className="mt-1 text-md leading-snug text-white/80">{profile.title}</p>}
+              {profile.title && <p data-edit="identity" className="mt-1 text-md leading-snug text-white/80">{profile.title}</p>}
               <Company profile={profile} className="mt-2 text-white/90" />
             </div>
           </div>
@@ -554,7 +558,7 @@ function Header({ profile, t, meta, onShare, lang }: { profile: ProfileData; t: 
             <Avatar profile={profile} size={76} ring={false} t={t} />
             <div className="min-w-0 flex-1">
               <Name profile={profile} t={t} className="text-3xl" />
-              {profile.title && <p className="mt-0.5 text-base leading-snug text-[var(--p-muted)]">{profile.title}</p>}
+              {profile.title && <p data-edit="identity" className="mt-0.5 text-base leading-snug text-[var(--p-muted)]">{profile.title}</p>}
             </div>
           </div>
           {/* Shown at the top already; here only when it is a different name. */}
@@ -588,7 +592,7 @@ function Identity({ profile, t, meta, center = false }: { profile: ProfileData; 
   return (
     <div className={center ? 'flex flex-col items-center' : ''}>
       <Name profile={profile} t={t} className="mt-3 text-3xl" />
-      {profile.title && <p className="mt-1 text-md leading-snug text-[var(--p-muted)]">{profile.title}</p>}
+      {profile.title && <p data-edit="identity" className="mt-1 text-md leading-snug text-[var(--p-muted)]">{profile.title}</p>}
       <Company profile={profile} className="mt-2.5" />
       <Meta items={meta} center={center} />
     </div>
@@ -597,7 +601,7 @@ function Identity({ profile, t, meta, center = false }: { profile: ProfileData; 
 
 function Name({ profile, t, className = '', badge = false }: { profile: ProfileData; t: ProfileStrings; className?: string; badge?: boolean }) {
   return (
-    <h1 className={`break-words font-semibold leading-tight tracking-[-0.02em] rtl:tracking-normal ${className}`}>
+    <h1 data-edit="identity" className={`break-words font-semibold leading-tight tracking-[-0.02em] rtl:tracking-normal ${className}`}>
       {profile.name}
       {/* Inline, so a name that wraps keeps the badge beside its last word. */}
       {badge && profile.verified && (
@@ -615,7 +619,7 @@ function Company({ profile, className = '', noLogo = false }: { profile: Profile
   if (!name) return null;
   const logo = !noLogo && profile.brand?.logo ? profile.brand : null;
   return (
-    <p className={`flex min-w-0 items-center gap-2 text-base font-medium ${className}`}>
+    <p data-edit="identity" className={`flex min-w-0 items-center gap-2 text-base font-medium ${className}`}>
       {logo ? <BrandMark brand={logo} size={22} /> : <Icon name="briefcase" size={15} className="shrink-0 opacity-60" />}
       <span className="min-w-0 truncate">{name}</span>
     </p>
@@ -643,7 +647,7 @@ function BrandMark({ brand, size }: { brand: { name: string; logo: string | null
 function Meta({ items, center = false }: { items: MetaItem[]; center?: boolean }) {
   if (!items.length) return null;
   return (
-    <ul className={`mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-[var(--p-muted)] ${center ? 'justify-center' : ''}`}>
+    <ul data-edit="details" className={`mt-3 flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-[var(--p-muted)] ${center ? 'justify-center' : ''}`}>
       {items.map((m) => (
         <li key={m.key} className="flex items-center gap-1.5">
           {m.dot ? <span className="h-2 w-2 rounded-full bg-[#22a06b]" aria-hidden /> : <Icon name={m.icon!} size={14} className="text-[var(--p-faint)]" />}
@@ -661,8 +665,16 @@ function Meta({ items, center = false }: { items: MetaItem[]; center?: boolean }
   );
 }
 
-/** The cover's picture or pattern, filling its box. */
+/** The cover's picture or pattern, filling its box; in the Studio, tapped to change it. */
 function CoverArt({ profile }: { profile: ProfileData }) {
+  return (
+    <div className="absolute inset-0" data-edit="cover">
+      <CoverFill profile={profile} />
+    </div>
+  );
+}
+
+function CoverFill({ profile }: { profile: ProfileData }) {
   const a = profile.accent;
   if (profile.coverImage && profile.layout !== 'spotlight') {
     // eslint-disable-next-line @next/next/no-img-element
@@ -708,6 +720,7 @@ function Greeting({ text, className }: { text: string; className: string }) {
   return (
     <p
       dir="auto"
+      data-edit="details"
       className={`absolute inset-x-0 top-14 flex items-center justify-center px-8 text-center text-xl font-semibold leading-snug text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.3)] ${className}`}
     >
       <span className="line-clamp-2">{text}</span>
@@ -769,7 +782,7 @@ function Avatar({ profile, size, ring = true, t }: { profile: ProfileData; size:
   // A round photo's corner is further in than a square one's.
   const inset = profile.circle ? Math.round(size * 0.02) : -Math.round(size * 0.04);
   return (
-    <span className="relative inline-flex shrink-0">
+    <span className="relative inline-flex shrink-0" data-edit="photo">
       <span
         className={`relative flex shrink-0 items-center justify-center overflow-hidden font-semibold tracking-[-0.02em] ${profile.avatar ? '' : 'p-ink'} ${ring ? 'ring-4 ring-[var(--p-surface)]' : ''} ${shape}`}
         style={{
@@ -803,9 +816,9 @@ function Avatar({ profile, size, ring = true, t }: { profile: ProfileData; size:
   );
 }
 
-function Block({ title, children }: { title?: string; children: React.ReactNode }) {
+function Block({ title, children, edit }: { title?: string; children: React.ReactNode; edit?: string }) {
   return (
-    <section className="mt-7">
+    <section className="mt-7" data-edit={edit}>
       {title && <h2 className="mb-3.5 text-center text-sm font-semibold text-[var(--p-muted)]">{title}</h2>}
       {children}
     </section>
@@ -828,7 +841,10 @@ function Row({
   sub,
   rel = 'noreferrer',
   plainSub = false,
+  edit,
 }: {
+  /** In the Studio's edit-on-the-card view, what a tap on the row opens. */
+  edit?: string;
   href: string;
   onClick: (e: React.MouseEvent) => void;
   icon: React.ReactNode;
@@ -842,6 +858,7 @@ function Row({
   return (
     <li>
       <a
+        data-edit={edit}
         href={href}
         target={external ? '_blank' : undefined}
         rel={rel}
@@ -908,7 +925,7 @@ function SectionBlock({
     const src = embedUrl(pick(section.content, 'videoUrl'));
     if (!src) return null;
     return (
-      <Block title={title}>
+      <Block title={title} edit="sections">
         <div className="aspect-video overflow-hidden rounded-[14px] bg-black ring-1 ring-inset ring-[var(--p-line)]">
           <iframe src={src} title={title ?? 'Video'} className="h-full w-full" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
         </div>
@@ -920,7 +937,7 @@ function SectionBlock({
     const images = Array.isArray(section.content.images) ? (section.content.images as unknown[]).filter((x): x is string => typeof x === 'string' && !!x) : [];
     if (!images.length) return null;
     return (
-      <Block title={title}>
+      <Block title={title} edit="sections">
         <div className={`grid gap-1.5 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
           {images.map((src, i) => (
             <button
@@ -943,7 +960,7 @@ function SectionBlock({
     );
     if (!items.length) return null;
     return (
-      <Block title={title ?? t.credentials}>
+      <Block title={title ?? t.credentials} edit="sections">
         <List>
           {items.map((c, i) => (
             <li key={`${c.name}-${i}`} className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5">
@@ -969,7 +986,7 @@ function SectionBlock({
     const logos = Array.isArray(section.content.logos) ? (section.content.logos as unknown[]).filter((x): x is string => typeof x === 'string' && !!x) : [];
     if (!logos.length) return null;
     return (
-      <Block title={title ?? t.clients}>
+      <Block title={title ?? t.clients} edit="sections">
         <ul className="grid grid-cols-3 gap-2">
           {logos.map((src, i) => (
             <li key={`${src}-${i}`} className="flex aspect-[3/2] items-center justify-center rounded-[12px] bg-white p-3 ring-1 ring-inset ring-black/[0.06]">
@@ -987,7 +1004,7 @@ function SectionBlock({
     if (!url) return null;
     const href = externalUrl(url);
     return (
-      <Block title={title}>
+      <Block title={title} edit="sections">
         <List>
           <Row
             href={href}
@@ -1012,7 +1029,7 @@ function SectionBlock({
   const text = pick(section.content, 'body');
   if (!text) return null;
   return (
-    <Block title={title}>
+    <Block title={title} edit="sections">
       <div className="rounded-[18px] bg-[var(--p-surface)] px-4 py-3.5 ring-1 ring-inset ring-[var(--p-line)]">
         {pick(section.content, 'subtitle') && <p className="mb-1.5 text-md font-medium">{pick(section.content, 'subtitle')}</p>}
         <p dir="auto" className="whitespace-pre-line text-md leading-[1.6] text-[var(--p-muted)]">{text}</p>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { Toggle } from '@/components/ui/Toggle';
+import { Sheet } from '@/components/ui/Sheet';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import type { CardAction } from '@/lib/client';
 import { detectLink, isQuickAction, isUnfinished, kindByKey, kindOf, QUICK_ADD, summaryOf } from '@/lib/link-kinds';
@@ -24,6 +25,7 @@ export function LinksPanel({
   onToggle,
   onReorder,
   contact,
+  compact = false,
 }: {
   actions: CardAction[];
   /** Opens the composer for a kind, by its key, with a value to start from. */
@@ -36,6 +38,8 @@ export function LinksPanel({
   onReorder: (ids: string[]) => void;
   /** The phone and email in the saved contact. */
   contact: React.ReactNode;
+  /** A phone's layout: one list of buttons, adding from a sheet, the saved contact folded. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation('cardEditor');
   const { locale } = useLocale();
@@ -44,6 +48,16 @@ export function LinksPanel({
   const [over, setOver] = useState<string | null>(null);
   // The one box: a pasted link, number or email, and what it was taken for.
   const [pasted, setPasted] = useState('');
+  // A phone adds from a sheet, which closes as the button's own form opens.
+  const [adding, setAdding] = useState(false);
+  const add = (key: string, initial?: string) => {
+    setAdding(false);
+    onAdd(key, initial);
+  };
+  const browse = () => {
+    setAdding(false);
+    onBrowse();
+  };
   const [phone, setPhone] = useState<string | null>(null);
   const [unknown, setUnknown] = useState(false);
   const take = (raw: string) => {
@@ -59,7 +73,7 @@ export function LinksPanel({
       setPhone(found.phone);
       return;
     }
-    onAdd(found.kind.key, found.value);
+    add(found.kind.key, found.value);
     setPasted('');
   };
   const name = (a: CardAction) => {
@@ -88,6 +102,215 @@ export function LinksPanel({
     { key: 'list' as const, list: actions.filter((a) => !isQuickAction(a)) },
   ];
 
+  // Adding one: the box for a pasted link, number or email, and the common kinds to pick.
+  const adder = (
+    <>
+    <form
+      className="mt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        take(pasted);
+      }}
+    >
+      <div className="flex gap-2">
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">{t('linksPanel.pasteLabel')}</span>
+          <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-faint">
+            <Icon name="link" size={15} />
+          </span>
+          <input
+            dir="auto"
+            value={pasted}
+            onChange={(e) => {
+              setPasted(e.target.value);
+              setUnknown(false);
+              setPhone(null);
+            }}
+            onPaste={(e) => {
+              const text = e.clipboardData.getData('text');
+              if (!text) return;
+              e.preventDefault();
+              setPasted(text.trim());
+              take(text);
+            }}
+            placeholder={t('linksPanel.pastePlaceholder')}
+            data-testid="link-paste"
+            className="v-field !h-12 !ps-9 sm:!h-11"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+        </label>
+        <button type="submit" className="v-btn !h-12 shrink-0 sm:!h-11" disabled={!pasted.trim()}>
+          {t('linksPanel.pasteAdd')}
+        </button>
+      </div>
+      {phone && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-elevated px-3 py-2.5 text-sm text-muted" role="status">
+          <span className="me-1">{t('linksPanel.phoneAs')}</span>
+          {(['WHATSAPP', 'CALL'] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                add(key, phone);
+                setPhone(null);
+                setPasted('');
+              }}
+              className="flex min-h-10 items-center gap-2 rounded-lg bg-surface px-3 text-sm font-medium text-ink ring-1 ring-inset ring-line hover:ring-line-strong"
+            >
+              <BrandBubble kind={kindByKey(key)!} size={22} />
+              {locale === 'ar' ? kindByKey(key)!.arLabel : kindByKey(key)!.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {unknown && (
+        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400" role="status">
+          {t('linksPanel.pasteUnknown')}
+        </p>
+      )}
+    </form>
+    <p className="mb-2 mt-4 text-xs text-faint">{t('linksPanel.orPick')}</p>
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      {QUICK_ADD.map((key) => {
+        const kind = kindByKey(key)!;
+        return (
+          <button
+            key={key}
+            type="button"
+            onClick={() => add(key)}
+            data-testid={`quick-add-${key}`}
+            className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-center ring-1 ring-inset ring-line transition-colors hover:bg-elevated hover:ring-line-strong"
+          >
+            <BrandBubble kind={kind} size={34} />
+            <span className="w-full truncate text-xs font-medium text-ink">{locale === 'ar' ? kind.arLabel : kind.label}</span>
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        onClick={browse}
+        className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong px-2 py-3 text-center transition-colors hover:bg-elevated"
+      >
+        <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-elevated text-ink ring-1 ring-inset ring-line">
+          <Icon name="plus" size={16} />
+        </span>
+        <span className="w-full truncate text-xs font-medium text-ink">{t('linksPanel.more')}</span>
+      </button>
+    </div>
+    </>
+  );
+
+  if (compact) {
+    // The card's order: round buttons under the name first, then the list.
+    const all = [...groups[0].list, ...groups[1].list];
+    const together = arranging !== null;
+    return (
+      <div className="space-y-5">
+        <section aria-labelledby="links-yours">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h3 id="links-yours" className="flex items-center gap-2 text-sm font-medium text-ink">
+              {t('linksPanel.yours')}
+              <span className="v-badge v-badge-neutral tabular">{all.length}</span>
+            </h3>
+            {all.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setArranging(together ? null : 'quick')}
+                aria-pressed={together}
+                className="v-btn v-btn-ghost !h-10 shrink-0 text-xs"
+              >
+                <Icon name={together ? 'check' : 'menu'} size={13} />
+                {together ? t('linksPanel.doneArranging') : t('linksPanel.arrange')}
+              </button>
+            )}
+          </div>
+          {all.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-muted">{t('linksPanel.yoursEmpty')}</p>
+          ) : (
+            <ul className="divide-y divide-line overflow-hidden rounded-xl ring-1 ring-inset ring-line" data-testid="links-list">
+              {all.map((a) => {
+                const quick = isQuickAction(a);
+                const group = quick ? groups[0].list : groups[1].list;
+                const i = group.indexOf(a);
+                const sub = summaryOf(a);
+                return (
+                  <li key={a.id} id={`action-card-${a.id}`} className="flex min-h-16 items-center gap-3 bg-surface px-3 py-2">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(a)}
+                      className={`flex min-w-0 flex-1 items-center gap-3 text-start ${a.isActive ? '' : 'opacity-50'}`}
+                      aria-label={t('linksPanel.editNamed', { name: name(a) })}
+                    >
+                      <BrandBubble kind={kindOf(a)} size={36} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-ink">{name(a)}</span>
+                        {isUnfinished(a) ? (
+                          <span className="block truncate text-xs text-amber-700 dark:text-amber-400">{t('linksPanel.unfinished')}</span>
+                        ) : (
+                          <span className="flex min-w-0 items-center gap-1.5 text-xs text-faint">
+                            <PlaceIcon quick={quick} />
+                            <span className="shrink-0">{t(quick ? 'linksPanel.place.quick' : 'linksPanel.place.list')}</span>
+                            {sub && (
+                              <>
+                                <span aria-hidden>·</span>
+                                <span dir="ltr" className="min-w-0 truncate">
+                                  {sub}
+                                </span>
+                              </>
+                            )}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    {together ? (
+                      <span className="flex shrink-0 items-center">
+                        <RowIcon label={t('links.moveUp')} disabled={i === 0} onClick={() => move(group, i, -1)}>
+                          <Icon name="chevron-down" size={16} className="rotate-180" />
+                        </RowIcon>
+                        <RowIcon label={t('links.moveDown')} disabled={i === group.length - 1} onClick={() => move(group, i, 1)}>
+                          <Icon name="chevron-down" size={16} />
+                        </RowIcon>
+                      </span>
+                    ) : (
+                      <Toggle on={a.isActive} onChange={() => onToggle(a)} label={t('links.toggleVisibility')} />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <button type="button" onClick={() => setAdding(true)} className="v-btn mt-3 !h-12 w-full text-sm" data-testid="links-add">
+            <Icon name="plus" size={16} />
+            {t('linksPanel.addTitle')}
+          </button>
+        </section>
+
+        <Sheet open={adding} onClose={() => setAdding(false)} closeLabel={t('templates.close')} title={t('linksPanel.addTitle')} subtitle={t('linksPanel.addHint')}>
+          {adder}
+        </Sheet>
+
+        <details className="group rounded-xl ring-1 ring-inset ring-line [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3">
+            <span className="v-icon-tile">
+              <Icon name="user-plus" size={15} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-ink">{t('linksPanel.savedTitle')}</span>
+              <span className="block truncate text-xs text-faint">{t('linksPanel.savedShort')}</span>
+            </span>
+            <Icon name="chevron-down" size={15} className="shrink-0 text-faint transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="border-t border-line px-4 pb-4 pt-3">
+            <p className="mb-3 text-xs leading-relaxed text-faint">{t('linksPanel.savedHint')}</p>
+            {contact}
+          </div>
+        </details>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <section aria-labelledby="links-add">
@@ -95,100 +318,7 @@ export function LinksPanel({
           {t('linksPanel.addTitle')}
         </h3>
         <p className="mt-0.5 text-xs text-faint">{t('linksPanel.addHint')}</p>
-        <form
-          className="mt-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            take(pasted);
-          }}
-        >
-          <div className="flex gap-2">
-            <label className="relative min-w-0 flex-1">
-              <span className="sr-only">{t('linksPanel.pasteLabel')}</span>
-              <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-faint">
-                <Icon name="link" size={15} />
-              </span>
-              <input
-                dir="auto"
-                value={pasted}
-                onChange={(e) => {
-                  setPasted(e.target.value);
-                  setUnknown(false);
-                  setPhone(null);
-                }}
-                onPaste={(e) => {
-                  const text = e.clipboardData.getData('text');
-                  if (!text) return;
-                  e.preventDefault();
-                  setPasted(text.trim());
-                  take(text);
-                }}
-                placeholder={t('linksPanel.pastePlaceholder')}
-                data-testid="link-paste"
-                className="v-field !h-12 !ps-9 sm:!h-11"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-              />
-            </label>
-            <button type="submit" className="v-btn !h-12 shrink-0 sm:!h-11" disabled={!pasted.trim()}>
-              {t('linksPanel.pasteAdd')}
-            </button>
-          </div>
-          {phone && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-elevated px-3 py-2.5 text-sm text-muted" role="status">
-              <span className="me-1">{t('linksPanel.phoneAs')}</span>
-              {(['WHATSAPP', 'CALL'] as const).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    onAdd(key, phone);
-                    setPhone(null);
-                    setPasted('');
-                  }}
-                  className="flex min-h-10 items-center gap-2 rounded-lg bg-surface px-3 text-sm font-medium text-ink ring-1 ring-inset ring-line hover:ring-line-strong"
-                >
-                  <BrandBubble kind={kindByKey(key)!} size={22} />
-                  {locale === 'ar' ? kindByKey(key)!.arLabel : kindByKey(key)!.label}
-                </button>
-              ))}
-            </div>
-          )}
-          {unknown && (
-            <p className="mt-2 text-xs text-amber-700 dark:text-amber-400" role="status">
-              {t('linksPanel.pasteUnknown')}
-            </p>
-          )}
-        </form>
-        <p className="mb-2 mt-4 text-xs text-faint">{t('linksPanel.orPick')}</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {QUICK_ADD.map((key) => {
-            const kind = kindByKey(key)!;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onAdd(key)}
-                data-testid={`quick-add-${key}`}
-                className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-center ring-1 ring-inset ring-line transition-colors hover:bg-elevated hover:ring-line-strong"
-              >
-                <BrandBubble kind={kind} size={34} />
-                <span className="w-full truncate text-xs font-medium text-ink">{locale === 'ar' ? kind.arLabel : kind.label}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={onBrowse}
-            className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong px-2 py-3 text-center transition-colors hover:bg-elevated"
-          >
-            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-elevated text-ink ring-1 ring-inset ring-line">
-              <Icon name="plus" size={16} />
-            </span>
-            <span className="w-full truncate text-xs font-medium text-ink">{t('linksPanel.more')}</span>
-          </button>
-        </div>
+        {adder}
       </section>
 
       <section aria-labelledby="links-on-card" className="space-y-5">

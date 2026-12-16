@@ -42,6 +42,9 @@ import { Icon } from '@/components/Icon';
 import { ImageUpload } from '@/components/ImageUpload';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { MoveCard } from '@/components/cards/MoveCard';
+import { useIsPhone } from '@/lib/useIsPhone';
+import { OnCardEditor } from '@/components/cards/OnCardEditor';
+import { Sheet } from '@/components/ui/Sheet';
 
 const SWATCHES = ['#2563eb', '#1d4ed8', '#06b6d4', '#0ea5e9', '#10b981', '#16a34a', '#ec4899', '#f97316', '#eab308', '#ffffff', '#09090b'];
 
@@ -60,7 +63,7 @@ function identityPayload(
 }
 
 /** The five parts of the Studio, in the order a card is made. */
-const TAB_IDS = ['profile', 'links', 'design', 'extras', 'settings'] as const;
+const TAB_IDS = ['card', 'profile', 'links', 'design', 'extras', 'settings'] as const;
 type TabId = (typeof TAB_IDS)[number];
 /** Older addresses (`?tab=content` …) still open the part that now holds what they showed. */
 const LEGACY_TABS: Record<string, TabId> = { content: 'profile', templates: 'design', profiles: 'settings', nfc: 'settings', sections: 'extras' };
@@ -105,6 +108,15 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   // Below the desktop layout the preview is not beside the editor; this opens it over the page.
   const [previewOpen, setPreviewOpen] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
+  // On a phone the Studio is laid out for one hand: a compact bar, four parts, folded extras.
+  const isPhone = useIsPhone();
+  // A phone shows a few designs first, the one in use among them, and the rest on request.
+  const [everyDesign, setEveryDesign] = useState(false);
+  // Editing on the card: which part's sheet is open, and a word about the parts that are the visitor's.
+  const [partSheet, setPartSheet] = useState<'identity' | 'details' | 'about' | null>(null);
+  const [partNote, setPartNote] = useState('');
+  const photoPick = useRef<HTMLButtonElement>(null);
+  const coverPick = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!previewOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPreviewOpen(false);
@@ -167,6 +179,12 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [font, setFont] = useState<CardFont>('modern');
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
+  // A phone opens on the card itself, unless the address names a part.
+  useEffect(() => {
+    if (isPhone && activeTab === 'profile' && !new URLSearchParams(window.location.search).get('tab')) setActiveTab('card');
+    if (!isPhone && activeTab === 'card') setActiveTab('profile');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPhone]);
 
   // Guided quick-start. `null` until the first load decides, so the studio never
   // flashes before we know whether the card is empty.
@@ -728,6 +746,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           onDone={() => {
             setGuided(false);
             void load();
+            // The studio opens at its top, not where the last screen was scrolled to.
+            window.scrollTo(0, 0);
           }}
           onSkip={() => setGuided(false)}
         />
@@ -840,6 +860,32 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     { id: 'extras', icon: 'layers' },
     { id: 'settings', icon: 'settings' },
   ];
+  // A phone has four: Extras and Settings are one part, "More", its pieces folded.
+  const merged = isPhone && (activeTab === 'extras' || activeTab === 'settings');
+  const tabs: { id: TabId; icon: string; label: string; test: string; active: boolean }[] = isPhone
+    ? [
+        // The card first: edited where it shows; its full form ("Every detail") counts as part of it.
+        { id: 'card', icon: 'grid', label: t('tabs.card'), test: 'tab-card', active: activeTab === 'card' || activeTab === 'profile' },
+        ...TABS.slice(1, 3).map((x) => ({ ...x, label: t(`tabs.${x.id}`), test: `tab-${x.id}`, active: activeTab === x.id })),
+        { id: 'extras', icon: 'dots', label: t('tabs.more'), test: 'tab-more', active: merged },
+      ]
+    : TABS.map((x) => ({ ...x, label: t(`tabs.${x.id}`), test: `tab-${x.id}`, active: activeTab === x.id || (x.id === 'profile' && activeTab === 'card') }));
+  // What a tap on a part of the card opens.
+  const editPart = (target: string) => {
+    setPartNote('');
+    if (target.startsWith('action:')) {
+      const a = actions.find((x) => x.id === target.slice(7));
+      if (a) openComposer(kindOf(a), a);
+      return;
+    }
+    if (target === 'photo') return photoPick.current?.click();
+    if (target === 'cover') return coverPick.current?.click();
+    if (target === 'identity' || target === 'details' || target === 'about') return setPartSheet(target);
+    if (target === 'payments' || target === 'sections') return switchTab('extras');
+    if (target === 'main') setPartNote(t('onCard.mainNote'));
+  };
+  // Share from the phone bar: a draft goes live first, which ends on the same sheet.
+  const share = () => (card.isPublished ? setJustPublished(true) : void togglePublish());
 
   const patchSection = (s: Section, key: string, value: unknown) => {
     const content = { ...s.content, [key]: value };
@@ -899,7 +945,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   };
 
   return (
-    <AppShell title={title} action={headerActions} bleed>
+    <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={isPhone}>
       {error && (
         <div role="alert" className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-2.5 text-sm text-red-700 dark:text-red-300 md:px-8">
           <Icon name="x" size={14} />
@@ -913,39 +959,59 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       <div className="flex flex-col lg:h-[calc(100vh-72px)] lg:flex-row">
         {/* Editor */}
         <div ref={editorRef} className="min-w-0 flex-1 scroll-mt-14 lg:overflow-y-auto">
-          <div
-            role="tablist"
-            aria-label={t('tabs.heading')}
-            className="sticky top-[var(--v-bar,3.5rem)] z-20 grid grid-cols-5 border-b border-line bg-surface/95 backdrop-blur sm:flex sm:gap-6 sm:px-6 md:px-8 lg:top-0 lg:z-10"
-          >
-            {TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
+          <div className="sticky top-[var(--v-bar,3.5rem)] z-20 border-b border-line bg-surface/95 backdrop-blur lg:top-0 lg:z-10">
+            {/* On a phone, the card's own bar: back, its name and state, and the rest in a menu. */}
+            <div className="flex h-12 items-center gap-1 pe-2 ps-1 md:hidden" data-testid="studio-phone-bar">
+              <Link href="/cards" aria-label={t('commandBar.backToCards')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted active:bg-elevated">
+                <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
+              </Link>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-base font-semibold text-ink">{cardName}</span>
+                <span className="flex items-center gap-1.5 text-2xs text-faint" role="status">
+                  <span className={`h-1.5 w-1.5 rounded-full ${card.isPublished ? 'bg-emerald-500' : 'bg-faint'}`} aria-hidden />
+                  {card.isPublished ? t('status.live') : t('status.draft')}
+                  <span aria-hidden>·</span>
+                  <Icon name={autoSaveStatus === 'Saved' ? 'check' : saving ? 'loader' : 'x'} size={11} className={saving ? 'animate-spin' : autoSaveStatus === 'Offline' ? 'text-red-500' : ''} />
+                  {statusLabel}
+                </span>
+              </span>
+              <ActionMenu
+                label={t('commandBar.more')}
+                items={[
+                  { key: 'view', label: t('commandBar.viewProfile'), icon: 'external-link', onSelect: () => window.open(`/c/${card.slug}`, '_blank', 'noopener') },
+                  ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),
+                  { key: 'delete', label: t('settings.deleteCard'), icon: 'trash', onSelect: () => setShowDeleteConfirm(true), danger: true, separated: true },
+                ]}
+              />
+            </div>
+            <div role="tablist" aria-label={t('tabs.heading')} className="grid grid-cols-4 sm:flex sm:gap-6 sm:px-6 md:px-8">
+              {tabs.map((tab) => (
                 <button
-                  key={tab.id}
+                  key={tab.test}
                   role="tab"
-                  aria-selected={active}
+                  aria-selected={tab.active}
                   onClick={() => switchTab(tab.id)}
-                  data-testid={`tab-${tab.id}`}
-                  className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-2xs font-medium transition-colors sm:min-h-12 sm:shrink-0 sm:flex-row sm:gap-2 sm:px-0 sm:text-sm ${
-                    active ? 'text-ink' : 'text-muted hover:text-ink'
+                  data-testid={tab.test}
+                  className={`relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-1 text-xs font-medium transition-colors sm:min-h-12 sm:shrink-0 sm:gap-2 sm:px-0 sm:text-sm ${
+                    tab.active ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  <span className={active ? 'text-accent' : 'text-faint'}>
-                    <Icon name={tab.icon} size={16} />
+                  <span className={tab.active ? 'text-accent' : 'text-faint'}>
+                    <Icon name={tab.icon} size={15} />
                   </span>
-                  <span className="max-w-full truncate">{t(`tabs.${tab.id}`)}</span>
-                  {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
+                  <span className="max-w-full truncate">{tab.label}</span>
+                  {tab.active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
 
           <div className="mx-auto max-w-[760px] px-5 pb-28 pt-6 md:px-8 md:pt-7 lg:pb-7">
-            {(activeTab === 'profile' || activeTab === 'links') && missingRecommendations.length > 0 ? (
-              <div className="mb-8 flex items-center gap-3 rounded-[10px] bg-elevated px-3.5 py-3 ring-1 ring-inset ring-line">
+            {/* Once, where a card starts: how complete it is, and the next thing to add. */}
+            {(activeTab === 'profile' || activeTab === 'card') && missingRecommendations.length > 0 ? (
+              <div className="mb-6 flex items-center gap-3 rounded-[10px] bg-elevated px-3 py-2 ring-1 ring-inset ring-line md:mb-8 md:px-3.5 md:py-3">
                 <ScoreRing value={profileScore} />
-                <p className="min-w-0 flex-1 text-sm text-muted">
+                <p className="min-w-0 flex-1 text-xs text-muted md:text-sm">
                   <span className="font-medium text-ink">
                     {t('quality.title')} · <span className="tabular">{profileScore}%</span>
                   </span>
@@ -961,13 +1027,143 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
               </div>
             ) : null}
 
-            {activeTab === 'profile' && (
-              <StudioSection id="studio-profile" title={t('profile.title')} description={t('profile.subtitle')}>
-                {/* The face first: it is what people notice on the card. */}
-                <div className="mb-5 grid gap-4 sm:grid-cols-2">
-                  <ImageUpload label={t('profile.avatarLabel')} shape="circle" crop onColors={addColors} value={vcard.avatar ?? ''} onChange={(url) => setVcard({ ...vcard, avatar: url })} />
-                  <ImageUpload label={t('profile.coverLabel')} shape="wide" crop onColors={addColors} value={vcard.coverImage ?? ''} onChange={(url) => setVcard({ ...vcard, coverImage: url })} />
+            {activeTab === 'card' && isPhone && (
+              <OnCardEditor
+                card={{ ...card, vcardData: vcard, theme: { ...card.theme, accent, mode, cover, lang, links: linkStyle, openInApp, layout, brand: showBrand, font } } as CardType}
+                sections={previewSections}
+                actions={actions}
+                paymentLinks={paymentLinks}
+                onEdit={editPart}
+              >
+                {partNote && (
+                  <p role="status" className="rounded-lg bg-elevated px-3 py-2 text-xs text-muted">
+                    {partNote}
+                  </p>
+                )}
+                <div className="grid grid-cols-3 gap-2">
+                  <button type="button" onClick={openPicker} className="v-btn !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-add">
+                    <Icon name="plus" size={16} />
+                    {t('onCard.add')}
+                  </button>
+                  <button type="button" onClick={() => switchTab('design')} className="v-btn v-btn-ghost !h-auto flex-col gap-1 py-2.5 text-xs">
+                    <Icon name="palette" size={16} />
+                    {t('onCard.look')}
+                  </button>
+                  <button type="button" onClick={() => switchTab('profile')} className="v-btn v-btn-ghost !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-details">
+                    <Icon name="user" size={16} />
+                    {t('onCard.everything')}
+                  </button>
                 </div>
+                {/* The photo and the cover open the phone's picker straight away, then the cropper. */}
+                <ImageUpload
+                  label={t('profile.avatarLabel')}
+                  shape="circle"
+                  crop
+                  onColors={addColors}
+                  value={vcard.avatar ?? ''}
+                  onChange={(url) => setVcard({ ...vcard, avatar: url })}
+                  trigger={({ open }) => <button ref={photoPick} type="button" hidden onClick={open} />}
+                />
+                <ImageUpload
+                  label={t('profile.coverLabel')}
+                  shape="wide"
+                  crop
+                  onColors={addColors}
+                  value={vcard.coverImage ?? ''}
+                  onChange={(url) => setVcard({ ...vcard, coverImage: url })}
+                  trigger={({ open }) => <button ref={coverPick} type="button" hidden onClick={open} />}
+                />
+              </OnCardEditor>
+            )}
+
+            {(activeTab === 'profile' || (activeTab === 'card' && !isPhone)) && (
+              <StudioSection id="studio-profile" title={t('profile.title')} description={t('profile.subtitle')}>
+                {/* The face first: it is what people notice on the card. On a phone, the card's
+                    own top, the cover and the photo, each changed with a tap. */}
+                {isPhone ? (
+                  <div className="relative mb-14" data-testid="studio-face">
+                    <ImageUpload
+                      label={t('profile.coverLabel')}
+                      shape="wide"
+                      crop
+                      onColors={addColors}
+                      value={vcard.coverImage ?? ''}
+                      onChange={(url) => setVcard({ ...vcard, coverImage: url })}
+                      trigger={({ open, remove, busy }) => (
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={open}
+                            aria-label={t('phoneFace.changeCover')}
+                            data-testid="face-cover"
+                            className="relative block h-28 w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/5"
+                            style={
+                              vcard.coverImage
+                                ? { backgroundImage: `url(${JSON.stringify(vcard.coverImage)})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                                : { background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }
+                            }
+                          >
+                            <span className="absolute bottom-2 end-2 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-2xs font-medium text-white">
+                              <Icon name={busy ? 'loader' : 'camera'} size={12} className={busy ? 'animate-spin' : undefined} />
+                              {busy ? t('upload.uploading') : t('phoneFace.cover')}
+                            </span>
+                          </button>
+                          {vcard.coverImage && (
+                            <button
+                              type="button"
+                              onClick={remove}
+                              aria-label={t('phoneFace.removeCover')}
+                              className="absolute end-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white"
+                            >
+                              <Icon name="x" size={14} />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    />
+                    <div className="absolute -bottom-11 start-4 flex items-end gap-3">
+                      <ImageUpload
+                        label={t('profile.avatarLabel')}
+                        shape="circle"
+                        crop
+                        onColors={addColors}
+                        value={vcard.avatar ?? ''}
+                        onChange={(url) => setVcard({ ...vcard, avatar: url })}
+                        trigger={({ open, remove, busy }) => (
+                          <>
+                            <button
+                              type="button"
+                              onClick={open}
+                              aria-label={t('phoneFace.changePhoto')}
+                              data-testid="face-photo"
+                              className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-elevated text-2xl font-semibold text-accent ring-4 ring-surface"
+                            >
+                              {vcard.avatar ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={vcard.avatar} alt="" className="h-full w-full rounded-full object-cover" />
+                              ) : (
+                                initialsOf(cardName)
+                              )}
+                              <span className="absolute -bottom-0.5 -end-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white ring-2 ring-surface">
+                                <Icon name={busy ? 'loader' : 'camera'} size={13} className={busy ? 'animate-spin' : undefined} />
+                              </span>
+                            </button>
+                            {vcard.avatar && (
+                              <button type="button" onClick={remove} className="mb-1 min-h-9 text-xs font-medium text-muted underline-offset-2 hover:underline">
+                                {t('phoneFace.removePhoto')}
+                              </button>
+                            )}
+                          </>
+                        )}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mb-5 grid gap-4 sm:grid-cols-2">
+                    <ImageUpload label={t('profile.avatarLabel')} shape="circle" crop onColors={addColors} value={vcard.avatar ?? ''} onChange={(url) => setVcard({ ...vcard, avatar: url })} />
+                    <ImageUpload label={t('profile.coverLabel')} shape="wide" crop onColors={addColors} value={vcard.coverImage ?? ''} onChange={(url) => setVcard({ ...vcard, coverImage: url })} />
+                  </div>
+                )}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <Field label={t('profile.fullName')}>
@@ -1046,6 +1242,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                     void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {})
                   }
                   onReorder={(ids) => void reorder('actions', ids).catch(() => {})}
+                  compact={isPhone}
                   contact={
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label={t('profile.phone')} error={say('phone')} errorId="studio-phone-err">
@@ -1083,14 +1280,22 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
               <div className="space-y-10">
                 <StudioSection title={t('designTab.readyTitle')} description={t('designTab.readyHint')}>
                   <div role="radiogroup" aria-label={t('designTab.readyTitle')} className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
-                    {TEMPLATES.map((tpl) => (
+                    {(isPhone && !everyDesign ? firstDesigns(templateId) : TEMPLATES).map((tpl) => (
                       <TemplateTile key={tpl.id} tpl={tpl} selected={templateId === tpl.id} busy={applyingId === tpl.id} onClick={() => void applyTemplate(tpl)} />
                     ))}
                   </div>
-                  <button type="button" onClick={() => setAllTemplates((v) => !v)} aria-expanded={allTemplates} className="v-btn v-btn-ghost mt-4">
-                    <Icon name={allTemplates ? 'chevron-up' : 'search'} size={14} />
-                    {allTemplates ? t('designTab.hideAll') : t('designTab.browseAll')}
-                  </button>
+                  {isPhone && !everyDesign && (
+                    <button type="button" onClick={() => setEveryDesign(true)} className="v-btn v-btn-ghost mt-3 !h-11 w-full text-sm" data-testid="designs-all">
+                      <Icon name="grid" size={14} />
+                      {t('designTab.everyDesign', { count: TEMPLATES.length })}
+                    </button>
+                  )}
+                  {!isPhone && (
+                    <button type="button" onClick={() => setAllTemplates((v) => !v)} aria-expanded={allTemplates} className="v-btn v-btn-ghost mt-4">
+                      <Icon name={allTemplates ? 'chevron-up' : 'search'} size={14} />
+                      {allTemplates ? t('designTab.hideAll') : t('designTab.browseAll')}
+                    </button>
+                  )}
                   {allTemplates && (
                     <div className="mt-4">
                       <TemplateMarketplace currentTemplateId={templateId} onApply={applyTemplate} applyingId={applyingId} />
@@ -1099,7 +1304,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                 </StudioSection>
 
                 <StudioSection title={t('designTab.tuneTitle')} description={t('designTab.tuneHint')}>
-                  <div className="space-y-8">
+                  <div className="space-y-6 md:space-y-8">
                     <div>
                       <h3 className="mb-3 text-sm font-medium text-ink">{t('design.accent')}</h3>
                       {photoColors.length > 0 && (
@@ -1126,7 +1331,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                           })}
                         </div>
                       )}
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <div className={`flex items-center gap-2.5 ${ROW_ON_PHONE_FLEX}`}>
                         {SWATCHES.map((c) => {
                           const selected = accent.toLowerCase() === c.toLowerCase();
                           return (
@@ -1136,7 +1341,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                               onClick={() => setAccent(c)}
                               aria-label={c}
                               aria-pressed={selected}
-                              className={`h-8 w-8 rounded-full ring-1 ring-inset ring-black/10 transition-shadow ${
+                              className={`h-8 w-8 shrink-0 rounded-full ring-1 ring-inset ring-black/10 transition-shadow ${
                                 selected ? 'shadow-[0_0_0_2px_hsl(var(--v-surface)),0_0_0_4px_hsl(var(--v-fg))]' : ''
                               }`}
                               style={{ background: c }}
@@ -1144,7 +1349,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                           );
                         })}
                         <label
-                          className="relative flex h-8 items-center gap-2 rounded-full px-3 text-xs text-muted ring-1 ring-inset ring-line hover:bg-elevated"
+                          className="relative flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-xs text-muted ring-1 ring-inset ring-line hover:bg-elevated"
                           title={accent}
                         >
                           <span className="h-4 w-4 rounded-full ring-1 ring-inset ring-black/10" style={{ background: accent }} />
@@ -1182,7 +1387,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
                     <div>
                       <h3 className="mb-3 text-sm font-medium text-ink">{t('design.cover')}</h3>
-                      <div className="grid max-w-2xl grid-cols-3 gap-3 sm:grid-cols-5">
+                      <div className={`grid max-w-2xl grid-cols-3 gap-3 sm:grid-cols-5 ${ROW_ON_PHONE}`}>
                         {COVER_STYLES.map((type) => (
                           <OptionCard key={type} selected={cover === type} onClick={() => setCover(type)} label={t(`design.covers.${type}`)}>
                             <CoverSwatch type={type} accent={accent} />
@@ -1194,7 +1399,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
                     <div>
                       <h3 id="design-font" className="mb-3 text-sm font-medium text-ink">{t('designTab.font')}</h3>
-                      <div role="radiogroup" aria-labelledby="design-font" className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+                      <div role="radiogroup" aria-labelledby="design-font" className={`grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4 ${ROW_ON_PHONE}`}>
                         {CARD_FONTS.map((f) => (
                           <button
                             key={f}
@@ -1318,13 +1523,13 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                     </div>
                   )}
                 </section>
-                <NextPart label={t('nextPart.extras')} onClick={() => switchTab('extras')} />
+                <NextPart label={t(isPhone ? 'nextPart.more' : 'nextPart.extras')} onClick={() => switchTab('extras')} />
               </div>
             )}
 
-            {activeTab === 'extras' && (
-              <div className="space-y-10">
-                <StudioSection id="studio-sections" title={t('sections.title')} description={t('extras.sectionsHint')}>
+            {(activeTab === 'extras' || merged) && (
+              <div className={merged ? 'space-y-3' : 'space-y-10'}>
+                <StudioSection id="studio-sections" fold={merged} title={t('sections.title')} description={t('extras.sectionsHint')}>
                   <div className="space-y-3">
                     {extras.map((s, i) => {
                       const details = SECTION_DETAILS[s.type];
@@ -1624,19 +1829,21 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   </div>
                 </StudioSection>
 
-                <div id="studio-payments" className="scroll-mt-16">
-                  <PaymentLinksManager cardId={id} onChange={setPaymentLinks} />
-                </div>
+                <Fold on={merged} title={t('paymentLinks:title')} description={t('paymentLinks:subtitle')}>
+                  <div id="studio-payments" className="scroll-mt-16">
+                    <PaymentLinksManager cardId={id} onChange={setPaymentLinks} />
+                  </div>
+                </Fold>
 
-                <StudioSection id="studio-meetings" title={t('meetings.title')} description={t('meetings.subtitle')}>
+                <StudioSection id="studio-meetings" fold={merged} title={t('meetings.title')} description={t('meetings.subtitle')}>
                   <MeetingHours cardId={id} slug={card.slug} lang={lang} stored={(card.theme as Record<string, unknown> | null)?.availability} />
                 </StudioSection>
               </div>
             )}
 
-            {activeTab === 'settings' && (
-              <div className="space-y-10">
-                <StudioSection title={t('settings.general')} description={t('settings.subtitle')}>
+            {(activeTab === 'settings' || merged) && (
+              <div className={merged ? 'mt-3 space-y-3' : 'space-y-10'}>
+                <StudioSection fold={merged} title={t('settings.general')} description={t('settings.subtitle')}>
                   <div className="space-y-6">
                     <Field label={t('settings.title')} hint={t('settings.slugHint')} error={say('slug')} errorId="studio-slug-err">
                       <div dir="ltr" className={`flex max-w-md items-center rounded-lg ring-1 ring-inset focus-within:ring-accent ${say('slug') ? 'ring-red-600/70' : 'ring-line-strong'}`}>
@@ -1685,6 +1892,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                 </StudioSection>
 
                 <StudioSection
+                  fold={merged}
                   title={t('nfc.provisioning')}
                   description={t('nfc.subtitle')}
                   action={
@@ -1724,7 +1932,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   <p className="mt-3 text-xs text-faint">{t('nfc.explain')}</p>
                 </StudioSection>
 
-                <CardProfiles cardId={id} slug={card.slug} />
+                <Fold on={merged} title={t('variants.title')}>
+                  <CardProfiles cardId={id} slug={card.slug} />
+                </Fold>
 
                 <MoveCard cardId={card.id} cardName={(card.vcardData as { fullName?: string } | null)?.fullName || card.slug} />
 
@@ -1806,17 +2016,92 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         onCancel={() => setShowDeleteConfirm(false)}
       />
 
+      {/* A part of the card, tapped on the card: just its fields, saved as they are typed. */}
+      <Sheet
+        open={partSheet !== null}
+        onClose={() => {
+          if (partSheet === 'about') void saveAbout();
+          setPartSheet(null);
+        }}
+        closeLabel={t('templates.close')}
+        title={partSheet ? t(`onCard.sheets.${partSheet}`) : ''}
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              if (partSheet === 'about') void saveAbout();
+              setPartSheet(null);
+            }}
+            className="v-btn !h-11 w-full"
+            data-testid="part-done"
+          >
+            {t('onCard.done')}
+          </button>
+        }
+      >
+        {partSheet === 'identity' && (
+          <div className="space-y-4">
+            <Field label={t('profile.fullName')}>
+              <input className="v-field" value={vcard.fullName ?? ''} onChange={(e) => setVcard({ ...vcard, fullName: e.target.value })} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" />
+            </Field>
+            <Field label={t('profile.jobTitle')}>
+              <input className="v-field" value={vcard.title ?? ''} onChange={(e) => setVcard({ ...vcard, title: e.target.value })} placeholder={t('profile.jobTitlePlaceholder')} />
+            </Field>
+            <Field label={t('profile.company')}>
+              <input className="v-field" value={vcard.company ?? ''} onChange={(e) => setVcard({ ...vcard, company: e.target.value })} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
+            </Field>
+          </div>
+        )}
+        {partSheet === 'details' && (
+          <div className="space-y-4">
+            <Field label={t('profile.greeting')}>
+              <input className="v-field" value={vcard.greeting ?? ''} onChange={(e) => setVcard({ ...vcard, greeting: e.target.value })} placeholder={t('profile.greetingPlaceholder')} maxLength={60} />
+            </Field>
+            <Field label={t('profile.location')}>
+              <input className="v-field" value={vcard.location ?? ''} onChange={(e) => setVcard({ ...vcard, location: e.target.value })} placeholder={t('profile.locationPlaceholder')} />
+            </Field>
+            <Field label={t('profile.languages')}>
+              <input className="v-field" value={vcard.languages ?? ''} onChange={(e) => setVcard({ ...vcard, languages: e.target.value })} placeholder={t('profile.languagesPlaceholder')} />
+            </Field>
+            <Field label={t('profile.responseTime')}>
+              <input className="v-field" value={vcard.responseTime ?? ''} onChange={(e) => setVcard({ ...vcard, responseTime: e.target.value })} placeholder={t('profile.responseTimePlaceholder')} />
+            </Field>
+          </div>
+        )}
+        {partSheet === 'about' && (
+          <Field label={t('profileTab.about')} hint={t('profileTab.aboutHint')}>
+            <textarea className="v-field min-h-40" value={about} onChange={(e) => setAboutDraft(e.target.value)} placeholder={t('sections.bioPlaceholder')} maxLength={1000} />
+          </Field>
+        )}
+      </Sheet>
+
       <PublishedSheet open={justPublished} onClose={() => setJustPublished(false)} slug={card.slug} name={cardName} />
 
+      {/* A tablet: the preview from a floating button. A phone: a bar of its own, with sharing beside it. */}
       {!previewOpen && (
         <button
           type="button"
           onClick={() => setPreviewOpen(true)}
-          className="fixed bottom-[calc(1rem+var(--v-dock,0px))] end-4 z-40 flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-base font-medium text-surface shadow-lg lg:hidden"
+          className="fixed bottom-[calc(1rem+var(--v-dock,0px))] end-4 z-40 hidden h-12 items-center gap-2 rounded-full bg-ink px-5 text-base font-medium text-surface shadow-lg md:flex lg:hidden"
         >
           <Icon name="eye" size={17} />
           {t('phonePreview.open')}
         </button>
+      )}
+      {!previewOpen && (
+        <div
+          className="fixed inset-x-0 bottom-[var(--v-dock,0px)] z-40 flex gap-2 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur md:hidden"
+          data-testid="studio-bottom-bar"
+        >
+          <button type="button" onClick={() => setPreviewOpen(true)} className="v-btn v-btn-ghost !h-11 flex-1 text-sm">
+            <Icon name="eye" size={16} />
+            {t('phonePreview.open')}
+          </button>
+          <button type="button" onClick={share} className="v-btn !h-11 flex-1 text-sm" data-testid="studio-share">
+            <Icon name="share" size={16} />
+            {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
+          </button>
+        </div>
       )}
 
       {/* Platform picker */}
@@ -1912,19 +2197,71 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   );
 }
 
+/** On a phone, a set of choices as one row that scrolls sideways, instead of rows stacked down the page. */
+const ROW_ON_PHONE =
+  'max-md:-mx-5 max-md:flex max-md:overflow-x-auto max-md:px-5 max-md:pb-1 no-scrollbar max-md:[&>*]:w-28 max-md:[&>*]:shrink-0';
+const ROW_ON_PHONE_FLEX = 'flex-wrap max-md:-mx-5 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-5 max-md:py-1 no-scrollbar';
+
+/** The first designs a phone shows: six, with the one in use always among them. */
+function firstDesigns(current: string): Template[] {
+  const first = TEMPLATES.slice(0, 6);
+  if (first.some((x) => x.id === current)) return first;
+  const inUse = TEMPLATES.find((x) => x.id === current);
+  return inUse ? [inUse, ...first.slice(0, 5)] : first;
+}
+
+/** Up to two letters for a card without a photo, as the card itself shows. */
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() || '?';
+}
+
+/**
+ * On a phone's "More", a part shown as one closed row: its name and what it
+ * is for, opened with a tap. Elsewhere, the part as it is.
+ */
+function Fold({ on, title, description, children }: { on: boolean; title: string; description?: string; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <details className="group rounded-xl ring-1 ring-inset ring-line [&_summary::-webkit-details-marker]:hidden" data-testid="studio-fold">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-ink">{title}</span>
+          {description && <span className="mt-0.5 line-clamp-1 block text-xs text-faint">{description}</span>}
+        </span>
+        <Icon name="chevron-down" size={15} className="shrink-0 text-faint transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line px-4 py-4 [&_h2+p]:hidden [&_h2]:sr-only">{children}</div>
+    </details>
+  );
+}
+
 function StudioSection({
   id,
   title,
   description,
   action,
   children,
+  fold = false,
 }: {
   id?: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
+  /** Folded to one row on a phone's "More". */
+  fold?: boolean;
 }) {
+  if (fold) {
+    return (
+      <div id={id} className="scroll-mt-16">
+        <Fold on title={title} description={description}>
+          {action && <div className="mb-3">{action}</div>}
+          {children}
+        </Fold>
+      </div>
+    );
+  }
   return (
     <section id={id} className="scroll-mt-16">
       <div className="mb-4 flex items-start justify-between gap-4">

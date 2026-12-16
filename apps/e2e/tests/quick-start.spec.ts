@@ -108,6 +108,12 @@ test('from sign-up to a live card: what the account knows is not asked again', a
     await page.getByRole('button', { name: 'noir-amber' }).click();
     await expect.poll(async () => (await a.api<{ theme: { accent: string; mode: string } }>(`/cards/${cards[0]!.id}`)).data.theme).toMatchObject({ accent: '#fbbf24', mode: 'dark' });
 
+    // On into the studio: the welcome does not pop up over it, the card being made.
+    await page.getByTestId('quickstart-edit').click();
+    // On a phone the studio opens on the card itself.
+    await expect(page.getByTestId('tab-card')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
+
     // The card as visitors see it: the name once (a person's own workspace is not a
     // company line under it), and it ends at its buttons, with no empty panel below.
     const slug = (await a.api<{ slug: string }>(`/cards/${cards[0]!.id}`)).data.slug;

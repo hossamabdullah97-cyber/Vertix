@@ -4,6 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { authFetch, peek, type Card as CardType, type Me } from '@/lib/client';
+import { ONBOARDING_CHANGED } from '@/lib/onboarding';
+import type { OnboardingView } from '@vertex/shared';
 import { Icon } from '@/components/Icon';
 import { ImageUpload } from '@/components/ImageUpload';
 import ShareCard from '@/components/ShareCard';
@@ -275,7 +277,10 @@ export default function QuickStart({
       }
       setStage('done');
       // The welcome's one step is done: it is not shown on the way out.
-      void authFetch('/account/onboarding', { method: 'PATCH', body: JSON.stringify({ welcomed: true }) }).catch(() => undefined);
+      // Told to the page around it too, which read the guide before the card was made.
+      void authFetch<OnboardingView>('/account/onboarding', { method: 'PATCH', body: JSON.stringify({ welcomed: true }) })
+        .then((view) => window.dispatchEvent(new CustomEvent(ONBOARDING_CHANGED, { detail: view })))
+        .catch(() => undefined);
     } catch (e) {
       setError((e as Error).message);
       setSaving(false);

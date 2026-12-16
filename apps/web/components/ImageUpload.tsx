@@ -21,6 +21,7 @@ export function ImageUpload({
   label,
   crop = false,
   onColors,
+  trigger,
 }: {
   value: string;
   onChange: (url: string) => void;
@@ -30,6 +31,11 @@ export function ImageUpload({
   crop?: boolean;
   /** The colours of a picture placed here (from the cropper). */
   onColors?: (colors: string[]) => void;
+  /**
+   * Draws its own control instead of the upload row, such as the picture
+   * itself to tap; choosing, placing and uploading work as before.
+   */
+  trigger?: (o: { open: () => void; remove: () => void; busy: boolean }) => React.ReactNode;
 }) {
   const { t } = useTranslation('cardEditor');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,6 +75,47 @@ export function ImageUpload({
     } finally {
       setBusy(false);
     }
+  }
+
+  const cropper = (
+    <ImageCropper
+      file={placing}
+      shape={shape}
+      onCancel={() => setPlacing(null)}
+      onDone={({ file, colors }) => {
+        setPlacing(null);
+        if (colors.length) onColors?.(colors);
+        void upload(file);
+      }}
+    />
+  );
+
+  if (trigger) {
+    return (
+      <>
+        {trigger({
+          open: () => inputRef.current?.click(),
+          remove: () => {
+            onChange('');
+            setError('');
+          },
+          busy,
+        })}
+        <input
+          ref={inputRef}
+          type="file"
+          accept={ACCEPT}
+          className="hidden"
+          aria-label={label}
+          onChange={(e) => {
+            handleFile(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
+        {cropper}
+      </>
+    );
   }
 
   // One compact row for both shapes: thumbnail, then the controls beside it.
@@ -168,16 +215,7 @@ export function ImageUpload({
 
       {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
 
-      <ImageCropper
-        file={placing}
-        shape={shape}
-        onCancel={() => setPlacing(null)}
-        onDone={({ file, colors }) => {
-          setPlacing(null);
-          if (colors.length) onColors?.(colors);
-          void upload(file);
-        }}
-      />
+      {cropper}
     </div>
   );
 }
