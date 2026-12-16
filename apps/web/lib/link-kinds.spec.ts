@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { configFor, detectLink, inputOf, isQuickAction, isUnfinished, kindByKey, kindOf, summaryOf, valueOf, valueProblem } from './link-kinds';
+import { configFor, detectLink, detectMany, inputOf, isQuickAction, isUnfinished, kindByKey, kindOf, summaryOf, valueOf, valueProblem } from './link-kinds';
 
 const kind = (key: string) => kindByKey(key)!;
 
@@ -121,5 +121,32 @@ describe('detectLink', () => {
     expect(detectLink('')).toBeNull();
     expect(detectLink('hello there')).toBeNull();
     expect(detectLink('12345')).toBeNull();
+  });
+});
+
+describe('detectMany', () => {
+  const keys = (text: string) => detectMany(text).map((f) => `${f.kind.key}:${f.value}`);
+
+  it('finds every link, number and email in a paste, in order, once each', () => {
+    const bio = `Instagram: instagram.com/mona.adel
+LinkedIn https://www.linkedin.com/in/mona-adel/
+Call me on +20 100 111 2223 or mona@nile.example.
+Site: www.nilefoods.com, and again https://instagram.com/mona.adel`;
+    expect(keys(bio)).toEqual([
+      'INSTAGRAM:mona.adel',
+      'LINKEDIN:mona-adel',
+      'WHATSAPP:+20 100 111 2223',
+      'CALL:+20 100 111 2223',
+      'EMAIL:mona@nile.example',
+      'WEBSITE:https://www.nilefoods.com',
+    ]);
+  });
+
+  it('reads an Egyptian number and a wa.me link as numbers', () => {
+    expect(keys('01001112223 wa.me/201234567890')).toEqual(['WHATSAPP:01001112223', 'CALL:01001112223', 'WHATSAPP:+201234567890']);
+  });
+
+  it('finds nothing in plain words', () => {
+    expect(detectMany('just some words, nothing to add')).toEqual([]);
   });
 });

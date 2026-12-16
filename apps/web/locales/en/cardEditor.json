@@ -690,7 +690,7 @@
   },
   "linksPanel": {
     "addTitle": "Add a button",
-    "addHint": "Paste a link, a number or an email, or pick one below.",
+    "addHint": "Paste one link or several at once (a bio, a signature), a number or an email, or pick one below.",
     "more": "More…",
     "onCard": "On your card",
     "onCardHint": "Tap one to change it. The switch hides it without deleting it.",
@@ -718,7 +718,14 @@
       "quick": "Round button",
       "list": "In the list"
     },
-    "savedShort": "The number and email in your saved contact"
+    "savedShort": "The number and email in your saved contact",
+    "many": {
+      "title": "What we found ({{count}})",
+      "hint": "Untick anything you don’t want; each becomes a button on your card.",
+      "had": "Already on it",
+      "add": "Add the ticked ones ({{count}})",
+      "cancel": "Cancel"
+    }
   },
   "composer": {
     "addTitle": "Add {{name}}",

@@ -258,3 +258,47 @@ export function detectLink(raw: string): Detected {
   const kind = kindOf({ type: 'WEBSITE', config: { url } });
   return { kind, value: inputOf(kind) === 'handle' ? valueOf(kind, { url }) : url };
 }
+
+/** One thing found in a paste of several: a button ready to make, or a number to make into WhatsApp and Call. */
+export type Found = { kind: LinkKind; value: string };
+
+/**
+ * Everything in a paste of several links, numbers and emails at once (a bio,
+ * a signature, a list): each found in turn, in the order written, and each
+ * only once. A number becomes both a WhatsApp chat and a call, the way most
+ * cards here carry one; the owner can untick either.
+ */
+export function detectMany(text: string): Found[] {
+  const found: Found[] = [];
+  const seen = new Set<string>();
+  const push = (kind: LinkKind, value: string) => {
+    const key = `${kind.key}|${value.toLowerCase().replace(/\/+$/, '')}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push({ kind, value });
+  };
+  // Links and emails first, wherever they are; what is left may hold numbers.
+  // Trailing punctuation from a sentence ("…/mona.") and a closing slash are not part of the link.
+  const TOKEN =
+    /(?:mailto:)?[^\s@,;<>()"']+@[^\s@,;<>()"']+\.[a-z]{2,}|(?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|net|org|eg|io|me|co|app|link|ly|info|biz|store|shop|tv|ai)(?:\/[^\s<>"']*)?/gi;
+  const spots: { at: number; text: string }[] = [];
+  let rest = text;
+  for (const m of text.matchAll(TOKEN)) {
+    spots.push({ at: m.index ?? 0, text: m[0].replace(/[.,;:!?)\]/]+$/, '') });
+    rest = rest.replace(m[0], ' '.repeat(m[0].length));
+  }
+  // A number: a + or 00 or a digit, then digits with spaces, dots, dashes or brackets, at least 7 digits.
+  for (const m of rest.matchAll(/(?:\+|00)?\d[\d\s().-]{5,}\d/g)) {
+    if (m[0].replace(/\D/g, '').length >= 7) spots.push({ at: m.index ?? 0, text: m[0] });
+  }
+  spots.sort((a, b) => a.at - b.at);
+  for (const s of spots) {
+    const d = detectLink(s.text);
+    if (!d) continue;
+    if ('phone' in d) {
+      push(kindByKey('WHATSAPP')!, d.phone);
+      push(kindByKey('CALL')!, d.phone);
+    } else push(d.kind, d.value);
+  }
+  return found;
+}
