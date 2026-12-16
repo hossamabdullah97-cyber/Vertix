@@ -767,3 +767,23 @@ textarea.v-field {
     transform: translate(-50%, -50%);
   }
 }
+
+/* The Studio's edit-on-the-card view (OnCardEditor): every part that can be
+   tapped to change it shows a dashed outline when touched, and all of them
+   once, briefly, on the first visit. */
+.v-oncard [data-edit] {
+  cursor: pointer;
+  border-radius: 10px;
+  outline: 2px dashed transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.25s ease;
+}
+.v-oncard [data-edit='cover'] {
+  border-radius: 0;
+  outline-offset: -6px;
+}
+.v-oncard [data-edit]:hover,
+.v-oncard [data-edit]:active,
+.v-oncard-hint [data-edit] {
+  outline-color: rgb(37 99 235 / 0.55);
+}

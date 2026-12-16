@@ -19,7 +19,18 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
   await expect(page.getByRole('tab')).toHaveCount(4);
   await expect(page.getByTestId('tab-more')).toBeVisible();
 
-  // The photo and the cover are changed by tapping them, as they sit on the card.
+  // It opens on the card itself: a tap on a part opens just that part.
+  await expect(page.getByTestId('tab-card')).toHaveAttribute('aria-selected', 'true');
+  const onCard = page.getByTestId('oncard');
+  await onCard.locator('h1[data-edit="identity"]').click();
+  const part = page.getByRole('dialog', { name: 'Name and job' });
+  await part.getByLabel('Job title').fill('Head of Sales');
+  await page.getByTestId('part-done').click();
+  await expect(onCard).toContainText('Head of Sales');
+  await expect.poll(async () => (await account.api<{ vcardData: Record<string, string> }>(`/cards/${id}`)).data.vcardData.title).toBe('Head of Sales');
+
+  // Every detail is one tap away; there the photo and the cover are changed by tapping them.
+  await page.getByTestId('oncard-details').click();
   await expect(page.getByTestId('face-photo')).toBeVisible();
   await expect(page.getByTestId('face-cover')).toBeVisible();
 
@@ -35,6 +46,12 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
   await expect(page.getByTestId('links-list')).toContainText('Instagram');
   await expect(page.getByTestId('links-list')).toContainText('In the list');
   await expect.poll(async () => (await card()).actions.map((a) => a.config.url)).toEqual(['https://instagram.com/phone.studio']);
+
+  // On the card, the new button is there, and a tap on it opens it to change.
+  await page.getByTestId('tab-card').click();
+  await onCard.locator('[data-edit^="action:"]').first().click();
+  await expect(page.getByRole('dialog').filter({ has: page.getByLabel('Username') })).toBeVisible();
+  await page.keyboard.press('Escape');
 
   // Design: a few first, the rest on request.
   await page.getByTestId('tab-design').click();

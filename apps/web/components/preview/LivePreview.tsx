@@ -3,16 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { authFetch, getActiveOrgId, type Card, type Section, type CardAction } from '@/lib/client';
+import type { Card, Section, CardAction } from '@/lib/client';
 import { PublicProfile } from '@/components/profile/PublicProfile';
-import { buildProfile, profileStyle, type CardBrand, type ProfileData } from '@/lib/profile';
-import { profileStrings } from '@/lib/profileI18n';
-import { isPaidPlan, type Plan } from '@vertex/shared';
+import { profileStyle, type ProfileData } from '@/lib/profile';
 import { Icon } from '@/components/Icon';
 import { IPhoneFrame, AndroidFrame, TabletFrame, DesktopFrame, WatchFrame } from './frames';
 import { NfcProduct, type NfcVariant } from './NfcProduct';
 import { QrCard } from './QrCard';
 import { LiveCounters } from './LiveCounters';
+import { useStudioProfile } from './useStudioProfile';
 
 type Device =
   | 'iphone'
@@ -211,38 +210,7 @@ export default function LivePreview({
   const canRotate = HANDHELD.has(device);
   const canZoom = device !== 'qr' && !IS_NFC(device);
 
-  // The workspace's name and logo, and the verified badge its plan earns, as the published card shows them.
-  const [brand, setBrand] = useState<CardBrand | null>(null);
-  const [verified, setVerified] = useState(false);
-  useEffect(() => {
-    if (!getActiveOrgId()) return;
-    authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
-      .then((o) => {
-        // A person's own workspace is their name, not a company: the published card shows none.
-        setBrand(o.kind === 'PERSONAL' ? null : { name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null });
-        setVerified(isPaidPlan(o.plan));
-      })
-      .catch(() => {});
-  }, []);
-
-  const profile = useMemo(
-    () =>
-      buildProfile({
-        slug,
-        brand,
-        verified,
-        theme: previewCard.theme,
-        vcardData: card.vcardData,
-        sections,
-        actions: actions.filter((a) => a.isActive),
-        paymentLinks: paymentLinks
-          .filter((l) => l.isActive !== false)
-          .map((l, i) => ({ id: l.id, platform: l.platform, displayName: l.displayName, url: l.url ?? '#', description: l.description ?? null, order: l.order ?? i })),
-        fallbackName: profileStrings(previewCard.theme?.lang === 'ar' ? 'ar' : 'en').yourName,
-        viewLang,
-      }),
-    [slug, brand, verified, previewCard.theme, card.vcardData, sections, actions, paymentLinks, viewLang],
-  );
+  const profile = useStudioProfile({ card: previewCard, sections, actions, paymentLinks, slug, viewLang });
 
   const screen = <ScaledProfile profile={profile} onLang={setViewLang} />;
 

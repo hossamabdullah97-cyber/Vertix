@@ -43,6 +43,8 @@ import { ImageUpload } from '@/components/ImageUpload';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { MoveCard } from '@/components/cards/MoveCard';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { OnCardEditor } from '@/components/cards/OnCardEditor';
+import { Sheet } from '@/components/ui/Sheet';
 
 const SWATCHES = ['#2563eb', '#1d4ed8', '#06b6d4', '#0ea5e9', '#10b981', '#16a34a', '#ec4899', '#f97316', '#eab308', '#ffffff', '#09090b'];
 
@@ -61,7 +63,7 @@ function identityPayload(
 }
 
 /** The five parts of the Studio, in the order a card is made. */
-const TAB_IDS = ['profile', 'links', 'design', 'extras', 'settings'] as const;
+const TAB_IDS = ['card', 'profile', 'links', 'design', 'extras', 'settings'] as const;
 type TabId = (typeof TAB_IDS)[number];
 /** Older addresses (`?tab=content` …) still open the part that now holds what they showed. */
 const LEGACY_TABS: Record<string, TabId> = { content: 'profile', templates: 'design', profiles: 'settings', nfc: 'settings', sections: 'extras' };
@@ -110,6 +112,11 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const isPhone = useIsPhone();
   // A phone shows a few designs first, the one in use among them, and the rest on request.
   const [everyDesign, setEveryDesign] = useState(false);
+  // Editing on the card: which part's sheet is open, and a word about the parts that are the visitor's.
+  const [partSheet, setPartSheet] = useState<'identity' | 'details' | 'about' | null>(null);
+  const [partNote, setPartNote] = useState('');
+  const photoPick = useRef<HTMLButtonElement>(null);
+  const coverPick = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!previewOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPreviewOpen(false);
@@ -172,6 +179,12 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [font, setFont] = useState<CardFont>('modern');
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
+  // A phone opens on the card itself, unless the address names a part.
+  useEffect(() => {
+    if (isPhone && activeTab === 'profile' && !new URLSearchParams(window.location.search).get('tab')) setActiveTab('card');
+    if (!isPhone && activeTab === 'card') setActiveTab('profile');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPhone]);
 
   // Guided quick-start. `null` until the first load decides, so the studio never
   // flashes before we know whether the card is empty.
@@ -851,10 +864,26 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const merged = isPhone && (activeTab === 'extras' || activeTab === 'settings');
   const tabs: { id: TabId; icon: string; label: string; test: string; active: boolean }[] = isPhone
     ? [
-        ...TABS.slice(0, 3).map((x) => ({ ...x, label: t(x.id === 'profile' ? 'tabs.profileShort' : `tabs.${x.id}`), test: `tab-${x.id}`, active: activeTab === x.id })),
+        // The card first: edited where it shows; its full form ("Every detail") counts as part of it.
+        { id: 'card', icon: 'grid', label: t('tabs.card'), test: 'tab-card', active: activeTab === 'card' || activeTab === 'profile' },
+        ...TABS.slice(1, 3).map((x) => ({ ...x, label: t(`tabs.${x.id}`), test: `tab-${x.id}`, active: activeTab === x.id })),
         { id: 'extras', icon: 'dots', label: t('tabs.more'), test: 'tab-more', active: merged },
       ]
-    : TABS.map((x) => ({ ...x, label: t(`tabs.${x.id}`), test: `tab-${x.id}`, active: activeTab === x.id }));
+    : TABS.map((x) => ({ ...x, label: t(`tabs.${x.id}`), test: `tab-${x.id}`, active: activeTab === x.id || (x.id === 'profile' && activeTab === 'card') }));
+  // What a tap on a part of the card opens.
+  const editPart = (target: string) => {
+    setPartNote('');
+    if (target.startsWith('action:')) {
+      const a = actions.find((x) => x.id === target.slice(7));
+      if (a) openComposer(kindOf(a), a);
+      return;
+    }
+    if (target === 'photo') return photoPick.current?.click();
+    if (target === 'cover') return coverPick.current?.click();
+    if (target === 'identity' || target === 'details' || target === 'about') return setPartSheet(target);
+    if (target === 'payments' || target === 'sections') return switchTab('extras');
+    if (target === 'main') setPartNote(t('onCard.mainNote'));
+  };
   // Share from the phone bar: a draft goes live first, which ends on the same sheet.
   const share = () => (card.isPublished ? setJustPublished(true) : void togglePublish());
 
@@ -979,7 +1008,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
           <div className="mx-auto max-w-[760px] px-5 pb-28 pt-6 md:px-8 md:pt-7 lg:pb-7">
             {/* Once, where a card starts: how complete it is, and the next thing to add. */}
-            {activeTab === 'profile' && missingRecommendations.length > 0 ? (
+            {(activeTab === 'profile' || activeTab === 'card') && missingRecommendations.length > 0 ? (
               <div className="mb-6 flex items-center gap-3 rounded-[10px] bg-elevated px-3 py-2 ring-1 ring-inset ring-line md:mb-8 md:px-3.5 md:py-3">
                 <ScoreRing value={profileScore} />
                 <p className="min-w-0 flex-1 text-xs text-muted md:text-sm">
@@ -998,7 +1027,56 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
               </div>
             ) : null}
 
-            {activeTab === 'profile' && (
+            {activeTab === 'card' && isPhone && (
+              <OnCardEditor
+                card={{ ...card, vcardData: vcard, theme: { ...card.theme, accent, mode, cover, lang, links: linkStyle, openInApp, layout, brand: showBrand, font } } as CardType}
+                sections={previewSections}
+                actions={actions}
+                paymentLinks={paymentLinks}
+                onEdit={editPart}
+              >
+                {partNote && (
+                  <p role="status" className="rounded-lg bg-elevated px-3 py-2 text-xs text-muted">
+                    {partNote}
+                  </p>
+                )}
+                <div className="grid grid-cols-3 gap-2">
+                  <button type="button" onClick={openPicker} className="v-btn !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-add">
+                    <Icon name="plus" size={16} />
+                    {t('onCard.add')}
+                  </button>
+                  <button type="button" onClick={() => switchTab('design')} className="v-btn v-btn-ghost !h-auto flex-col gap-1 py-2.5 text-xs">
+                    <Icon name="palette" size={16} />
+                    {t('onCard.look')}
+                  </button>
+                  <button type="button" onClick={() => switchTab('profile')} className="v-btn v-btn-ghost !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-details">
+                    <Icon name="user" size={16} />
+                    {t('onCard.everything')}
+                  </button>
+                </div>
+                {/* The photo and the cover open the phone's picker straight away, then the cropper. */}
+                <ImageUpload
+                  label={t('profile.avatarLabel')}
+                  shape="circle"
+                  crop
+                  onColors={addColors}
+                  value={vcard.avatar ?? ''}
+                  onChange={(url) => setVcard({ ...vcard, avatar: url })}
+                  trigger={({ open }) => <button ref={photoPick} type="button" hidden onClick={open} />}
+                />
+                <ImageUpload
+                  label={t('profile.coverLabel')}
+                  shape="wide"
+                  crop
+                  onColors={addColors}
+                  value={vcard.coverImage ?? ''}
+                  onChange={(url) => setVcard({ ...vcard, coverImage: url })}
+                  trigger={({ open }) => <button ref={coverPick} type="button" hidden onClick={open} />}
+                />
+              </OnCardEditor>
+            )}
+
+            {(activeTab === 'profile' || (activeTab === 'card' && !isPhone)) && (
               <StudioSection id="studio-profile" title={t('profile.title')} description={t('profile.subtitle')}>
                 {/* The face first: it is what people notice on the card. On a phone, the card's
                     own top, the cover and the photo, each changed with a tap. */}
@@ -1937,6 +2015,65 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         onConfirm={handleDeleteCard}
         onCancel={() => setShowDeleteConfirm(false)}
       />
+
+      {/* A part of the card, tapped on the card: just its fields, saved as they are typed. */}
+      <Sheet
+        open={partSheet !== null}
+        onClose={() => {
+          if (partSheet === 'about') void saveAbout();
+          setPartSheet(null);
+        }}
+        closeLabel={t('templates.close')}
+        title={partSheet ? t(`onCard.sheets.${partSheet}`) : ''}
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              if (partSheet === 'about') void saveAbout();
+              setPartSheet(null);
+            }}
+            className="v-btn !h-11 w-full"
+            data-testid="part-done"
+          >
+            {t('onCard.done')}
+          </button>
+        }
+      >
+        {partSheet === 'identity' && (
+          <div className="space-y-4">
+            <Field label={t('profile.fullName')}>
+              <input className="v-field" value={vcard.fullName ?? ''} onChange={(e) => setVcard({ ...vcard, fullName: e.target.value })} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" />
+            </Field>
+            <Field label={t('profile.jobTitle')}>
+              <input className="v-field" value={vcard.title ?? ''} onChange={(e) => setVcard({ ...vcard, title: e.target.value })} placeholder={t('profile.jobTitlePlaceholder')} />
+            </Field>
+            <Field label={t('profile.company')}>
+              <input className="v-field" value={vcard.company ?? ''} onChange={(e) => setVcard({ ...vcard, company: e.target.value })} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
+            </Field>
+          </div>
+        )}
+        {partSheet === 'details' && (
+          <div className="space-y-4">
+            <Field label={t('profile.greeting')}>
+              <input className="v-field" value={vcard.greeting ?? ''} onChange={(e) => setVcard({ ...vcard, greeting: e.target.value })} placeholder={t('profile.greetingPlaceholder')} maxLength={60} />
+            </Field>
+            <Field label={t('profile.location')}>
+              <input className="v-field" value={vcard.location ?? ''} onChange={(e) => setVcard({ ...vcard, location: e.target.value })} placeholder={t('profile.locationPlaceholder')} />
+            </Field>
+            <Field label={t('profile.languages')}>
+              <input className="v-field" value={vcard.languages ?? ''} onChange={(e) => setVcard({ ...vcard, languages: e.target.value })} placeholder={t('profile.languagesPlaceholder')} />
+            </Field>
+            <Field label={t('profile.responseTime')}>
+              <input className="v-field" value={vcard.responseTime ?? ''} onChange={(e) => setVcard({ ...vcard, responseTime: e.target.value })} placeholder={t('profile.responseTimePlaceholder')} />
+            </Field>
+          </div>
+        )}
+        {partSheet === 'about' && (
+          <Field label={t('profileTab.about')} hint={t('profileTab.aboutHint')}>
+            <textarea className="v-field min-h-40" value={about} onChange={(e) => setAboutDraft(e.target.value)} placeholder={t('sections.bioPlaceholder')} maxLength={1000} />
+          </Field>
+        )}
+      </Sheet>
 
       <PublishedSheet open={justPublished} onClose={() => setJustPublished(false)} slug={card.slug} name={cardName} />
 

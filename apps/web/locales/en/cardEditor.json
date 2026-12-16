@@ -29,7 +29,7 @@
     "extras": "Extras",
     "settings": "Settings",
     "more": "More",
-    "profileShort": "Profile"
+    "card": "Card"
   },
   "quickNav": {
     "title": "On this page",
@@ -830,5 +830,18 @@
     "removeCover": "Remove the cover picture",
     "changePhoto": "Change your photo",
     "removePhoto": "Remove photo"
+  },
+  "onCard": {
+    "hint": "Tap any part of your card to change it.",
+    "add": "Add a button",
+    "look": "Colours and design",
+    "everything": "Every detail",
+    "mainNote": "These two are for visitors: they save your contact and send you their details.",
+    "done": "Done",
+    "sheets": {
+      "identity": "Name and job",
+      "details": "Greeting, place and languages",
+      "about": "About"
+    }
   }
 }
