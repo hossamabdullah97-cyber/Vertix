@@ -728,6 +728,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           onDone={() => {
             setGuided(false);
             void load();
+            // The studio opens at its top, not where the last screen was scrolled to.
+            window.scrollTo(0, 0);
           }}
           onSkip={() => setGuided(false)}
         />
