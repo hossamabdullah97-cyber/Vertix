@@ -839,7 +839,7 @@
     "removePhoto": "Remove photo"
   },
   "onCard": {
-    "hint": "Tap any part of your card to change it.",
+    "hint": "Anything with a blue badge can be changed: tap it, or pick below.",
     "add": "Add a button",
     "look": "Colours and design",
     "everything": "Every detail",
@@ -849,6 +849,15 @@
       "identity": "Name and job",
       "details": "Greeting, place and languages",
       "about": "About"
+    },
+    "can": "What you can change",
+    "parts": {
+      "photo": "Photo",
+      "cover": "Cover",
+      "identity": "Name and job",
+      "buttons": "Buttons",
+      "about": "About",
+      "details": "Place and languages"
     }
   }
 }
