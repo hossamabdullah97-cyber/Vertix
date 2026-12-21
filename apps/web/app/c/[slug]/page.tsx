@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { apiGet, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
 import { altOf, buildProfile, pickViewLang, profileAttrs, profileStyle } from '@/lib/profile';
+import { previewVersion } from '@/lib/card-preview';
 import { CardCompanion } from '@/components/profile/CardCompanion';
 import { PasscodeGate } from '@/components/profile/PasscodeGate';
 import { PublicProfile } from '@/components/profile/PublicProfile';
@@ -48,7 +49,7 @@ async function siteBase(): Promise<URL | undefined> {
 
 /**
  * Name, role and company for link previews in messaging apps. The picture is
- * drawn by opengraph-image.tsx next to this page.
+ * drawn by og/route.tsx next to this page.
  */
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }>; searchParams: Promise<Search> }
@@ -61,12 +62,26 @@ export async function generateMetadata(
   const p = buildProfile({ ...card, brand: card.brand ?? null, viewLang: await viewLangOf(card, searchParams) });
   const role = [p.title, p.company || p.brand?.name].filter(Boolean).join(' · ');
   const description = role || p.about.slice(0, 160) || undefined;
+  // The picture's address names the language and profile shown here, and a
+  // version of what it draws, so an edited card is fetched afresh. A profile
+  // behind a passcode keeps its code out of the page: it gets no picture.
+  const q = new URLSearchParams({ lang: p.lang, v: previewVersion(p) });
+  if (searchParams.p) q.set('p', searchParams.p);
+  const image = searchParams.code ? null : { url: `/c/${encodeURIComponent(params.slug)}/og?${q}`, width: 1200, height: 630, alt: [p.name, role].filter(Boolean).join(' · ') };
   return {
     metadataBase: await siteBase(),
     title: p.name,
     description,
-    openGraph: { title: p.name, description, type: 'profile', siteName: 'Vertex Connect' },
-    twitter: { card: 'summary_large_image', title: p.name, description },
+    openGraph: {
+      title: p.name,
+      description,
+      type: 'profile',
+      siteName: 'Vertex Connect',
+      locale: p.lang === 'ar' ? 'ar_EG' : 'en_US',
+      url: `/c/${encodeURIComponent(params.slug)}`,
+      ...(image ? { images: [image] } : {}),
+    },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title: p.name, description, ...(image ? { images: [image.url] } : {}) },
   };
 }
 
