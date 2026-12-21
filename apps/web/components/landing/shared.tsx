@@ -9,23 +9,27 @@ export const WRAP = 'mx-auto w-full max-w-[1160px] px-4 sm:px-6';
 
 export function Brand() {
   return (
-    <Link href="/" className="flex min-h-11 items-center gap-2.5">
-      <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-accent text-white">
+    // Shrinks before anything beside it does, so a phone with large text keeps the header's buttons on screen.
+    <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accent text-white">
         <VMark size={14} strokeWidth={3} />
       </span>
-      <span className="whitespace-nowrap text-md font-semibold tracking-tight text-ink">Vertex Connect</span>
+      <span className="truncate whitespace-nowrap text-md font-semibold tracking-tight text-ink">Vertex Connect</span>
     </Link>
   );
 }
 
-export function SectionHead({ label, title, subtitle, id }: { label: string; title: string; subtitle?: string; id?: string }) {
+/**
+ * A section's heading: a plain title and a line under it. No coloured label
+ * above it: the title says what the section is.
+ */
+export function SectionHead({ title, subtitle, id }: { label?: string; title: string; subtitle?: string; id?: string }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-sm font-medium text-accent">{label}</p>
-      <h2 id={id} className="mt-2 text-4xl font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[36px] rtl:leading-[1.35] rtl:tracking-normal">
+      <h2 id={id} className="text-4xl font-medium leading-[1.2] tracking-[-0.02em] text-ink sm:text-[34px] rtl:leading-[1.4] rtl:tracking-normal">
         {title}
       </h2>
-      {subtitle && <p className="mt-3 text-md leading-relaxed text-muted sm:text-lg">{subtitle}</p>}
+      {subtitle && <p className="mt-3 max-w-xl text-md leading-relaxed text-muted">{subtitle}</p>}
     </div>
   );
 }

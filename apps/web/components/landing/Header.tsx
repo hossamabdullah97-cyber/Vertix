@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { isAuthenticated } from '@/lib/client';
-import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
+import { useLocale } from '@/components/i18n/LanguageProvider';
+import { LOCALE_LABELS } from '@/lib/i18n/config';
 import { Brand, REGISTER, WRAP } from './shared';
 
 const LINKS = [
@@ -21,6 +22,35 @@ export function useSignedIn() {
   return signedIn;
 }
 
+/** The other language, as a quiet text button: its own name, or on a phone its short form. */
+function Language() {
+  const { locale, toggleLocale } = useLocale();
+  const { t } = useTranslation('common');
+  const other = locale === 'ar' ? 'en' : 'ar';
+  return (
+    <button
+      type="button"
+      onClick={toggleLocale}
+      aria-label={t('toggleLanguage')}
+      title={t('toggleLanguage')}
+      className="flex h-10 min-w-10 items-center justify-center rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink"
+    >
+      <span className="sm:hidden">{other === 'ar' ? 'عربي' : 'EN'}</span>
+      <span className="max-sm:hidden">{LOCALE_LABELS[other]}</span>
+    </button>
+  );
+}
+
+/** A label that shortens on a phone, so the header always fits its width. */
+function Fit({ short, long }: { short: string; long: string }) {
+  return (
+    <>
+      <span className="sm:hidden">{short}</span>
+      <span className="max-sm:hidden">{long}</span>
+    </>
+  );
+}
+
 export function Header() {
   const { t } = useTranslation('landing');
   const signedIn = useSignedIn();
@@ -34,29 +64,29 @@ export function Header() {
   }, []);
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-canvas/85 backdrop-blur-md transition-colors ${scrolled ? 'border-line' : 'border-transparent'}`}>
-      <div className={`${WRAP} flex h-16 items-center gap-3 md:gap-6`}>
+    <header className={`sticky top-0 z-40 border-b bg-canvas/90 backdrop-blur-md transition-colors ${scrolled ? 'border-line' : 'border-transparent'}`}>
+      <div className={`${WRAP} flex h-14 items-center gap-2 sm:h-16 md:gap-8`}>
         <Brand />
         <nav aria-label={t('nav.label')} className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
-            <a key={l.key} href={l.href} className="rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink">
+            <a key={l.key} href={l.href} className="rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink">
               {t(`nav.${l.key}`)}
             </a>
           ))}
         </nav>
-        <div className="ms-auto flex items-center gap-2">
-          <LanguageSwitcher />
+        <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <Language />
           {signedIn ? (
-            <Link href="/dashboard" className="v-btn">
-              {t('nav.dashboard')}
+            <Link href="/dashboard" className="v-btn !h-10 px-4 text-sm">
+              <Fit short={t('nav.dashboardShort')} long={t('nav.dashboard')} />
             </Link>
           ) : (
             <>
-              <Link href="/login" className="v-btn v-btn-ghost max-sm:!hidden">
+              <Link href="/login" className="flex h-10 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:text-ink max-sm:hidden">
                 {t('nav.signIn')}
               </Link>
-              <Link href={REGISTER} className="v-btn">
-                {t('nav.start')}
+              <Link href={REGISTER} className="v-btn !h-10 px-4 text-sm">
+                <Fit short={t('nav.startShort')} long={t('nav.start')} />
               </Link>
             </>
           )}

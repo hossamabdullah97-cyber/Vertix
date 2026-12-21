@@ -8,7 +8,9 @@
     "faq": "Questions",
     "signIn": "Sign in",
     "start": "Get started",
-    "dashboard": "Open dashboard"
+    "dashboard": "Open dashboard",
+    "dashboardShort": "Dashboard",
+    "startShort": "Start free"
   },
   "hero": {
     "eyebrow": "NFC business cards with a built-in pipeline",
