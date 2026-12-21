@@ -15,3 +15,6 @@ execFileSync(process.execPath, [prisma, 'migrate', 'deploy', '--schema', path.jo
   stdio: 'inherit',
 });
 require(path.join(root, 'apps/api/dist/main.js'));
+
+// The website, so it stays awake; it pings this API back (keep-awake.cjs).
+require('./keep-awake.cjs').keepAwake(`${(process.env.APP_PUBLIC_URL || '').replace(/\/$/, '')}/healthz`, 'the website');
