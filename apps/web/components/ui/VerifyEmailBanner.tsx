@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { resendVerification, type Me } from '@/lib/client';
@@ -52,6 +53,9 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
   const { state, message, resend } = useResendVerification();
   // Read after mount: the server has no storage to decide it from.
   const [hidden, setHidden] = useState(true);
+  const pathname = usePathname();
+  // A phone has little room above the page: there the line waits on Home and the account page.
+  const everywhereButPhone = !['/dashboard', '/account'].includes(pathname ?? '');
   useEffect(() => {
     if (me) setHidden(hiddenFor(me.id));
   }, [me]);
@@ -72,7 +76,7 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
   return (
     <div
       role="status"
-      className="flex items-center gap-3 border-b border-amber-500/20 bg-amber-500/[0.07] px-5 py-2 text-sm text-amber-950 md:px-8 dark:bg-amber-500/10 dark:text-amber-100"
+      className={`${everywhereButPhone ? 'hidden md:flex' : 'flex'} items-center gap-3 border-b border-amber-500/20 bg-amber-500/[0.07] px-5 py-2 text-sm text-amber-950 md:px-8 dark:bg-amber-500/10 dark:text-amber-100`}
     >
       <Icon name="mail" size={14} className="shrink-0 opacity-70" />
       <span className="min-w-0 flex-1 sm:truncate">
@@ -89,7 +93,7 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
           {state === 'sending' ? t('verifyEmail.sending') : t('verifyEmail.resend')}
         </button>
       )}
-      <button type="button" onClick={close} aria-label={t('verifyEmail.close')} title={t('verifyEmail.close')} className="-me-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md opacity-70 hover:bg-amber-500/10 hover:opacity-100">
+      <button type="button" onClick={close} aria-label={t('verifyEmail.close')} title={t('verifyEmail.close')} className="-me-2.5 flex h-11 w-11 shrink-0 md:-me-1.5 md:h-7 md:w-7 items-center justify-center rounded-md opacity-70 hover:bg-amber-500/10 hover:opacity-100">
         <Icon name="x" size={13} />
       </button>
     </div>

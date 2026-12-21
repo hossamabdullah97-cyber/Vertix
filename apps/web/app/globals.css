@@ -236,7 +236,7 @@ textarea.v-field {
   color: var(--v-accent-contrast);
   border: 1px solid transparent;
   box-shadow: 0 0 0 1px var(--v-accent-hover), var(--v-shadow-accent);
-  transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.1s ease;
   cursor: pointer;
 }
 
@@ -765,6 +765,27 @@ textarea.v-field {
     width: max(calc(100% + 16px), 44px);
     height: max(calc(100% + 24px), 44px);
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Touch screens, so the web app feels like a phone app. */
+@media (pointer: coarse) {
+  /* iOS zooms the whole page into any field whose text is under 16px, and
+     leaves it zoomed; at 16px the page stays put while typing. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  select:not([hidden]),
+  textarea:not([hidden]) {
+    /* important: some search boxes pin a smaller size with an important utility of their own. */
+    font-size: 16px !important;
+  }
+  /* A press shows under the finger at once, before the next screen arrives. */
+  .v-btn:active,
+  .v-btn-ghost:active,
+  .v-press:active {
+    transform: scale(0.97);
+  }
+  .v-press {
+    transition: transform 0.1s ease, color 0.1s ease;
   }
 }
 

@@ -19,6 +19,10 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
   await expect(page.getByRole('tab')).toHaveCount(4);
   await expect(page.getByTestId('tab-more')).toBeVisible();
 
+  // A screen of its own, as in a phone app: no app bar above it and no bottom bar under it.
+  await expect(page.getByRole('navigation', { name: 'Main sections' })).toBeHidden();
+  await expect.poll(() => page.getByTestId('studio-phone-bar').evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(4);
+
   // It opens on the card itself: a tap on a part opens just that part.
   await expect(page.getByTestId('tab-card')).toHaveAttribute('aria-selected', 'true');
   const onCard = page.getByTestId('oncard');

@@ -176,6 +176,7 @@ export default function AppShell({
   fluid = false,
   bleed = false,
   focus = false,
+  screen = false,
 }: {
   /** Plain text, or a breadcrumb for pages nested under another. */
   title?: React.ReactNode;
@@ -191,6 +192,12 @@ export default function AppShell({
    * row, the email reminder and the welcome stay out of the way until it is done.
    */
   focus?: boolean;
+  /**
+   * On a phone, a screen of its own pushed over the app (the card Studio):
+   * no app bar on top and no bottom bar, the page brings its own back
+   * button and actions, the way a phone app opens a detail screen.
+   */
+  screen?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -820,6 +827,9 @@ export default function AppShell({
   const moreItems = navItems.filter((n) => !DOCK.includes(n.href));
   // More closes when the page changes (back/forward too) and on Escape.
   useEffect(() => setMoreOpen(false), [pathname]);
+  // The bottom-bar tab just tapped, until its page is the one showing.
+  const [tapped, setTapped] = useState<string | null>(null);
+  useEffect(() => setTapped(null), [pathname]);
   useEffect(() => {
     if (!moreOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMoreOpen(false);
@@ -918,7 +928,7 @@ export default function AppShell({
   return (
     <div
       data-theme={theme}
-      className="min-h-screen bg-canvas text-ink antialiased [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px]"
+      className={`min-h-screen bg-canvas text-ink antialiased [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
       style={embedded ? ({ '--v-dock': '0px', '--v-bar': '0px' } as React.CSSProperties) : undefined}
     >
       <a href="#main" className="v-skip">
@@ -1247,7 +1257,7 @@ export default function AppShell({
 
       {/* Phone bar */}
       <div className={`v-glass sticky top-0 z-30 md:hidden ${embedded ? 'hidden' : ''}`}>
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+        <div className={`items-center justify-between gap-2 px-3 py-1.5 ${screen ? 'hidden' : 'flex'}`}>
           <Link href="/dashboard" className="flex min-h-11 items-center gap-2 px-1">
             <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-accent text-white">
               <VMark size={14} strokeWidth={3} />
@@ -1406,20 +1416,22 @@ export default function AppShell({
       {/* Phone bottom bar: the four places people go most, and the rest under More. */}
       <nav
         aria-label={t('mobile.label')}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md md:hidden ${noWorkspace || embedded ? 'hidden' : ''}`}
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md md:hidden ${noWorkspace || embedded || screen ? 'hidden' : ''}`}
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <ul className="grid h-16 grid-cols-5">
           {DOCK.map((href) => {
             const item = navItems.find((n) => n.href === href)!;
-            const active = isActive(href);
+            // Lit the moment it is tapped, not when the page arrives, as a phone app's tabs do.
+            const active = tapped ? tapped === href : isActive(href);
             return (
               <li key={href}>
                 <Link
                   href={href}
                   prefetch
+                  onClick={() => setTapped(href)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex h-full flex-col items-center justify-center gap-1 text-2xs font-medium transition-colors ${active ? 'text-accent' : 'text-muted'}`}
+                  className={`v-press relative flex h-full flex-col items-center justify-center gap-1 text-xs font-medium ${active ? 'text-accent' : 'text-muted'}`}
                 >
                   <NavPending className="absolute end-3 top-2" />
                   <Icon name={item.icon} size={21} />
@@ -1434,7 +1446,7 @@ export default function AppShell({
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
-              className={`flex h-full w-full flex-col items-center justify-center gap-1 text-2xs font-medium transition-colors ${moreActive ? 'text-accent' : 'text-muted'}`}
+              className={`v-press flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-medium ${moreActive && !tapped ? 'text-accent' : 'text-muted'}`}
             >
               <Icon name="menu" size={21} />
               <span>{t('mobile.more')}</span>

@@ -483,7 +483,7 @@ function DrawerBody({
                   if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                 }}
                 placeholder={t('table.unknownLead')}
-                className="w-full rounded-md bg-transparent text-xl font-semibold tracking-[-0.015em] text-ink outline-none placeholder:text-faint hover:bg-elevated focus:bg-elevated rtl:tracking-normal"
+                className="w-full rounded-md bg-transparent py-1 text-xl font-semibold tracking-[-0.015em] text-ink outline-none placeholder:text-faint hover:bg-elevated focus:bg-elevated rtl:tracking-normal"
               />
               <p className="truncate text-sm text-muted">{[lead.company, sourceLabel].filter(Boolean).join(' · ')}</p>
             </div>
