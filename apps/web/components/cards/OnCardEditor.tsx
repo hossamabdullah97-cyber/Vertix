@@ -19,6 +19,7 @@ const PARTS = [
   { target: 'photo', icon: 'camera' },
   { target: 'cover', icon: 'image' },
   { target: 'identity', icon: 'user' },
+  { target: 'accounts', icon: 'instagram' },
   { target: 'buttons', icon: 'link' },
   { target: 'about', icon: 'file-text' },
   { target: 'details', icon: 'map-pin' },
@@ -43,7 +44,7 @@ export function OnCardEditor({
   sections: Section[];
   actions: CardAction[];
   paymentLinks: PreviewPaymentLink[];
-  /** What was tapped: "photo", "cover", "identity", "details", "about", "buttons", "payments", "sections", "main" or "action:<id>". */
+  /** What was tapped: "photo", "cover", "identity", "details", "about", "accounts", "buttons", "payments", "sections", "main" or "action:<id>". */
   onEdit: (target: string) => void;
   /** Shortcuts under the card (add a button, colours, every detail). */
   children?: React.ReactNode;

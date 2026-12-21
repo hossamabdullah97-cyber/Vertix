@@ -44,6 +44,8 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { MoveCard } from '@/components/cards/MoveCard';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { OnCardEditor } from '@/components/cards/OnCardEditor';
+import { AccountsForm, type AccountChange } from '@/components/cards/AccountsForm';
+import { accountKind } from '@/lib/accounts';
 import { Sheet } from '@/components/ui/Sheet';
 
 const SWATCHES = ['#2563eb', '#1d4ed8', '#06b6d4', '#0ea5e9', '#10b981', '#16a34a', '#ec4899', '#f97316', '#eab308', '#ffffff', '#09090b'];
@@ -115,6 +117,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   // Editing on the card: which part's sheet is open, and a word about the parts that are the visitor's.
   const [partSheet, setPartSheet] = useState<'identity' | 'details' | 'about' | null>(null);
   const [partNote, setPartNote] = useState('');
+  // The accounts form: every network in one place, saved together.
+  const [accountsOpen, setAccountsOpen] = useState(false);
   const photoPick = useRef<HTMLButtonElement>(null);
   const coverPick = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -644,6 +648,20 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     items.forEach((f) => addRecent(f.kind.key));
   };
 
+  /** The accounts form's rows, made, changed or (emptied) removed together. */
+  const saveAccounts = async (changes: AccountChange[]) => {
+    await run(async () => {
+      for (const c of changes) {
+        const kind = accountKind(c.key);
+        if (c.action && !c.value) await authFetch(`/cards/${id}/actions/${c.action.id}`, { method: 'DELETE' });
+        else if (c.action) await authFetch(`/cards/${id}/actions/${c.action.id}`, { method: 'PATCH', body: JSON.stringify({ config: { ...c.action.config, ...configFor(kind, c.value) } }) });
+        else if (c.value) await authFetch(`/cards/${id}/actions`, { method: 'POST', body: JSON.stringify({ type: kind.type, config: { ...configFor(kind, c.value), isQuick: quickByDefault(kind) } }) });
+      }
+    });
+    changes.forEach((c) => c.value && addRecent(c.key));
+    setAccountsOpen(false);
+  };
+
   const addSection = (type: string) => {
     run(() => authFetch(`/cards/${id}/sections`, { method: 'POST', body: JSON.stringify({ type, content: {} }) }));
   };
@@ -903,6 +921,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (target === 'identity' || target === 'details' || target === 'about') return setPartSheet(target);
     if (target === 'payments' || target === 'sections') return switchTab('extras');
     if (target === 'buttons') return switchTab('links');
+    if (target === 'accounts') return setAccountsOpen(true);
     if (target === 'main') setPartNote(t('onCard.mainNote'));
   };
   // Share from the phone bar: a draft goes live first, which ends on the same sheet.
@@ -1062,7 +1081,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   </p>
                 )}
                 <div className="grid grid-cols-3 gap-2">
-                  <button type="button" onClick={openPicker} className="v-btn !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-add">
+                  <button type="button" onClick={() => setAccountsOpen(true)} className="v-btn !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-add">
                     <Icon name="plus" size={16} />
                     {t('onCard.add')}
                   </button>
@@ -1259,6 +1278,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   }}
                   onBrowse={openPicker}
                   onAddMany={addMany}
+                  onAccounts={() => setAccountsOpen(true)}
                   onEdit={(a) => openComposer(kindOf(a), a)}
                   onToggle={(a) =>
                     void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {})
@@ -2037,6 +2057,19 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         onConfirm={handleDeleteCard}
         onCancel={() => setShowDeleteConfirm(false)}
       />
+
+      <Sheet open={accountsOpen} onClose={() => setAccountsOpen(false)} closeLabel={t('templates.close')} title={t('accounts.title')}>
+        {accountsOpen && (
+          <AccountsForm
+            actions={actions}
+            onSave={saveAccounts}
+            onMore={() => {
+              setAccountsOpen(false);
+              openPicker();
+            }}
+          />
+        )}
+      </Sheet>
 
       {/* A part of the card, tapped on the card: just its fields, saved as they are typed. */}
       <Sheet

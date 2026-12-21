@@ -22,6 +22,7 @@ export function LinksPanel({
   onAdd,
   onBrowse,
   onAddMany,
+  onAccounts,
   onEdit,
   onToggle,
   onReorder,
@@ -35,6 +36,8 @@ export function LinksPanel({
   onBrowse: () => void;
   /** Several buttons at once, from a paste of several links, numbers and emails. */
   onAddMany: (items: Found[]) => Promise<void>;
+  /** Every social account in one form. */
+  onAccounts: () => void;
   onEdit: (a: CardAction) => void;
   onToggle: (a: CardAction) => void;
   /** The whole order, as ids. */
@@ -285,6 +288,7 @@ export function LinksPanel({
     const together = arranging !== null;
     return (
       <div className="space-y-5">
+        <AccountsButton onClick={onAccounts} />
         <section aria-labelledby="links-yours">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h3 id="links-yours" className="flex items-center gap-2 text-sm font-medium text-ink">
@@ -390,6 +394,7 @@ export function LinksPanel({
 
   return (
     <div className="space-y-8">
+      <AccountsButton onClick={onAccounts} />
       <section aria-labelledby="links-add">
         <h3 id="links-add" className="text-sm font-medium text-ink">
           {t('linksPanel.addTitle')}
@@ -522,6 +527,28 @@ export function LinksPanel({
         <div className="px-4 pb-4 pt-3">{contact}</div>
       </section>
     </div>
+  );
+}
+
+/** The way in to the accounts form: every network in one place. */
+function AccountsButton({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation('cardEditor');
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-3 rounded-xl bg-accent/[0.06] p-3.5 text-start ring-1 ring-inset ring-accent/30 transition-colors hover:bg-accent/[0.1]"
+      data-testid="links-accounts"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white">
+        <Icon name="users" size={18} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-ink">{t('accounts.title')}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t('accounts.teaser')}</span>
+      </span>
+      <Icon name="arrow" size={14} className="shrink-0 text-accent rtl:rotate-180" />
+    </button>
   );
 }
 
