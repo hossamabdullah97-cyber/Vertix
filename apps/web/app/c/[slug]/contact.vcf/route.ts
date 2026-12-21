@@ -9,15 +9,22 @@ import { SERVER_API_URL, forwardedFor } from '@/lib/api';
 export async function GET(req: Request, props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   const url = new URL(req.url);
-  let res: Response;
-  try {
-    res = await fetch(`${SERVER_API_URL}/c/${encodeURIComponent(params.slug)}/vcard${url.search}`, {
-      cache: 'no-store',
-      headers: forwardedFor(req.headers),
-    });
-  } catch {
-    return new Response('The contact could not be fetched right now.', { status: 502 });
+  let res: Response | null = null;
+  // Once more after a moment when the API is restarting (a deploy), so "Save contact" rides it out.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(`${SERVER_API_URL}/c/${encodeURIComponent(params.slug)}/vcard${url.search}`, {
+        cache: 'no-store',
+        headers: forwardedFor(req.headers),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.status < 502 || res.status > 504) break;
+    } catch {
+      res = null;
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
   }
+  if (!res) return new Response('The contact could not be fetched right now.', { status: 502 });
   if (!res.ok) return new Response(null, { status: res.status === 404 ? 404 : 502 });
   return new Response(res.body, {
     headers: {

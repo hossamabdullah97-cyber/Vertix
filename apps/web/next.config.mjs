@@ -39,6 +39,9 @@ const nextConfig = {
   // Tree-shake large barrel imports (framer-motion) for smaller vendor chunks.
   experimental: {
     optimizePackageImports: ['framer-motion'],
+    // A build beside the live site (Hostinger, one account's CPU and memory
+    // for both): one worker, slower but leaving room for the site serving.
+    ...(process.env.GENTLE_BUILD === '1' ? { cpus: 1, workerThreads: false } : {}),
   },
   ...(standalone ? { outputFileTracingRoot: path.join(dirname, '../../') } : {}),
   ...(standalone ? { output: 'standalone' } : {}),

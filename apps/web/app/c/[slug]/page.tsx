@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { apiGet, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
+import { forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
+import { readPublic } from '@/lib/public-fetch';
+import { CardUnavailable } from './unavailable';
 import { altOf, buildProfile, pickViewLang, profileAttrs, profileStyle } from '@/lib/profile';
 import { previewVersion } from '@/lib/card-preview';
 import { CardCompanion } from '@/components/profile/CardCompanion';
@@ -13,6 +16,13 @@ import { ClearAppTheme } from '@/components/profile/ClearAppTheme';
 export const dynamic = 'force-dynamic';
 
 type Search = { p?: string; code?: string; t?: string; lang?: string };
+
+/**
+ * The card, asked once per visit (the page and its link preview tags share
+ * it). While the API restarts it waits a moment or falls back on the copy
+ * kept from the last visit, so a deploy never reads as a deleted card.
+ */
+const loadCard = cache(async (apiPath: string) => readPublic<PublicCard | PublicCardLocked>(apiPath, forwardedFor(await headers())));
 
 function variantQuery(searchParams: Search) {
   const qs = new URLSearchParams();
@@ -56,7 +66,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const searchParams = await props.searchParams;
   const params = await props.params;
-  const result = await apiGet<PublicCard | PublicCardLocked>(`/c/${params.slug}${variantQuery(searchParams)}`, forwardedFor(await headers()));
+  const read = await loadCard(`/c/${params.slug}${variantQuery(searchParams)}`);
+  const result = read.state === 'ok' ? read.data : null;
   if (!result || ('locked' in result && result.locked)) return { title: 'Vertex Connect', robots: { index: false } };
   const card = result as PublicCard;
   const p = buildProfile({ ...card, brand: card.brand ?? null, viewLang: await viewLangOf(card, searchParams) });
@@ -122,8 +133,10 @@ export default async function CardPage(
   const params = await props.params;
   // ?p targets a profile variant, optionally with ?code for a passcode; ?t is
   // the chip a visitor tapped, carried into anything they send.
-  const result = await apiGet<PublicCard | PublicCardLocked>(`/c/${params.slug}${variantQuery(searchParams)}`, forwardedFor(await headers()));
-  if (!result) notFound();
+  const read = await loadCard(`/c/${params.slug}${variantQuery(searchParams)}`);
+  if (read.state === 'missing') notFound();
+  if (read.state === 'unavailable') return <CardUnavailable />;
+  const result = read.data;
 
   if ('locked' in result && result.locked) {
     return (

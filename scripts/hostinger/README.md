@@ -59,6 +59,21 @@ email to anyone but the account owner, `S3_*` (Cloudflare R2) so uploaded
 images survive a redeploy, `VAPID_*` for browser notifications,
 `GOOGLE_CLIENT_ID` for Google sign-in.
 
+## Deploys without downtime
+
+Each deploy builds in a new folder and switches over only when the build
+succeeds, so the site keeps serving while it builds. What this setup adds:
+
+- The build runs at the lowest CPU and disk priority (`nice`, `ionice`) and
+  the website's on one worker (`GENTLE_BUILD`), so the live website and API,
+  which share the account's CPU and memory, stay responsive meanwhile.
+- While the API restarts, a card page waits a moment or shows the copy kept
+  from its last visit (`apps/web/lib/public-fetch.ts`), never "not found"; a
+  card never opened before says it will be back and reloads itself. The app
+  tries a read or a save again for about 15 seconds.
+- `/api/health` names the commit answering (`version`), so a deploy can be
+  watched: when the new commit answers, and any gap before it.
+
 ## Checking it
 
 - `https://api.<your domain>/api/health` answers `{"status":"ok","db":"up",…}`.
