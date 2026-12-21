@@ -16,23 +16,24 @@ export async function Product() {
       <div className={WRAP}>
         <SectionHead id="product-title" label={t('product.label')} title={t('product.title')} subtitle={t('product.subtitle')} />
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-6">
-          <Tile className="lg:col-span-4" title={t('product.card.title')} body={t('product.card.body')}>
+        {/* Two columns of features, each under a hairline, its picture on a soft panel: no boxes within boxes. */}
+        <div className="mt-14 grid gap-x-12 gap-y-16 lg:grid-cols-2">
+          <Tile title={t('product.card.title')} body={t('product.card.body')}>
             <Templates />
           </Tile>
-          <Tile className="lg:col-span-2" title={t('product.chips.title')} body={t('product.chips.body')}>
-            <Chips />
-          </Tile>
-          <Tile className="lg:col-span-2" title={t('product.leads.title')} body={t('product.leads.body')}>
+          <Tile title={t('product.leads.title')} body={t('product.leads.body')}>
             <Leads />
           </Tile>
-          <Tile className="lg:col-span-4" title={t('product.pipeline.title')} body={t('product.pipeline.body')}>
+          <Tile title={t('product.pipeline.title')} body={t('product.pipeline.body')}>
             <Board />
           </Tile>
-          <Tile className="lg:col-span-3" title={t('product.analytics.title')} body={t('product.analytics.body')}>
+          <Tile title={t('product.chips.title')} body={t('product.chips.body')}>
+            <Chips />
+          </Tile>
+          <Tile title={t('product.analytics.title')} body={t('product.analytics.body')}>
             <Chart />
           </Tile>
-          <Tile className="lg:col-span-3" title={t('product.team.title')} body={t('product.team.body')}>
+          <Tile title={t('product.team.title')} body={t('product.team.body')}>
             <Team />
           </Tile>
         </div>
@@ -43,15 +44,13 @@ export async function Product() {
   );
 }
 
-function Tile({ title, body, className = '', children }: { title: string; body: string; className?: string; children: React.ReactNode }) {
+function Tile({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
   return (
-    <article className={`v-card flex flex-col overflow-hidden ${className}`}>
-      <div className="p-6 pb-5">
-        <h3 className="text-lg font-semibold tracking-tight text-ink">{title}</h3>
-        <p className="mt-1.5 max-w-lg text-base leading-relaxed text-muted">{body}</p>
-      </div>
+    <article className="flex min-w-0 flex-col border-t border-line pt-6">
+      <h3 className="text-md font-medium text-ink">{title}</h3>
+      <p className="mt-1.5 max-w-lg text-base leading-relaxed text-muted">{body}</p>
       {/* Illustration: read by the text above, not by a screen reader. */}
-      <div aria-hidden className="mt-auto select-none px-6 pb-6">
+      <div aria-hidden className="mt-6 flex flex-1 select-none flex-col justify-end overflow-hidden rounded-xl bg-elevated/70 p-5 sm:p-6">
         {children}
       </div>
     </article>
@@ -161,13 +160,13 @@ async function Board() {
     { stage: 'new', cards: [{ name: t('sample.people.omar'), card: t('sample.name'), hot: true }, { name: t('sample.people.youssef'), card: t('sample.people.karim') }] },
     { stage: 'contacted', cards: [{ name: t('sample.people.salma'), card: t('sample.name') }] },
     { stage: 'qualified', cards: [{ name: t('sample.people.laila'), card: t('sample.people.nour'), hot: true }], className: 'hidden sm:block' },
-    { stage: 'proposal', cards: [{ name: t('sample.people.karim'), card: t('sample.name') }], className: 'hidden md:block' },
+    { stage: 'proposal', cards: [{ name: t('sample.people.karim'), card: t('sample.name') }], className: 'hidden md:block lg:hidden' },
   ];
   return (
     <div className="flex gap-3">
-      <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3">
         {columns.map((c) => (
-          <div key={c.stage} className={`min-w-0 rounded-lg bg-elevated p-2 ring-1 ring-inset ring-line ${c.className ?? ''}`}>
+          <div key={c.stage} className={`min-w-0 rounded-lg bg-surface/60 p-2 ring-1 ring-inset ring-line ${c.className ?? ''}`}>
             <p className="flex items-center justify-between px-1 pb-2 text-xs font-medium text-muted">
               <span className="truncate">{t(`crm:stages.${c.stage}`)}</span>
               <span className="tabular text-faint">{c.cards.length}</span>
@@ -186,7 +185,7 @@ async function Board() {
           </div>
         ))}
       </div>
-      <div className="flex w-10 shrink-0 items-start justify-center rounded-lg bg-elevated pt-2 text-xs font-medium text-faint ring-1 ring-inset ring-line">
+      <div className="flex w-10 shrink-0 items-start justify-center rounded-lg bg-surface/60 pt-2 text-xs font-medium text-faint ring-1 ring-inset ring-line">
         <span dir="ltr">{t('landing:product.pipeline.more', { count: 3 })}</span>
       </div>
     </div>
@@ -283,14 +282,11 @@ const MORE = [
 async function More() {
   const t = getT((await serverLocale()), 'landing');
   return (
-    <div className="mt-4 rounded-xl bg-elevated/60 p-6 ring-1 ring-inset ring-line">
-      <h3 className="text-sm font-medium text-muted">{t('product.more.title')}</h3>
-      <ul className="mt-4 grid gap-x-6 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-16 border-t border-line pt-6">
+      <h3 className="text-md font-medium text-ink">{t('product.more.title')}</h3>
+      <ul className="mt-4 grid gap-x-12 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {MORE.map((m) => (
-          <li key={m.id} className="flex items-center gap-3 text-base text-ink">
-            <span className="v-icon-tile !h-7 !w-7 bg-surface">
-              <Icon name={m.icon} size={14} />
-            </span>
+          <li key={m.id} className="text-base text-muted">
             {t(`product.more.items.${m.id}`)}
           </li>
         ))}

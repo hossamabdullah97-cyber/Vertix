@@ -36,14 +36,14 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
             if (plan !== 'FREE') features.push(t('billing:features.verified'));
             return (
               <div key={plan} className="flex flex-col bg-surface p-6">
-                <h3 className="text-md font-semibold text-ink">{t(`billing:plans.${plan}`, { defaultValue: def.label })}</h3>
+                <h3 className="text-md font-medium text-ink">{t(`billing:plans.${plan}`, { defaultValue: def.label })}</h3>
                 <p className="mt-1 min-h-[2.6em] text-sm leading-snug text-muted">{t(`billing:taglines.${plan}`)}</p>
                 <p className="mt-5 flex items-baseline gap-1.5">
                   {plan === 'ENTERPRISE' ? (
-                    <span className="text-4xl font-semibold leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{t('billing:plan.custom')}</span>
+                    <span className="text-4xl font-medium leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{t('billing:plan.custom')}</span>
                   ) : price !== null ? (
                     <>
-                      <span className="tabular text-4xl font-semibold leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{formatCurrency(price, locale, 'EGP')}</span>
+                      <span className="tabular text-4xl font-medium leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{formatCurrency(price, locale, 'EGP')}</span>
                       <span className="text-sm text-muted">{t('billing:plan.perMonth')}</span>
                     </>
                   ) : (
@@ -62,7 +62,7 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-6 text-sm text-ink">
                   {features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
-                      <Icon name="check" size={14} className="mt-[3px] shrink-0 text-accent" />
+                      <Icon name="check" size={14} className="mt-[3px] shrink-0 text-faint" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -90,13 +90,13 @@ async function Personal({ price }: { price: number | null }) {
   return (
     <div className="mt-12 grid gap-6 rounded-xl bg-surface p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
       <div>
-        <p className="text-sm font-medium text-accent">{t('pricing.personalLabel')}</p>
-        <h3 className="mt-1 text-xl font-semibold text-ink">{t('billing:plans.PERSONAL', { defaultValue: def.label })}</h3>
+        <p className="text-sm text-muted">{t('pricing.personalLabel')}</p>
+        <h3 className="mt-1 text-xl font-medium text-ink">{t('billing:plans.PERSONAL', { defaultValue: def.label })}</h3>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">{t('billing:taglines.PERSONAL')}</p>
         <ul className="mt-5 grid gap-x-6 gap-y-2.5 text-sm text-ink sm:grid-cols-2">
           {features.map((f) => (
             <li key={f} className="flex items-start gap-2.5">
-              <Icon name="check" size={14} className="mt-[3px] shrink-0 text-accent" />
+              <Icon name="check" size={14} className="mt-[3px] shrink-0 text-faint" />
               <span>{f}</span>
             </li>
           ))}
@@ -106,7 +106,7 @@ async function Personal({ price }: { price: number | null }) {
         <p className="flex items-baseline gap-1.5">
           {price !== null ? (
             <>
-              <span className="tabular text-4xl font-semibold leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{formatCurrency(price, locale, 'EGP')}</span>
+              <span className="tabular text-4xl font-medium leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{formatCurrency(price, locale, 'EGP')}</span>
               <span className="text-sm text-muted">{t('billing:plan.perMonth')}</span>
             </>
           ) : (
