@@ -343,22 +343,50 @@ export function recentFetch<T>(path: string, maxAgeMs = 60_000): Promise<T> {
   return authFetch<T>(path);
 }
 
+/**
+ * Waits between tries of a read the API could not take (restarting during a
+ * deploy, or a moment away): about 15 seconds in all, which covers a restart.
+ */
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000];
+/**
+ * Reads only. A change that cannot get through already waits in the outbox
+ * (see write below), and a POST may have arrived, so it is never sent again.
+ */
+const REPEATABLE = new Set(['GET', 'HEAD']);
+/** What a proxy answers for an app that is restarting or not up yet. */
+const PASSING = new Set([502, 503, 504]);
+
 async function request<T>(
   path: string,
   init: RequestInit = {},
   orgId: string | null = getActiveOrgId(),
 ): Promise<T> {
-  const res = await withSession((token) =>
-    fetch(`${API_URL}${path}`, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(init.headers ?? {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(orgId ? { 'x-organization-id': orgId } : {}),
-      },
-    }),
-  );
+  const send = () =>
+    withSession((token) =>
+      fetch(`${API_URL}${path}`, {
+        ...init,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(init.headers ?? {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(orgId ? { 'x-organization-id': orgId } : {}),
+        },
+      }),
+    );
+  const repeatable = REPEATABLE.has((init.method ?? 'GET').toUpperCase());
+  let res: Response;
+  for (let attempt = 0; ; attempt++) {
+    // Offline is this phone's own state, which the connection line already shows: no waiting on it.
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const last = !repeatable || offline || attempt >= RETRY_DELAYS_MS.length;
+    try {
+      res = await send();
+      if (last || !PASSING.has(res.status)) break;
+    } catch (err) {
+      if (last || !(err instanceof ApiError && err.status === 0)) throw err;
+    }
+    await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+  }
 
   const text = await res.text();
   let data = null;

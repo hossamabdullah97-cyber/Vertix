@@ -2,11 +2,11 @@
 // it: in this repository's root, with pnpm. Hostinger's "build command" is
 // `pnpm run hostinger:web` or `pnpm run hostinger:api`, and its "entry file"
 // web.js or api.js next to this one (see README.md here).
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const part = process.argv[2];
@@ -21,10 +21,18 @@ const self = process.env.npm_execpath;
 const pnpm = !self ? 'pnpm' : /\.[cm]?js$/.test(self) ? `"${process.execPath}" "${self}"` : `"${self}"`;
 console.log(`Using ${process.env.npm_config_user_agent?.split(' ')[0] ?? 'pnpm from the PATH'}`);
 
+// The build runs on the same account as the live website and API, which
+// share its CPU and memory: at full speed it starves them, and visitors time
+// out for the minutes it takes. At the lowest priority (and the web build on
+// one worker, see GENTLE_BUILD in next.config.mjs) it takes what they leave.
+const works = (cmd, args) => spawnSync(cmd, args, { stdio: 'ignore' }).status === 0;
+const gentle = [works('nice', ['-n', '19', 'true']) && 'nice -n 19', works('ionice', ['-c', '3', 'true']) && 'ionice -c 3'].filter(Boolean).join(' ');
+console.log(gentle ? `Building at low priority (${gentle})` : 'Building at normal priority (no nice here)');
+
 const run = (cmd, env = {}) => {
   console.log(`\n> ${cmd}`);
   try {
-    execSync(cmd, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } });
+    execSync(gentle ? `${gentle} ${cmd}` : cmd, { cwd: root, stdio: 'inherit', env: { ...process.env, GENTLE_BUILD: '1', ...env } });
   } catch {
     // The command's own output, just above, says why.
     console.error(`\nBuild step failed: ${cmd}\nIts error is in the lines above.`);
@@ -66,6 +74,10 @@ if (part === 'web') {
   run(`${pnpm} --filter @vertex/shared build`);
   run(`${pnpm} --filter @vertex/db build`);
   run(`${pnpm} --filter @vertex/api build`);
+  // The commit this is, for /api/health (see health.controller.ts).
+  const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout?.trim() || null;
+  writeFileSync(join(root, 'apps/api/dist/build-info.json'), JSON.stringify({ commit, builtAt: new Date().toISOString() }));
+  console.log(`Build of commit ${commit ?? '(unknown)'}`);
   console.log('\nAPI built. Entry file: scripts/hostinger/api.js');
 } else {
   console.error('Usage: node scripts/hostinger/build.mjs <web|api>');

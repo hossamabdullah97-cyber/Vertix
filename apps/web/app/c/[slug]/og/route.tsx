@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
-import { apiGet, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
+import { SERVER_API_URL, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
 import { buildProfile, initials } from '@/lib/profile';
 import { readableOn, shade } from '@/lib/color';
 import { PREVIEW_CTA } from '@/lib/card-preview';
@@ -84,6 +84,24 @@ function picture(node: React.ReactElement, maxAge: number) {
 }
 
 /**
+ * The card from the API, trying once more after a moment: null when there is
+ * no such card, 'away' when the API could not answer (restarting, down).
+ */
+async function cardFor(apiPath: string, headers: Record<string, string>): Promise<PublicCard | PublicCardLocked | null | 'away'> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${SERVER_API_URL}${apiPath}`, { cache: 'no-store', headers, signal: AbortSignal.timeout(3000) });
+      if (res.ok) return (await res.json()) as PublicCard | PublicCardLocked;
+      if (res.status < 500 && res.status !== 429) return null;
+    } catch {
+      // not reached: try again
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 1000));
+  }
+  return 'away';
+}
+
+/**
  * The picture WhatsApp, LinkedIn, iMessage and the rest show when someone
  * sends this card's link: the person, their role and company in the card's
  * own colours, and what a tap does.
@@ -94,7 +112,10 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   const qs = new URLSearchParams();
   const variant = url.searchParams.get('p');
   if (variant) qs.set('p', variant);
-  const result = await apiGet<PublicCard | PublicCardLocked>(`/c/${encodeURIComponent(slug)}${qs.size ? `?${qs}` : ''}`, forwardedFor(req.headers));
+  const result = await cardFor(`/c/${encodeURIComponent(slug)}${qs.size ? `?${qs}` : ''}`, forwardedFor(req.headers));
+  // Not a picture to keep: an app that caches it would show a blank card for a day.
+  // Refused, it asks again on the next share.
+  if (result === 'away') return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '30' } });
 
   // A missing or private card still gets a tidy picture, with nothing about it.
   if (!result || ('locked' in result && result.locked)) {

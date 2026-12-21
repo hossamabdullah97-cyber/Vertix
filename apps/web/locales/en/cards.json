@@ -89,5 +89,10 @@
     "body": "This card may be unpublished, or the link is incorrect.",
     "hint": "If someone shared this link with you, ask them to publish the card."
   },
-  "starting": "Making your card…"
+  "starting": "Making your card…",
+  "unavailable": {
+    "title": "This card will be back in a moment",
+    "body": "It could not be loaded just now. This page tries again by itself.",
+    "retry": "Try again"
+  }
 }

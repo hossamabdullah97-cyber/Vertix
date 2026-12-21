@@ -1,7 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Controller, Get } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import { PrismaService } from '../prisma/prisma.service';
 import { Public } from '../auth/decorators/public.decorator';
+
+/**
+ * Which build is answering: the commit, from dist/build-info.json, which the
+ * Hostinger build writes (scripts/hostinger/build.mjs). Lets a deploy be
+ * watched: the moment the new commit answers, and any gap before it.
+ */
+function buildVersion(): string | null {
+  try {
+    const info = JSON.parse(readFileSync(join(__dirname, '..', 'build-info.json'), 'utf8')) as { commit?: unknown };
+    return typeof info.commit === 'string' ? info.commit : null;
+  } catch {
+    return null;
+  }
+}
+const VERSION = buildVersion();
 
 @SkipThrottle()
 @Controller('health')
@@ -21,6 +38,7 @@ export class HealthController {
     return {
       status: db === 'up' ? 'ok' : 'degraded',
       db,
+      version: VERSION,
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     };
