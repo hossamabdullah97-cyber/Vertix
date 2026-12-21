@@ -25,6 +25,13 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
 
   // It opens on the card itself: a tap on a part opens just that part.
   await expect(page.getByTestId('tab-card')).toHaveAttribute('aria-selected', 'true');
+  // The card is part of the page, not a box with its own scroll: a swipe on a
+  // short, new card still moves the page.
+  const cardBox = (await page.getByTestId('oncard').boundingBox())!;
+  await page.mouse.move(cardBox.x + cardBox.width / 2, Math.min(cardBox.y + cardBox.height / 2, 700));
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const onCard = page.getByTestId('oncard');
   await onCard.locator('h1[data-edit="identity"]').click();
   const part = page.getByRole('dialog', { name: 'Name and job' });

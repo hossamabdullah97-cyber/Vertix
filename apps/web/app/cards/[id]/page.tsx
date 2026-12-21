@@ -1086,15 +1086,15 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   </p>
                 )}
                 <div className="grid grid-cols-3 gap-2">
-                  <button type="button" onClick={() => setAccountsOpen(true)} className="v-btn !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-add">
+                  <button type="button" onClick={() => setAccountsOpen(true)} className="v-btn !h-auto min-w-0 flex-col gap-1 !whitespace-normal px-1.5 py-2.5 text-center text-xs leading-tight" data-testid="oncard-add">
                     <Icon name="plus" size={16} />
                     {t('onCard.add')}
                   </button>
-                  <button type="button" onClick={() => switchTab('design')} className="v-btn v-btn-ghost !h-auto flex-col gap-1 py-2.5 text-xs">
+                  <button type="button" onClick={() => switchTab('design')} className="v-btn v-btn-ghost !h-auto min-w-0 flex-col gap-1 !whitespace-normal px-1.5 py-2.5 text-center text-xs leading-tight">
                     <Icon name="palette" size={16} />
                     {t('onCard.look')}
                   </button>
-                  <button type="button" onClick={() => switchTab('profile')} className="v-btn v-btn-ghost !h-auto flex-col gap-1 py-2.5 text-xs" data-testid="oncard-details">
+                  <button type="button" onClick={() => switchTab('profile')} className="v-btn v-btn-ghost !h-auto min-w-0 flex-col gap-1 !whitespace-normal px-1.5 py-2.5 text-center text-xs leading-tight" data-testid="oncard-details">
                     <Icon name="user" size={16} />
                     {t('onCard.everything')}
                   </button>

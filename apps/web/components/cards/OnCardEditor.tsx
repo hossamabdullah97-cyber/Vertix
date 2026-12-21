@@ -90,7 +90,7 @@ export function OnCardEditor({
         ))}
       </div>
       <div
-        className={`v-oncard relative h-[min(70vh,680px)] min-h-[460px] overflow-hidden rounded-[22px] ring-1 ring-line ${hint ? 'v-oncard-hint' : ''}`}
+        className={`v-oncard relative overflow-clip rounded-[22px] ring-1 ring-line ${hint ? 'v-oncard-hint' : ''}`}
         onClickCapture={(e) => {
           const part = (e.target as HTMLElement).closest<HTMLElement>('[data-edit]');
           // The card's own controls that are not parts (its share button, a language switch) do nothing here.
@@ -103,7 +103,7 @@ export function OnCardEditor({
           onEdit(part.dataset.edit);
         }}
       >
-        <PublicProfile profile={profile} preview />
+        <PublicProfile profile={profile} preview inline />
       </div>
       {children}
     </div>
