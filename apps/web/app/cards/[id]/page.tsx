@@ -902,6 +902,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (target === 'cover') return coverPick.current?.click();
     if (target === 'identity' || target === 'details' || target === 'about') return setPartSheet(target);
     if (target === 'payments' || target === 'sections') return switchTab('extras');
+    if (target === 'buttons') return switchTab('links');
     if (target === 'main') setPartNote(t('onCard.mainNote'));
   };
   // Share from the phone bar: a draft goes live first, which ends on the same sheet.

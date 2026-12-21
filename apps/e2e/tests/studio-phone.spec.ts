@@ -29,6 +29,13 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
   await expect(onCard).toContainText('Head of Sales');
   await expect.poll(async () => (await account.api<{ vcardData: Record<string, string> }>(`/cards/${id}`)).data.vcardData.title).toBe('Head of Sales');
 
+  // What can be changed is named above the card too, and reaches what it does not show yet (an empty About).
+  await expect(page.getByTestId('oncard-parts').getByRole('button')).toHaveCount(6);
+  await page.getByTestId('oncard-part-about').click();
+  await page.getByRole('dialog', { name: 'About' }).getByLabel('About').fill('I build things people use.');
+  await page.getByTestId('part-done').click();
+  await expect(onCard).toContainText('I build things people use.');
+
   // Every detail is one tap away; there the photo and the cover are changed by tapping them.
   await page.getByTestId('oncard-details').click();
   await expect(page.getByTestId('face-photo')).toBeVisible();
