@@ -404,7 +404,8 @@ function TeamPage() {
                   <div className="v-card overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="v-table">
-                        <thead>
+                        {/* On a phone the rows read as a list of people: a header over two columns adds nothing. */}
+                        <thead className="max-sm:hidden">
                           <tr>
                             <th>{t('table.person')}</th>
                             <th>{t('table.role')}</th>

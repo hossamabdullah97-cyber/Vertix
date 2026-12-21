@@ -33,7 +33,7 @@ export function CustomFieldsPanel({
     return onManage ? (
       <div className="mt-6 rounded-lg border border-dashed border-line px-3 py-4 text-center">
         <p className="text-xs text-muted">{t('fields.emptyDrawer')}</p>
-        <button type="button" onClick={onManage} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+        <button type="button" onClick={onManage} className="v-hit mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
           <Icon name="plus" size={12} /> {t('fields.add')}
         </button>
       </div>

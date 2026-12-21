@@ -724,7 +724,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   if (!card && !error) {
     // The studio's own outline while the card loads: tabs, the form, the phone.
     return (
-      <AppShell title={t('shell.loadingTitle')} bleed>
+      <AppShell title={t('shell.loadingTitle')} bleed screen>
         <div role="status" aria-label={t('shell.loading')} className="flex flex-col lg:h-[calc(100vh-72px)] lg:flex-row">
           <div className="min-w-0 flex-1 lg:overflow-hidden">
             <div className="flex h-11 items-center gap-6 border-b border-line px-5 md:px-8">
@@ -990,7 +990,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   };
 
   return (
-    <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={isPhone}>
+    <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={isPhone} screen>
       {error && (
         <div role="alert" className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-2.5 text-sm text-red-700 dark:text-red-300 md:px-8">
           <Icon name="x" size={14} />
@@ -1388,7 +1388,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                               onClick={() => setAccent(c)}
                               aria-label={c}
                               aria-pressed={selected}
-                              className={`h-8 w-8 shrink-0 rounded-full ring-1 ring-inset ring-black/10 transition-shadow ${
+                              className={`h-10 w-10 shrink-0 rounded-full ring-1 sm:h-8 sm:w-8 ring-inset ring-black/10 transition-shadow ${
                                 selected ? 'shadow-[0_0_0_2px_hsl(var(--v-surface)),0_0_0_4px_hsl(var(--v-fg))]' : ''
                               }`}
                               style={{ background: c }}
@@ -2149,7 +2149,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       )}
       {!previewOpen && (
         <div
-          className="fixed inset-x-0 bottom-[var(--v-dock,0px)] z-40 flex gap-2 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur md:hidden"
+          className="fixed inset-x-0 bottom-[var(--v-dock,0px)] z-40 flex gap-2 border-t border-line bg-surface/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur md:hidden"
           data-testid="studio-bottom-bar"
         >
           <button type="button" onClick={() => setPreviewOpen(true)} className="v-btn v-btn-ghost !h-11 flex-1 text-sm">
