@@ -25,6 +25,18 @@ const VERSION = buildVersion();
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * "This process is up", without touching the database: what the website
+   * pings every few minutes so the host does not put the API to sleep
+   * (scripts/hostinger/keep-awake.cjs). The database (Neon) still sleeps
+   * when nothing else asks it anything.
+   */
+  @Public()
+  @Get('live')
+  live() {
+    return { status: 'ok', version: VERSION, uptime: process.uptime() };
+  }
+
   @Public()
   @Get()
   async check() {

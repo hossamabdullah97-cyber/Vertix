@@ -73,6 +73,12 @@ succeeds, so the site keeps serving while it builds. What this setup adds:
   tries a read or a save again for about 15 seconds.
 - `/api/health` names the commit answering (`version`), so a deploy can be
   watched: when the new commit answers, and any gap before it.
+- Hostinger stops an app that has had no requests for a while, and the next
+  visitor waits about 10 seconds for it to start. The website and the API
+  ping each other every 4 minutes (`keep-awake.cjs`: the website's `/healthz`,
+  the API's `/api/health/live`), so neither falls asleep. Neither endpoint
+  touches the database, so Neon still sleeps between the API's hourly
+  background passes. `KEEP_AWAKE=0` turns it off.
 
 ## Checking it
 

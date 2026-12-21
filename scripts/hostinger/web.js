@@ -6,3 +6,6 @@
 process.env.HOSTNAME = '0.0.0.0';
 require('./env.cjs').loadRootEnv();
 require('../../apps/web/.next/standalone/apps/web/server.js');
+
+// The API, so it stays awake; it pings this website back (keep-awake.cjs).
+require('./keep-awake.cjs').keepAwake(`${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '')}/health/live`, 'the API');
