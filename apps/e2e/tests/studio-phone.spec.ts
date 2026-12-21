@@ -30,7 +30,7 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
   await expect.poll(async () => (await account.api<{ vcardData: Record<string, string> }>(`/cards/${id}`)).data.vcardData.title).toBe('Head of Sales');
 
   // What can be changed is named above the card too, and reaches what it does not show yet (an empty About).
-  await expect(page.getByTestId('oncard-parts').getByRole('button')).toHaveCount(6);
+  await expect(page.getByTestId('oncard-parts').getByRole('button')).toHaveCount(7);
   await page.getByTestId('oncard-part-about').click();
   await page.getByRole('dialog', { name: 'About' }).getByLabel('About').fill('I build things people use.');
   await page.getByTestId('part-done').click();

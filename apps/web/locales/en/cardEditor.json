@@ -857,7 +857,34 @@
       "identity": "Name and job",
       "buttons": "Buttons",
       "about": "About",
-      "details": "Place and languages"
+      "details": "Place and languages",
+      "accounts": "Accounts"
     }
+  },
+  "accounts": {
+    "title": "Your accounts",
+    "teaser": "Instagram, TikTok, Facebook and more, all in one form.",
+    "intro": "Type your username, or paste the link from the app. Leave empty what you don’t use.",
+    "username": "username",
+    "paste": "Paste",
+    "pasteNamed": "Paste your {{name}} link",
+    "check": "Check",
+    "checkNamed": "Open this {{name}} profile to check it is yours",
+    "pasteBlocked": "Couldn’t read what you copied. Hold the field and choose Paste.",
+    "pasteEmpty": "Nothing to use was copied. Copy your profile link in the app first.",
+    "pasteOther": "That’s a {{name}} link, not this one.",
+    "dontKnow": "Don’t know it? Get it from the app",
+    "how": "Open {{name}}, go to your profile, tap Share profile, then Copy link. Come back here and tap Paste.",
+    "howMe": "This opens your own {{name}} profile. Tap Share, then Copy link, come back and tap Paste.",
+    "openApp": "Open {{name}}",
+    "problem": {
+      "spaces": "Usernames have no spaces.",
+      "chars": "Only letters, numbers, dots, dashes and underscores.",
+      "otherSite": "That link is for another app.",
+      "url": "Write the whole address, like yoursite.com"
+    },
+    "more": "Something else? A booking page, a file…",
+    "save": "Save",
+    "fixFirst": "Fix the marked fields first"
   }
 }

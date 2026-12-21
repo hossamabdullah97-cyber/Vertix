@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { readableOn } from '@/lib/color';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { CardAction } from '@/lib/client';
 import { configFor, handlePrefix, inputOf, isQuickAction, quickByDefault, valueOf, valueProblem, type LinkKind } from '@/lib/link-kinds';
 
@@ -52,6 +53,7 @@ export function LinkComposer({
 }) {
   const { t } = useTranslation('cardEditor');
   const { locale } = useLocale();
+  const phone = useIsPhone();
   const titleId = useId();
   const fieldId = useId();
   const errorId = useId();
@@ -140,7 +142,7 @@ export function LinkComposer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[130] flex items-end justify-center bg-canvas/70 backdrop-blur-[2px] sm:items-start sm:px-4 sm:pt-[12vh]"
+          className="fixed inset-0 z-[130] flex items-end justify-center bg-canvas/70 sm:items-start sm:px-4 sm:pt-[12vh] sm:backdrop-blur-[2px]"
         >
           <motion.form
             role="dialog"
@@ -148,11 +150,12 @@ export function LinkComposer({
             aria-labelledby={titleId}
             onSubmit={submit}
             onClick={(e) => e.stopPropagation()}
-            initial={{ y: 16, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 16, opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-w-[480px] sm:rounded-2xl"
+            // A phone's sheet rises from the bottom and stops without a bounce.
+            initial={phone ? { y: '100%' } : { y: 16, opacity: 0 }}
+            animate={phone ? { y: 0 } : { y: 0, opacity: 1 }}
+            exit={phone ? { y: '100%' } : { y: 16, opacity: 0 }}
+            transition={phone ? { type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.18 } : { duration: 0.16 }}
+            className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[20px] border border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl will-change-transform sm:max-w-[480px] sm:rounded-2xl"
           >
             <header className="flex items-center gap-3 border-b border-line px-5 py-4">
               <BrandBubble kind={kind} size={40} />
