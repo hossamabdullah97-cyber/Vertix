@@ -16,7 +16,7 @@ import { TemplateMarketplace } from '@/components/TemplateMarketplace';
 import { CardProfiles } from '@/components/CardProfiles';
 import PaymentLinksManager, { type PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
 import { LinksPanel } from '@/components/cards/LinksPanel';
-import { LinkComposer, type LinkDraft } from '@/components/cards/LinkComposer';
+import { BrandBubble, LinkComposer, type LinkDraft } from '@/components/cards/LinkComposer';
 import { LINK_CATEGORIES, LINK_KINDS, configFor, kindOf, quickByDefault, type Found, type LinkKind } from '@/lib/link-kinds';
 import QuickStart from '@/components/cards/QuickStart';
 import NfcProgrammer from '@/components/nfc/NfcProgrammer';
@@ -44,6 +44,7 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { MoveCard } from '@/components/cards/MoveCard';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { OnCardEditor } from '@/components/cards/OnCardEditor';
+import { PartFields } from '@/components/cards/PartFields';
 import { AccountsForm, type AccountChange } from '@/components/cards/AccountsForm';
 import { accountKind } from '@/lib/accounts';
 import { Sheet } from '@/components/ui/Sheet';
@@ -117,6 +118,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   // Editing on the card: which part's sheet is open, and a word about the parts that are the visitor's.
   const [partSheet, setPartSheet] = useState<'identity' | 'details' | 'about' | null>(null);
   const [partNote, setPartNote] = useState('');
+  // The About as last typed in its sheet, ahead of the render that shows it.
+  const aboutTyped = useRef<string | null>(null);
   // The accounts form: every network in one place, saved together.
   const [accountsOpen, setAccountsOpen] = useState(false);
   const photoPick = useRef<HTMLButtonElement>(null);
@@ -918,6 +921,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     }
     if (target === 'photo') return photoPick.current?.click();
     if (target === 'cover') return coverPick.current?.click();
+    if (target === 'about') aboutTyped.current = null;
     if (target === 'identity' || target === 'details' || target === 'about') return setPartSheet(target);
     if (target === 'payments' || target === 'sections') return switchTab('extras');
     if (target === 'buttons') return switchTab('links');
@@ -946,9 +950,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const bio = sections.find((s) => s.type === 'BIO') ?? null;
   const storedAbout = typeof bio?.content.body === 'string' ? (bio.content.body as string) : '';
   const about = aboutDraft ?? storedAbout;
-  const saveAbout = async () => {
-    if (aboutDraft === null) return;
-    const text = aboutDraft.trim();
+  // `draft` when the caller holds a newer one than this render does (the About sheet, closing).
+  const saveAbout = async (draft: string | null = aboutDraft) => {
+    if (draft === null) return;
+    const text = draft.trim();
     if (text === storedAbout.trim()) {
       setAboutDraft(null);
       return;
@@ -2075,7 +2080,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       <Sheet
         open={partSheet !== null}
         onClose={() => {
-          if (partSheet === 'about') void saveAbout();
+          if (partSheet === 'about') void saveAbout(aboutTyped.current);
           setPartSheet(null);
         }}
         closeLabel={t('templates.close')}
@@ -2084,7 +2089,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           <button
             type="button"
             onClick={() => {
-              if (partSheet === 'about') void saveAbout();
+              if (partSheet === 'about') void saveAbout(aboutTyped.current);
               setPartSheet(null);
             }}
             className="v-btn !h-11 w-full"
@@ -2095,38 +2100,37 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         }
       >
         {partSheet === 'identity' && (
-          <div className="space-y-4">
-            <Field label={t('profile.fullName')}>
-              <input className="v-field" value={vcard.fullName ?? ''} onChange={(e) => setVcard({ ...vcard, fullName: e.target.value })} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" />
-            </Field>
-            <Field label={t('profile.jobTitle')}>
-              <input className="v-field" value={vcard.title ?? ''} onChange={(e) => setVcard({ ...vcard, title: e.target.value })} placeholder={t('profile.jobTitlePlaceholder')} />
-            </Field>
-            <Field label={t('profile.company')}>
-              <input className="v-field" value={vcard.company ?? ''} onChange={(e) => setVcard({ ...vcard, company: e.target.value })} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
-            </Field>
-          </div>
+          <PartFields
+            fields={[
+              { key: 'fullName', label: t('profile.fullName'), placeholder: t('profile.fullNamePlaceholder'), autoComplete: 'name' },
+              { key: 'title', label: t('profile.jobTitle'), placeholder: t('profile.jobTitlePlaceholder') },
+              { key: 'company', label: t('profile.company'), placeholder: t('profile.companyPlaceholder'), autoComplete: 'organization' },
+            ]}
+            values={vcard}
+            onCommit={(patch) => setVcard((v) => ({ ...v, ...patch }))}
+          />
         )}
         {partSheet === 'details' && (
-          <div className="space-y-4">
-            <Field label={t('profile.greeting')}>
-              <input className="v-field" value={vcard.greeting ?? ''} onChange={(e) => setVcard({ ...vcard, greeting: e.target.value })} placeholder={t('profile.greetingPlaceholder')} maxLength={60} />
-            </Field>
-            <Field label={t('profile.location')}>
-              <input className="v-field" value={vcard.location ?? ''} onChange={(e) => setVcard({ ...vcard, location: e.target.value })} placeholder={t('profile.locationPlaceholder')} />
-            </Field>
-            <Field label={t('profile.languages')}>
-              <input className="v-field" value={vcard.languages ?? ''} onChange={(e) => setVcard({ ...vcard, languages: e.target.value })} placeholder={t('profile.languagesPlaceholder')} />
-            </Field>
-            <Field label={t('profile.responseTime')}>
-              <input className="v-field" value={vcard.responseTime ?? ''} onChange={(e) => setVcard({ ...vcard, responseTime: e.target.value })} placeholder={t('profile.responseTimePlaceholder')} />
-            </Field>
-          </div>
+          <PartFields
+            fields={[
+              { key: 'greeting', label: t('profile.greeting'), placeholder: t('profile.greetingPlaceholder'), maxLength: 60 },
+              { key: 'location', label: t('profile.location'), placeholder: t('profile.locationPlaceholder') },
+              { key: 'languages', label: t('profile.languages'), placeholder: t('profile.languagesPlaceholder') },
+              { key: 'responseTime', label: t('profile.responseTime'), placeholder: t('profile.responseTimePlaceholder') },
+            ]}
+            values={vcard}
+            onCommit={(patch) => setVcard((v) => ({ ...v, ...patch }))}
+          />
         )}
         {partSheet === 'about' && (
-          <Field label={t('profileTab.about')} hint={t('profileTab.aboutHint')}>
-            <textarea className="v-field min-h-40" value={about} onChange={(e) => setAboutDraft(e.target.value)} placeholder={t('sections.bioPlaceholder')} maxLength={1000} />
-          </Field>
+          <PartFields
+            fields={[{ key: 'about', label: t('profileTab.about'), hint: t('profileTab.aboutHint'), placeholder: t('sections.bioPlaceholder'), multiline: true, maxLength: 1000 }]}
+            values={{ about }}
+            onCommit={(patch) => {
+              aboutTyped.current = patch.about;
+              setAboutDraft(patch.about);
+            }}
+          />
         )}
       </Sheet>
 
@@ -2167,38 +2171,49 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsModalOpen(false)}
-            className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-canvas/70 px-4 pt-[10vh] backdrop-blur-[2px]"
+            // On a phone: a sheet from the bottom, no blur behind (costly while it moves).
+            className="fixed inset-0 z-[120] flex items-end justify-center bg-canvas/70 md:items-start md:overflow-y-auto md:px-4 md:pt-[10vh] md:backdrop-blur-[2px]"
           >
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label={t('links.add')}
-              initial={{ y: 8, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 8, opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              initial={isPhone ? { y: '100%' } : { y: 8, opacity: 0 }}
+              animate={isPhone ? { y: 0 } : { y: 0, opacity: 1 }}
+              exit={isPhone ? { y: '100%' } : { y: 8, opacity: 0 }}
+              transition={isPhone ? { type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.2 } : { duration: 0.15 }}
               onClick={(e) => e.stopPropagation()}
-              className="mb-10 w-full max-w-[640px] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
+              className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl will-change-transform md:mb-10 md:block md:max-h-none md:max-w-[640px] md:rounded-2xl md:border md:border-line md:pb-0"
+              data-testid="platform-picker"
             >
+              {isPhone && <span aria-hidden className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-line-strong" />}
               <div className="flex items-center gap-3 border-b border-line px-4">
                 <span className="text-faint">
                   <Icon name="search" size={17} />
                 </span>
                 <input
-                  type="text"
-                  autoFocus
+                  type="search"
+                  // A phone keeps its keyboard down until search is wanted: the list is what is looked at first.
+                  autoFocus={!isPhone}
+                  enterKeyHint="search"
                   placeholder={t('platformPicker.searchPlaceholder')}
                   className="h-14 min-w-0 flex-1 bg-transparent text-md text-ink outline-none placeholder:text-faint"
                   value={platformSearch}
                   onChange={(e) => setPlatformSearch(e.target.value)}
                   onKeyDown={handleKeyDown}
                 />
-                <button onClick={() => setIsModalOpen(false)} className="v-kbd shrink-0" aria-label={t('settings.cancel')}>
-                  Esc
-                </button>
+                {isPhone ? (
+                  <button onClick={() => setIsModalOpen(false)} className="-me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted" aria-label={t('settings.cancel')}>
+                    <Icon name="x" size={18} />
+                  </button>
+                ) : (
+                  <button onClick={() => setIsModalOpen(false)} className="v-kbd shrink-0" aria-label={t('settings.cancel')}>
+                    Esc
+                  </button>
+                )}
               </div>
 
-              <div className="max-h-[min(460px,62vh)] overflow-y-auto p-1.5">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 md:max-h-[min(460px,62vh)]">
                 {pickerGroups.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted">{t('platformPicker.empty')}</p>}
                 {pickerGroups.map((group) => (
                   <div key={group.key} className="pb-1">
@@ -2216,13 +2231,11 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                             tabIndex={-1}
                             aria-disabled={isDisabled}
                             onClick={() => !isDisabled && handleSelectPlatform(plat)}
-                            className={`group/item flex h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 ${
+                            className={`group/item flex h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 md:h-11 ${
                               isHighlighted ? 'bg-elevated' : 'hover:bg-elevated'
                             } ${isDisabled ? 'cursor-not-allowed opacity-40' : ''}`}
                           >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-elevated text-ink ring-1 ring-inset ring-line">
-                              <Icon name={plat.icon} size={14} />
-                            </span>
+                            <BrandBubble kind={plat} size={30} />
                             <span className="min-w-0 flex-1 truncate text-sm text-ink">{pickerLabel(plat)}</span>
                             <button
                               onClick={(e) => handleToggleFav(e, plat.key)}

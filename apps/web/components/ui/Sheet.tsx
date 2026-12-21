@@ -1,13 +1,39 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from '@/components/Icon';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { useDialogFocus } from '@/lib/useDialogFocus';
+import { useIsPhone } from '@/lib/useIsPhone';
+
+/**
+ * How far the phone's keyboard covers the bottom of the window, so a sheet
+ * standing on it can stand above it instead (the fields and the button
+ * stay in sight while typing).
+ */
+function useKeyboardInset(active: boolean): number {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    if (!active || !vv) return;
+    const update = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+      setInset(0);
+    };
+  }, [active]);
+  return inset;
+}
 
 /**
  * A panel that slides in from the end edge, the same shape as the lead panel.
+ * On a phone, a sheet that rises from the bottom instead, as tall as what it
+ * holds (up to most of the screen), above the keyboard when it is open.
  * Escape and the backdrop close it.
  */
 export function Sheet({
@@ -34,6 +60,8 @@ export function Sheet({
   const dx = dir === 'rtl' ? -24 : 24;
   const panelRef = useRef<HTMLElement>(null);
   useDialogFocus(open, panelRef);
+  const phone = useIsPhone();
+  const keyboard = useKeyboardInset(open && phone);
 
   useEffect(() => {
     if (!open) return;
@@ -56,16 +84,23 @@ export function Sheet({
           <motion.aside
             ref={panelRef}
             tabIndex={-1}
-            initial={{ opacity: 0, x: dx }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: dx }}
-            transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+            // A phone's sheet rises quickly and stops without a bounce; a wider screen's slides in from the side.
+            initial={phone ? { y: '100%' } : { opacity: 0, x: dx }}
+            animate={phone ? { y: 0 } : { opacity: 1, x: 0 }}
+            exit={phone ? { y: '100%' } : { opacity: 0, x: dx }}
+            transition={phone ? { type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.2 } : { type: 'spring', stiffness: 420, damping: 38 }}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="fixed inset-y-0 end-0 z-50 flex w-full max-w-[440px] flex-col bg-surface shadow-2xl outline-none sm:inset-y-2 sm:end-2 sm:rounded-[14px] sm:ring-1 sm:ring-line"
+            style={phone ? { bottom: keyboard, maxHeight: `calc(100dvh - ${keyboard}px - 3rem)` } : undefined}
+            className={
+              phone
+                ? 'fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[20px] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none will-change-transform'
+                : 'fixed inset-y-0 end-0 z-50 flex w-full max-w-[440px] flex-col bg-surface shadow-2xl outline-none sm:inset-y-2 sm:end-2 sm:rounded-[14px] sm:ring-1 sm:ring-line'
+            }
           >
-            <header className="flex items-start gap-3 border-b border-line px-5 py-4">
+            {phone && <span aria-hidden className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-line-strong" />}
+            <header className={`flex items-start gap-3 border-b border-line px-5 ${phone ? 'pb-3 pt-2' : 'py-4'}`}>
               <div className="min-w-0 flex-1">
                 <h2 id={titleId} className="text-md font-semibold text-ink">
                   {title}

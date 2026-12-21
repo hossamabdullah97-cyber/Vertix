@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import { Icon } from '@/components/Icon';
@@ -50,7 +50,9 @@ export function OnCardEditor({
   children?: React.ReactNode;
 }) {
   const { t } = useTranslation('cardEditor');
-  const profile = useStudioProfile({ card, sections, actions, paymentLinks, slug: card.slug });
+  // The card redraws after what is being typed or tapped, never in its way.
+  const view = useDeferredValue({ card, sections, actions, paymentLinks });
+  const profile = useStudioProfile({ ...view, slug: view.card.slug });
   // The badges pulse on the first visit, so the eye finds them; they stay after.
   const [hint, setHint] = useState(false);
   useEffect(() => {
