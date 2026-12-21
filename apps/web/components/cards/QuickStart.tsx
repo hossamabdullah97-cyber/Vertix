@@ -329,7 +329,7 @@ export default function QuickStart({
   const back = () => setStage(STEPS[Math.max(0, step - 1)]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl py-2 sm:px-4 sm:py-8">
       {/* Progress, for the three steps */}
       {step >= 0 && (
         <div className="mb-8 flex items-center gap-3">
@@ -344,7 +344,9 @@ export default function QuickStart({
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      {/* minmax(0,1fr): without it the one column on a phone grows to its widest
+          content (the share card, the colour picker) and runs off the screen. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ---------- panel ---------- */}
         <div>
           {!ready ? (

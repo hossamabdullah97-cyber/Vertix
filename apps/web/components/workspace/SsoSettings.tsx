@@ -15,7 +15,7 @@ const JOIN_ROLES = ['EMPLOYEE', 'MANAGER', 'ADMIN'] as const;
 
 function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-3 border-b border-line py-6 last:border-b-0 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-3 border-b border-line py-6 last:border-b-0 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
       <div className="flex gap-3">
         <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold tabular-nums text-muted ring-1 ring-inset ring-line">{n}</span>
         <div>
