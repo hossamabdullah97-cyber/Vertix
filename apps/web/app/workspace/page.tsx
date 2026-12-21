@@ -218,7 +218,7 @@ type SaveFn = (patch: { name?: string; settings?: Record<string, unknown>; brand
 /** A settings block: a heading and hint on one side, the controls on the other. */
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-3 border-b border-line py-5 last:border-b-0 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 border-b border-line py-5 last:border-b-0 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
       <div>
         <h2 className="text-base font-medium text-ink">{title}</h2>
         {hint && <p className="mt-1 text-xs leading-relaxed text-faint">{hint}</p>}

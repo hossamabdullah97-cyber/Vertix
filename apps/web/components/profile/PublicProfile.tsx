@@ -51,6 +51,7 @@ type Resolved = { a: PublicCardAction; href: string; label: string; sub: string;
 export function PublicProfile({
   profile,
   preview = false,
+  inline = false,
   query = {},
   onLang,
 }: {
@@ -60,6 +61,12 @@ export function PublicProfile({
    * navigate, and sheets stay inside the frame instead of the window.
    */
   preview?: boolean;
+  /**
+   * In the preview, laid out at its full height in the page rather than in a
+   * frame that scrolls on its own: on a phone the Studio's card then scrolls
+   * with the page, one scroll, never a short card that swallows the swipe.
+   */
+  inline?: boolean;
   /** The page's own ?p, ?code and ?t, carried into the contact file and leads. */
   query?: { p?: string; code?: string; t?: string };
   /** In the Studio: show the card in another of its languages. */
@@ -321,8 +328,8 @@ export function PublicProfile({
   );
 
   return (
-    <div dir={dir} lang={profile.lang} style={profileStyle(profile)} {...profileAttrs(profile)} className={`relative bg-[var(--p-surface)] text-[var(--p-fg)] ${preview ? 'h-full overflow-hidden' : ''}`}>
-      {preview ? <div className="no-scrollbar h-full overflow-y-auto overscroll-contain">{body}</div> : body}
+    <div dir={dir} lang={profile.lang} style={profileStyle(profile)} {...profileAttrs(profile)} className={`relative bg-[var(--p-surface)] text-[var(--p-fg)] ${preview && !inline ? 'h-full overflow-hidden' : ''}`}>
+      {preview && !inline ? <div className="no-scrollbar h-full overflow-y-auto overscroll-contain">{body}</div> : body}
 
       {offline && (
         <div role="status" className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-4">

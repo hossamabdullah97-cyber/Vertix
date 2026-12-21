@@ -88,7 +88,7 @@ async function Personal({ price }: { price: number | null }) {
     t('pricing.personalAll'),
   ];
   return (
-    <div className="mt-12 grid gap-6 rounded-xl bg-surface p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+    <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 rounded-xl bg-surface p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
       <div>
         <p className="text-sm text-muted">{t('pricing.personalLabel')}</p>
         <h3 className="mt-1 text-xl font-medium text-ink">{t('billing:plans.PERSONAL', { defaultValue: def.label })}</h3>

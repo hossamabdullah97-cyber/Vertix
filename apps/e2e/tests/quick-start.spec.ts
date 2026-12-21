@@ -90,6 +90,9 @@ test('from sign-up to a live card: what the account knows is not asked again', a
   await page.getByLabel('Mobile').fill('01001234567');
   await page.getByRole('button', { name: 'Create my card' }).click();
   await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
+  // Its share card and colours fit the phone's width: nothing runs off to the side.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
   const login = await call<{ accessToken: string }>('/auth/login', { body: { email, password: PASSWORD } });
   const claims = JSON.parse(Buffer.from(login.data.accessToken.split('.')[1]!, 'base64url').toString());
