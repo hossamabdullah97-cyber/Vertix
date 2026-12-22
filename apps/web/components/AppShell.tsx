@@ -945,7 +945,7 @@ export default function AppShell({
   return (
     <div
       data-theme={theme}
-      className={`min-h-screen bg-canvas text-ink antialiased [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
+      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
       style={embedded ? ({ '--v-dock': '0px', '--v-bar': '0px' } as React.CSSProperties) : undefined}
     >
       <a href="#main" className="v-skip">
@@ -1308,8 +1308,8 @@ export default function AppShell({
       </div>
 
       {/* Content sheet: its own scroll area beside a still sidebar on desktop */}
-      <div className="min-w-0 flex-1 md:py-2 md:pe-2">
-        <div className="bg-surface md:h-full md:overflow-y-auto md:rounded-[14px] md:shadow-[0_0_0_1px_hsl(var(--v-border)),0_1px_2px_rgba(23,23,26,0.04)]">
+      <div className="min-w-0 flex-1 max-md:flex max-md:flex-col md:py-2 md:pe-2">
+        <div className="bg-surface max-md:flex-1 md:h-full md:overflow-y-auto md:rounded-[14px] md:shadow-[0_0_0_1px_hsl(var(--v-border)),0_1px_2px_rgba(23,23,26,0.04)]">
           {/* The connection line and the title bar stay on top together while the page scrolls. */}
           <div className="sticky top-0 z-20">
           <ConnectionBanner className="hidden md:flex" />

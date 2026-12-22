@@ -24,7 +24,8 @@ export interface ActionItem {
  * room below, and is keyboard-navigable (arrows, Escape).
  */
 /** `bordered` gives the button its own outline, where it must be easy to find (a card's own menu). */
-export function ActionMenu({ label, items, bordered = false }: { label: string; items: ActionItem[]; bordered?: boolean }) {
+/** `text` names it in words instead of the dots, as a tab in a row of tabs. */
+export function ActionMenu({ label, items, bordered = false, text = false }: { label: string; items: ActionItem[]; bordered?: boolean; text?: boolean }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<React.CSSProperties>({});
   const [up, setUp] = useState(false);
@@ -107,12 +108,21 @@ export function ActionMenu({ label, items, bordered = false }: { label: string; 
         aria-label={label}
         title={label}
         className={
-          bordered
+          text
+            ? 'flex h-11 items-center gap-1 text-sm font-medium text-muted'
+            : bordered
             ? 'flex h-11 w-11 items-center justify-center rounded-lg text-muted ring-1 ring-inset ring-line-strong transition-colors hover:bg-elevated hover:text-ink sm:h-9 sm:w-9'
             : 'flex h-11 w-11 items-center justify-center rounded-md text-faint transition-colors hover:bg-elevated hover:text-ink sm:h-7 sm:w-7'
         }
       >
-        <Icon name="dots" size={bordered ? 17 : 15} />
+        {text ? (
+          <>
+            {label}
+            <Icon name="chevron-down" size={14} />
+          </>
+        ) : (
+          <Icon name="dots" size={bordered ? 17 : 15} />
+        )}
       </button>
       {open && (
         <div role="menu" style={pos} className={`fixed z-[70] w-56 rounded-xl border border-line bg-surface p-1 shadow-lg ${up ? 'v-pop-up' : 'v-pop'}`}>

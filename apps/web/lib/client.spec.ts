@@ -73,6 +73,18 @@ describe('a fresh sign-in never inherits a stale organization selection', () => 
     expect(getActiveOrgId()).toBeNull();
   });
 
+  // Otherwise the first page loads for no workspace, learns which from the list, and loads again.
+  it('opens in the workspace the session itself names', async () => {
+    const { login, setActiveOrgId, getActiveOrgId } = await import('./client');
+    setActiveOrgId('org_from_a_previous_account');
+    const accessToken = `h.${btoa(JSON.stringify({ sub: 'u1', orgId: 'org_mine' }))}.s`;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ accessToken, refreshToken: 'r' })));
+
+    await login('a@b.co', 'pw');
+
+    expect(getActiveOrgId()).toBe('org_mine');
+  });
+
   it('logout() clears it too, so the next account on this browser starts clean', async () => {
     const { logout, setActiveOrgId, getActiveOrgId } = await import('./client');
     setActiveOrgId('org_from_a_previous_account');

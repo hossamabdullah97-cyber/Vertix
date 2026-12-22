@@ -163,8 +163,12 @@ export function TasksView({
                     className="flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-canvas/30"
                   >
                     <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={tk.completed}
+                      aria-label={tk.title}
                       onClick={() => onToggleTask(tk.id, !tk.completed)}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors focus:outline-none"
+                      className="v-hit flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors focus:outline-none"
                       style={tk.completed ? { background: 'var(--v-accent)', borderColor: 'var(--v-accent)', color: 'var(--v-accent-contrast)' } : { borderColor: 'hsl(var(--v-border-strong))' }}
                     >
                       {tk.completed && <Icon name="check" size={13} />}

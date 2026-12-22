@@ -146,6 +146,8 @@ export default function HomePage() {
   // Until one is picked, the first number that has something to draw.
   const [picked, setPicked] = useState<MetricKey | null>(null);
   const [measured, setMeasured] = useState(!!home?.ov);
+  // The team's part (members, approvals, the log) arrives after the rest, below what is already shown.
+  const [filled, setFilled] = useState(!!home);
   const [ov, setOv] = useState<Overview | null>(home ? home.ov : null);
   const [ovPrev, setOvPrev] = useState<Overview | null>(home ? home.ovPrev : null);
   const [ts, setTs] = useState<Point[]>(home ? home.ts : []);
@@ -166,51 +168,49 @@ export default function HomePage() {
     setActiveOrgId(orgId);
 
     try {
-      const meInfo = await authFetch<Me>('/auth/me');
+      // The account and its lists together: none of them waits for another.
+      const who = authFetch<Me>('/auth/me');
+      const lists = Promise.all([
+        authFetch<CardType[]>('/cards').catch(() => []),
+        authFetch<NfcTag[]>('/nfc/tags').catch(() => []),
+        authFetch<Lead[]>('/leads').catch(() => []),
+        orgId ? authFetch<Stage[]>('/leads/stages').catch(() => []) : [],
+        orgId ? [] : authFetch<any[]>('/tasks').catch(() => []),
+        orgId ? [] : authFetch<any[]>('/notifications').catch(() => []),
+      ]);
+      const meInfo = await who;
       setMe(meInfo);
       authFetch<{ saved: boolean }>('/notifications/lead-alerts')
         .then((r) => setAlertsChosen(r.saved))
         .catch(() => setAlertsChosen(true));
 
-      if (!orgId) {
-        const [c, tg, l, tsk, ntf] = await Promise.all([
-          authFetch<CardType[]>('/cards').catch(() => []),
-          authFetch<NfcTag[]>('/nfc/tags').catch(() => []),
-          authFetch<Lead[]>('/leads').catch(() => []),
-          authFetch<any[]>('/tasks').catch(() => []),
-          authFetch<any[]>('/notifications').catch(() => []),
-        ]);
-        setCards(c);
-        setTags(tg);
-        setLeads(l);
-        setPersonalTasks(tsk);
-        setPersonalNotifications(ntf);
-      } else {
+      const [c, tg, l, stg, tsk, ntf] = await lists;
+      setCards(c);
+      setTags(tg);
+      setLeads(l);
+      setStages(stg);
+      setPersonalTasks(tsk);
+      setPersonalNotifications(ntf);
+      setLoading(false);
+      if (orgId) {
+        loadOccasions();
         // Each part of the workspace for those whose role shows it (lib/permissions):
         // a member sees their own work, a manager the team, an admin the log too.
         const orgOnly = <T,>(path: string, allowed: boolean) => (allowed ? authFetch<T[]>(path).catch(() => [] as T[]) : Promise.resolve([] as T[]));
-        const [c, tg, l, stg, mem, tm, dept, appList, logs] = await Promise.all([
-          authFetch<CardType[]>('/cards').catch(() => []),
-          authFetch<NfcTag[]>('/nfc/tags').catch(() => []),
-          authFetch<Lead[]>('/leads').catch(() => []),
-          authFetch<Stage[]>('/leads/stages').catch(() => []),
+        const [mem, tm, dept, appList, logs] = await Promise.all([
           orgOnly<Member>('/orgs/members', can(meInfo, 'people')),
           orgOnly<Team>('/orgs/teams', can(meInfo, 'teams')),
           orgOnly<Department>('/orgs/departments', can(meInfo, 'teams')),
           orgOnly<ApprovalRequest>('/orgs/approvals', can(meInfo, 'cards')),
           orgOnly<AuditLog>('/orgs/audit-logs', can(meInfo, 'workspace', 'full')),
         ]);
-        setCards(c);
-        setTags(tg);
-        setLeads(l);
-        setStages(stg);
         setMembers(mem);
         setTeams(tm);
         setDepartments(dept);
         setApprovals(appList);
         setAuditLogs(logs);
-        loadOccasions();
       }
+      setFilled(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -227,9 +227,9 @@ export default function HomePage() {
   }, [router, load]);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || !filled) return;
     homeCache = { orgId: activeOrgId, state: { activeOrgId, me, alertsChosen, cards, tags, leads, stages, members, teams, departments, approvals, auditLogs, personalTasks, personalNotifications, period, ov, ovPrev, ts, tsPrev, topCards, occasions } };
-  }, [loading, activeOrgId, me, alertsChosen, cards, tags, leads, stages, members, teams, departments, approvals, auditLogs, personalTasks, personalNotifications, period, ov, ovPrev, ts, tsPrev, topCards, occasions]);
+  }, [loading, filled, activeOrgId, me, alertsChosen, cards, tags, leads, stages, members, teams, departments, approvals, auditLogs, personalTasks, personalNotifications, period, ov, ovPrev, ts, tsPrev, topCards, occasions]);
 
   // The window is whole UTC days ending today; the comparison window is the
   // same number of days immediately before it.
@@ -896,7 +896,7 @@ export default function HomePage() {
                 }
               />
             )}
-            {!waitingLeads.length && !pendingApprovals.length && !unlinkedChips.length && !draftCards.length && (
+            {filled && !waitingLeads.length && !pendingApprovals.length && !unlinkedChips.length && !draftCards.length && (
               <li className="flex items-center gap-3 px-2 py-5 text-sm text-muted">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
                   <Icon name="check" size={14} />

@@ -39,6 +39,12 @@ const ReportsView = nextDynamic(() => import('@/components/crm/ReportsView').the
 
 type View = 'pipeline' | 'contacts' | 'companies' | 'tasks' | 'timeline' | 'notes' | 'reports';
 type Layout = 'board' | 'table';
+/** Fewer leads than this on a phone are read at a glance: no search or filters above them. */
+const SEARCH_FROM = 6;
+
+/** On a phone, the two views used every day are tabs and the rest wait under More. */
+const MAIN_VIEWS: View[] = ['pipeline', 'tasks'];
+const VIEW_ICONS: Partial<Record<View, string>> = { contacts: 'user', companies: 'briefcase', timeline: 'clock', notes: 'file-text', reports: 'chart-bar' };
 
 export default function LeadsPage() {
   const router = useRouter();
@@ -239,7 +245,8 @@ export default function LeadsPage() {
   const dupeCount = dupes.groups.reduce((n, g) => n + g.leads.length, 0);
 
   const tabs: { id: View; label: string; count?: number }[] = [
-    { id: 'pipeline', label: t('tabs.pipeline'), count: loading ? undefined : summary.open },
+    // A phone shows them as a plain list, so it is called what it holds.
+    { id: 'pipeline', label: t(isPhone ? 'tabs.leads' : 'tabs.pipeline'), count: loading ? undefined : summary.open },
     { id: 'contacts', label: t('tabs.contacts') },
     { id: 'companies', label: t('tabs.companies') },
     { id: 'tasks', label: t('tabs.tasks'), count: openTasks || undefined },
@@ -247,6 +254,25 @@ export default function LeadsPage() {
     { id: 'notes', label: t('tabs.notes') },
     { id: 'reports', label: t('tabs.reports') },
   ];
+
+  const tabButton = (tab: (typeof tabs)[number]) => {
+    const active = view === tab.id;
+    return (
+      <button
+        key={tab.id}
+        role="tab"
+        aria-selected={active}
+        onClick={() => setView(tab.id)}
+        className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${
+          active ? 'text-ink' : 'text-muted hover:text-ink'
+        }`}
+      >
+        {tab.label}
+        {tab.count !== undefined && <span className="tabular text-xs text-faint">{tab.count}</span>}
+        {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
+      </button>
+    );
+  };
 
   // Views that list leads share the filter toolbar.
   const filterable = view === 'pipeline' || view === 'contacts' || view === 'companies' || view === 'timeline';
@@ -289,30 +315,32 @@ export default function LeadsPage() {
             bordered
             label={t('drawer.more')}
             items={[
+              ...(isPhone ? [{ key: 'meet', label: t('meet.title'), icon: 'users', href: '/meet' }] : []),
               { key: 'import', label: t('import.button'), icon: 'upload', onSelect: () => setImporting(true) },
               ...(leads.length > 0
                 ? [{ key: 'export', label: filtersActive ? t('export.filtered', { count: filtered.length }) : t('export.button'), icon: 'download', onSelect: exportLeads }]
                 : []),
             ]}
           />
-          <Link href="/meet" className="v-btn v-btn-ghost" title={t('meet.title')}>
-            <Icon name="users" size={14} /> <span className="hidden sm:inline">{t('meet.title')}</span>
+          <Link href="/meet" className="v-btn v-btn-ghost max-md:hidden">
+            <Icon name="users" size={14} /> {t('meet.title')}
           </Link>
-          <button type="button" onClick={() => setAdding(true)} aria-keyshortcuts="n" title={`${t('add.button')} (N)`} className="v-btn">
-            <Icon name="plus" size={14} /> {t('add.button')}
+          <button type="button" onClick={() => setAdding(true)} aria-keyshortcuts="n" aria-label={t('add.button')} title={`${t('add.button')} (N)`} className="v-btn max-md:!w-11 max-md:!p-0">
+            <Icon name="plus" size={isPhone ? 18 : 14} /> <span className="max-md:hidden">{t('add.button')}</span>
           </button>
         </div>
       }
     >
       {loading ? (
         // Not "no open leads" before they are in: a placeholder of the same height.
-        <p aria-hidden className="flex h-6 items-center gap-3">
+        <p aria-hidden className="flex h-6 items-center gap-3 max-md:hidden">
           <span className="v-skeleton block h-3.5 w-24 rounded" />
           <span className="v-skeleton block h-3.5 w-32 rounded" />
           <span className="v-skeleton block h-3.5 w-20 rounded" />
         </p>
       ) : (
-        <p className="text-base text-muted">
+        // On a phone the leads themselves come first; these numbers are under Reports.
+        <p className="text-base text-muted max-md:hidden">
           <span className="font-medium text-ink">{t('summary.open', { count: summary.open })}</span>
           <span className="mx-2 text-faint" aria-hidden>·</span>
           {t('summary.pipeline', { value: formatMoney(summary.pipeline, locale) })}
@@ -331,30 +359,21 @@ export default function LeadsPage() {
         </div>
       )}
 
-      <nav role="tablist" className="no-scrollbar -mx-5 mt-4 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
-        {tabs.map((tab) => {
-          const active = view === tab.id;
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              aria-selected={active}
-              onClick={() => setView(tab.id)}
-              className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${
-                active ? 'text-ink' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {tab.label}
-              {tab.count !== undefined && <span className="tabular text-xs text-faint">{tab.count}</span>}
-              {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-            </button>
-          );
-        })}
+      <nav className="-mx-5 -mt-3 flex items-center gap-5 border-b border-line px-5 md:hidden">
+        <div role="tablist" className="flex gap-5">
+          {tabs.filter((tab) => MAIN_VIEWS.includes(tab.id) || tab.id === view).map(tabButton)}
+        </div>
+        <span className="ms-auto">
+          <ActionMenu text label={t('tabs.more')} items={tabs.filter((tab) => !MAIN_VIEWS.includes(tab.id) && tab.id !== view).map((tab) => ({ key: tab.id, label: tab.label, icon: VIEW_ICONS[tab.id] ?? 'list', onSelect: () => setView(tab.id) }))} />
+        </span>
+      </nav>
+      <nav role="tablist" className="no-scrollbar -mx-5 mt-4 flex gap-5 overflow-x-auto max-md:hidden border-b border-line px-5 md:-mx-8 md:px-8">
+        {tabs.map(tabButton)}
       </nav>
 
-      {filterable && !loading && leads.length > 0 && (
+      {filterable && !loading && leads.length > 0 && (!isPhone || leads.length >= SEARCH_FROM || filtersActive) && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <label className="relative min-w-[220px] flex-1 sm:max-w-[320px]">
+          <label className="relative min-w-0 flex-1 sm:min-w-[220px] sm:max-w-[320px]">
             <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-faint">
               <Icon name="search" size={14} />
             </span>
@@ -581,7 +600,20 @@ export default function LeadsPage() {
 
 function BoardSkeleton() {
   return (
-    <div className="flex gap-3 overflow-hidden">
+    <>
+    {/* A phone's list, then a wider screen's columns. */}
+    <div className="space-y-5 pt-1 md:hidden">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="flex items-center gap-3">
+          <span className="v-skeleton block h-10 w-10 shrink-0 rounded-full" />
+          <span className="flex-1 space-y-2">
+            <span className="v-skeleton block h-3.5 w-32 rounded" />
+            <span className="v-skeleton block h-3 w-44 max-w-full rounded" />
+          </span>
+        </div>
+      ))}
+    </div>
+    <div className="hidden gap-3 overflow-hidden md:flex">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="w-[272px] shrink-0 rounded-xl bg-elevated p-2 ring-1 ring-inset ring-line">
           <div className="v-skeleton mb-3 h-5 w-24" />
@@ -593,6 +625,7 @@ function BoardSkeleton() {
         </div>
       ))}
     </div>
+    </>
   );
 }
 
