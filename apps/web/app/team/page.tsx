@@ -265,7 +265,7 @@ function TeamPage() {
       action={
         canInvite && (
           <div className="flex gap-2">
-            <button onClick={() => setImporting(true)} className="v-btn v-btn-ghost">
+            <button onClick={() => setImporting(true)} aria-label={t('import.button')} className="v-btn v-btn-ghost">
               <Icon name="upload" size={14} /> <span className="hidden sm:inline">{t('import.button')}</span>
             </button>
             <button onClick={() => setInviting(true)} className="v-btn">

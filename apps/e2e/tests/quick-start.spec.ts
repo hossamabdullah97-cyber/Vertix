@@ -11,12 +11,12 @@ test('what the guided start asks for is kept on the card, not only as its button
   await page.getByLabel('Full name').fill('Hossam Abdullah');
   await page.getByLabel('Job title').fill('Founder');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByLabel('Mobile').fill('+201029665534');
+  await page.getByRole('textbox', { name: 'Mobile' }).fill('+201029665534');
   // WhatsApp on another number: untick, and its own field appears.
   await page.getByTestId('quickstart-wa-same').uncheck();
-  await page.getByLabel('WhatsApp', { exact: true }).fill('+201129052244');
-  await page.getByLabel('Email').fill('hossam@example.test');
-  await page.getByLabel('Website').fill('https://vertex.example');
+  await page.getByRole('textbox', { name: 'WhatsApp', exact: true }).fill('+201129052244');
+  await page.getByRole('textbox', { name: 'Email' }).fill('hossam@example.test');
+  await page.getByRole('textbox', { name: 'Website' }).fill('https://vertex.example');
   await page.getByRole('button', { name: 'Create my card' }).click();
   await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
 
@@ -50,10 +50,10 @@ test('a photo of the paper card fills the card in, and it can go live from there
   await expect(page.getByLabel('Job title')).toHaveValue('Marketing Manager');
   await expect(page.getByLabel('Company')).toHaveValue('Nile Foods');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByLabel('Mobile')).toHaveValue('+201112223344');
+  await expect(page.getByRole('textbox', { name: 'Mobile' })).toHaveValue('+201112223344');
   await expect(page.getByTestId('quickstart-wa-same')).toBeChecked();
-  await expect(page.getByLabel('Email')).toHaveValue('salma@nilefoods.example');
-  await expect(page.getByLabel('Website')).toHaveValue('https://nilefoods.example');
+  await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('salma@nilefoods.example');
+  await expect(page.getByRole('textbox', { name: 'Website' })).toHaveValue('https://nilefoods.example');
   await page.getByRole('button', { name: 'Create my card' }).click();
   // Live at once, in the paper card's own colour, which the look picker shows chosen.
   await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
@@ -83,11 +83,16 @@ test('from sign-up to a live card: what the account knows is not asked again', a
   await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
   await expect(page.getByText('Confirm your email')).toHaveCount(0);
   await page.getByLabel('Job title').fill('Sales Manager');
+  // A screen of its own on a phone, with its own way back; and the preview is the card itself, following the typing.
+  await expect(page.getByTestId('quickstart-bar')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main sections' })).toBeHidden();
+  await expect(page.getByTestId('quickstart-preview')).toContainText('Sales Manager');
+  await expect(page.getByTestId('quickstart-preview')).toContainText('Exchange contacts');
   await page.getByRole('button', { name: 'Continue' }).click();
 
   // One number for calls and WhatsApp; the email is the account's.
-  await expect(page.getByLabel('Email')).toHaveValue(email);
-  await page.getByLabel('Mobile').fill('01001234567');
+  await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue(email);
+  await page.getByRole('textbox', { name: 'Mobile' }).fill('01001234567');
   await page.getByRole('button', { name: 'Create my card' }).click();
   await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
   // Its share card and colours fit the phone's width: nothing runs off to the side.

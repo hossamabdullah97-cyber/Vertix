@@ -252,7 +252,7 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
           }}
           className="flex flex-wrap gap-2"
         >
-          <input className="v-field min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} disabled={!canEdit} maxLength={120} required />
+          <input aria-label={t('general.name')} className="v-field min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} disabled={!canEdit} maxLength={120} required />
           {canEdit && (
             <button disabled={!dirty || busy} className="v-btn shrink-0 disabled:opacity-50">
               {busy ? t('saving') : t('save')}

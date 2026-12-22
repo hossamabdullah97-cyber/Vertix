@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { LoginForm } from '@/components/auth/LoginForm';
+import { getT, serverLocale } from '@/lib/i18n/server';
 
 type Search = { mode?: string; next?: string; expired?: string; kind?: string };
 
 export async function generateMetadata(props: { searchParams: Promise<Search> }): Promise<Metadata> {
   const searchParams = await props.searchParams;
-  return { title: searchParams.mode === 'register' ? 'Create your account · Vertex Connect' : 'Sign in · Vertex Connect' };
+  const t = getT(await serverLocale(), 'auth');
+  return { title: `${t(searchParams.mode === 'register' ? 'register.title' : 'login.title')} · Vertex Connect` };
 }
 
 // The side, the return path and the "session ended" note come from the

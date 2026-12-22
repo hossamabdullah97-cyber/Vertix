@@ -164,6 +164,9 @@ export default function MeetPage() {
         accept="image/*"
         capture="environment"
         className="sr-only"
+        // Opened by the "their card" button below, which carries the name.
+        tabIndex={-1}
+        aria-hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = '';

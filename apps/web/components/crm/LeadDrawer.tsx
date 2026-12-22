@@ -576,6 +576,7 @@ function DrawerBody({
               <dt className="text-faint">{t('drawer.stageLabel')}</dt>
               <dd>
                 <select
+                  aria-label={t('drawer.stageLabel')}
                   value={lead.stageId ?? ''}
                   disabled={busy}
                   onChange={(e) => e.target.value && onPatch({ stageId: e.target.value })}

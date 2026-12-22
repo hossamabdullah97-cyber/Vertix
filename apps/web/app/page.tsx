@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { Landing } from '@/components/landing/Landing';
 import { apiGet } from '@/lib/api';
+import { getT, serverLocale } from '@/lib/i18n/server';
 
-export const metadata: Metadata = {
-  title: 'Vertex Connect · NFC business cards with a built-in pipeline',
-  description:
-    'Share your digital business card from an NFC chip or a QR code. Anyone who taps it sees your card with no app to install, and the details they leave go straight to your pipeline.',
-};
+/** In the visitor's language: the browser tab, and what a search result or a shared link says. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getT(await serverLocale(), 'landing');
+  return { title: `Vertex Connect · ${t('hero.eyebrow')}`, description: t('hero.subtitle') };
+}
 
 /** Prices are settings on the API; a minute-old copy is fine for the home page. */
 export const revalidate = 60;
