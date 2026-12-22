@@ -28,6 +28,15 @@ function digits(value: string): string {
 }
 
 /**
+ * A number as wa.me needs it: with its country code. An Egyptian mobile
+ * written the local way (01…) gets its 20; a leading 00 is a +.
+ */
+function waNumber(value: string): string {
+  const d = digits(value).replace(/^00/, '');
+  return /^01[0125]\d{8}$/.test(d) ? `20${d.slice(1)}` : d;
+}
+
+/**
  * Maps a card action (type + config) to a concrete destination URL.
  * Returns null when the action lacks the data needed to build a target.
  */
@@ -44,7 +53,7 @@ export function resolveActionTarget(
     case 'WHATSAPP': {
       if (!phone) return null;
       const text = str(c.text);
-      return `https://wa.me/${digits(phone)}${
+      return `https://wa.me/${waNumber(phone)}${
         text ? `?text=${encodeURIComponent(text)}` : ''
       }`;
     }

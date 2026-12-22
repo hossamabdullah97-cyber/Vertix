@@ -11,21 +11,6 @@ import { useStudioProfile } from '@/components/preview/useStudioProfile';
 const HINT_KEY = 'vx:oncard-hint';
 
 /**
- * What can be changed, named once above the card: each opens the same as a
- * tap on the card, and reaches what the card does not show yet (an empty
- * About, a cover never set).
- */
-const PARTS = [
-  { target: 'photo', icon: 'camera' },
-  { target: 'cover', icon: 'image' },
-  { target: 'identity', icon: 'user' },
-  { target: 'accounts', icon: 'instagram' },
-  { target: 'buttons', icon: 'link' },
-  { target: 'about', icon: 'file-text' },
-  { target: 'details', icon: 'map-pin' },
-] as const;
-
-/**
  * The phone's way to edit a card: the card itself, as visitors see it, where
  * a tap on a part (the photo, the name, a button, the About) opens just that
  * part to change. The card marks its parts with data-edit; nothing on the
@@ -37,6 +22,7 @@ export function OnCardEditor({
   actions,
   paymentLinks,
   onEdit,
+  lead,
   children,
 }: {
   /** The card as being edited (unsaved changes included). */
@@ -46,7 +32,9 @@ export function OnCardEditor({
   paymentLinks: PreviewPaymentLink[];
   /** What was tapped: "photo", "cover", "identity", "details", "about", "accounts", "buttons", "payments", "sections", "main" or "action:<id>". */
   onEdit: (target: string) => void;
-  /** Shortcuts under the card (add a button, colours, every detail). */
+  /** Above the card: the way to the form with everything in it. */
+  lead?: React.ReactNode;
+  /** Shortcuts under the card. */
   children?: React.ReactNode;
 }) {
   const { t } = useTranslation('cardEditor');
@@ -69,26 +57,13 @@ export function OnCardEditor({
 
   return (
     <div className="space-y-3" data-testid="oncard">
+      {lead}
       <p className="flex items-center gap-2 text-sm text-muted">
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-white" aria-hidden>
           <Icon name="edit" size={11} />
         </span>
         {t('onCard.hint')}
       </p>
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 no-scrollbar" role="group" aria-label={t('onCard.can')} data-testid="oncard-parts">
-        {PARTS.map((p) => (
-          <button
-            key={p.target}
-            type="button"
-            onClick={() => onEdit(p.target)}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-medium text-ink ring-1 ring-inset ring-line active:bg-elevated"
-            data-testid={`oncard-part-${p.target}`}
-          >
-            <Icon name={p.icon} size={14} className="text-accent" />
-            {t(`onCard.parts.${p.target}`)}
-          </button>
-        ))}
-      </div>
       <div
         className={`v-oncard relative overflow-clip rounded-[22px] ring-1 ring-line ${hint ? 'v-oncard-hint' : ''}`}
         onClickCapture={(e) => {

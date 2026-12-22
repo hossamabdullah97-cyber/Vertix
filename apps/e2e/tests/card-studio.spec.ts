@@ -51,6 +51,7 @@ test('a button is added in one step, with its value asked for first', async ({ p
   // Changed from its row: moved to the round buttons, the username kept.
   await page.getByRole('button', { name: 'Change Instagram' }).first().click();
   await expect(dialog.getByLabel('Username')).toHaveValue('studio.person');
+  await dialog.getByTestId('composer-more').click();
   await dialog.getByRole('radio', { name: /Round button/ }).click();
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();

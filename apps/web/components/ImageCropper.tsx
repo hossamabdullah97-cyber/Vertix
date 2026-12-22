@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { paletteFromImage } from '@/lib/palette';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 
 /** The frame each shape is cut to, and the size it is saved at. */
 const FRAMES = {
@@ -33,6 +35,8 @@ export function ImageCropper({
   const titleId = useId();
   const frame = FRAMES[shape];
   const boxRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(!!file, panelRef);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [width, setWidth] = useState(320);
   const [zoom, setZoom] = useState(1);
@@ -58,11 +62,16 @@ export function ImageCropper({
     const measure = () => boxRef.current && setWidth(boxRef.current.clientWidth);
     measure();
     window.addEventListener('resize', measure);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', onKey);
+    // Caught first, so Escape puts the picture away and not the sheet it was chosen from.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onCancel();
+    };
+    window.addEventListener('keydown', onKey, true);
     return () => {
       window.removeEventListener('resize', measure);
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, [file, onCancel, img]);
 
@@ -105,7 +114,9 @@ export function ImageCropper({
     onDone({ file: new File([blob], name, { type }), colors: paletteFromImage(canvas) });
   }
 
-  return (
+  if (typeof document === 'undefined') return null;
+  // On the page itself, not inside the sheet it may be opened from, whose frame would hold it.
+  return createPortal(
     <AnimatePresence>
       {file && (
         <motion.div
@@ -116,6 +127,8 @@ export function ImageCropper({
           className="fixed inset-0 z-[140] flex items-end justify-center bg-canvas/75 backdrop-blur-[2px] sm:items-center sm:px-4"
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
@@ -124,7 +137,7 @@ export function ImageCropper({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 16, opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="w-full overflow-hidden rounded-t-2xl border border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-w-[520px] sm:rounded-2xl"
+            className="w-full overflow-hidden rounded-t-2xl border border-line outline-none bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-w-[520px] sm:rounded-2xl"
           >
             <header className="flex items-center gap-3 border-b border-line px-5 py-4">
               <div className="min-w-0 flex-1">
@@ -225,6 +238,7 @@ export function ImageCropper({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
