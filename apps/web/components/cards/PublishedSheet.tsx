@@ -27,7 +27,7 @@ export function ShareButtons({ slug, name }: { slug: string; name: string }) {
         href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
         target="_blank"
         rel="noreferrer"
-        className="v-btn !h-11 !bg-[#25d366] !text-white"
+        className="v-btn !h-11 !bg-[#25d366] !text-white !shadow-none"
       >
         <Icon name="whatsapp" size={16} /> {t('published.whatsapp')}
       </a>

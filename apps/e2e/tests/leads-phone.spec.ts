@@ -42,3 +42,13 @@ test('with more leads, search, filters and the stages in use appear', async ({ p
   await chips.nth(2).click();
   await expect(page.locator('main').getByRole('listitem')).toHaveCount(1);
 });
+
+test('the note about leads that look the same stands clear of the tabs', async ({ page, account }) => {
+  for (const name of ['Omar One', 'Omar Two']) await account.api('/leads', { body: { name, phone: '01001112223', source: 'manual' } });
+  await signIn(page, account);
+  await page.goto('/leads');
+  const note = page.getByRole('button', { name: 'Review' }).locator('..');
+  await expect(note).toBeVisible();
+  const [a, b] = [(await note.boundingBox())!, (await page.locator('main').getByRole('tab').first().boundingBox())!];
+  expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
+});

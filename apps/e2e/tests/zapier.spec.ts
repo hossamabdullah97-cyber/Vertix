@@ -51,9 +51,12 @@ test('Zaps start from Vertex events and add leads back, with an API key or from 
     const samples = await zap<{ name: string; leadId: string }[]>('/zapier/samples/lead.created');
     expect(samples.data[0]).toMatchObject({ name: 'Zap Lead', leadId: lead.data.id });
     // Delivered by the webhook queue (its poller is off under tests): queued for the Zap's hook.
-    const log = await account.api<{ items?: { event: string; endpointId?: string }[] } | { event: string }[]>('/webhooks/deliveries/log');
-    const deliveries = Array.isArray(log.data) ? log.data : log.data.items ?? [];
-    expect(deliveries.some((d) => d.event === 'lead.created')).toBe(true);
+    // The lead's answer does not wait for that, so it may be a moment behind.
+    const events = async () => {
+      const log = await account.api<{ items?: { event: string }[] } | { event: string }[]>('/webhooks/deliveries/log');
+      return (Array.isArray(log.data) ? log.data : log.data.items ?? []).map((d) => d.event);
+    };
+    await expect.poll(events).toContain('lead.created');
 
     // 4. From the Integrations page: the Zap is listed, an example is sent, and it is removed.
     await signIn(page, account);

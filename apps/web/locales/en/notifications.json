@@ -158,5 +158,16 @@
     "bad": "This link isn’t valid. Turn tips off in your notification settings instead.",
     "settings": "Notification settings",
     "home": "Go to Vertex Connect"
+  },
+  "install": {
+    "title": "Put Vertex on your home screen",
+    "body": "Your card and your leads, one tap away and full screen. No app store.",
+    "button": "Add to home screen",
+    "ios": {
+      "1": "Tap Share in your browser",
+      "2": "Choose “Add to Home Screen”"
+    },
+    "doneTitle": "Added",
+    "doneBody": "Open Vertex from your home screen from now on."
   }
 }

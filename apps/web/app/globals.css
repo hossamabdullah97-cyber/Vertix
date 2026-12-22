@@ -875,3 +875,47 @@ textarea.v-field {
     animation: none;
   }
 }
+
+/* A page coming in on a phone (lib/page-motion.ts): deeper from the end,
+   back from the start, between the bottom bar's places a short fade. Only as
+   it arrives; nothing is left on the page after. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .v-page-fade {
+    animation: v-page-fade 0.16s ease-out;
+  }
+  .v-page-forward,
+  .v-page-back {
+    --v-from: 28px;
+    animation: v-page-slide 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .v-page-back {
+    --v-from: -28px;
+  }
+  [dir='rtl'] .v-page-forward {
+    --v-from: -28px;
+  }
+  [dir='rtl'] .v-page-back {
+    --v-from: 28px;
+  }
+  /* A screen's own bottom bar rises once the page is in: a page being moved
+     holds its fixed parts to itself, so until then the bar is out of place. */
+  .v-bar-in {
+    animation: v-bar-in 0.2s cubic-bezier(0.32, 0.72, 0, 1) 0.24s backwards;
+  }
+}
+@keyframes v-page-fade {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes v-page-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--v-from));
+  }
+}
+@keyframes v-bar-in {
+  from {
+    transform: translateY(100%);
+  }
+}

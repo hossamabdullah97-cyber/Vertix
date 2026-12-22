@@ -1,4 +1,4 @@
-import { THEME_SCRIPT } from '@/lib/themeScript';
+import { INSTALL_SCRIPT, THEME_SCRIPT } from '@/lib/themeScript';
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import './globals.css';
@@ -52,6 +52,7 @@ export default async function RootLayout(
             get the card, not the Vertex app. */}
         {!publicCard && (
           <>
+            <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
             <link rel="manifest" href="/manifest.webmanifest" />
             {/* The installed app's status bar takes the colour of its sheets. */}
             <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />

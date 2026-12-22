@@ -6,12 +6,17 @@
   "start_url": "/dashboard?source=app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f3ef",
+  "background_color": "#f3f4f7",
   "theme_color": "#2563eb",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/icons/screen-card.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "بطاقتك" },
+    { "src": "/icons/screen-leads.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "عملاؤك" },
+    { "src": "/icons/screen-edit.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "تعديل البطاقة" }
   ],
   "shortcuts": [
     { "name": "Met someone", "short_name": "Met someone", "url": "/meet?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },

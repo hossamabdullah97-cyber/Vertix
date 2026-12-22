@@ -117,24 +117,26 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-let deferred: InstallPromptEvent | null = null;
+/**
+ * Chrome offers to install once, soon after the page loads, often before this
+ * file is there (the sign-in page has no use for it): a line in the page's
+ * head keeps the event (INSTALL_SCRIPT, lib/themeScript.ts) for a button to
+ * use later.
+ */
+const offered = () => (typeof window === 'undefined' ? null : ((window as { __vxInstall?: InstallPromptEvent | null }).__vxInstall ?? null));
+const takeOffer = () => {
+  (window as { __vxInstall?: InstallPromptEvent | null }).__vxInstall = null;
+  installListeners.forEach((l) => l());
+};
 const installListeners = new Set<() => void>();
 if (typeof window !== 'undefined') {
-  // Chrome offers to install once; the event is kept so a button can ask later.
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferred = e as InstallPromptEvent;
-    installListeners.forEach((l) => l());
-  });
-  window.addEventListener('appinstalled', () => {
-    deferred = null;
-    installListeners.forEach((l) => l());
-  });
+  window.addEventListener('beforeinstallprompt', () => installListeners.forEach((l) => l()));
+  window.addEventListener('appinstalled', takeOffer);
 }
 
 /** Whether a tap can install the app right now (Chrome, Edge, Android). */
 export function canPromptInstall(): boolean {
-  return !!deferred;
+  return !!offered();
 }
 
 export function onInstallChange(listener: () => void): () => void {
@@ -143,10 +145,19 @@ export function onInstallChange(listener: () => void): () => void {
 }
 
 export async function promptInstall(): Promise<boolean> {
-  if (!deferred) return false;
-  await deferred.prompt();
-  const { outcome } = await deferred.userChoice;
-  deferred = null;
-  installListeners.forEach((l) => l());
+  const event = offered();
+  if (!event) return false;
+  await event.prompt();
+  const { outcome } = await event.userChoice;
+  takeOffer();
   return outcome === 'accepted';
+}
+
+/** How this phone can put the app on its home screen: by a tap here, by the person's own hand (iPhone), or not at all. */
+export function installWay(): 'prompt' | 'ios' | null {
+  if (typeof window === 'undefined' || isStandalone() || !window.matchMedia?.('(pointer: coarse)').matches) return null;
+  // Inside another app's own browser there is no home screen to add to.
+  if (/FBAN|FBAV|Instagram|Snapchat|musical_ly|TikTok|Line\//i.test(navigator.userAgent)) return null;
+  if (isIos()) return 'ios';
+  return canPromptInstall() ? 'prompt' : null;
 }
