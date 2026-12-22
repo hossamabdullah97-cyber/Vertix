@@ -361,5 +361,15 @@
     "steps": "{{total}} short steps get you there; the guide in the sidebar keeps track.",
     "start": "Get started",
     "later": "I'll look around first"
+  },
+  "shareFirst": {
+    "title": "Your card is live. Send it to someone.",
+    "body": "Your first lead starts with one person opening it. Send the link, or show the code when you meet someone.",
+    "qr": "Show QR code",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "edit": "Edit card",
+    "after": "Views, saves and leads will show here as people open it.",
+    "views": "Card views so far: {{value}}. When someone saves it or leaves their details, your numbers show here."
   }
 }

@@ -14,6 +14,7 @@ import { TrendChart } from '@/components/charts/TrendChart';
 import { OccasionsSheet } from '@/components/occasions/OccasionsSheet';
 import { countDuring, markersFor, occasionOn, type Occasion } from '@/lib/occasions';
 import AppShell from '@/components/AppShell';
+import { ShareFirst } from '@/components/home/ShareFirst';
 import { GoalsPanel } from '@/components/goals/GoalsPanel';
 import { useOnboarding } from '@/lib/onboarding';
 import { CardThumb } from '@/components/cards/CardThumb';
@@ -142,7 +143,9 @@ export default function HomePage() {
 
   // Analytics for the chosen period and the one before it
   const [period, setPeriod] = useState<Period>(home ? home.period : 30);
-  const [metric, setMetric] = useState<MetricKey>('VIEW');
+  // Until one is picked, the first number that has something to draw.
+  const [picked, setPicked] = useState<MetricKey | null>(null);
+  const [measured, setMeasured] = useState(!!home?.ov);
   const [ov, setOv] = useState<Overview | null>(home ? home.ov : null);
   const [ovPrev, setOvPrev] = useState<Overview | null>(home ? home.ovPrev : null);
   const [ts, setTs] = useState<Point[]>(home ? home.ts : []);
@@ -250,6 +253,7 @@ export default function HomePage() {
       setTs(s);
       setTsPrev(sp);
       setTopCards(top);
+      setMeasured(true);
     });
     return () => {
       alive = false;
@@ -407,7 +411,7 @@ export default function HomePage() {
         <ul className="px-2 pb-1">
           {leads.slice(0, 6).map((l) => (
             <li key={l.id}>
-              <Link href="/leads" className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-elevated">
+              <Link href={`/leads?lead=${l.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-elevated">
                 <Avatar user={{ id: l.id, name: l.name, email: l.email }} size={30} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink">{l.name || t('recent.unnamed')}</span>
@@ -575,7 +579,8 @@ export default function HomePage() {
     { key: 'SAVE', label: t('metrics.saves'), value: cur.SAVE ?? 0, previous: prev.SAVE ?? 0, sub: t('metrics.savesSub', { pct: pctOf(cur.SAVE ?? 0, views, 0) }) },
     { key: 'LEADS', label: t('metrics.leads'), value: newLeads, previous: ovPrev?.leads ?? 0, sub: t('metrics.leadsSub', { pct: pctOf(newLeads, views, 1) }) },
   ];
-  const selected = tabs.find((tab) => tab.key === metric) ?? tabs[0];
+  const selected = (picked ? tabs.find((tab) => tab.key === picked) : tabs.find((tab) => tab.value > 0)) ?? tabs[0];
+  const metric = selected.key;
 
   const series =
     metric === 'LEADS'
@@ -616,6 +621,16 @@ export default function HomePage() {
   const personal = me?.workspaceKind === 'PERSONAL';
   const fresh = !cards.some((c) => c.isPublished) && leads.length === 0 && (member || topCards.length === 0);
 
+  // Live, but nobody has answered yet (a view or two is often the owner's own):
+  // the card and the ways to send it, rather than a page of zeros. Their own
+  // card first, when there are several.
+  const liveCards = cards.filter((c) => c.isPublished);
+  const cardToShare = liveCards.find((c) => c.ownerId === me?.id) ?? liveCards[0];
+  const total = (k: string) => (cur[k] ?? 0) + (prev[k] ?? 0);
+  const quiet = !!cardToShare && leads.length === 0 && newLeads === 0;
+  const early = quiet && measured && total('VIEW') < 5 && total('NFC_SCAN') === 0 && total('SAVE') === 0;
+  const numbers = !fresh && !early && (!quiet || measured);
+
   const largestTeams = [...teams]
     .map((tm) => ({ id: tm.id, name: tm.name, seats: tm._count?.memberships ?? 0 }))
     .sort((a, b) => b.seats - a.seats)
@@ -624,14 +639,15 @@ export default function HomePage() {
   return (
     <AppShell title={t('titles.command')} action={newCardAction} mobileTitle={false}>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
+        <div className="w-full min-w-0 sm:w-auto">
           <div className="flex items-start justify-between gap-3">
           <h2 className="text-3xl font-semibold tracking-[-0.022em] text-ink rtl:tracking-normal">{greeting}</h2>
           {phoneNewCard}
         </div>
           <p className="mt-1 text-base text-muted">
-            {today} ·{' '}
-            {thisWeek.length > 0 ? (
+            {today}
+            {numbers && ' · '}
+            {!numbers ? null : thisWeek.length > 0 ? (
               <>
                 <span className="font-medium text-ink">{t('summary.newLeads', { count: thisWeek.length })}</span>
                 {comma}
@@ -642,35 +658,22 @@ export default function HomePage() {
             )}
           </p>
         </div>
-        {!fresh && (
-        <div className="flex flex-wrap items-center gap-2">
-        <Link href="/meet" className="v-btn sm:!h-8">
+        {numbers && (
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <Link href="/meet" className="v-btn flex-1 sm:!h-8 sm:flex-none">
           <Icon name="users" size={14} /> {t('meet')}
         </Link>
-        <button onClick={() => setShowOccasions(true)} className="v-btn v-btn-ghost sm:!h-8">
+        <button onClick={() => setShowOccasions(true)} className="v-btn v-btn-ghost flex-1 sm:!h-8 sm:flex-none">
           <Icon name="calendar" size={14} /> {t('occasions.button')}
         </button>
-        <div role="radiogroup" aria-label={t('period.label')} className="inline-flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
-          {PERIODS.map((p) => (
-            <button
-              key={p}
-              role="radio"
-              aria-checked={period === p}
-              onClick={() => setPeriod(p)}
-              className={`h-11 rounded-md px-3 text-xs font-medium transition-colors sm:h-7 ${
-                period === p ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {t(`period.d${p}`)}
-            </button>
-          ))}
-        </div>
         </div>
         )}
       </div>
 
       {errorBanner}
-      <PushPrompt />
+      {early && cardToShare && <ShareFirst card={cardToShare} views={total('VIEW') > 0 ? fmt(total('VIEW')) : null} />}
+      {!fresh && !early && !numbers && <div role="status" aria-label={t('common:states.loading')} className="v-skeleton mt-5 h-[360px] w-full rounded-2xl" />}
+      {!early && <PushPrompt />}
       {/* An occasion on today: its report, live. */}
       {canManageOccasions &&
         (() => {
@@ -694,10 +697,12 @@ export default function HomePage() {
           );
         })()}
       {/* A new workspace starts from the setup steps; one with numbers leads with them. */}
-      {fresh && onboarding}
+      {(fresh || early) && onboarding}
+      {early && <PushPrompt />}
 
-      {!fresh && (
-      <>
+      {numbers && (
+      // On a phone, whoever is waiting for an answer comes before the numbers.
+      <div className="flex flex-col">
       <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="v-card min-w-0 overflow-hidden">
           <div role="tablist" className="grid grid-cols-2 border-b border-line lg:grid-cols-4">
@@ -709,7 +714,7 @@ export default function HomePage() {
                   key={tab.key}
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setMetric(tab.key)}
+                  onClick={() => setPicked(tab.key)}
                   className={`relative min-w-0 px-4 py-3.5 text-start transition-colors ${
                     active ? 'bg-surface' : 'bg-elevated hover:bg-surface'
                   } ${i % 2 ? 'border-s border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-s' : ''}`}
@@ -730,7 +735,26 @@ export default function HomePage() {
             })}
           </div>
 
-          <div className="px-4 pb-2 pt-5 sm:px-5">
+          <div className="px-4 pb-2 pt-4 sm:px-5">
+            {/* What the chart is of, and over how long: together, beside it. */}
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="truncate text-base font-semibold text-ink">{selected.label}</h3>
+              <div role="radiogroup" aria-label={t('period.label')} className="inline-flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+                {PERIODS.map((p) => (
+                  <button
+                    key={p}
+                    role="radio"
+                    aria-checked={period === p}
+                    onClick={() => setPeriod(p)}
+                    className={`v-hit h-9 rounded-md px-3 text-xs font-medium transition-colors sm:h-7 ${
+                      period === p ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {t(`period.d${p}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
             {hasActivity ? (
               <TrendChart
                 current={series.current}
@@ -798,8 +822,8 @@ export default function HomePage() {
 
       <GoalsPanel />
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="v-card">
+      <div className="mt-4 grid gap-4 max-lg:contents lg:grid-cols-2">
+        <section className={`v-card max-lg:mt-4 ${waitingLeads.length || pendingApprovals.length ? 'max-lg:order-first max-lg:mt-5' : ''}`}>
           <PanelHeader title={t('attention.title')} />
           <ul className="px-2 pb-2">
             {waitingLeads.length > 0 && (
@@ -883,7 +907,7 @@ export default function HomePage() {
           </ul>
         </section>
 
-        <section className="v-card overflow-hidden">
+        <section className="v-card overflow-hidden max-lg:mt-4">
           <PanelHeader
             title={t('top.title')}
             action={
@@ -936,10 +960,11 @@ export default function HomePage() {
       </div>
 
       {onboarding}
-      </>
+      </div>
       )}
 
-      {!personal && (seesLog || seesTeam) && (
+      {/* The team's own news, once there is a team: for one person alone it was an empty log and a row of zeros. */}
+      {!personal && (members.length > 1 || teams.length > 0 || departments.length > 0) && (seesLog || seesTeam) && (
       <div className={`mt-4 grid grid-cols-1 gap-4 ${seesLog && seesTeam ? 'lg:grid-cols-[minmax(0,1fr)_360px]' : ''}`}>
         {seesLog && (
         <section className="v-card">
