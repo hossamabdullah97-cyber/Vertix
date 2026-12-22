@@ -266,6 +266,7 @@ const en: HelpStrings = {
       title: 'Links and buttons on your card',
       summary: 'Phone, email, WhatsApp, LinkedIn and any other way to reach you.',
       body: [
+        { p: 'The quickest way is “Edit my details and links”: your name, number, email, accounts and About in one form, saved together. Paste a link in any row and it goes to its own place.' },
         { p: 'Links are the buttons on your card. In the card’s Links tab, tap one of the tiles (WhatsApp, Phone, Email, Instagram…) or “More…” for every platform, type your number, address or username, and choose “Add to card”.' },
         { p: 'Drag links to change their order. Switch one off to hide it without deleting it. For WhatsApp you can write a message that is ready when the visitor opens the chat.' },
         { p: 'On a phone, WhatsApp and LinkedIn links open in their apps when the visitor has them.' },
@@ -713,6 +714,7 @@ const ar: HelpStrings = {
       title: 'الروابط والأزرار في بطاقتك',
       summary: 'الهاتف والبريد وواتساب ولينكدإن وأي طريقة أخرى للتواصل.',
       body: [
+        { p: 'أسرع طريقة هي «عدّل بياناتي وروابطي»: اسمك ورقمك وبريدك وحساباتك والنبذة في نموذج واحد يُحفظ مرة واحدة. الصق أي رابط في أي خانة وسيذهب إلى مكانه.' },
         { p: 'الروابط هي أزرار بطاقتك. من تبويب «الروابط» في البطاقة اضغط على أحد المربعات (واتساب، الهاتف، البريد، انستجرام…) أو «المزيد…» لكل المنصات، ثم اكتب رقمك أو بريدك أو اسم المستخدم واختر «أضف إلى البطاقة».' },
         { p: 'اسحب الروابط لتغيير ترتيبها. أوقف أي رابط لإخفائه دون حذفه. ولواتساب يمكنك كتابة رسالة تظهر جاهزة حين يفتح الزائر المحادثة.' },
         { p: 'على الهاتف تفتح روابط واتساب ولينكدإن في تطبيقاتها إن كانت لدى الزائر.' },

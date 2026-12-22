@@ -1,23 +1,22 @@
 import { configFor, detectLink, kindByKey, type LinkKind } from './link-kinds';
 
 /**
- * The accounts form: one row per network most cards carry, each filled by
- * typing the username, by pasting the link copied from the app itself, or
- * checked by opening what was entered. The rules for each are here, apart
+ * The accounts in the card's form: one row per network most cards carry, each
+ * filled by typing the username or pasting the link copied from the app
+ * itself, and checked by opening what was entered. The rules for each are here, apart
  * from the screen, so they can be tested.
  */
-export const ACCOUNT_KEYS = ['INSTAGRAM', 'TIKTOK', 'FACEBOOK', 'LINKEDIN', 'TWITTER', 'SNAPCHAT', 'YOUTUBE', 'WEBSITE'] as const;
+export const ACCOUNT_KEYS = ['INSTAGRAM', 'FACEBOOK', 'LINKEDIN', 'TIKTOK', 'WEBSITE', 'TWITTER', 'SNAPCHAT', 'YOUTUBE'] as const;
 export type AccountKey = (typeof ACCOUNT_KEYS)[number];
+/** Shown at once; the others are a tap away, or there already when the card has them. */
+export const FIRST_ACCOUNTS: readonly AccountKey[] = ACCOUNT_KEYS.slice(0, 5);
 export const accountKind = (key: AccountKey): LinkKind => kindByKey(key)!;
 
 /** Why what was typed cannot be right yet; null when it can. */
 export type AccountProblem = 'spaces' | 'chars' | 'otherSite' | 'url' | null;
 
 // A username can hold dots ("mona.adel"), so only a scheme, www., or a domain before a slash makes it a link.
-const isLink = (v: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /^www\./i.test(v) || /^[^/\s]+\.[^/\s]+\//.test(v);
-
-/** A copied link without the tracking an app adds to it (?igsh=…, ?_t=…); Facebook's numbered profiles keep their id. */
-const untracked = (link: string) => (/profile\.php/i.test(link) ? link : link.replace(/[?#].*$/, ''));
+export const isLink = (v: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /^www\./i.test(v) || /^[^/\s]+\.[^/\s]+\//.test(v);
 
 export function accountProblem(key: AccountKey, raw: string): AccountProblem {
   const v = raw.trim();
@@ -29,26 +28,9 @@ export function accountProblem(key: AccountKey, raw: string): AccountProblem {
     const found = detectLink(v);
     return found && 'kind' in found && found.kind.key !== key ? 'otherSite' : null;
   }
-  // A username: letters, numbers, dots, underscores and dashes (an @ in front is dropped).
-  return /^@?[\p{L}\p{N}._-]+$/u.test(v) ? null : 'chars';
-}
-
-/**
- * What a paste puts in a row: the username when the copied link is this
- * network's (as an app's "Copy link" gives it), the text as it is when it
- * is a plain name, or which other network it belongs to.
- */
-export function readPasted(key: AccountKey, text: string): { value: string } | { other: LinkKind } | null {
-  const v = text.trim();
-  if (!v) return null;
-  // An app's share text may wrap the link in words ("Check out … https://…"): the link is what counts.
-  const link = untracked(v.match(/(?:https?:\/\/|www\.)\S+/i)?.[0] ?? v);
-  const found = detectLink(link);
-  if (found && 'kind' in found) {
-    // The website row takes any link; every other row only its own network's.
-    return found.kind.key === key || key === 'WEBSITE' ? { value: found.value } : { other: found.kind };
-  }
-  return /\s/.test(v) ? null : { value: v.replace(/^@/, '') };
+  // A username: letters, numbers, dots, underscores and dashes (an @ in front is dropped),
+  // or the path a shared link ends in ("share/1AbC", "profile.php?id=100…").
+  return /^@?[\p{L}\p{N}._-]+(\/[\p{L}\p{N}._/-]+|\.php\?id=\d+)?$/u.test(v) ? null : 'chars';
 }
 
 /** Where "Check" opens: the profile the row would link to. */

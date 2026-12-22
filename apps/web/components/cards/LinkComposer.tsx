@@ -30,7 +30,8 @@ export interface LinkDraft {
 /**
  * Adding a button, or changing one, in one place: the one thing it needs (a
  * number, an address, a username or a link) is asked for first and checked,
- * then where it sits on the card. The button is only made on "Add to card",
+ * and where it sits on the card is under "More options", chosen already. The
+ * button is only made on "Add to card",
  * so the card never shows one that goes nowhere.
  */
 export function LinkComposer({
@@ -219,49 +220,63 @@ export function LinkComposer({
                 <p className="rounded-lg bg-elevated px-3.5 py-3 text-sm text-muted">{t('composer.saveContactHint')}</p>
               )}
 
-              {kind.type === 'WHATSAPP' && (
-                <div>
-                  <label htmlFor={`${fieldId}-msg`} className="mb-1.5 block text-sm font-medium text-ink">
-                    {t('links.whatsappMessage')} <span className="font-normal text-faint">({t('sections.optional')})</span>
-                  </label>
-                  <input
-                    id={`${fieldId}-msg`}
-                    className="v-field"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder={t('links.whatsappMessagePlaceholder')}
-                  />
-                </div>
-              )}
+              {/* What it opens is all most people set; the rest is here, already chosen. */}
+              <details key={openKey ?? ''} className="group rounded-xl ring-1 ring-inset ring-line [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-3.5 py-2 text-sm" data-testid="composer-more">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-ink">{t('composer.more')}</span>
+                    <span className="block text-xs text-faint">
+                      {t('composer.moreHint')}: {t(quick ? 'composer.quick' : 'composer.list')}
+                    </span>
+                  </span>
+                  <Icon name="chevron-down" size={15} className="shrink-0 text-faint transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="space-y-5 border-t border-line px-3.5 py-4">
+                  {kind.type === 'WHATSAPP' && (
+                    <div>
+                      <label htmlFor={`${fieldId}-msg`} className="mb-1.5 block text-sm font-medium text-ink">
+                        {t('links.whatsappMessage')} <span className="font-normal text-faint">({t('sections.optional')})</span>
+                      </label>
+                      <input
+                        id={`${fieldId}-msg`}
+                        className="v-field"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder={t('links.whatsappMessagePlaceholder')}
+                      />
+                    </div>
+                  )}
 
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium text-ink">{t('composer.where')}</legend>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {([true, false] as const).map((q) => (
-                    <button
-                      key={String(q)}
-                      type="button"
-                      role="radio"
-                      aria-checked={quick === q}
-                      onClick={() => setQuick(q)}
-                      className={`flex flex-col items-start gap-2 rounded-xl p-3 text-start transition-colors ${
-                        quick === q ? 'bg-accent/[0.06] ring-2 ring-inset ring-accent' : 'ring-1 ring-inset ring-line hover:bg-elevated'
-                      }`}
-                    >
-                      <PlacementSketch quick={q} color={kind.color} />
-                      <span className="text-sm font-medium text-ink">{t(q ? 'composer.quick' : 'composer.list')}</span>
-                      <span className="text-xs leading-snug text-faint">{t(q ? 'composer.quickHint' : 'composer.listHint')}</span>
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium text-ink">{t('composer.where')}</legend>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {([true, false] as const).map((q) => (
+                        <button
+                          key={String(q)}
+                          type="button"
+                          role="radio"
+                          aria-checked={quick === q}
+                          onClick={() => setQuick(q)}
+                          className={`flex flex-col items-start gap-2 rounded-xl p-3 text-start transition-colors ${
+                            quick === q ? 'bg-accent/[0.06] ring-2 ring-inset ring-accent' : 'ring-1 ring-inset ring-line hover:bg-elevated'
+                          }`}
+                        >
+                          <PlacementSketch quick={q} color={kind.color} />
+                          <span className="text-sm font-medium text-ink">{t(q ? 'composer.quick' : 'composer.list')}</span>
+                          <span className="text-xs leading-snug text-faint">{t(q ? 'composer.quickHint' : 'composer.listHint')}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
 
-              {action && (
-                <label className="flex min-h-11 cursor-pointer select-none items-start gap-2.5 text-sm text-muted">
-                  <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="mt-0.5 h-4 w-4 rounded accent-[var(--v-accent)]" />
-                  <span>{t('links.primaryRedirect')}</span>
-                </label>
-              )}
+                  {action && (
+                    <label className="flex min-h-11 cursor-pointer select-none items-start gap-2.5 text-sm text-muted">
+                      <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="mt-0.5 h-4 w-4 rounded accent-[var(--v-accent)]" />
+                      <span>{t('links.primaryRedirect')}</span>
+                    </label>
+                  )}
+                </div>
+              </details>
 
               {failed && (
                 <p role="alert" className="rounded-lg bg-red-500/[0.06] px-3 py-2 text-sm text-red-700 dark:text-red-300">

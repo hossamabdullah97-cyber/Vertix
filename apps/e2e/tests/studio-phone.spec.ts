@@ -27,28 +27,34 @@ test('on a phone, the Studio is a short one-hand editor', async ({ page, account
   await expect(page.getByTestId('tab-card')).toHaveAttribute('aria-selected', 'true');
   // The card is part of the page, not a box with its own scroll: a swipe on a
   // short, new card still moves the page.
+  // (On a tall phone the whole of it fits, with nothing to move: a shorter one here.)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
+  await page.setViewportSize({ width: 412, height: 700 });
   const cardBox = (await page.getByTestId('oncard').boundingBox())!;
-  await page.mouse.move(cardBox.x + cardBox.width / 2, Math.min(cardBox.y + cardBox.height / 2, 700));
+  await page.mouse.move(cardBox.x + cardBox.width / 2, Math.min(cardBox.y + cardBox.height / 2, 500));
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.setViewportSize({ width: 412, height: 915 });
   const onCard = page.getByTestId('oncard');
   await onCard.locator('h1[data-edit="identity"]').click();
-  const part = page.getByRole('dialog', { name: 'Name and job' });
-  await part.getByLabel('Job title').fill('Head of Sales');
-  await page.getByTestId('part-done').click();
+  const form = page.getByRole('dialog', { name: 'Your details and links' });
+  await expect(form.getByLabel('Full name')).toBeFocused();
+  await form.getByLabel('Job title').fill('Head of Sales');
+  await page.getByTestId('form-save').click();
+  await expect(form).toBeHidden();
   await expect(onCard).toContainText('Head of Sales');
   await expect.poll(async () => (await account.api<{ vcardData: Record<string, string> }>(`/cards/${id}`)).data.vcardData.title).toBe('Head of Sales');
 
-  // What can be changed is named above the card too, and reaches what it does not show yet (an empty About).
-  await expect(page.getByTestId('oncard-parts').getByRole('button')).toHaveCount(7);
-  await page.getByTestId('oncard-part-about').click();
-  await page.getByRole('dialog', { name: 'About' }).getByLabel('About').fill('I build things people use.');
-  await page.getByTestId('part-done').click();
+  // One button above the card says what is still missing, and opens the same form for all of it.
+  await expect(page.getByTestId('oncard-edit')).toContainText('Still missing: photo, number, email, links, About');
+  await page.getByTestId('oncard-edit').click();
+  await form.getByLabel('About').fill('I build things people use.');
+  await page.getByTestId('form-save').click();
   await expect(onCard).toContainText('I build things people use.');
 
-  // Every detail is one tap away; there the photo and the cover are changed by tapping them.
-  await page.getByTestId('oncard-details').click();
+  // The full profile is one tap away; there the photo and the cover are changed by tapping them.
+  await page.getByTestId('oncard-second').click();
   await expect(page.getByTestId('face-photo')).toBeVisible();
   await expect(page.getByTestId('face-cover')).toBeVisible();
 

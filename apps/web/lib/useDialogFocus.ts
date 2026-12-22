@@ -23,6 +23,9 @@ export function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>
     const onKey = (e: KeyboardEvent) => {
       const box = ref.current;
       if (e.key !== 'Tab' || !box) return;
+      // Another dialog opened over this one (placing a photo) keeps its own round.
+      const over = document.activeElement?.closest('[role="dialog"]');
+      if (over && over !== box && !box.contains(over)) return;
       const items = Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
       if (!items.length) return e.preventDefault();
       const first = items[0];

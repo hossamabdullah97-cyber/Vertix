@@ -21,6 +21,12 @@ function digits(v: string): string {
   return v.replace(/[^0-9]/g, '');
 }
 
+/** As the API's action-resolver does: an Egyptian mobile written the local way (01…) gets its country code. */
+function waNumber(v: string): string {
+  const d = digits(v).replace(/^00/, '');
+  return /^01[0125]\d{8}$/.test(d) ? `20${d.slice(1)}` : d;
+}
+
 function normalizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return trimmed;
@@ -43,7 +49,7 @@ export function actionHref(
     case 'WHATSAPP': {
       if (!phone) return null;
       const text = str(c.text);
-      return `https://wa.me/${digits(phone)}${
+      return `https://wa.me/${waNumber(phone)}${
         text ? `?text=${encodeURIComponent(text)}` : ''
       }`;
     }

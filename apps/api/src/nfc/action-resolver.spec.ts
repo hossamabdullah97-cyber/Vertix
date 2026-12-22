@@ -20,6 +20,13 @@ describe('resolveActionTarget', () => {
     ).toBe('https://wa.me/111');
   });
 
+  it('gives an Egyptian number written the local way its country code', () => {
+    const to = (phone: string) => resolveActionTarget({ type: 'WHATSAPP', config: { phone } }, ctx);
+    expect(to('0100 123 4567')).toBe('https://wa.me/201001234567');
+    expect(to('0020 100 123 4567')).toBe('https://wa.me/201001234567');
+    expect(to('+44 7700 900123')).toBe('https://wa.me/447700900123');
+  });
+
   it('builds tel and mailto links', () => {
     expect(resolveActionTarget({ type: 'CALL', config: { phone: '+1555' } }, ctx)).toBe('tel:+1555');
     expect(resolveActionTarget({ type: 'EMAIL', config: { email: 'a@b.co' } }, ctx)).toBe('mailto:a@b.co');

@@ -44,10 +44,9 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { MoveCard } from '@/components/cards/MoveCard';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { OnCardEditor } from '@/components/cards/OnCardEditor';
-import { PartFields } from '@/components/cards/PartFields';
-import { AccountsForm, type AccountChange } from '@/components/cards/AccountsForm';
+import { contactAfter } from '@/lib/card-form';
+import { CardForm, type CardFormAt, type CardFormSave } from '@/components/cards/CardForm';
 import { accountKind } from '@/lib/accounts';
-import { Sheet } from '@/components/ui/Sheet';
 
 const SWATCHES = ['#2563eb', '#1d4ed8', '#06b6d4', '#0ea5e9', '#10b981', '#16a34a', '#ec4899', '#f97316', '#eab308', '#ffffff', '#09090b'];
 
@@ -86,6 +85,10 @@ const RECOMMENDATION_TARGET: Record<string, { tab: TabId; el: string }> = {
   sections: { tab: 'profile', el: 'studio-about' },
 };
 
+/** What the card's form can still be missing, and the field each is; the photo and name are at its top anyway. */
+const PART_FIELD = { avatar: undefined, phone: undefined, email: 'EMAIL', actions: 'INSTAGRAM', sections: 'about' } as const;
+type CardPart = keyof typeof PART_FIELD;
+
 const SECTION_DETAILS: Record<string, { label: string; arLabel: string; color: string; icon: string; desc: string }> = {
   BIO: { label: 'About Bio', arLabel: 'نبذة عني', color: '#2563eb', icon: 'user', desc: 'A custom text description block' },
   SOCIAL: { label: 'Social Grid', arLabel: 'شبكات التواصل', color: '#ec4899', icon: 'users', desc: 'Grid layout of social profiles' },
@@ -115,13 +118,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const isPhone = useIsPhone();
   // A phone shows a few designs first, the one in use among them, and the rest on request.
   const [everyDesign, setEveryDesign] = useState(false);
-  // Editing on the card: which part's sheet is open, and a word about the parts that are the visitor's.
-  const [partSheet, setPartSheet] = useState<'identity' | 'details' | 'about' | null>(null);
+  // The one form with everything about the person, open at the part that was tapped; null while closed.
+  const [formAt, setFormAt] = useState<CardFormAt | null>(null);
+  // A word about the parts of the card that are the visitor's, not the owner's.
   const [partNote, setPartNote] = useState('');
-  // The About as last typed in its sheet, ahead of the render that shows it.
-  const aboutTyped = useRef<string | null>(null);
-  // The accounts form: every network in one place, saved together.
-  const [accountsOpen, setAccountsOpen] = useState(false);
   const photoPick = useRef<HTMLButtonElement>(null);
   const coverPick = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -571,6 +571,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
   const hasPhone = !!vcard.phone || actions.some((a) => (a.type === 'CALL' || a.type === 'WHATSAPP') && !!a.config?.phone);
   const hasEmail = !!vcard.email || actions.some((a) => a.type === 'EMAIL' && !!a.config?.email);
+  // A new card starts with an About that is still empty: that is not something to read yet.
+  const hasMore = sections.some((x) => x.type !== 'BIO' || (typeof x.content.body === 'string' && !!x.content.body.trim()));
   const profileScore = useMemo(() => {
     let score = 20; // base profile creation
     if (vcard.fullName) score += 15;
@@ -578,10 +580,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (vcard.avatar) score += 10;
     if (hasPhone) score += 15;
     if (hasEmail) score += 10;
-    if (sections.length > 0) score += 10;
+    if (hasMore) score += 10;
     if (actions.length > 0) score += 10;
     return Math.min(100, score);
-  }, [vcard, sections, actions, hasPhone, hasEmail]);
+  }, [vcard, hasMore, actions, hasPhone, hasEmail]);
 
   const missingRecommendations = useMemo(() => {
     const recs: string[] = [];
@@ -591,9 +593,12 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (!hasPhone) recs.push('phone');
     if (!hasEmail) recs.push('email');
     if (actions.length === 0) recs.push('actions');
-    if (sections.length === 0) recs.push('sections');
+    if (!hasMore) recs.push('sections');
     return recs;
-  }, [vcard, sections, actions, hasPhone, hasEmail]);
+  }, [vcard, hasMore, actions, hasPhone, hasEmail]);
+
+  // The same, as the words on the phone's one button ("Missing: photo, email").
+  const missingParts = missingRecommendations.flatMap((step) => (step in PART_FIELD ? [step as CardPart] : []));
 
   const handleDeleteCard = async () => {
     // A failure is shown in the dialog, which stays open to try again.
@@ -612,16 +617,13 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const openComposer = (kind: LinkKind, action?: CardAction, initial?: string) => setComposer({ kind, action, initial });
 
   /**
-   * A button from the composer, made or changed in one go. A number or address
-   * given to the card's first Call, WhatsApp or Email button is also the
-   * contact's own when it has none yet, so people saving it get it too.
+   * A button from the composer, made or changed in one go. The number and
+   * email people save with the contact follow the button they came from.
    */
   const saveLink = async ({ config }: LinkDraft) => {
     if (!composer) return;
     const { kind, action } = composer;
-    const fill: Record<string, string> = {};
-    if ((kind.type === 'CALL' || kind.type === 'WHATSAPP') && !vcard.phone?.trim() && typeof config.phone === 'string') fill.phone = config.phone;
-    if (kind.type === 'EMAIL' && !vcard.email?.trim() && typeof config.email === 'string') fill.email = config.email;
+    const fill = contactAfter(vcard, actions, action, kind, config);
     await run(async () => {
       if (action) await authFetch(`/cards/${id}/actions/${action.id}`, { method: 'PATCH', body: JSON.stringify({ config }) });
       else await authFetch(`/cards/${id}/actions`, { method: 'POST', body: JSON.stringify({ type: kind.type, config }) });
@@ -651,18 +653,35 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     items.forEach((f) => addRecent(f.kind.key));
   };
 
-  /** The accounts form's rows, made, changed or (emptied) removed together. */
-  const saveAccounts = async (changes: AccountChange[]) => {
+  /** The form's changes, together: buttons made, changed or (emptied) removed, then the About and the contact. */
+  const saveCardForm = async ({ links, others, contact, about: text }: CardFormSave) => {
+    const at = `/cards/${id}/actions`;
     await run(async () => {
-      for (const c of changes) {
-        const kind = accountKind(c.key);
-        if (c.action && !c.value) await authFetch(`/cards/${id}/actions/${c.action.id}`, { method: 'DELETE' });
-        else if (c.action) await authFetch(`/cards/${id}/actions/${c.action.id}`, { method: 'PATCH', body: JSON.stringify({ config: { ...c.action.config, ...configFor(kind, c.value) } }) });
-        else if (c.value) await authFetch(`/cards/${id}/actions`, { method: 'POST', body: JSON.stringify({ type: kind.type, config: { ...configFor(kind, c.value), isQuick: quickByDefault(kind) } }) });
+      try {
+        await Promise.all(
+          links.map((c) => {
+            if (!c.action) return null;
+            if (!c.value) return authFetch(`${at}/${c.action.id}`, { method: 'DELETE' });
+            return authFetch(`${at}/${c.action.id}`, { method: 'PATCH', body: JSON.stringify({ config: { ...c.action.config, ...configFor(c.kind, c.value) } }) });
+          }),
+        );
+        // New ones one after another, so they stand on the card in the form's order.
+        for (const c of [...links.filter((l) => !l.action), ...others]) {
+          await authFetch(at, { method: 'POST', body: JSON.stringify({ type: c.kind.type, config: { ...configFor(c.kind, c.value), isQuick: quickByDefault(c.kind) } }) });
+        }
+        if (text !== null) {
+          if (bio) await authFetch(`/cards/${id}/sections/${bio.id}`, { method: 'PATCH', body: JSON.stringify({ content: { ...bio.content, body: text } }) });
+          else if (text) await authFetch(`/cards/${id}/sections`, { method: 'POST', body: JSON.stringify({ type: 'BIO', content: { body: text } }) });
+        }
+        if (contact) await authFetch(`/cards/${id}`, { method: 'PATCH', body: JSON.stringify({ vcardData: { ...vcard, ...contact } }) });
+      } catch (e) {
+        // Some of it may be saved: the form reads the card again, so trying again makes nothing twice.
+        await authFetch<CardType>(`/cards/${id}`).then(applyCard).catch(() => {});
+        throw e;
       }
     });
-    changes.forEach((c) => c.value && addRecent(c.key));
-    setAccountsOpen(false);
+    if (text !== null) setAboutDraft(null);
+    links.forEach((c) => !c.action && addRecent(c.key));
   };
 
   const addSection = (type: string) => {
@@ -921,11 +940,12 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     }
     if (target === 'photo') return photoPick.current?.click();
     if (target === 'cover') return coverPick.current?.click();
-    if (target === 'about') aboutTyped.current = null;
-    if (target === 'identity' || target === 'details' || target === 'about') return setPartSheet(target);
+    if (target === 'identity') return setFormAt({ key: 'fullName', type: true });
+    if (target === 'details') return setFormAt({ key: 'location', type: true });
+    if (target === 'about') return setFormAt({ key: 'about', type: true });
     if (target === 'payments' || target === 'sections') return switchTab('extras');
     if (target === 'buttons') return switchTab('links');
-    if (target === 'accounts') return setAccountsOpen(true);
+    if (target === 'accounts') return setFormAt({ key: 'INSTAGRAM' });
     if (target === 'main') setPartNote(t('onCard.mainNote'));
   };
   // Share from the phone bar: a draft goes live first, which ends on the same sheet.
@@ -950,10 +970,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const bio = sections.find((s) => s.type === 'BIO') ?? null;
   const storedAbout = typeof bio?.content.body === 'string' ? (bio.content.body as string) : '';
   const about = aboutDraft ?? storedAbout;
-  // `draft` when the caller holds a newer one than this render does (the About sheet, closing).
-  const saveAbout = async (draft: string | null = aboutDraft) => {
-    if (draft === null) return;
-    const text = draft.trim();
+  const saveAbout = async () => {
+    if (aboutDraft === null) return;
+    const text = aboutDraft.trim();
     if (text === storedAbout.trim()) {
       setAboutDraft(null);
       return;
@@ -985,6 +1004,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           ? [{ id: 'about-draft', type: 'BIO', order: -1, isVisible: true, content: { body: aboutDraft } }, ...sections]
           : sections;
   const goToStep = (step: string) => {
+    // The number, the email and the links are filled in the form, all at once.
+    const inForm = ({ phone: 'CALL', email: 'EMAIL', actions: 'CALL' } as const)[step as 'phone'];
+    if (inForm) return setFormAt({ key: inForm, type: true });
     const target = RECOMMENDATION_TARGET[step] ?? { tab: 'profile', el: 'studio-profile' };
     switchTab(target.tab, target.el);
   };
@@ -1053,7 +1075,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
           <div className="mx-auto max-w-[760px] px-5 pb-28 pt-6 md:px-8 md:pt-7 lg:pb-7">
             {/* Once, where a card starts: how complete it is, and the next thing to add. */}
-            {(activeTab === 'profile' || activeTab === 'card') && missingRecommendations.length > 0 ? (
+            {(activeTab === 'profile' || (activeTab === 'card' && !isPhone)) && missingRecommendations.length > 0 ? (
               <div className="mb-6 flex items-center gap-3 rounded-[10px] bg-elevated px-3 py-2 ring-1 ring-inset ring-line md:mb-8 md:px-3.5 md:py-3">
                 <ScoreRing value={profileScore} />
                 <p className="min-w-0 flex-1 text-xs text-muted md:text-sm">
@@ -1079,24 +1101,41 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                 actions={actions}
                 paymentLinks={paymentLinks}
                 onEdit={editPart}
+                lead={
+                  <button
+                    type="button"
+                    onClick={() => setFormAt({ key: missingParts.length ? PART_FIELD[missingParts[0]] : undefined })}
+                    className="flex w-full items-center gap-3 rounded-2xl bg-accent p-3.5 text-start text-white transition-transform active:scale-[0.99]"
+                    data-testid="oncard-edit"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                      <Icon name="edit" size={18} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-md font-semibold">{t('form.open')}</span>
+                        {missingParts.length > 0 && <span className="tabular text-sm">{profileScore}%</span>}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-white/90">
+                        {missingParts.length ? t('form.missing', { parts: missingParts.map((p) => t(`form.parts.${p}`)).join(locale === 'ar' ? '، ' : ', ') }) : t('form.openHint')}
+                      </span>
+                    </span>
+                  </button>
+                }
               >
                 {partNote && (
                   <p role="status" className="rounded-lg bg-elevated px-3 py-2 text-xs text-muted">
                     {partNote}
                   </p>
                 )}
-                <div className="grid grid-cols-3 gap-2">
-                  <button type="button" onClick={() => setAccountsOpen(true)} className="v-btn !h-auto min-w-0 flex-col gap-1 !whitespace-normal px-1.5 py-2.5 text-center text-xs leading-tight" data-testid="oncard-add">
-                    <Icon name="plus" size={16} />
-                    {t('onCard.add')}
-                  </button>
-                  <button type="button" onClick={() => switchTab('design')} className="v-btn v-btn-ghost !h-auto min-w-0 flex-col gap-1 !whitespace-normal px-1.5 py-2.5 text-center text-xs leading-tight">
-                    <Icon name="palette" size={16} />
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => switchTab('design')} className="v-btn v-btn-ghost min-w-0 text-sm">
+                    <Icon name="palette" size={15} />
                     {t('onCard.look')}
                   </button>
-                  <button type="button" onClick={() => switchTab('profile')} className="v-btn v-btn-ghost !h-auto min-w-0 flex-col gap-1 !whitespace-normal px-1.5 py-2.5 text-center text-xs leading-tight" data-testid="oncard-details">
-                    <Icon name="user" size={16} />
-                    {t('onCard.everything')}
+                  <button type="button" onClick={() => switchTab('profile', 'studio-second')} className="v-btn v-btn-ghost min-w-0 text-sm" data-testid="oncard-second">
+                    <Icon name="globe" size={15} />
+                    {t('onCard.second')}
                   </button>
                 </div>
                 {/* The photo and the cover open the phone's picker straight away, then the cropper. */}
@@ -1259,16 +1298,18 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                     </Field>
                   </div>
                 </details>
-                <SecondLanguage
-                  primary={lang}
-                  value={(vcard as unknown as { alt?: AltIdentity }).alt}
-                  onChange={(alt) => {
-                    const next = { ...vcard } as Record<string, unknown>;
-                    if (alt) next.alt = alt;
-                    else delete next.alt;
-                    setVcard(next as Record<string, string>);
-                  }}
-                />
+                <div id="studio-second" className="scroll-mt-16">
+                  <SecondLanguage
+                    primary={lang}
+                    value={(vcard as unknown as { alt?: AltIdentity }).alt}
+                    onChange={(alt) => {
+                      const next = { ...vcard } as Record<string, unknown>;
+                      if (alt) next.alt = alt;
+                      else delete next.alt;
+                      setVcard(next as Record<string, string>);
+                    }}
+                  />
+                </div>
                 <NextPart label={t('nextPart.links')} onClick={() => switchTab('links')} />
               </StudioSection>
             )}
@@ -1283,7 +1324,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   }}
                   onBrowse={openPicker}
                   onAddMany={addMany}
-                  onAccounts={() => setAccountsOpen(true)}
+                  onAccounts={() => setFormAt({})}
                   onEdit={(a) => openComposer(kindOf(a), a)}
                   onToggle={(a) =>
                     void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {})
@@ -2063,76 +2104,18 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         onCancel={() => setShowDeleteConfirm(false)}
       />
 
-      <Sheet open={accountsOpen} onClose={() => setAccountsOpen(false)} closeLabel={t('templates.close')} title={t('accounts.title')}>
-        {accountsOpen && (
-          <AccountsForm
-            actions={actions}
-            onSave={saveAccounts}
-            onMore={() => {
-              setAccountsOpen(false);
-              openPicker();
-            }}
-          />
-        )}
-      </Sheet>
-
-      {/* A part of the card, tapped on the card: just its fields, saved as they are typed. */}
-      <Sheet
-        open={partSheet !== null}
-        onClose={() => {
-          if (partSheet === 'about') void saveAbout(aboutTyped.current);
-          setPartSheet(null);
-        }}
-        closeLabel={t('templates.close')}
-        title={partSheet ? t(`onCard.sheets.${partSheet}`) : ''}
-        footer={
-          <button
-            type="button"
-            onClick={() => {
-              if (partSheet === 'about') void saveAbout(aboutTyped.current);
-              setPartSheet(null);
-            }}
-            className="v-btn !h-11 w-full"
-            data-testid="part-done"
-          >
-            {t('onCard.done')}
-          </button>
-        }
-      >
-        {partSheet === 'identity' && (
-          <PartFields
-            fields={[
-              { key: 'fullName', label: t('profile.fullName'), placeholder: t('profile.fullNamePlaceholder'), autoComplete: 'name' },
-              { key: 'title', label: t('profile.jobTitle'), placeholder: t('profile.jobTitlePlaceholder') },
-              { key: 'company', label: t('profile.company'), placeholder: t('profile.companyPlaceholder'), autoComplete: 'organization' },
-            ]}
-            values={vcard}
-            onCommit={(patch) => setVcard((v) => ({ ...v, ...patch }))}
-          />
-        )}
-        {partSheet === 'details' && (
-          <PartFields
-            fields={[
-              { key: 'greeting', label: t('profile.greeting'), placeholder: t('profile.greetingPlaceholder'), maxLength: 60 },
-              { key: 'location', label: t('profile.location'), placeholder: t('profile.locationPlaceholder') },
-              { key: 'languages', label: t('profile.languages'), placeholder: t('profile.languagesPlaceholder') },
-              { key: 'responseTime', label: t('profile.responseTime'), placeholder: t('profile.responseTimePlaceholder') },
-            ]}
-            values={vcard}
-            onCommit={(patch) => setVcard((v) => ({ ...v, ...patch }))}
-          />
-        )}
-        {partSheet === 'about' && (
-          <PartFields
-            fields={[{ key: 'about', label: t('profileTab.about'), hint: t('profileTab.aboutHint'), placeholder: t('sections.bioPlaceholder'), multiline: true, maxLength: 1000 }]}
-            values={{ about }}
-            onCommit={(patch) => {
-              aboutTyped.current = patch.about;
-              setAboutDraft(patch.about);
-            }}
-          />
-        )}
-      </Sheet>
+      <CardForm
+        at={formAt}
+        onClose={() => setFormAt(null)}
+        vcard={vcard}
+        actions={actions}
+        about={storedAbout}
+        onPhoto={(url) => setVcard((v) => ({ ...v, avatar: url }))}
+        onCover={(url) => setVcard((v) => ({ ...v, coverImage: url }))}
+        onColors={addColors}
+        onSave={saveCardForm}
+        onMore={openPicker}
+      />
 
       <PublishedSheet open={justPublished} onClose={() => setJustPublished(false)} slug={card.slug} name={cardName} />
 

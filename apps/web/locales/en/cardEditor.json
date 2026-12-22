@@ -772,7 +772,9 @@
     "list": "In the list",
     "listHint": "Below, with its name and address",
     "save": "Save",
-    "add": "Add to card"
+    "add": "Add to card",
+    "more": "More options",
+    "moreHint": "Where it sits on the card"
   },
   "profileTab": {
     "about": "About",
@@ -839,40 +841,21 @@
     "removePhoto": "Remove photo"
   },
   "onCard": {
-    "hint": "Anything with a blue badge can be changed: tap it, or pick below.",
-    "add": "Add a button",
+    "hint": "Or tap any part with a blue badge to change just that.",
     "look": "Colours and design",
-    "everything": "Every detail",
     "mainNote": "These two are for visitors: they save your contact and send you their details.",
     "done": "Done",
-    "sheets": {
-      "identity": "Name and job",
-      "details": "Greeting, place and languages",
-      "about": "About"
-    },
-    "can": "What you can change",
-    "parts": {
-      "photo": "Photo",
-      "cover": "Cover",
-      "identity": "Name and job",
-      "buttons": "Buttons",
-      "about": "About",
-      "details": "Place and languages",
-      "accounts": "Accounts"
-    }
+    "second": "Second language"
   },
   "accounts": {
-    "title": "Your accounts",
-    "teaser": "Instagram, TikTok, Facebook and more, all in one form.",
-    "intro": "Type your username, or paste the link from the app. Leave empty what you don’t use.",
-    "username": "username",
+    "title": "Edit my details and links",
+    "teaser": "Name, numbers, accounts and About, all in one place.",
     "paste": "Paste",
     "pasteNamed": "Paste your {{name}} link",
     "check": "Check",
     "checkNamed": "Open this {{name}} profile to check it is yours",
     "pasteBlocked": "Couldn’t read what you copied. Hold the field and choose Paste.",
     "pasteEmpty": "Nothing to use was copied. Copy your profile link in the app first.",
-    "pasteOther": "That’s a {{name}} link, not this one.",
     "dontKnow": "Don’t know it? Get it from the app",
     "how": "Open {{name}}, go to your profile, tap Share profile, then Copy link. Come back here and tap Paste.",
     "howMe": "This opens your own {{name}} profile. Tap Share, then Copy link, come back and tap Paste.",
@@ -884,7 +867,32 @@
       "url": "Write the whole address, like yoursite.com"
     },
     "more": "Something else? A booking page, a file…",
-    "save": "Save",
-    "fixFirst": "Fix the marked fields first"
+    "save": "Save"
+  },
+  "form": {
+    "title": "Your details and links",
+    "open": "Edit my details and links",
+    "openHint": "Name, numbers, accounts and About, all in one place.",
+    "missing": "Still missing: {{parts}}",
+    "parts": {
+      "avatar": "photo",
+      "phone": "number",
+      "email": "email",
+      "actions": "links",
+      "sections": "About"
+    },
+    "mobile": "Mobile number",
+    "sameWhatsapp": "This number is on WhatsApp too",
+    "whatsapp": "WhatsApp number",
+    "accounts": "Accounts and links",
+    "accountsHint": "Type a username or paste a link. Any link you paste goes to its own place.",
+    "placed": "Added to its place: {{names}}",
+    "taken": "{{names}} already has an account here. Clear it first to change it.",
+    "others": "Will be added too",
+    "dropOther": "Don’t add {{name}}",
+    "moreAccounts": "More accounts",
+    "moreDetails": "Greeting, languages and reply time",
+    "unsaved": "You have changes that are not saved.",
+    "discard": "Discard"
   }
 }
