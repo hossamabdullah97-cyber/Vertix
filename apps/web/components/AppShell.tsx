@@ -25,6 +25,7 @@ import { VerifyEmailBanner, VerifyEmailMenuItem } from '@/components/ui/VerifyEm
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { TwoStepPanel } from '@/components/account/TwoStepPanel';
 import { registerServiceWorker, syncPush } from '@/lib/pwa';
+import { pageMotion, pageShown } from '@/lib/page-motion';
 import { Shortcuts, SHOW_SHORTCUTS, WORKSPACE_KEY, type WorkspaceKey } from '@/components/ui/Shortcuts';
 import { InvitationList, useInvitations } from '@/components/invitations/Invitations';
 import { dropWorkspaceFromAddress, matchWorkspace, recalledRole, rememberRole, rememberWorkspaces, requestedWorkspace, wasKnown, withWorkspace, WORKSPACE_PARAM, type MenuRole } from '@/lib/workspaces';
@@ -844,6 +845,10 @@ export default function AppShell({
   }, [pageName, pathname]);
 
   useEffect(() => setMoreOpen(false), [pathname]);
+  // On a phone the page moves in the way it was reached; the bars around it stay still.
+  const [motion] = useState(() => pageMotion(pathname));
+  useEffect(() => pageShown(pathname), [pathname]);
+  const moving = motion ? `v-page-${motion}` : '';
   // The bottom-bar tab just tapped, until its page is the one showing.
   const [tapped, setTapped] = useState<string | null>(null);
   useEffect(() => setTapped(null), [pathname]);
@@ -1337,13 +1342,13 @@ export default function AppShell({
           {!focus && <VerifyEmailBanner me={me} personal={personalWorkspace} />}
 
           {mobileTitle && !focus && (title || action) && (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 md:hidden">
+            <div className={`flex flex-wrap items-center justify-between gap-3 px-5 pt-5 md:hidden ${moving}`}>
               <h1 className="flex min-w-0 items-center gap-2 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
               {!noWorkspace && !blocked && action}
             </div>
           )}
 
-          <main id="main" tabIndex={-1} className={`outline-none ${bleed ? '' : `mx-auto px-5 py-6 md:px-8 md:py-7 ${fluid ? 'w-full max-w-[1560px]' : 'max-w-[1240px]'}`}`}>
+          <main id="main" tabIndex={-1} className={`outline-none ${moving} ${bleed ? '' : `mx-auto px-5 py-6 md:px-8 md:py-7 ${fluid ? 'w-full max-w-[1560px]' : 'max-w-[1240px]'}`}`}>
             {me?.ssoRequired ? (
               // The workspace requires its single sign-on and this device came
               // in another way: the API refuses everything else here.

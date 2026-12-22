@@ -350,7 +350,7 @@ export default function LeadsPage() {
       )}
 
       {dupes.groups.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-amber-500/[0.07] px-3 py-2 text-sm ring-1 ring-inset ring-amber-500/20">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-amber-500/[0.07] px-3 py-2 text-sm max-md:mb-5 md:mt-3 ring-1 ring-inset ring-amber-500/20">
           <Icon name="users" size={14} className="text-amber-700 dark:text-amber-300" />
           <span className="text-ink">{t('duplicates.banner', { count: dupeCount })}</span>
           <button type="button" onClick={() => setReviewing({ focus: null })} className="font-medium text-accent hover:underline">

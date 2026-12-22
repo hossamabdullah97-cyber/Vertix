@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
+import { InstallInvite } from '@/components/InstallInvite';
 import { enablePush, pushState, type PushState } from '@/lib/pwa';
 
 const DISMISSED = 'vertex_push_prompt';
@@ -30,12 +31,13 @@ export function PushPrompt() {
     pushState()
       .then((s) => {
         setState(s);
-        setHidden(!(s === 'off' || s === 'ios-install'));
+        setHidden(s !== 'off');
       })
       .catch(() => undefined);
   }, []);
 
-  if (hidden || !state) return null;
+  // Nothing to ask about notifications (on an iPhone they need the app first): the app itself.
+  if (hidden || !state) return <InstallInvite className="mt-5" />;
 
   const dismiss = () => {
     setHidden(true);
@@ -66,7 +68,7 @@ export function PushPrompt() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-ink">{t('push.promptTitle')}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-muted">{state === 'ios-install' ? t('push.iosInstall') : t('push.promptBody')}</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-muted">{t('push.promptBody')}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {state === 'off' && (

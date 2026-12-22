@@ -2132,7 +2132,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       )}
       {!previewOpen && (
         <div
-          className="fixed inset-x-0 bottom-[var(--v-dock,0px)] z-40 flex gap-2 border-t border-line bg-surface/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur md:hidden"
+          className="v-bar-in fixed inset-x-0 bottom-[var(--v-dock,0px)] z-40 flex gap-2 border-t border-line bg-surface/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur md:hidden"
           data-testid="studio-bottom-bar"
         >
           <button type="button" onClick={() => setPreviewOpen(true)} className="v-btn v-btn-ghost !h-11 flex-1 text-sm">

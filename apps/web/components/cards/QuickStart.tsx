@@ -10,6 +10,7 @@ import type { OnboardingView } from '@vertex/shared';
 import { Icon } from '@/components/Icon';
 import { ImageUpload } from '@/components/ImageUpload';
 import ShareCard from '@/components/ShareCard';
+import { InstallInvite } from '@/components/InstallInvite';
 import { ShareButtons } from '@/components/cards/PublishedSheet';
 import type { ReadProgress } from '@/lib/card-reader';
 import { photoCanvas } from '@/lib/card-reader';
@@ -594,6 +595,7 @@ export default function QuickStart({
                     <>
                       <ShareButtons slug={slug} name={fullName.trim()} />
                       <ShareCard slug={slug} />
+                      <InstallInvite />
                     </>
                   ) : (
                     <div className="flex flex-wrap gap-2.5">
