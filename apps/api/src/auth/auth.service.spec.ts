@@ -684,7 +684,7 @@ describe('AuthService: who may start a session', () => {
     });
     await service.login({ email: account.email, password: PASSWORD });
     expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { userId: 'u1', status: 'ACTIVE' }, orderBy: { createdAt: 'asc' } }),
+      expect.objectContaining({ where: { userId: 'u1', status: 'ACTIVE', org: { deletedAt: null } }, orderBy: { createdAt: 'asc' } }),
     );
     expect(access(signed)).toMatchObject({ orgId: 'org_active', role: 'MANAGER' });
   });

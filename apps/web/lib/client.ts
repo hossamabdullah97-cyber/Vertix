@@ -31,17 +31,18 @@ export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-/** Whose session this browser holds, read from the access token without asking the API. */
-export function tokenSubject(): string | null {
+/** What an access token says of its session, read without asking the API. */
+function claims(token: string | null | undefined): { sub?: string; orgId?: string } {
   try {
-    const payload = getToken()?.split('.')[1];
-    if (!payload) return null;
-    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-    return (JSON.parse(json) as { sub?: string }).sub ?? null;
+    const payload = token?.split('.')[1];
+    return payload ? JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) : {};
   } catch {
-    return null;
+    return {};
   }
 }
+
+/** Whose session this browser holds. */
+export const tokenSubject = (): string | null => claims(getToken()).sub ?? null;
 
 const ACTIVE_ORG_KEY = 'vertex_org_id';
 
@@ -259,8 +260,10 @@ const inflight = new Map<string, Promise<unknown>>();
 const lastSeen = new Map<string, unknown>();
 /** When each kept answer arrived, for reads that may take a recent one as it is (`recentFetch`). */
 const seenAt = new Map<string, number>();
-// Writes that change nothing a page reads back: a card studio's "I am here" beat.
-const KEEPS_READS = [/^\/cards\/[^/]+\/presence$/];
+// What the app tells the API on its own, which nobody typed and no page reads
+// back: a card studio's "I am here" beat, the language in use. Told again by
+// itself, so it never waits in the outbox nor is reported as a change not saved.
+const TOLD = [/^\/cards\/[^/]+\/presence$/, /^\/account\/language$/];
 const seenKey = (path: string) => `${getActiveOrgId() ?? ''} ${path}`;
 const rootOf = (path: string) => path.split(/[/?]/)[1] ?? '';
 
@@ -299,15 +302,10 @@ function write<T>(path: string, init: RequestInit, method: string): Promise<T> {
   });
 }
 
-// What waited in the outbox goes out the same way, to the workspace it was made in.
-if (typeof window !== 'undefined') {
-  startOutbox((p) => request(p.path, { method: p.method, ...(p.body !== null ? { body: p.body } : {}) }, p.orgId).finally(() => forget(p.path)));
-}
-
 export function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? 'GET').toUpperCase();
   if (method !== 'GET') {
-    if (KEEPS_READS.some((re) => re.test(path))) return request<T>(path, init);
+    if (TOLD.some((re) => re.test(path))) return request<T>(path, init);
     // Forgotten on the way out too, so a read made while it is in flight is not kept.
     forget(path);
     return write<T>(path, init, method).finally(() => forget(path));
@@ -520,13 +518,21 @@ export interface TwoStepChallenge {
   mfaToken: string;
 }
 
+/**
+ * The workspace this session is for, from its own token, in place of whatever
+ * the account signed in before had open. Known from the start, the first page
+ * asks for its data once: without it, it loaded for no workspace, learned
+ * which one from the list, and loaded all over again.
+ */
+function openWorkspaceOf(tokens: AuthTokens) {
+  setActiveOrgId(claims(tokens.accessToken).orgId ?? null);
+}
+
 /** The session, or the challenge the code screen answers (completeTwoStep). */
 function startSession(data: AuthTokens | TwoStepChallenge): TwoStepChallenge | null {
   if ('mfaRequired' in data) return data;
   saveTokens(data);
-  // A stale x-organization-id from whoever was signed in before this account
-  // would otherwise override the org this JWT actually belongs to.
-  setActiveOrgId(null);
+  openWorkspaceOf(data);
   return null;
 }
 
@@ -555,7 +561,7 @@ export async function register(input: {
     organizationName: input.kind === 'team' ? input.organizationName?.trim() : undefined,
   });
   saveTokens(data);
-  setActiveOrgId(null);
+  openWorkspaceOf(data);
   return data;
 }
 
@@ -855,4 +861,10 @@ export interface MemberPerformance {
   leads: number;
   wonLeads: number;
   wonValue: number;
+}
+
+// What waited in the outbox goes out the same way, to the workspace it was made
+// in. Last in this file: what waits is sent as it starts, with all of the above.
+if (typeof window !== 'undefined') {
+  startOutbox((p) => request(p.path, { method: p.method, ...(p.body !== null ? { body: p.body } : {}) }, p.orgId).finally(() => forget(p.path)));
 }

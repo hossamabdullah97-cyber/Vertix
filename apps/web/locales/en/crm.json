@@ -7,7 +7,9 @@
     "tasks": "Tasks",
     "timeline": "Activity",
     "notes": "Notes",
-    "reports": "Reports"
+    "reports": "Reports",
+    "more": "More",
+    "leads": "Leads"
   },
   "emptyStateTitle": "No leads yet",
   "emptyStateDesc": "Every time someone saves your contact, taps your NFC card, or submits a form on your public profile, they land here automatically.",

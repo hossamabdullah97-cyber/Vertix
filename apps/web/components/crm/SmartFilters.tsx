@@ -123,11 +123,12 @@ export function SmartFilters({
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ring-1 ring-inset transition-colors sm:h-8 ${
+        aria-label={t('filters.smartFilters')}
+        className={`flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ring-1 ring-inset transition-colors sm:h-8 ${
           activeCount ? 'bg-accent/[0.06] text-accent ring-accent/30' : 'text-muted ring-line hover:bg-elevated hover:text-ink'
         }`}
       >
-        <Icon name="filter" size={13} /> {t('filters.smartFilters')}
+        <Icon name="filter" size={14} /> <span className="hidden sm:inline">{t('filters.smartFilters')}</span>
         {activeCount > 0 && (
           <span className="tabular flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-3xs font-semibold text-white">
             {activeCount}

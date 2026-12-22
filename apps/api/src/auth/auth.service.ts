@@ -647,7 +647,8 @@ export class AuthService {
    */
   private async defaultMembership(userId: string) {
     const active = await this.prisma.client.membership.findFirst({
-      where: { userId, status: 'ACTIVE' },
+      // Not one that was deleted since: the app opens the workspace the session names.
+      where: { userId, status: 'ACTIVE', org: { deletedAt: null } },
       orderBy: { createdAt: 'asc' },
     });
     if (active) return active;

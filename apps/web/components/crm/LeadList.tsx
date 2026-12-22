@@ -34,31 +34,34 @@ export function LeadList({
   const { locale } = useLocale();
   const byId = new Map(stages.map((s) => [s.id, s]));
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const chips = [{ id: null as string | null, label: t('list.allStages'), count: total }, ...stages.map((s) => ({ id: s.id as string | null, label: t(stageKey(s.name), s.name), count: counts[s.id] ?? 0 }))];
+  // Only the stages someone is in (and the one being looked at): with one or none, there is nothing to choose.
+  const chips = [{ id: null as string | null, label: t('list.allStages'), count: total }, ...stages.map((s) => ({ id: s.id as string | null, label: t(stageKey(s.name), s.name), count: counts[s.id] ?? 0 })).filter((c) => c.count > 0 || c.id === stage)];
 
   const page = useShowMore(leads);
   return (
     <div>
-      <div role="radiogroup" aria-label={t('list.stages')} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-3">
-        {chips.map((c) => {
-          const on = stage === c.id;
-          return (
-            <button
-              key={c.id ?? 'all'}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onStage(c.id)}
-              className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 sm:h-9 text-sm font-medium ring-1 ring-inset transition-colors ${
-                on ? 'bg-ink text-surface ring-ink' : 'bg-surface text-muted ring-line'
-              }`}
-            >
-              {c.label}
-              <span className={`tabular text-xs ${on ? 'opacity-70' : 'text-faint'}`}>{formatNumber(c.count, locale)}</span>
-            </button>
-          );
-        })}
-      </div>
+      {(chips.length > 2 || stage) && (
+        <div role="radiogroup" aria-label={t('list.stages')} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-3">
+          {chips.map((c) => {
+            const on = stage === c.id;
+            return (
+              <button
+                key={c.id ?? 'all'}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => onStage(c.id)}
+                className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 sm:h-9 text-sm font-medium ring-1 ring-inset transition-colors ${
+                  on ? 'bg-ink text-surface ring-ink' : 'bg-surface text-muted ring-line'
+                }`}
+              >
+                {c.label}
+                <span className={`tabular text-xs ${on ? 'opacity-70' : 'text-faint'}`}>{formatNumber(c.count, locale)}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {leads.length === 0 ? (
         <p className="rounded-xl px-4 py-12 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('table.noMatch')}</p>
