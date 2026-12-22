@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { SERVER_API_URL, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
 import { buildProfile, initials } from '@/lib/profile';
-import { readableOn, shade } from '@/lib/color';
+import { textOn, shade } from '@/lib/color';
 import { PREVIEW_CTA } from '@/lib/card-preview';
 
 export const runtime = 'edge';
@@ -182,7 +182,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
               border: '8px solid rgba(255,255,255,0.4)',
               fontSize: 112,
               fontWeight: 600,
-              color: cover ? '#ffffff' : readableOn(p.accent),
+              color: cover ? '#ffffff' : textOn(p.accent),
             }}
           >
             {initials(p.name)}
@@ -196,7 +196,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
           {p.verified && (
             <div style={{ display: 'flex', width: 40, height: 40, borderRadius: 20, background: p.accent, alignItems: 'center', justifyContent: 'center', marginLeft: rtl ? 0 : 16, marginRight: rtl ? 16 : 0 }}>
               <svg width="24" height="24" viewBox="0 0 24 24">
-                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={readableOn(p.accent)} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={textOn(p.accent)} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
           )}
@@ -213,12 +213,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
         )}
         <div style={{ display: 'flex', flex: 1 }} />
         {/* What a tap does, and where it goes. */}
-        <div style={{ display: 'flex', flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', height: 64, padding: rtl ? '0 40px' : '0 30px', borderRadius: 32, background: p.accent, color: readableOn(p.accent), fontSize: 28, fontWeight: 600 }}>
+        <div style={{ display: 'flex', flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', height: 64, padding: rtl ? '0 40px' : '0 30px', borderRadius: 32, background: p.accent, color: textOn(p.accent), fontSize: 28, fontWeight: 600 }}>
           {/* Not beside Arabic: the slack after an Arabic line (see Line) would open a gap by the icon. */}
           {!rtl && (
             <svg width="28" height="28" viewBox="0 0 24 24" style={{ marginRight: 12 }}>
-              <circle cx="10" cy="8" r="4" fill="none" stroke={readableOn(p.accent)} strokeWidth="2.2" />
-              <path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6M19 8v6M16 11h6" fill="none" stroke={readableOn(p.accent)} strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="10" cy="8" r="4" fill="none" stroke={textOn(p.accent)} strokeWidth="2.2" />
+              <path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6M19 8v6M16 11h6" fill="none" stroke={textOn(p.accent)} strokeWidth="2.2" strokeLinecap="round" />
             </svg>
           )}
           <Line text={PREVIEW_CTA[p.lang]} style={{ fontSize: 28 }} />

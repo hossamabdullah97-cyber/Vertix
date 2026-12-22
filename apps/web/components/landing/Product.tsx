@@ -1,154 +1,53 @@
 import { getT, serverLocale } from '@/lib/i18n/server';
-import { formatNumber, formatRelativeTime } from '@/lib/format';
-import { TEMPLATES } from '@/lib/templates';
-import { Icon } from '@/components/Icon';
-import { Initials, SectionHead, WRAP } from './shared';
+import { formatNumber } from '@/lib/format';
+import { SectionHead, WRAP } from './shared';
+
+const REST = ['chips', 'team'] as const;
+const MORE = ['save', 'qr', 'profiles', 'payments', 'webhooks', 'slack'] as const;
 
 /**
- * What the product does, one tile per job, each drawn with the app's own
- * pieces: the templates, the chip list, the leads, the board, the chart and
- * the team. The numbers and names in them are samples.
+ * What comes after the card: following up and measuring, each with a picture
+ * drawn from the app's own pieces (not on a phone, where the words are
+ * enough), then the rest in a line. The numbers and names are samples.
  */
 export async function Product() {
   const t = getT((await serverLocale()), 'landing');
   return (
-    <section id="product" aria-labelledby="product-title" className="scroll-mt-20 py-20 sm:py-28">
+    <section id="product" aria-labelledby="product-title" className="scroll-mt-16 py-10 sm:py-24">
       <div className={WRAP}>
-        <SectionHead id="product-title" label={t('product.label')} title={t('product.title')} subtitle={t('product.subtitle')} />
-
-        {/* Two columns of features, each under a hairline, its picture on a soft panel: no boxes within boxes. */}
-        <div className="mt-14 grid gap-x-12 gap-y-16 lg:grid-cols-2">
-          <Tile title={t('product.card.title')} body={t('product.card.body')}>
-            <Templates />
-          </Tile>
-          <Tile title={t('product.leads.title')} body={t('product.leads.body')}>
-            <Leads />
-          </Tile>
+        <SectionHead id="product-title" title={t('product.title')} subtitle={t('product.subtitle')} />
+        <div className="mt-7 grid gap-x-12 gap-y-5 sm:mt-12 sm:gap-y-12 lg:grid-cols-2">
           <Tile title={t('product.pipeline.title')} body={t('product.pipeline.body')}>
             <Board />
-          </Tile>
-          <Tile title={t('product.chips.title')} body={t('product.chips.body')}>
-            <Chips />
           </Tile>
           <Tile title={t('product.analytics.title')} body={t('product.analytics.body')}>
             <Chart />
           </Tile>
-          <Tile title={t('product.team.title')} body={t('product.team.body')}>
-            <Team />
-          </Tile>
+          {REST.map((k) => (
+            <Tile key={k} title={t(`product.${k}.title`)} body={t(`product.${k}.body`)} />
+          ))}
         </div>
-
-        <More />
+        <p className="mt-5 border-t border-line pt-5 text-sm leading-relaxed text-muted sm:mt-12 sm:pt-6 sm:text-base">
+          <span className="font-medium text-ink">{t('product.more.title')}: </span>
+          {MORE.map((k) => t(`product.more.items.${k}`)).join('\u00a0· ')}
+        </p>
       </div>
     </section>
   );
 }
 
-function Tile({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+function Tile({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (
-    <article className="flex min-w-0 flex-col border-t border-line pt-6">
+    <article className="flex min-w-0 flex-col border-t border-line pt-5 sm:pt-6">
       <h3 className="text-md font-medium text-ink">{title}</h3>
-      <p className="mt-1.5 max-w-lg text-base leading-relaxed text-muted">{body}</p>
+      <p className="mt-1 max-w-lg text-base leading-relaxed text-muted">{body}</p>
       {/* Illustration: read by the text above, not by a screen reader. */}
-      <div aria-hidden className="mt-6 flex flex-1 select-none flex-col justify-end overflow-hidden rounded-xl bg-elevated/70 p-5 sm:p-6">
-        {children}
-      </div>
+      {children && (
+        <div aria-hidden className="mt-6 hidden flex-1 select-none flex-col justify-end overflow-hidden rounded-xl bg-elevated/70 p-6 md:flex">
+          {children}
+        </div>
+      )}
     </article>
-  );
-}
-
-/* --- Templates ----------------------------------------------------------- */
-
-const SHOWN = ['swiss-blue', 'noir-teal', 'swiss-coral', 'carbon', 'swiss-green', 'noir-amber', 'swiss-violet', 'noir-pink', 'swiss-slate'];
-
-function Templates() {
-  const shown = SHOWN.map((id) => TEMPLATES.find((x) => x.id === id)!).filter(Boolean);
-  return (
-    <div className="-m-1 -me-6 flex gap-3 overflow-hidden p-1 [mask-image:linear-gradient(to_right,black_80%,transparent)] rtl:[mask-image:linear-gradient(to_left,black_80%,transparent)]">
-      {shown.map((tpl, i) => (
-        <MiniCard key={tpl.id} accent={tpl.accent} dark={tpl.mode === 'dark'} active={i === 0} />
-      ))}
-    </div>
-  );
-}
-
-function MiniCard({ accent, dark, active }: { accent: string; dark: boolean; active: boolean }) {
-  const line = dark ? 'bg-white/20' : 'bg-black/10';
-  return (
-    <div
-      className={`relative h-[150px] w-[98px] shrink-0 overflow-hidden rounded-[10px] ring-1 ${dark ? 'bg-[#141416] ring-white/10' : 'bg-white ring-black/[0.08]'} ${active ? 'outline outline-2 outline-offset-2 outline-accent' : ''}`}
-    >
-      <div className="h-9" style={{ background: accent, opacity: dark ? 0.85 : 1 }} />
-      <span className="absolute start-2.5 top-5 h-8 w-8 rounded-full ring-2" style={{ background: accent, ['--tw-ring-color' as string]: dark ? '#141416' : '#fff' }} />
-      <div className="space-y-1.5 px-2.5 pt-8">
-        <span className={`block h-1.5 w-14 rounded-full ${dark ? 'bg-white/70' : 'bg-black/70'}`} />
-        <span className={`block h-1.5 w-10 rounded-full ${line}`} />
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-1.5 px-2.5">
-        <span className="h-4 rounded-[4px]" style={{ background: accent }} />
-        <span className={`h-4 rounded-[4px] ring-1 ring-inset ${dark ? 'ring-white/20' : 'ring-black/10'}`} />
-      </div>
-      <div className="mt-1.5 space-y-1.5 px-2.5">
-        <span className={`block h-4 rounded-[4px] ${dark ? 'bg-white/[0.06]' : 'bg-black/[0.04]'}`} />
-      </div>
-    </div>
-  );
-}
-
-/* --- Chips --------------------------------------------------------------- */
-
-async function Chips() {
-  const t = getT((await serverLocale()), 'landing');
-  const rows = [
-    { uid: '04:A1:9C:3E:52:80', who: t('sample.name'), on: true },
-    { uid: '04:7F:12:B8:6D:41', who: t('sample.people.karim'), on: true },
-    { uid: '04:3C:E0:57:A9:16', who: t('sample.people.nour'), on: false },
-  ];
-  return (
-    <ul className="divide-y divide-line overflow-hidden rounded-lg bg-surface ring-1 ring-line">
-      {rows.map((r) => (
-        <li key={r.uid} className="flex items-center gap-3 px-3.5 py-2.5">
-          <span className={`h-2 w-2 shrink-0 rounded-full ${r.on ? 'bg-emerald-500' : 'bg-faint/60'}`} />
-          <span className="min-w-0 flex-1">
-            <span dir="ltr" className="block truncate font-mono text-xs text-ink rtl:text-right">
-              {r.uid}
-            </span>
-            <span className="block truncate text-xs text-muted">{r.who}</span>
-          </span>
-          <span className={`v-badge ${r.on ? 'v-badge-success' : 'v-badge-neutral'}`}>{r.on ? t('product.chips.active') : t('product.chips.disabled')}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* --- Leads --------------------------------------------------------------- */
-
-async function Leads() {
-  const t = getT((await serverLocale()), 'landing');
-  const locale = (await serverLocale());
-  const now = Date.now();
-  const rows = [
-    { name: t('sample.people.omar'), kind: 'MEETING', icon: 'calendar', ago: 2 * 60e3, hue: 215 },
-    { name: t('sample.people.salma'), kind: 'QUOTE', icon: 'quote', ago: 64 * 60e3, hue: 340 },
-    { name: t('sample.people.youssef'), kind: 'CONTACT', icon: 'user-plus', ago: 3 * 3600e3, hue: 150 },
-  ];
-  return (
-    <ul className="space-y-2">
-      {rows.map((r) => (
-        <li key={r.name} className="flex items-center gap-3 rounded-lg bg-surface px-3 py-2.5 ring-1 ring-line">
-          <Initials name={r.name} hue={r.hue} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-ink">{r.name}</span>
-            <span className="flex items-center gap-1 text-xs text-muted">
-              <Icon name={r.icon} size={12} />
-              <span className="truncate">{t(`product.leads.kinds.${r.kind}`)}</span>
-            </span>
-          </span>
-          <span className="shrink-0 text-2xs text-faint">{formatRelativeTime(now - r.ago, locale, 'short')}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -239,58 +138,6 @@ async function Chart() {
         <path d={path(BEFORE, W, H, max)} fill="none" className="stroke-faint" strokeWidth="1.5" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
         <path d={line} fill="none" className="stroke-accent" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
-    </div>
-  );
-}
-
-/* --- Team ---------------------------------------------------------------- */
-
-async function Team() {
-  const t = getT((await serverLocale()), ['landing', 'teams']);
-  const people = [
-    { name: t('sample.name'), role: 'OWNER', hue: 215, accent: '#2563eb' },
-    { name: t('sample.people.karim'), role: 'ADMIN', hue: 25, accent: '#d85a30' },
-    { name: t('sample.people.nour'), role: 'MANAGER', hue: 160, accent: '#1d9e75' },
-    { name: t('sample.people.laila'), role: 'EMPLOYEE', hue: 280, accent: '#7c3aed' },
-  ];
-  return (
-    <ul className="divide-y divide-line overflow-hidden rounded-lg bg-surface ring-1 ring-line">
-      {people.map((p) => (
-        <li key={p.role} className="flex items-center gap-3 px-3.5 py-2.5">
-          <Initials name={p.name} hue={p.hue} />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{p.name}</span>
-          {/* Their own card, in their own colour. */}
-          <span className="h-3.5 w-5 shrink-0 rounded-[3px]" style={{ background: p.accent }} />
-          <span className="w-20 shrink-0 text-end text-xs text-muted">{t(`teams:roles.${p.role}.name`)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* --- Also included ------------------------------------------------------- */
-
-const MORE = [
-  { id: 'save', icon: 'user-plus' },
-  { id: 'qr', icon: 'qr' },
-  { id: 'profiles', icon: 'layers' },
-  { id: 'payments', icon: 'link' },
-  { id: 'webhooks', icon: 'send' },
-  { id: 'slack', icon: 'bell' },
-] as const;
-
-async function More() {
-  const t = getT((await serverLocale()), 'landing');
-  return (
-    <div className="mt-16 border-t border-line pt-6">
-      <h3 className="text-md font-medium text-ink">{t('product.more.title')}</h3>
-      <ul className="mt-4 grid gap-x-12 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {MORE.map((m) => (
-          <li key={m.id} className="text-base text-muted">
-            {t(`product.more.items.${m.id}`)}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

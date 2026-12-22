@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandInk, hexChannels, luminance, readableOn, shade } from './color';
+import { brandInk, hexChannels, luminance, readableOn, shade, textOn } from './color';
 
 describe('hexChannels', () => {
   it('splits a hex colour into space-separated channels', () => {
@@ -32,6 +32,14 @@ describe('readableOn', () => {
     expect(readableOn('#e5e5e5')).toBe('#141414');
     expect(readableOn('#2563eb')).toBe('#ffffff');
     expect(readableOn('#09090b')).toBe('#ffffff');
+  });
+});
+
+describe('textOn', () => {
+  it('is white on the deeper card colours and dark where white could not be read', () => {
+    for (const c of ['#2563eb', '#15803d', '#7c3aed', '#d85a30', '#1d9e75']) expect(textOn(c)).toBe('#ffffff');
+    for (const c of ['#fbbf24', '#60a5fa', '#5dcaa5', '#4ade80', '#ed93b1', '#ffffff']) expect(textOn(c)).toBe('#141414');
+    expect(textOn('red')).toBe('#ffffff');
   });
 });
 

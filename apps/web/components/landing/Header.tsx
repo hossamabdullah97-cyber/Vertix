@@ -9,8 +9,8 @@ import { LOCALE_LABELS } from '@/lib/i18n/config';
 import { Brand, REGISTER, WRAP } from './shared';
 
 const LINKS = [
-  { href: '#product', key: 'product' },
   { href: '#how', key: 'how' },
+  { href: '#product', key: 'product' },
   { href: '#pricing', key: 'pricing' },
   { href: '#faq', key: 'faq' },
 ] as const;

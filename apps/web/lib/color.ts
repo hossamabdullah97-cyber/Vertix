@@ -28,6 +28,16 @@ export function readableOn(hex: string): string {
   return 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] > 0.6 ? '#141414' : '#ffffff';
 }
 
+/**
+ * The text on a button in the card's own colour: white while it can be read
+ * (3:1, the least for a button's bold label), dark on the lighter ones.
+ * Brand icons keep `readableOn`: WhatsApp's mark is white on its green.
+ */
+export function textOn(hex: string): string {
+  if (!/^#?[a-f\d]{6}$/i.test(hex.trim())) return '#ffffff';
+  return 1.05 / (luminance(hex) + 0.05) >= 3 ? '#ffffff' : '#141414';
+}
+
 /** Relative luminance of a #rrggbb colour, 0 (black) to 1 (white). */
 export function luminance(hex: string): number {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
