@@ -59,7 +59,7 @@ export function ShareFirst({ card, views }: { card: Card; views: string | null }
         <p className="mt-6 text-sm text-muted md:mt-auto md:pt-6">{views ? t('shareFirst.views', { value: views }) : t('shareFirst.after')}</p>
       </div>
       {/* The top of the real card, fading out; the whole of it is one tap away. */}
-      <Link href={`/cards/${card.id}`} aria-label={t('shareFirst.edit')} className="group relative block h-[250px] overflow-hidden border-t border-line bg-elevated px-8 pt-6 md:h-auto md:min-h-[360px] md:border-s md:border-t-0">
+      <Link href={`/cards/${card.id}`} aria-label={t('shareFirst.edit')} className="group relative block h-[320px] overflow-hidden border-t border-line bg-elevated px-8 pt-6 md:h-auto md:min-h-[400px] md:border-s md:border-t-0">
         <div className="absolute inset-x-8 top-6">
           <div inert aria-hidden className="overflow-clip rounded-t-[22px] shadow-lg ring-1 ring-line transition-transform duration-200 group-hover:-translate-y-1">
             <CardPreview card={full} />

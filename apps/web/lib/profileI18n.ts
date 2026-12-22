@@ -20,6 +20,8 @@ const EN = {
   readMore: 'Read more',
   showLess: 'Show less',
   links: 'Links',
+  /** Over the phone, WhatsApp and email of a card with little else. */
+  contact: 'Contact',
   payments: 'Payments',
   credentials: 'Certifications',
   clients: 'Clients',
@@ -121,6 +123,7 @@ const AR: ProfileStrings = {
   readMore: 'اقرأ المزيد',
   showLess: 'عرض أقل',
   links: 'الروابط',
+  contact: 'تواصل',
   payments: 'الدفع',
   credentials: 'الشهادات',
   clients: 'العملاء',
