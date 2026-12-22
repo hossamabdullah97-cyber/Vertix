@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { authFetch, peek, type Card as CardType, type Me } from '@/lib/client';
+import { authFetch, peek, type Card as CardType, type CardAction, type Me, type Section } from '@/lib/client';
 import { ONBOARDING_CHANGED } from '@/lib/onboarding';
 import type { OnboardingView } from '@vertex/shared';
 import { Icon } from '@/components/Icon';
@@ -13,7 +14,9 @@ import { ShareButtons } from '@/components/cards/PublishedSheet';
 import type { ReadProgress } from '@/lib/card-reader';
 import { photoCanvas } from '@/lib/card-reader';
 import { paletteFromImage } from '@/lib/palette';
-import { FONT_STACKS, type CardFont } from '@/lib/profile';
+import type { CardFont } from '@/lib/profile';
+import { PublicProfile } from '@/components/profile/PublicProfile';
+import { useStudioProfile } from '@/components/preview/useStudioProfile';
 import { readCardPhoto, scanAvailable, type ReadBy } from '@/lib/read-card';
 
 /**
@@ -44,6 +47,9 @@ const LOOKS: Look[] = [
 /** The steps shown in the progress bar; after them, the card live and ready to share. */
 const STEPS = ['identity', 'channels'] as const;
 type Stage = (typeof STEPS)[number] | 'done';
+
+/** A card this new has none; one array, so the preview does not redraw for it. */
+const NO_SECTIONS: Section[] = [];
 
 const isArabic = (s: string) => /[؀-ۿ]/.test(s);
 
@@ -323,14 +329,39 @@ export default function QuickStart({
     }
   }
 
-  const initial = (fullName.trim()[0] ?? '؟').toUpperCase();
+  // The card as it stands, for the preview: the same details and buttons
+  // `commit` saves, drawn by the public page's own component. It follows the
+  // typing rather than holding it up.
+  const draft = useMemo<{ card: CardType; actions: CardAction[] }>(
+    () => ({
+      card: {
+        ...card,
+        slug,
+        theme: { ...startTheme, ...themeOf(look) },
+        vcardData: { ...existing, fullName: fullName.trim(), title: title.trim(), company: company.trim(), location: location.trim(), avatar },
+      },
+      actions: chosen.map((c, order) => ({ id: c.key, type: c.type, order, isActive: true, config: { [c.field]: (filled[c.key] ?? '').trim(), isQuick: true } })),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [card, slug, look, lang, font, fullName, title, company, location, avatar, chosen, filled],
+  );
+  const shown = useDeferredValue(draft);
+  const profile = useStudioProfile({ card: shown.card, sections: NO_SECTIONS, actions: shown.actions, slug });
+
   const canContinue = stage === 'identity' ? fullName.trim().length > 0 : true;
   const next = () => setStage(STEPS[step + 1] ?? 'channels');
   const back = () => setStage(STEPS[Math.max(0, step - 1)]);
 
   return (
-    <div className="mx-auto max-w-5xl py-2 sm:px-4 sm:py-8">
-      {/* Progress, for the three steps */}
+    <div className="mx-auto max-w-5xl pb-2 sm:px-4 md:py-8">
+      {/* On a phone this is a screen of its own (AppShell's `screen`), with its own way back. */}
+      <div className="sticky top-0 z-20 -mx-5 -mt-6 mb-5 flex h-14 items-center gap-1 border-b border-line bg-surface/95 px-1 backdrop-blur md:hidden" data-testid="quickstart-bar">
+        <Link href="/cards" aria-label={t('commandBar.backToCards')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted active:bg-elevated">
+          <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
+        </Link>
+        <p className="truncate text-base font-semibold text-ink">{t(stage === 'done' ? 'quickStart.barDone' : 'quickStart.bar')}</p>
+      </div>
+      {/* Progress, for the two steps */}
       {step >= 0 && (
         <div className="mb-8 flex items-center gap-3">
           {STEPS.map((s, i) => (
@@ -492,7 +523,9 @@ export default function QuickStart({
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#10b981' }}>
                           <Icon name="phone" size={16} />
                         </span>
-                        <label htmlFor={`${uid}-call`} className="w-24 shrink-0 text-sm font-semibold text-ink">
+                        {/* On a phone the name sits over its field, which then has room for a whole email or link. */}
+                        <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                        <label htmlFor={`${uid}-call`} className="shrink-0 text-sm font-semibold text-ink sm:w-24">
                           {t('quickStart.channels.mobile')}
                         </label>
                         <input
@@ -502,11 +535,12 @@ export default function QuickStart({
                           inputMode="tel"
                           autoComplete="tel"
                           autoFocus
-                          className="v-field !h-9 flex-1 text-sm"
+                          className="v-field w-full text-sm sm:!h-9 sm:w-auto sm:flex-1"
                           value={values.call ?? ''}
                           onChange={(e) => setValues((v) => ({ ...v, call: e.target.value }))}
                           placeholder={t('quickStart.channels.mobilePlaceholder')}
                         />
+                        </div>
                       </div>
                       <label className="mt-2.5 flex cursor-pointer items-center gap-2 ps-12 text-sm text-ink">
                         <input type="checkbox" checked={waSame} onChange={(e) => setWaSame(e.target.checked)} className="h-4 w-4 accent-[#25d366]" data-testid="quickstart-wa-same" />
@@ -527,18 +561,20 @@ export default function QuickStart({
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: c.color }}>
                             <Icon name={c.icon} size={16} />
                           </span>
-                          <label htmlFor={`${uid}-${c.key}`} className="w-24 shrink-0 text-sm font-semibold text-ink">
+                          <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                          <label htmlFor={`${uid}-${c.key}`} className="shrink-0 text-sm font-semibold text-ink sm:w-24">
                             {t(other ? 'quickStart.channels.whatsappOther' : `quickStart.channels.${c.key}`)}
                           </label>
                           <input
                             id={`${uid}-${c.key}`}
                             dir={c.dir}
                             type={c.field === 'phone' ? 'tel' : c.field === 'email' ? 'email' : 'url'}
-                            className="v-field !h-9 flex-1 text-sm"
+                            className="v-field w-full text-sm sm:!h-9 sm:w-auto sm:flex-1"
                             value={value}
                             onChange={(e) => setValues((v) => ({ ...v, [c.key]: e.target.value }))}
                             placeholder={t(other ? 'quickStart.channels.whatsappOtherPlaceholder' : `quickStart.channels.${c.key}Placeholder`)}
                           />
+                          </div>
                         </div>
                       );
                     })}
@@ -622,70 +658,37 @@ export default function QuickStart({
 
           {error && <p className="mt-4 text-sm font-semibold text-red-500">{error}</p>}
 
-          {/* Navigation — on a phone it stays in reach above the bottom bar. */}
+          {/* Navigation: on a phone it stays in reach at the bottom of the screen. */}
           {step >= 0 && (
-            <div className="sticky bottom-[var(--v-dock,0px)] z-10 -mx-4 mt-8 flex items-center gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:pb-0 md:pt-5 md:backdrop-blur-none">
+            <div className="sticky bottom-0 z-10 -mx-5 mt-8 flex items-center gap-3 border-t border-line bg-surface/95 px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:pb-0 md:pt-5 md:backdrop-blur-none">
               {step > 0 && (
-                <button onClick={back} className="v-btn v-btn-ghost !h-10 px-5 text-sm font-semibold">
+                <button onClick={back} className="v-btn v-btn-ghost !h-11 px-5 text-sm font-semibold md:!h-10">
                   {t('quickStart.back')}
                 </button>
               )}
 
               {step < STEPS.length - 1 ? (
-                <button onClick={next} disabled={!canContinue} className="v-btn !h-10 px-6 text-sm font-semibold disabled:opacity-40">
+                <button onClick={next} disabled={!canContinue} className="v-btn !h-11 px-6 text-sm font-semibold md:!h-10 disabled:opacity-40">
                   {t('quickStart.next')}
                 </button>
               ) : (
-                <button onClick={() => void commit()} disabled={saving} className="v-btn !h-10 px-6 text-sm font-semibold disabled:opacity-50" data-testid="quickstart-finish">
+                <button onClick={() => void commit()} disabled={saving} className="v-btn !h-11 px-6 text-sm font-semibold md:!h-10 disabled:opacity-50" data-testid="quickstart-finish">
                   {saving ? t('quickStart.saving') : t('quickStart.finish')}
                 </button>
               )}
 
-              <button onClick={onSkip} className="ms-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+              <button onClick={onSkip} className="v-hit ms-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
                 {t('quickStart.skip')}
               </button>
             </div>
           )}
         </div>
 
-        {/* ---------- live mini preview ---------- */}
+        {/* The card itself, drawn as visitors will see it: what is typed here is what they get. */}
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <p className="mb-2 text-2xs font-semibold text-faint">{t('quickStart.preview')}</p>
-          <div
-            className="overflow-hidden rounded-[22px] border border-line shadow-lg"
-            style={{ background: look.mode === 'dark' ? '#0f1115' : '#ffffff', fontFamily: FONT_STACKS[font] }}
-          >
-            <div className="h-20" style={{ background: `linear-gradient(135deg, ${look.accent}, ${look.accent}bb)` }} />
-            <div className="px-5 pb-6 text-center">
-              <div
-                className="mx-auto -mt-9 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-4 text-3xl font-semibold text-white"
-                style={{ background: look.accent, borderColor: look.mode === 'dark' ? '#0f1115' : '#fff' }}
-              >
-                {avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatar} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  initial
-                )}
-              </div>
-
-              <h3 className="mt-3 text-lg font-semibold" style={{ color: look.mode === 'dark' ? '#f4f6fa' : '#0f172a' }}>
-                {fullName.trim() || t('quickStart.previewName')}
-              </h3>
-              <p className="text-xs" style={{ color: look.mode === 'dark' ? '#93a0b4' : '#64748b' }}>
-                {[title.trim(), company.trim()].filter(Boolean).join(' · ') || t('quickStart.previewRole')}
-              </p>
-
-              {chosen.length > 0 && (
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {chosen.map((c) => (
-                    <span key={c.key} className="flex h-9 w-9 items-center justify-center rounded-full text-white shadow-sm" style={{ background: c.color }}>
-                      <Icon name={c.icon} size={15} />
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+          <p className="mb-2 text-xs font-medium text-muted">{t('quickStart.preview')}</p>
+          <div inert aria-hidden data-testid="quickstart-preview" className="overflow-clip rounded-[22px] shadow-lg ring-1 ring-line lg:max-h-[calc(100vh-8rem)]">
+            <PublicProfile profile={profile} preview inline />
           </div>
         </aside>
       </div>

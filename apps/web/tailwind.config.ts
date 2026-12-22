@@ -42,8 +42,8 @@ const config: Config = {
       // Smaller sizes (badges inside fixed circles) and display headings above
       // 32px stay as literal values where they are used.
       fontSize: {
-        '3xs': 'calc(10px * var(--v-script-scale, 1))',
-        '2xs': 'calc(11px * var(--v-script-scale, 1))',
+        '3xs': 'calc(11px * var(--v-script-scale, 1))',
+        '2xs': 'calc(12px * var(--v-script-scale, 1))',
         xs: 'calc(12px * var(--v-script-scale, 1))',
         sm: 'calc(13px * var(--v-script-scale, 1))',
         base: 'calc(14px * var(--v-script-scale, 1))',

@@ -54,13 +54,13 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
   // Read after mount: the server has no storage to decide it from.
   const [hidden, setHidden] = useState(true);
   const pathname = usePathname();
-  // A phone has little room above the page: there the line waits on Home and the account page.
-  const everywhereButPhone = !['/dashboard', '/account'].includes(pathname ?? '');
+  // Said where people arrive and where it is settled, not above every page's work.
+  const here = ['/dashboard', '/account'].includes(pathname ?? '');
   useEffect(() => {
     if (me) setHidden(hiddenFor(me.id));
   }, [me]);
 
-  if (!me || me.emailVerified !== false || hidden) return null;
+  if (!me || me.emailVerified !== false || hidden || !here) return null;
   // Isolated, so an address inside an Arabic sentence keeps its own direction.
   const email = `⁨${me.email}⁩`;
 
@@ -76,7 +76,7 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
   return (
     <div
       role="status"
-      className={`${everywhereButPhone ? 'hidden md:flex' : 'flex'} items-center gap-3 border-b border-amber-500/20 bg-amber-500/[0.07] px-5 py-2 text-sm text-amber-950 md:px-8 dark:bg-amber-500/10 dark:text-amber-100`}
+      className="flex items-center gap-3 border-b border-amber-500/20 bg-amber-500/[0.07] px-5 py-2 text-sm text-amber-950 md:px-8 dark:bg-amber-500/10 dark:text-amber-100"
     >
       <Icon name="mail" size={14} className="shrink-0 opacity-70" />
       <span className="min-w-0 flex-1 sm:truncate">

@@ -42,7 +42,7 @@ export function Initials({ name, hue, size = 28 }: { name: string; hue: number; 
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--h)_70%_92%)] text-2xs font-semibold text-[hsl(var(--h)_55%_32%)] dark:bg-[hsl(var(--h)_30%_20%)] dark:text-[hsl(var(--h)_70%_80%)]"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--h)_70%_92%)] text-2xs font-semibold text-[hsl(var(--h)_55%_28%)] dark:bg-[hsl(var(--h)_30%_20%)] dark:text-[hsl(var(--h)_70%_80%)]"
       style={{ width: size, height: size, ['--h' as string]: hue }}
     >
       {letters}

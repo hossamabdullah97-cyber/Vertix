@@ -826,6 +826,23 @@ export default function AppShell({
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
   const moreItems = navItems.filter((n) => !DOCK.includes(n.href));
   // More closes when the page changes (back/forward too) and on Escape.
+  // The browser tab names the page ("Leads · Vertex Connect"), so several open
+  // tabs, and the back button's list, can be told apart.
+  const navItem = navItems.find((n) => isActive(n.href));
+  const pageName = typeof title === 'string' && title ? title : navItem ? t(navItem.labelKey) : '';
+  useEffect(() => {
+    if (!pageName) return;
+    const name = () => {
+      // Only over the site's plain name: a page that sets its own title (an invoice) keeps it.
+      if (document.title === 'Vertex Connect' || document.title.endsWith(' · Vertex Connect')) document.title = `${pageName} · Vertex Connect`;
+    };
+    name();
+    // Next writes the layout's title again when a page's metadata arrives, after this ran.
+    const seen = new MutationObserver(() => document.title === 'Vertex Connect' && name());
+    seen.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => seen.disconnect();
+  }, [pageName, pathname]);
+
   useEffect(() => setMoreOpen(false), [pathname]);
   // The bottom-bar tab just tapped, until its page is the one showing.
   const [tapped, setTapped] = useState<string | null>(null);

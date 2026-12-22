@@ -84,7 +84,7 @@ export default function HelpPage() {
     <AppShell
       title={ui.title}
       action={
-        <button type="button" onClick={() => setContactOpen(true)} className="v-btn">
+        <button type="button" onClick={() => setContactOpen(true)} aria-label={ui.contact} className="v-btn">
           <Icon name="message" size={14} />
           <span className="hidden sm:inline">{ui.contact}</span>
         </button>
