@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { triedCard } from '@/lib/try-card';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -26,6 +27,11 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  // The name on the card they tried on the home page, read once the page is in the browser.
+  useEffect(() => {
+    const had = triedCard();
+    if (had?.name) setName((n) => n || had.name);
+  }, []);
   const [org, setOrg] = useState('');
   // Who the account is for: decides whether there is a company to name.
   // A pricing page's button can say which (?kind=personal).

@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { useLocale } from '@/components/i18n/LanguageProvider';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import type { ProfileData } from '@/lib/profile';
+import { LOOKS, isArabic, type TriedCard } from '@/lib/try-card';
+import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { VMark } from '@/components/brand/VMark';
 import { Contactless } from './shared';
@@ -17,14 +18,24 @@ const SCREEN_W = 270;
 const SCREEN_H = 556;
 const SCALE = SCREEN_W / PHONE_WIDTH;
 
+const NOTHING: TriedCard = { name: '', title: '', look: LOOKS[0].key };
+
 /**
- * The real public card, filled with a sample person, in a phone; the NFC card
+ * The real public card, filled with a sample person or the visitor, in a phone; the NFC card
  * that opens it; and the lead it just brought in. Illustration only: nothing
  * in it can be focused or pressed.
  */
-export function HeroVisual() {
+export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
   const { t } = useTranslation('landing');
   const { locale } = useLocale();
+  const { name, title } = card;
+  const mine = !!(name || title);
+  const { accent, mode } = LOOKS.find((l) => l.key === card.look) ?? LOOKS[0];
+  // In the script the name is written in, as the real one will be.
+  const lang = name ? (isArabic(name) ? 'ar' : 'en') : locale;
+  // The visitor's own, or the sample person's until they type.
+  const who = name || t(mine ? 'try.name' : 'sample.name');
+  const job = title || (mine ? '' : t('sample.title'));
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -36,47 +47,48 @@ export function HeroVisual() {
   const profile = useMemo<ProfileData>(
     () => ({
       slug: 'mariam-khaled',
-      name: t('sample.name'),
-      title: t('sample.title'),
+      name: who,
+      title: job,
       company: '',
-      about: t('sample.about'),
+      about: mine ? '' : t('sample.about'),
       greeting: '',
       avatar: '',
       coverImage: '',
       coverStyle: 'gradient',
       layout: 'classic',
-      accent: '#2563eb',
-      mode: 'light',
-      lang: locale,
-      langs: [locale],
+      accent,
+      mode,
+      lang,
+      langs: [lang],
       circle: true,
-      verified: true,
+      // The visitor's own shows what a free card has: no verified mark, nothing of the sample person's.
+      verified: !mine,
       brand: null,
       wallet: { apple: false, google: false },
       privacyUrl: null,
       linkStyle: 'list',
       font: 'modern',
       openInApp: false,
-      meta: { available: 'now', location: t('sample.location'), languages: '', responseTime: '' },
+      meta: { available: 'now', location: mine ? '' : t('sample.location'), languages: '', responseTime: '' },
       profileName: null,
       actions: [
         { id: 'call', type: 'CALL', order: 0, config: { phone: '+20 100 000 0000' } },
         { id: 'whatsapp', type: 'WHATSAPP', order: 1, config: { phone: '+201000000000' } },
         { id: 'email', type: 'EMAIL', order: 2, config: { email: 'mariam@example.com' } },
-        { id: 'linkedin', type: 'LINKEDIN', order: 3, config: { url: 'https://linkedin.com/in/mariam-khaled' } },
-        { id: 'instagram', type: 'WEBSITE', order: 4, config: { url: 'https://instagram.com/nilestudio' } },
+        { id: 'linkedin', type: 'LINKEDIN', order: 3, config: { url: `https://linkedin.com/in/${mine ? 'your-name' : 'mariam-khaled'}` } },
+        { id: 'instagram', type: 'WEBSITE', order: 4, config: { url: `https://instagram.com/${mine ? 'your.name' : 'nilestudio'}` } },
       ],
       paymentLinks: [],
       sections: [],
     }),
-    [t, locale],
+    [t, mine, who, job, accent, mode, lang],
   );
 
   const enter = (delay: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] as [number, number, number, number] } };
 
   return (
-    <figure aria-label={t('sample.label')} className="relative mx-auto h-[520px] w-full max-w-[540px] [clip-path:inset(0_-100vw)] sm:h-[640px] sm:[clip-path:none]">
+    <figure aria-label={t('sample.label')} className="relative mx-auto h-[276px] w-full max-w-[540px] [clip-path:inset(0_-100vw)] sm:h-[640px] sm:[clip-path:none]">
       {/* A quiet dotted field, fading out at the edges. */}
       <div
         aria-hidden
@@ -87,12 +99,12 @@ export function HeroVisual() {
         {/* The NFC card, behind the phone. */}
         <motion.div {...enter(0.15)} className="absolute start-0 top-[112px] hidden sm:block">
           <div className="w-[236px] -rotate-[8deg] rtl:rotate-[8deg]">
-            <ChipCard name={t('sample.name')} title={t('sample.title')} />
+            <ChipCard name={who} title={job} />
           </div>
         </motion.div>
 
         {/* The phone. */}
-        <div className="absolute start-1/2 top-4 -translate-x-1/2 rtl:translate-x-1/2 sm:top-6">
+        <div className="absolute start-1/2 -translate-x-1/2 rtl:translate-x-1/2 max-sm:top-0 sm:top-6">
           <div className="relative rounded-[46px] bg-[#101012] p-[9px] shadow-[0_40px_80px_-32px_rgba(23,23,26,0.5)] ring-1 ring-black/5 dark:ring-white/10">
             <span className="absolute -left-[2px] top-[120px] h-12 w-[2px] rounded-l bg-[#2a2a2e]" />
             <span className="absolute -right-[2px] top-[150px] h-16 w-[2px] rounded-r bg-[#2a2a2e]" />
@@ -106,7 +118,7 @@ export function HeroVisual() {
         </div>
 
         {/* The lead it brought in. */}
-        <motion.div {...enter(0.7)} className="absolute bottom-6 end-0 sm:bottom-[92px] sm:end-[-8px]">
+        <motion.div {...enter(0.7)} className="absolute bottom-[92px] end-[-8px] hidden sm:block">
           <div className="w-[272px] rounded-xl bg-surface p-3.5 shadow-[0_24px_48px_-16px_rgba(23,23,26,0.28)] ring-1 ring-line">
             <div className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
@@ -123,7 +135,7 @@ export function HeroVisual() {
                 <p className="mt-1 text-sm leading-snug text-ink">
                   <span className="font-medium">{t('sample.lead.name')}</span> {t('sample.lead.what')}
                 </p>
-                <p className="mt-0.5 text-xs text-faint">{t('sample.lead.via')}</p>
+                <p className="mt-0.5 text-xs text-faint">{t(mine ? 'sample.lead.viaYours' : 'sample.lead.via')}</p>
               </div>
             </div>
           </div>
@@ -131,12 +143,12 @@ export function HeroVisual() {
       </div>
 
       {/* On a phone the illustration is cropped; this lets it fade into the page. */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-canvas to-transparent sm:hidden" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-canvas to-transparent sm:hidden" />
     </figure>
   );
 }
 
-function ChipCard({ name, title }: { name: string; title: string }) {
+export function ChipCard({ name, title }: { name: string; title: string }) {
   return (
     <div className="relative aspect-[1.586] w-full overflow-hidden rounded-[14px] bg-[#17171a] p-4 text-white shadow-[0_24px_48px_-20px_rgba(23,23,26,0.55)] ring-1 ring-white/10 dark:bg-[#232327]">
       <div aria-hidden className="absolute -end-10 -top-16 h-40 w-40 rounded-full bg-accent/25 blur-2xl" />

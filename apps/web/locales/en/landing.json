@@ -15,14 +15,13 @@
   "hero": {
     "eyebrow": "NFC business cards with a built-in pipeline",
     "title": "Share your card with a tap. Keep every lead it brings.",
-    "subtitle": "Put your digital business card on an NFC chip or a QR code. Whoever taps it sees your card in their browser, with no app to install, and the details they leave go straight to your pipeline.",
+    "subtitle": "A digital business card on an NFC chip or a QR code. It opens on any phone with no app, and whoever leaves their details reaches you as a lead.",
     "primary": "Create your free card",
-    "secondary": "Sign in",
     "facts": {
       "free": "Free plan, no payment details",
-      "phones": "Opens on any phone",
-      "languages": "Cards in Arabic or English"
-    }
+      "phones": "Opens on any phone"
+    },
+    "have": "Have an account?"
   },
   "sample": {
     "label": "An example card on a phone, and a lead it brought in",
@@ -30,13 +29,13 @@
     "title": "Partnerships lead · Nile Studio",
     "about": "I help brands plan their events and exhibitions across Egypt.",
     "location": "Cairo",
-    "chip": "NFC",
     "lead": {
       "title": "New lead",
       "name": "Omar Farouk",
       "what": "asked for a meeting",
       "via": "From Mariam's card · NFC tap",
-      "time": "now"
+      "time": "now",
+      "viaYours": "From your card · NFC tap"
     },
     "people": {
       "omar": "Omar Farouk",
@@ -48,22 +47,13 @@
     }
   },
   "product": {
-    "label": "Product",
-    "title": "Everything between the tap and the deal",
-    "subtitle": "One workspace for your cards, the chips that open them and the people they bring in.",
-    "card": {
-      "title": "A card that is always current",
-      "body": "Choose one of 19 templates, add your contact buttons and links, and publish. Change anything later: the chip and the QR code always open the latest version."
-    },
+    "title": "After the card, everything for the follow-up",
+    "subtitle": "For you alone, or your whole team.",
     "chips": {
       "title": "Chips you control",
-      "body": "Point a chip at another card without rewriting it, hand it to a teammate, or switch it off if it is lost.",
-      "active": "Active",
-      "disabled": "Disabled"
+      "body": "Point a chip at another card without rewriting it, hand it to a teammate, or switch it off if it is lost."
     },
     "leads": {
-      "title": "Leads without typing",
-      "body": "Visitors leave their details, or ask for a meeting or a quote, right from your card. Each request arrives as a lead, with the card it came from.",
       "kinds": {
         "CONTACT": "Contact details",
         "MEETING": "Meeting request",
@@ -98,20 +88,19 @@
     }
   },
   "how": {
-    "label": "How it works",
-    "title": "From the first tap to the follow-up",
+    "title": "How it works, in three steps",
     "steps": {
       "create": {
         "title": "Make your card",
-        "body": "Pick a template, add your details and the buttons you want people to press."
+        "body": "Pick one of 19 templates and add your buttons. Change it any time; the link stays the same."
       },
       "share": {
-        "title": "Put it on a chip",
-        "body": "Link an NFC chip or print the QR code. A tap or a scan opens your card on any phone."
+        "title": "Put it on a chip or a QR code",
+        "body": "A tap or a scan opens your card on any phone."
       },
       "follow": {
-        "title": "Follow up",
-        "body": "Everyone who leaves their details appears in your pipeline, and you get a notification."
+        "title": "Meet your leads",
+        "body": "Whoever leaves their details or asks for a meeting reaches you at once, as a lead."
       }
     }
   },
@@ -177,6 +166,21 @@
       "contact": "Contact",
       "developers": "API for developers",
       "status": "System status"
+    }
+  },
+  "try": {
+    "title": "Try it with your own name",
+    "name": "Your name",
+    "job": "Your job",
+    "colour": "Card colour",
+    "keep": "Keep my card, free",
+    "looks": {
+      "swiss-blue": "Blue",
+      "swiss-green": "Green",
+      "swiss-violet": "Violet",
+      "noir-blue": "Dark and blue",
+      "noir-amber": "Dark and gold",
+      "carbon": "Black and white"
     }
   }
 }

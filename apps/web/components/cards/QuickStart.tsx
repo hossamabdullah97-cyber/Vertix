@@ -14,6 +14,7 @@ import { ShareButtons } from '@/components/cards/PublishedSheet';
 import type { ReadProgress } from '@/lib/card-reader';
 import { photoCanvas } from '@/lib/card-reader';
 import { paletteFromImage } from '@/lib/palette';
+import { LOOKS, forgetTriedCard, isArabic, triedCard, type Look } from '@/lib/try-card';
 import type { CardFont } from '@/lib/profile';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import { useStudioProfile } from '@/components/preview/useStudioProfile';
@@ -33,25 +34,12 @@ const CHANNELS = [
 
 type ChannelKey = (typeof CHANNELS)[number]['key'];
 
-/** A deliberately short list — the full 19 are under Design in the Studio. */
-type Look = { key: string; id: string; accent: string; mode: 'light' | 'dark'; from?: 'card' | 'logo' | 'workspace' };
-const LOOKS: Look[] = [
-  { key: 'swiss-blue', id: 'swiss-blue',   accent: '#2563eb', mode: 'light' as const },
-  { key: 'swiss-green', id: 'swiss-green',  accent: '#15803d', mode: 'light' as const },
-  { key: 'swiss-violet', id: 'swiss-violet', accent: '#7c3aed', mode: 'light' as const },
-  { key: 'noir-blue', id: 'noir-blue',    accent: '#60a5fa', mode: 'dark'  as const },
-  { key: 'noir-amber', id: 'noir-amber',   accent: '#fbbf24', mode: 'dark'  as const },
-  { key: 'carbon', id: 'carbon',       accent: '#ffffff', mode: 'dark'  as const },
-];
-
 /** The steps shown in the progress bar; after them, the card live and ready to share. */
 const STEPS = ['identity', 'channels'] as const;
 type Stage = (typeof STEPS)[number] | 'done';
 
 /** A card this new has none; one array, so the preview does not redraw for it. */
 const NO_SECTIONS: Section[] = [];
-
-const isArabic = (s: string) => /[؀-ۿ]/.test(s);
 
 /**
  * The quickest path to a usable card, in two short steps: who you are (a
@@ -91,12 +79,18 @@ export default function QuickStart({
     return me && me.id === card.ownerId ? me : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // A card tried on the home page before signing up: carried on with, when it is this person's.
+  const tried = useMemo(() => {
+    const had = known && !existing.fullName ? triedCard() : null;
+    return had && had.name === known?.name?.trim() ? had : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [fullName, setFullName] = useState(existing.fullName || known?.name?.trim() || '');
   const nameRef = useRef<HTMLInputElement>(null);
   /** Typed in by the owner: never written over. */
   const nameTyped = useRef(false);
   const [nameAlt, setNameAlt] = useState('');
-  const [title, setTitle] = useState(existing.title ?? existing.org ?? '');
+  const [title, setTitle] = useState(existing.title ?? existing.org ?? tried?.title ?? '');
   const [company, setCompany] = useState(existing.company ?? '');
   const [location, setLocation] = useState(existing.location ?? '');
   const [avatar, setAvatar] = useState(existing.avatar ?? '');
@@ -117,6 +111,11 @@ export default function QuickStart({
       .then((me) => {
         if (!live || !me || me.id !== card.ownerId || nameTyped.current) return;
         if (me.name?.trim()) setFullName((n) => n || me.name!.trim());
+        const had = triedCard();
+        if (had && had.name === me.name?.trim()) {
+          setTitle((v) => v || had.title);
+          setLookKey((k) => k ?? had.look);
+        }
         if (me.email) setValues((v) => (v.email === undefined ? { ...v, email: me.email } : v));
       })
       .catch(() => undefined)
@@ -159,7 +158,7 @@ export default function QuickStart({
         : [];
     return [...own, ...workspace, ...LOOKS].slice(0, 9);
   }, [startAccent, cardColors, logoColors]);
-  const [lookKey, setLookKey] = useState<string | null>(null);
+  const [lookKey, setLookKey] = useState<string | null>(tried?.look ?? null);
   // The owner's pick; until then, the paper card's or logo's own colour, else the workspace's.
   const look = looks.find((l) => l.key === lookKey) ?? looks.find((l) => l.from) ?? looks.find((l) => l.accent === startAccent) ?? looks[0];
 
@@ -281,6 +280,7 @@ export default function QuickStart({
           }),
         });
       }
+      forgetTriedCard();
       setStage('done');
       // The welcome's one step is done: it is not shown on the way out.
       // Told to the page around it too, which read the guide before the card was made.

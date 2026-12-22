@@ -18,10 +18,13 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
   const locale = (await serverLocale());
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-20 py-20 sm:py-28">
+    <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-16 border-t border-line py-10 sm:py-24">
       <div className={WRAP}>
         <SectionHead id="pricing-title" label={t('pricing.label')} title={t('pricing.title')} subtitle={t('pricing.subtitle')} />
 
+        <Short prices={prices} />
+
+        <div className="max-md:hidden">
         {/* For one person: their own card and leads, no seats. */}
         <Personal price={prices.PERSONAL ?? null} />
 
@@ -71,9 +74,65 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
             );
           })}
         </div>
+        </div>
         <p className="mt-4 text-sm text-faint">{t('pricing.note')}</p>
       </div>
     </section>
+  );
+}
+
+/**
+ * The plans on a phone: one short row each, what it holds and what it costs,
+ * so all five are seen together rather than one after another.
+ */
+async function Short({ prices }: { prices: Partial<Record<'PERSONAL' | 'PRO' | 'BUSINESS', number | null>> }) {
+  const locale = await serverLocale();
+  const t = getT(locale, ['landing', 'billing']);
+  const rows = (['FREE', 'PERSONAL', 'PRO', 'BUSINESS', 'ENTERPRISE'] as const).map((plan) => {
+    const def = PLAN_LIMITS[plan];
+    const price = plan === 'FREE' ? 0 : plan === 'ENTERPRISE' ? null : prices[plan] ?? null;
+    const holds = (plan === 'PERSONAL' ? (['cards', 'nfcTags'] as const) : (['cards', 'members', 'nfcTags'] as const))
+      .map((k) => (def[k] === null ? t(`billing:features.${k}Unlimited`) : t(`billing:features.${k}`, { count: def[k] as number })))
+      .join('\u00a0· ');
+    return { plan, name: t(`billing:plans.${plan}`, { defaultValue: def.label }), holds, price };
+  });
+  const row = 'flex items-center gap-3 px-4 py-3.5 active:bg-elevated';
+  return (
+    <ul className="mt-7 divide-y divide-line overflow-hidden rounded-xl bg-surface ring-1 ring-line md:hidden">
+      {rows.map(({ plan, name, holds, price }) => {
+        const body = (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block text-md font-medium text-ink">{name}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-muted">{holds}</span>
+            </span>
+            <span className="shrink-0 text-end">
+              {price !== null ? (
+                <>
+                  <span className="tabular block text-lg font-medium text-ink">{formatCurrency(price, locale, 'EGP')}</span>
+                  {price > 0 && <span className="block text-xs text-muted">{t('billing:plan.perMonth')}</span>}
+                </>
+              ) : (
+                <span className="block text-sm text-muted">{t(plan === 'ENTERPRISE' ? 'billing:plan.contactSales' : 'billing:plan.priceSoon')}</span>
+              )}
+            </span>
+          </>
+        );
+        return (
+          <li key={plan}>
+            {plan === 'ENTERPRISE' ? (
+              <a href={SALES_MAILTO} className={row}>
+                {body}
+              </a>
+            ) : (
+              <Link href={plan === 'PERSONAL' || plan === 'FREE' ? PERSONAL_SIGNUP : `${REGISTER}&kind=team`} className={row}>
+                {body}
+              </Link>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -5,7 +5,7 @@
  */
 import type { PublicCardAction, PublicPaymentLink } from './api';
 import type { Lang } from './profileI18n';
-import { brandInk, hexChannels, readableOn } from './color';
+import { brandInk, hexChannels, textOn } from './color';
 
 export type CoverStyle = 'constellation' | 'gradient' | 'solid' | 'mesh' | 'lines';
 export const COVER_STYLES: CoverStyle[] = ['solid', 'gradient', 'mesh', 'lines', 'constellation'];
@@ -242,7 +242,7 @@ export function profileStyle(p: Pick<ProfileData, 'accent' | 'mode'> & { font?: 
     ...PALETTE[p.mode === 'dark' ? 'dark' : 'light'],
     '--p-accent': p.accent,
     '--p-accent-ch': hexChannels(p.accent),
-    '--p-on-accent': readableOn(p.accent),
+    '--p-on-accent': textOn(p.accent),
   };
   return vars as React.CSSProperties;
 }

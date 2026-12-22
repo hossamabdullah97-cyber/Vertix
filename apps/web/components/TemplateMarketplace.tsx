@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { TEMPLATES, type Template } from '@/lib/templates';
-import { readableOn, shade } from '@/lib/color';
+import { textOn, shade } from '@/lib/color';
 
 /* ---------- metadata derived from the template itself (no invented ratings) ---------- */
 /** Style family, a product name shown as-is in every language. */
@@ -25,7 +25,7 @@ const MAX_COMPARE = 4;
 /* ---------- a small drawing of the card in the template's real colours ---------- */
 function MiniPreview({ t, cta }: { t: Template; cta: string }) {
   const accent = t.accent;
-  const contrast = readableOn(accent);
+  const contrast = textOn(accent);
   const dark = t.mode === 'dark';
   const cover = coverOf(t);
   const round = t.avatar === 'square' ? 'rounded-[9px]' : 'rounded-full';

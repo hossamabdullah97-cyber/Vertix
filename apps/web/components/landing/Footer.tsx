@@ -9,15 +9,16 @@ export async function Footer() {
 
   return (
     <footer className="border-t border-line">
-      <div className={`${WRAP} grid grid-cols-2 gap-10 py-12 sm:grid-cols-[2fr_1fr_1fr_1fr]`}>
+      <div className={`${WRAP} grid grid-cols-2 gap-x-6 gap-y-1 py-6 sm:gap-10 sm:py-12 sm:grid-cols-[2fr_1fr_1fr_1fr]`}>
         <div className="col-span-2 sm:col-span-1">
           <Brand />
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{t('footer.tagline')}</p>
         </div>
-        <nav aria-label={t('footer.product')}>
+        {/* The page's own parts: on a phone the page is short enough to scroll. */}
+        <nav aria-label={t('footer.product')} className="max-sm:hidden">
           <p className="text-xs font-medium text-faint">{t('footer.product')}</p>
           <ul className="mt-2">
-            {(['product', 'how', 'pricing', 'faq'] as const).map((k) => (
+            {(['how', 'product', 'pricing', 'faq'] as const).map((k) => (
               <li key={k}>
                 <a href={`#${k}`} className={link}>
                   {t(`nav.${k}`)}
@@ -26,9 +27,9 @@ export async function Footer() {
             ))}
           </ul>
         </nav>
-        <nav aria-label={t('footer.account')}>
-          <p className="text-xs font-medium text-faint">{t('footer.account')}</p>
-          <ul className="mt-2">
+        <nav aria-label={t('footer.account')} className="max-sm:col-span-2">
+          <p className="text-xs font-medium text-faint max-sm:hidden">{t('footer.account')}</p>
+          <ul className="max-sm:flex max-sm:flex-wrap max-sm:gap-x-5 sm:mt-2">
             <li>
               <Link href="/login" className={link}>
                 {t('nav.signIn')}
@@ -41,9 +42,9 @@ export async function Footer() {
             </li>
           </ul>
         </nav>
-        <nav aria-label={t('footer.legal')}>
-          <p className="text-xs font-medium text-faint">{t('footer.legal')}</p>
-          <ul className="mt-2">
+        <nav aria-label={t('footer.legal')} className="max-sm:col-span-2">
+          <p className="text-xs font-medium text-faint max-sm:hidden">{t('footer.legal')}</p>
+          <ul className="max-sm:flex max-sm:flex-wrap max-sm:gap-x-5 sm:mt-2">
             {(['privacy', 'terms', 'refunds', 'contact'] as const).map((k) => (
               <li key={k}>
                 <Link href={`/legal/${k}`} className={link}>

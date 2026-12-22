@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { triedCard, type TriedCard } from '@/lib/try-card';
 import { useStoredTheme } from '@/lib/useStoredTheme';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { Brand } from '@/components/landing/shared';
@@ -14,6 +16,9 @@ import { HeroVisual } from '@/components/landing/HeroVisual';
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: React.ReactNode; children: React.ReactNode }) {
   const { t } = useTranslation('auth');
   const theme = useStoredTheme();
+  // The card they tried on the home page goes on here.
+  const [tried, setTried] = useState<TriedCard | undefined>();
+  useEffect(() => setTried(triedCard() ?? undefined), []);
 
   return (
     <div data-theme={theme} className="min-h-screen bg-canvas text-ink antialiased">
@@ -37,7 +42,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
 
         <aside className="relative hidden flex-col items-center justify-center overflow-hidden border-s border-line px-10 py-12 lg:flex">
           <div className="w-full max-w-[540px] [@media(max-height:820px)]:scale-[0.86]">
-            <HeroVisual />
+            <HeroVisual card={tried} />
           </div>
           <p className="mt-2 max-w-sm text-center text-md leading-relaxed text-muted">{t('showcase')}</p>
         </aside>
