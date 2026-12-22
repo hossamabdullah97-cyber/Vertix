@@ -966,7 +966,8 @@ export default function AppShell({
             onClick={() => switcherNeeded && setSwitcherOpen(!switcherOpen)}
             aria-expanded={switcherNeeded ? switcherOpen : undefined}
             aria-disabled={!switcherNeeded || undefined}
-            className={`flex w-full items-center gap-2.5 rounded-lg bg-surface px-2 py-1.5 text-start shadow-sm ring-1 ring-line transition-colors ${switcherNeeded ? 'hover:bg-elevated' : 'cursor-default'}`}
+            // Two lines tall from the start: the second (its kind) arrives with the workspace, and must not push the menu down under a click.
+            className={`flex min-h-12 w-full items-center gap-2.5 rounded-lg bg-surface px-2 py-1.5 text-start shadow-sm ring-1 ring-line transition-colors ${switcherNeeded ? 'hover:bg-elevated' : 'cursor-default'}`}
           >
             {orgPending ? (
               <span aria-hidden className="v-skeleton h-[22px] w-[22px] shrink-0 rounded-md" />

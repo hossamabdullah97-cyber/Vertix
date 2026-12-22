@@ -129,7 +129,12 @@ test('from sign-up to a live card: what the account knows is not asked again', a
     await visitor.goto(`/c/${slug}`);
     await expect(visitor.getByRole('heading', { name: 'Mona Adel' })).toBeVisible();
     await expect(visitor.locator('p').filter({ hasText: /^Mona Adel$/ })).toHaveCount(0);
-    await expect(visitor.getByTestId('profile-panel')).toHaveAttribute('data-bare', 'true');
+    // Not an empty panel: the ways to reach them, written out, and the foot of the card at the foot of the screen.
+    const panel = visitor.getByTestId('profile-panel');
+    await expect(panel.getByRole('link', { name: /WhatsApp/ })).toContainText('0100 123 4567');
+    await expect(panel.getByRole('link', { name: /Email/ })).toContainText(email);
+    const foot = (await visitor.getByText('Made with').boundingBox())!;
+    expect(foot.y + foot.height).toBeGreaterThan(visitor.viewportSize()!.height * 0.8);
     await visitor.close();
 
     // The welcome is not waiting on the home page afterwards: its one step is done.

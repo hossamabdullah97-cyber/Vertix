@@ -1,5 +1,6 @@
 'use client';
 
+import { spacedPhone } from '@/lib/phone-display';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { API_URL, type PublicCardAction } from '@/lib/api';
 import { resolveAction } from '@/lib/brandIcons';
@@ -145,8 +146,14 @@ export function PublicProfile({
     details.push({ key: 'response', label: <>{before}<bdi>{profile.meta.responseTime}</bdi>{after}</>, icon: 'clock' });
   }
 
-  // Nothing below the main buttons: no panel to show.
-  const bare = rest.length === 0 && !profile.about && details.length === 0 && profile.paymentLinks.length === 0 && profile.sections.length === 0;
+  // A short card (a new one, mostly): only ways to reach the person. They move
+  // from the small circles to the panel, written out, number and address
+  // included, and the photo gets more room: the card reads as finished, not
+  // as the top half of one.
+  const short = rest.length === 0 && !profile.about && details.length === 0 && profile.paymentLinks.length === 0 && profile.sections.length === 0;
+  const reach = short ? quick : [];
+  // Not even those: no panel to show.
+  const bare = short && reach.length === 0;
 
   // 8: once the main buttons scroll away, a bar with them stays at the foot of a phone's screen.
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -170,13 +177,13 @@ export function PublicProfile({
     <>
       {/* In the Studio the card redraws as it is edited, so it does not animate. */}
       <div className={preview ? '' : 'p-rise'}>
-        <Header profile={profile} t={t} meta={metaItems} onShare={() => setSheet('share')} lang={langLink} />
+        <Header profile={profile} t={t} meta={metaItems} onShare={() => setSheet('share')} lang={langLink} roomy={short} />
       </div>
 
       <div className={`px-5 ${preview ? '' : 'p-rise'}`}>
         {/* The ways to reach the person, as small plain circles: quiet beside the
             main button, and all one kind. */}
-        {quick.length > 0 && (
+        {!short && quick.length > 0 && (
           <div className="mt-4 flex justify-center gap-3">
             {quick.map((l) => (
               <a
@@ -199,7 +206,7 @@ export function PublicProfile({
 
         {/* One main action, the exchange (so the visitor leaves their details
             too), and saving the contact beside it. */}
-        <div ref={actionsRef} className="mt-4" data-edit="main">
+        <div ref={actionsRef} className={short ? 'mt-6' : 'mt-4'} data-edit="main">
           <MainActions t={t} saved={saved} vcardUrl={vcardUrl} onSave={onSave} onExchange={() => setSheet('exchange')} />
         </div>
 
@@ -211,13 +218,31 @@ export function PublicProfile({
       <div
         className={
           bare
-            ? 'px-5 pb-8'
-            : `mt-7 min-h-[45vh] rounded-t-[28px] bg-[var(--p-panel)] px-5 pb-8 pt-3 [&>section:first-of-type]:mt-5 ${preview ? '' : 'p-rise'}`
+            ? 'flex flex-1 flex-col px-5 pb-8'
+            : `mt-7 flex flex-1 flex-col rounded-t-[28px] bg-[var(--p-panel)] px-5 pb-8 pt-3 [&>section:first-of-type]:mt-5 ${preview ? '' : 'p-rise'}`
         }
         data-testid="profile-panel"
         data-bare={bare || undefined}
       >
         {!bare && <span aria-hidden className="mx-auto block h-1 w-10 rounded-full bg-[var(--p-line-strong)]" />}
+
+        {reach.length > 0 && (
+          <Block title={t.contact}>
+            <List>
+              {reach.map((l) => (
+                <Row
+                  key={l.a.id}
+                  href={l.href}
+                  edit={`action:${l.a.id}`}
+                  onClick={(e) => onLink(e, l)}
+                  icon={<BrandTile icon={l.icon} color={l.color} size={42} radius={12} />}
+                  label={l.label}
+                  sub={spacedPhone(l.sub)}
+                />
+              ))}
+            </List>
+          </Block>
+        )}
 
         {rest.length > 0 && (
           <Block title={t.links}>
@@ -316,7 +341,8 @@ export function PublicProfile({
           />
         ))}
 
-        <footer className={`${bare ? 'mt-10' : 'mt-12'} flex items-center justify-center gap-1.5 text-xs text-[var(--p-faint)]`}>
+        {/* At the foot of the screen, however short the card. */}
+        <footer className={`mt-auto ${bare ? 'pt-10' : 'pt-12'} flex items-center justify-center gap-1.5 text-xs text-[var(--p-faint)]`}>
           {t.poweredBy}
           <a href="/" onClick={guard} className="v-hit flex items-center gap-1 font-medium text-[var(--p-muted)]">
             <VMark size={12} strokeWidth={3} />
@@ -328,8 +354,17 @@ export function PublicProfile({
   );
 
   return (
-    <div dir={dir} lang={profile.lang} style={profileStyle(profile)} {...profileAttrs(profile)} className={`relative bg-[var(--p-surface)] text-[var(--p-fg)] ${preview && !inline ? 'h-full overflow-hidden' : ''}`}>
-      {preview && !inline ? <div className="no-scrollbar h-full overflow-y-auto overscroll-contain">{body}</div> : body}
+    <div dir={dir} lang={profile.lang} style={profileStyle(profile)} {...profileAttrs(profile)} className={`relative bg-[var(--p-surface)] text-[var(--p-fg)] ${
+        // A phone's screen is filled, whatever the card holds; from sm up it is a card, as tall as it is.
+        preview && !inline ? 'h-full overflow-hidden' : `flex flex-col ${preview ? '' : 'min-h-[100dvh] sm:min-h-0'}`
+      }`}>
+      {preview && !inline ? (
+        <div className="no-scrollbar h-full overflow-y-auto overscroll-contain">
+          <div className="flex min-h-full flex-col">{body}</div>
+        </div>
+      ) : (
+        body
+      )}
 
       {offline && (
         <div role="status" className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-4">
@@ -478,14 +513,14 @@ function WalletButtons({ profile, t, query, preview }: { profile: ProfileData; t
  * The top of the card: one of four layouts
  * ------------------------------------------------------------------------- */
 
-function Header({ profile, t, meta, onShare, lang }: { profile: ProfileData; t: ProfileStrings; meta: MetaItem[]; onShare: () => void; lang: LangLink }) {
+function Header({ profile, t, meta, onShare, lang, roomy }: { profile: ProfileData; t: ProfileStrings; meta: MetaItem[]; onShare: () => void; lang: LangLink; /** A short card: a taller cover and a bigger photo. */ roomy: boolean }) {
   switch (profile.layout) {
     case 'centered':
       return (
         <>
           {/* The cover as a card of its own, inset from the edges. */}
           <div className="px-3.5 pt-3.5">
-            <div className="relative h-[164px] overflow-hidden rounded-[22px]">
+            <div className={`relative overflow-hidden rounded-[22px] ${roomy ? 'h-[204px]' : 'h-[164px]'}`}>
               <CoverArt profile={profile} />
               <Greeting text={profile.greeting} className="bottom-[62px]" />
               <CoverChrome profile={profile} t={t} onShare={onShare} lang={lang} />
@@ -495,7 +530,7 @@ function Header({ profile, t, meta, onShare, lang }: { profile: ProfileData; t: 
             <div className="-mt-[62px]">
               <Avatar profile={profile} size={120} t={t} />
             </div>
-            <Identity profile={profile} t={t} meta={meta} center />
+            <Identity profile={profile} t={t} meta={meta} center large={roomy} />
           </div>
         </>
       );
@@ -578,16 +613,16 @@ function Header({ profile, t, meta, onShare, lang }: { profile: ProfileData; t: 
     default:
       return (
         <>
-          <div className="relative h-[132px] overflow-hidden">
+          <div className={`relative overflow-hidden ${roomy ? 'h-[184px]' : 'h-[132px]'}`}>
             <CoverArt profile={profile} />
             <Greeting text={profile.greeting} className="bottom-0" />
             <CoverChrome profile={profile} t={t} onShare={onShare} lang={lang} />
           </div>
           <div className="px-5">
-            <div className="-mt-11">
-              <Avatar profile={profile} size={88} t={t} />
+            <div className={roomy ? '-mt-[60px]' : '-mt-11'}>
+              <Avatar profile={profile} size={roomy ? 120 : 88} t={t} />
             </div>
-            <Identity profile={profile} t={t} meta={meta} />
+            <Identity profile={profile} t={t} meta={meta} large={roomy} />
           </div>
         </>
       );
@@ -595,10 +630,10 @@ function Header({ profile, t, meta, onShare, lang }: { profile: ProfileData; t: 
 }
 
 /** Name, title, company and details, under the photo. */
-function Identity({ profile, t, meta, center = false }: { profile: ProfileData; t: ProfileStrings; meta: MetaItem[]; center?: boolean }) {
+function Identity({ profile, t, meta, center = false, large = false }: { profile: ProfileData; t: ProfileStrings; meta: MetaItem[]; center?: boolean; large?: boolean }) {
   return (
     <div className={center ? 'flex flex-col items-center' : ''}>
-      <Name profile={profile} t={t} className="mt-3 text-3xl" />
+      <Name profile={profile} t={t} className={large ? 'mt-4 text-4xl' : 'mt-3 text-3xl'} />
       {profile.title && <p data-edit="identity" className="mt-1 text-md leading-snug text-[var(--p-muted)]">{profile.title}</p>}
       <Company profile={profile} className="mt-2.5" />
       <Meta items={meta} center={center} />
