@@ -88,7 +88,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
     reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] as [number, number, number, number] } };
 
   return (
-    <figure aria-label={t('sample.label')} className="relative mx-auto h-[330px] w-full max-w-[540px] [clip-path:inset(0_-100vw)] sm:h-[640px] sm:[clip-path:none]">
+    <figure aria-label={t('sample.label')} className="relative mx-auto h-[276px] w-full max-w-[540px] [clip-path:inset(0_-100vw)] sm:h-[640px] sm:[clip-path:none]">
       {/* A quiet dotted field, fading out at the edges. */}
       <div
         aria-hidden
@@ -143,7 +143,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
       </div>
 
       {/* On a phone the illustration is cropped; this lets it fade into the page. */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-canvas to-transparent sm:hidden" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-canvas to-transparent sm:hidden" />
     </figure>
   );
 }

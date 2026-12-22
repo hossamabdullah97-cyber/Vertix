@@ -11,6 +11,9 @@ test.describe('the home page on a phone', () => {
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
     expect(screens).toBeLessThan(5.5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    // Someone with an account signs in from the first screen.
+    const signIn = page.locator('main').getByRole('link', { name: 'Sign in' });
+    expect((await signIn.boundingBox())!.y).toBeLessThan(844 - 20);
     // Every plan in one short list.
     await expect(page.locator('#pricing').getByRole('listitem').filter({ visible: true })).toHaveCount(5);
   });
@@ -27,8 +30,9 @@ test.describe('the home page on a phone', () => {
     await expect(card).toContainText('Hoda Samir');
     await expect(card).toContainText('Architect');
     await expect(card).not.toContainText('Mariam Khaled');
-    // The card and the fields under it fit in one screen, above the button.
-    expect((await page.getByTestId('try-keep').boundingBox())!.y).toBeLessThan(844 - 48);
+    // The card and the fields under it show together on a small phone, its browser's bars counted.
+    const fields = (await tryIt.getByLabel('Your name').boundingBox())!;
+    expect(fields.y + fields.height).toBeLessThan(620);
 
     await page.getByTestId('try-keep').click();
     await expect(page).toHaveURL(/mode=register/);

@@ -40,7 +40,7 @@ async function Hero() {
   return (
     <section aria-labelledby="hero-title">
       {/* On a phone: the title, the card, the fields under it. On a wide screen the card stands beside both. */}
-      <div className={`${WRAP} grid gap-6 pb-10 pt-6 sm:pt-12 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:pb-20 lg:pt-14`}>
+      <div className={`${WRAP} grid gap-4 pb-6 pt-3 sm:gap-6 sm:pt-12 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:pb-20 lg:pt-14`}>
         <div className="max-w-xl max-lg:mx-auto max-lg:text-center lg:self-end">
           <h1 id="hero-title" className="text-4xl font-medium leading-[1.12] tracking-[-0.025em] text-ink sm:text-[46px] lg:text-[52px] rtl:leading-[1.35] rtl:tracking-normal">
             {t('hero.title')}

@@ -96,6 +96,15 @@ export function TryCard() {
         )}
         {/* The plain facts, as one quiet line rather than a row of ticks. */}
         <p className="mt-3 text-sm leading-relaxed text-muted max-sm:text-center">{(['free', 'phones'] as const).map((k) => t(`hero.facts.${k}`)).join(' · ')}</p>
+        {/* The header has no room for it on a phone. */}
+        {!signedIn && (
+          <p className="flex min-h-11 items-center justify-center gap-1.5 text-sm text-muted sm:hidden">
+            {t('hero.have')}
+            <Link href="/login" className="v-hit font-medium text-accent">
+              {t('nav.signIn')}
+            </Link>
+          </p>
+        )}
       </div>
     </>
   );

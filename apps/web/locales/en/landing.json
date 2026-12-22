@@ -20,7 +20,8 @@
     "facts": {
       "free": "Free plan, no payment details",
       "phones": "Opens on any phone"
-    }
+    },
+    "have": "Have an account?"
   },
   "sample": {
     "label": "An example card on a phone, and a lead it brought in",
