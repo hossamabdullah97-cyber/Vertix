@@ -58,9 +58,10 @@ export function TrendChart({
   const ticks = [0, 1, 2, 3, 4].map((k) => k * step);
   const axisIdx = useMemo(() => {
     if (n <= 1) return [0];
-    const count = Math.min(5, n);
+    // As many dates as fit side by side ("22 ديسمبر" is the long one): three on a phone, five on a computer.
+    const count = Math.min(n, Math.max(2, Math.min(5, Math.floor(w / 100))));
     return Array.from({ length: count }, (_, k) => Math.round((k * (n - 1)) / (count - 1)));
-  }, [n]);
+  }, [n, w]);
 
   // Pointer position → nearest point. The SVG is mirrored in RTL, so measure
   // from the start edge rather than the left.
