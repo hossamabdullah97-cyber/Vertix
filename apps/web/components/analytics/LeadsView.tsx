@@ -2,57 +2,50 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { formatMoney, sourceMeta, stageKey, type Lead, type Stage } from '@/lib/crm';
+import { formatMoney, sourceMeta, stageKey, type Stage } from '@/lib/crm';
+import type { LeadSummary } from '@/lib/lead-lists';
 import { shareOf } from '@/lib/analytics';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber } from '@/lib/format';
-import { BarList, PanelEmpty, PanelHeader } from './parts';
+import { BarList, PANEL, PanelEmpty, PanelHeader } from './parts';
 
-type PipelineStage = Stage & { isWon?: boolean; isLost?: boolean };
+type PipelineStage = Stage & { isWon?: boolean };
 
 /** Leads that arrived in the period: where they are now and where they came from. */
-export function LeadsView({ leads, stages }: { leads: Lead[] | null; stages: PipelineStage[] }) {
+export function LeadsView({ summary, stages }: { summary: LeadSummary | null; stages: PipelineStage[] }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
   const fmt = (n: number) => formatNumber(n, locale);
 
-  if (leads === null) return <div className="v-skeleton h-64 w-full rounded-xl" />;
+  if (!summary) return <div className="v-skeleton h-64 w-full rounded-[24px]" />;
+  const { total } = summary;
 
-  if (leads.length === 0) {
+  if (total === 0) {
     return (
-      <section className="v-card">
+      <section className={PANEL}>
         <PanelHeader title={t('leads.title')} />
         <PanelEmpty action={<Link href="/leads" className="v-btn v-btn-ghost">{t('leads.open')}</Link>}>{t('leads.empty')}</PanelEmpty>
       </section>
     );
   }
 
-  const wonIds = new Set(stages.filter((s) => s.isWon).map((s) => s.id));
-  const lostIds = new Set(stages.filter((s) => s.isLost).map((s) => s.id));
-  const won = leads.filter((l) => l.stageId && wonIds.has(l.stageId));
-  const open = leads.filter((l) => !l.stageId || (!wonIds.has(l.stageId) && !lostIds.has(l.stageId)));
-  const wonValue = won.reduce((s, l) => s + l.value, 0);
-  const openValue = open.reduce((s, l) => s + l.value, 0);
-
-  const ordered = [...stages].sort((a, b) => a.order - b.order);
-  const byStage = ordered.map((s) => {
-    const inStage = leads.filter((l) => l.stageId === s.id);
-    return { stage: s, count: inStage.length, value: inStage.reduce((sum, l) => sum + l.value, 0) };
-  });
-  const unstaged = leads.filter((l) => !l.stageId || !stages.some((s) => s.id === l.stageId)).length;
-
-  const sources = new Map<string, number>();
-  for (const l of leads) sources.set(l.source, (sources.get(l.source) ?? 0) + 1);
-  const temps = (['HOT', 'WARM', 'COLD'] as const).map((temp) => ({ temp, count: leads.filter((l) => l.temperature === temp).length }));
+  // A lead in no stage is counted in the first one, as the list shows it.
+  const byStage = [...stages].sort((a, b) => a.order - b.order).map((stage) => ({ stage, ...(summary.byStage[stage.id] ?? { count: 0, value: 0 }) }));
+  const add = (list: typeof byStage, k: 'count' | 'value') => list.reduce((n, x) => n + x[k], 0);
+  const won = byStage.filter((x) => x.stage.isWon);
+  const wonCount = add(won, 'count');
+  const wonValue = add(won, 'value');
+  const openValue = add(byStage.filter((x) => !x.stage.isWon && !/lost/i.test(x.stage.name)), 'value');
+  const temps = (['HOT', 'WARM', 'COLD'] as const).map((temp) => ({ temp, count: summary.byTemperature[temp] ?? 0 }));
 
   return (
     <div className="space-y-4">
-      <p className="text-base text-muted">
-        <span className="font-medium text-ink">{t('leads.summary.new', { count: leads.length, value: fmt(leads.length) })}</span>
+      <p className="text-md text-muted">
+        <span className="font-medium text-ink">{t('leads.summary.new', { count: total, value: fmt(total) })}</span>
         <span className="mx-2 text-faint" aria-hidden>
           ·
         </span>
-        {t('leads.summary.won', { count: won.length, value: fmt(won.length), pct: fmt(Math.round(shareOf(won.length, leads.length))) })}
+        {t('leads.summary.won', { count: wonCount, value: fmt(wonCount), pct: fmt(Math.round(shareOf(wonCount, total))) })}
         {wonValue > 0 && ` (${formatMoney(wonValue, locale)})`}
         {openValue > 0 && (
           <>
@@ -65,19 +58,18 @@ export function LeadsView({ leads, stages }: { leads: Lead[] | null; stages: Pip
       </p>
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <section className="v-card">
+        <section className="v-panel overflow-hidden !p-0">
           <PanelHeader
             title={t('leads.byStage')}
             action={
-              <Link href="/leads" className="v-hit text-xs font-medium text-accent hover:underline">
+              <Link href="/leads" className="v-hit text-md font-medium text-accent">
                 {t('leads.open')}
               </Link>
             }
           />
           <BarList
-            max={leads.length}
-            rows={[
-              ...byStage.map(({ stage, count, value }) => ({
+            max={total}
+            rows={byStage.map(({ stage, count, value }) => ({
                 key: stage.id,
                 label: (
                   <span className="flex min-w-0 items-center gap-2">
@@ -87,36 +79,32 @@ export function LeadsView({ leads, stages }: { leads: Lead[] | null; stages: Pip
                 ),
                 value: count,
                 aside: value > 0 ? formatMoney(value, locale) : '',
-              })),
-              ...(unstaged > 0 ? [{ key: 'none', label: t('leads.noStage'), value: unstaged, aside: '' }] : []),
-            ]}
-          />
-        </section>
-
-        <section className="v-card">
-          <PanelHeader title={t('leads.bySource')} />
-          <BarList
-            max={leads.length}
-            rows={[...sources.entries()]
-              .sort((a, b) => b[1] - a[1])
-              .map(([source, count]) => ({
-                key: source,
-                label: t(`crm:sources.${source}`, sourceMeta(source).label),
-                value: count,
-                aside: `${fmt(Math.round(shareOf(count, leads.length)))}%`,
               }))}
           />
         </section>
 
-        <section className="v-card lg:col-span-2 xl:col-span-1">
+        <section className="v-panel overflow-hidden !p-0">
+          <PanelHeader title={t('leads.bySource')} />
+          <BarList
+            max={total}
+            rows={summary.sources.map(({ source, count }) => ({
+                key: source,
+                label: t(`crm:sources.${source}`, sourceMeta(source).label),
+                value: count,
+                aside: `${fmt(Math.round(shareOf(count, total)))}%`,
+              }))}
+          />
+        </section>
+
+        <section className="v-panel overflow-hidden !p-0 lg:col-span-2 xl:col-span-1">
           <PanelHeader title={t('leads.byTemperature')} />
           <BarList
-            max={leads.length}
+            max={total}
             rows={temps.map(({ temp, count }) => ({
               key: temp,
               label: t(`crm:temperature.${temp.toLowerCase()}`),
               value: count,
-              aside: `${fmt(Math.round(shareOf(count, leads.length)))}%`,
+              aside: `${fmt(Math.round(shareOf(count, total)))}%`,
             }))}
           />
         </section>

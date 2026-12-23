@@ -14,6 +14,8 @@ import { PROFILE_UPDATED } from '@/components/ProfilePhotoCard';
 import { OrgMark, ORG_UPDATED } from '@/components/OrgMark';
 import { NotificationBell } from '@/components/NotificationBell';
 import { describe, linkOf } from '@/components/notifications/model';
+import { leadPagePath, type LeadPage } from '@/lib/lead-lists';
+import type { Lead } from '@/lib/crm';
 import { OPEN_LEAD_EVENT } from '@/lib/events';
 import { VMark } from '@/components/brand/VMark';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -47,16 +49,16 @@ const GROUPS: { labelKey: string; showLabel: boolean; items: { href: string; lab
     labelKey: 'groups.overview',
     showLabel: false,
     items: [
-      { href: '/dashboard', labelKey: 'items.dashboard', icon: 'gauge' },
-      { href: '/analytics', labelKey: 'items.analytics', icon: 'chart-bar' },
+      { href: '/dashboard', labelKey: 'items.dashboard', icon: 'home' },
+      { href: '/analytics', labelKey: 'items.analytics', icon: 'bars' },
     ],
   },
   {
     labelKey: 'groups.workspace',
     showLabel: true,
     items: [
-      { href: '/cards', labelKey: 'items.cards', icon: 'grid' },
-      { href: '/leads', labelKey: 'items.leads', icon: 'inbox' },
+      { href: '/cards', labelKey: 'items.cards', icon: 'card' },
+      { href: '/leads', labelKey: 'items.leads', icon: 'user' },
       { href: '/tags', labelKey: 'items.tags', icon: 'tag' },
     ],
   },
@@ -109,7 +111,6 @@ type SearchIndex = {
   teams: any[];
   members: any[];
   departments: any[];
-  leads: any[];
   tags: any[];
   assets: any[];
   notifications: any[];
@@ -120,7 +121,6 @@ const EMPTY_INDEX: SearchIndex = {
   teams: [],
   members: [],
   departments: [],
-  leads: [],
   tags: [],
   assets: [],
   notifications: [],
@@ -517,18 +517,38 @@ export default function AppShell({
     }
   };
 
+  // Leads are looked up as they are typed: there can be thousands.
+  const [foundLeads, setFoundLeads] = useState<{ q: string; items: Lead[] }>({ q: '', items: [] });
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!paletteOpen || q.length < 2) {
+      setFoundLeads({ q: '', items: [] });
+      return;
+    }
+    let live = true;
+    const id = setTimeout(() => {
+      authFetch<LeadPage>(leadPagePath({ q }, 4)).then(
+        (p) => live && setFoundLeads({ q, items: p.items }),
+        () => undefined,
+      );
+    }, 200);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [searchQuery, paletteOpen]);
+
   // Lazy load the search index the first time the command menu opens.
   const loadSearchIndex = async () => {
     if (searchLoading || searchLoaded) return;
     setSearchLoading(true);
     try {
-      const [crd, tm, mem, dept, lds, nfc, ast, ntf] = await Promise.all([
+      const [crd, tm, mem, dept, nfc, ast, ntf] = await Promise.all([
         authFetch<any[]>('/cards').catch(() => []),
         // People, teams and departments are found by those whose role shows them.
         selectedOrgId && can(me, 'teams') ? authFetch<any[]>('/orgs/teams').catch(() => []) : Promise.resolve([]),
         selectedOrgId && can(me, 'people') ? authFetch<any[]>('/orgs/members').catch(() => []) : Promise.resolve([]),
         selectedOrgId && can(me, 'teams') ? authFetch<any[]>('/orgs/departments').catch(() => []) : Promise.resolve([]),
-        authFetch<any[]>('/leads').catch(() => []),
         authFetch<any[]>('/nfc/tags').catch(() => []),
         selectedOrgId ? authFetch<any[]>('/orgs/assets').catch(() => []) : Promise.resolve([]),
         authFetch<any[]>('/notifications').catch(() => []),
@@ -538,7 +558,6 @@ export default function AppShell({
         teams: tm,
         members: mem,
         departments: dept,
-        leads: lds,
         tags: nfc,
         assets: ast,
         notifications: ntf,
@@ -617,9 +636,7 @@ export default function AppShell({
     );
     push(
       t('searchGroups.leads'),
-      searchData.leads
-        .filter((l) => has(l.name) || has(l.company) || has(l.email) || has(l.phone))
-        .map((l) => ({
+      (foundLeads.q ? foundLeads.items : []).map((l) => ({
           key: `lead-${l.id}`,
           icon: 'inbox',
           label: l.name || t('unnamedLead'),
@@ -706,7 +723,7 @@ export default function AppShell({
     // Whatever was typed can also be asked of the help center.
     items.push({ key: 'help-search', group: t('searchGroups.help'), icon: 'help', label: t('searchHelp', { q: searchQuery.trim() }), href: `/help?q=${encodeURIComponent(searchQuery.trim())}` });
     return items;
-  }, [searchQuery, searchData, navItems, t, allWorkspaceItems, selectedOrgId]);
+  }, [searchQuery, searchData, foundLeads, navItems, t, allWorkspaceItems, selectedOrgId]);
 
   // Palette rows grouped for display, keeping the flat index for keyboard focus.
   const paletteGroups = useMemo(() => {
@@ -950,19 +967,19 @@ export default function AppShell({
   return (
     <div
       data-theme={theme}
-      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] ${screen ? 'v-calm max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
+      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] v-calm ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
       style={embedded ? ({ '--v-dock': '0px', '--v-bar': '0px' } as React.CSSProperties) : undefined}
     >
       <a href="#main" className="v-skip">
         {t('skipToContent')}
       </a>
       {/* Sidebar (desktop) */}
-      <aside className="hidden w-[244px] shrink-0 flex-col gap-0.5 overflow-y-auto px-3 pb-3 pt-3.5 md:flex">
+      <aside className="hidden w-[244px] shrink-0 flex-col gap-0.5 overflow-y-auto bg-surface px-3.5 pb-3 pt-4 md:flex">
         <Link href="/dashboard" className="mb-2 flex items-center gap-2.5 px-2 py-1">
-          <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-accent text-white">
-            <VMark size={14} />
+          <span className="text-accent">
+            <VMark size={24} />
           </span>
-          <span className="text-base font-semibold tracking-tight text-ink">Vertex</span>
+          <span className="text-2xl font-semibold tracking-tight text-ink">Vertex</span>
         </Link>
 
         {/* Workspace switcher */}
@@ -972,7 +989,7 @@ export default function AppShell({
             aria-expanded={switcherNeeded ? switcherOpen : undefined}
             aria-disabled={!switcherNeeded || undefined}
             // Two lines tall from the start: the second (its kind) arrives with the workspace, and must not push the menu down under a click.
-            className={`flex min-h-12 w-full items-center gap-2.5 rounded-lg bg-surface px-2 py-1.5 text-start shadow-sm ring-1 ring-line transition-colors ${switcherNeeded ? 'hover:bg-elevated' : 'cursor-default'}`}
+            className={`flex min-h-12 w-full items-center gap-2.5 rounded-[14px] bg-elevated px-2.5 py-1.5 text-start transition-colors ${switcherNeeded ? 'hover:bg-line' : 'cursor-default'}`}
           >
             {orgPending ? (
               <span aria-hidden className="v-skeleton h-[22px] w-[22px] shrink-0 rounded-md" />
@@ -1219,7 +1236,7 @@ export default function AppShell({
         <div className="mt-auto flex flex-col gap-2 pt-4">
           {/* The guide and the plan as one quiet block: two rows, not two cards. Not clipped:
               the guide's list opens above it. */}
-          <div className="rounded-xl bg-surface shadow-sm ring-1 ring-line empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-xl [&>:first-child]:rounded-t-xl [&>:last-child>button]:rounded-b-xl [&>:last-child]:rounded-b-xl">
+          <div className="rounded-[16px] bg-elevated empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-xl [&>:first-child]:rounded-t-xl [&>:last-child>button]:rounded-b-xl [&>:last-child]:rounded-b-xl">
             <GettingStarted view={onboarding.view} onHide={() => void onboarding.update({ dismissed: true })} />
             {usage && (
               // The plan for everyone to see; a link to billing for those who handle it.
@@ -1282,10 +1299,10 @@ export default function AppShell({
       <div className={`v-glass sticky top-0 z-30 md:hidden ${embedded ? 'hidden' : ''}`}>
         <div className={`items-center justify-between gap-2 px-3 py-1.5 ${screen ? 'hidden' : 'flex'}`}>
           <Link href="/dashboard" className="flex min-h-11 items-center gap-2 px-1">
-            <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-accent text-white">
-              <VMark size={14} />
+            <span className="text-accent">
+              <VMark size={22} />
             </span>
-            <span className="text-md font-semibold tracking-tight">Vertex</span>
+            <span className="text-xl font-semibold tracking-tight">Vertex</span>
           </Link>
           <div className="flex items-center">
             <button
@@ -1313,23 +1330,23 @@ export default function AppShell({
       </div>
 
       {/* Content sheet: its own scroll area beside a still sidebar on desktop */}
-      <div className="min-w-0 flex-1 max-md:flex max-md:flex-col md:py-2 md:pe-2">
-        <div className="bg-surface max-md:flex-1 md:h-full md:overflow-y-auto md:rounded-[14px] md:shadow-[0_0_0_1px_hsl(var(--v-border)),0_1px_2px_rgba(23,23,26,0.04)]">
+      <div className="min-w-0 flex-1 max-md:flex max-md:flex-col">
+        <div className="bg-surface max-md:flex-1 md:h-full md:overflow-y-auto md:bg-canvas">
           {/* The connection line and the title bar stay on top together while the page scrolls. */}
           <div className="sticky top-0 z-20">
           <ConnectionBanner className="hidden md:flex" />
-          <header className="hidden h-14 items-center gap-3 border-b border-line bg-surface/90 px-7 backdrop-blur-md md:flex">
-            <h1 className="flex min-w-0 flex-1 items-center gap-2 truncate text-base font-semibold text-ink">{title}</h1>
+          <header className={`hidden h-[72px] items-center gap-3 px-7 md:flex ${screen ? 'border-b border-line bg-surface' : 'bg-canvas'}`}>
+            <h1 className={`flex min-w-0 flex-1 items-center gap-2 truncate font-semibold text-ink ${screen ? 'text-lg' : 'text-3xl'}`}>{title}</h1>
             <div className="flex shrink-0 items-center gap-2">
               {/* Search lives in the title bar, beside the page's own actions. */}
               {!noWorkspace && (
                 <button
                   onClick={() => setPaletteOpen(true)}
-                  className="flex h-9 w-56 items-center gap-2 rounded-lg bg-elevated px-3 text-sm text-faint ring-1 ring-inset ring-line transition-colors hover:text-muted hover:ring-ink/20 lg:w-72"
+                  title={`${t('search')} (${shortcut})`}
+                  aria-label={t('search')}
+                  className="flex h-10 w-10 items-center justify-center rounded-[13px] text-muted transition-colors hover:bg-ink/5 hover:text-ink"
                 >
-                  <Icon name="search" size={15} />
-                  <span className="flex-1 text-start">{t('search')}</span>
-                  <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-2xs text-faint">{shortcut}</kbd>
+                  <Icon name="search" size={18} />
                 </button>
               )}
               <NotificationBell />
@@ -1343,12 +1360,12 @@ export default function AppShell({
 
           {mobileTitle && !focus && (title || action) && (
             <div className={`flex flex-wrap items-center justify-between gap-3 px-5 pt-5 md:hidden ${moving}`}>
-              <h1 className="flex min-w-0 items-center gap-2 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+              <h1 className="flex min-w-0 items-center gap-2 text-3xl font-semibold text-ink">{title}</h1>
               {!noWorkspace && !blocked && action}
             </div>
           )}
 
-          <main id="main" tabIndex={-1} className={`outline-none ${moving} ${bleed ? '' : `mx-auto px-5 py-6 md:px-8 md:py-7 ${fluid ? 'w-full max-w-[1560px]' : 'max-w-[1240px]'}`}`}>
+          <main id="main" tabIndex={-1} className={`outline-none ${moving} ${bleed ? '' : `mx-auto px-5 py-6 md:px-7 md:pb-8 md:pt-2 ${fluid ? 'w-full max-w-[1560px]' : 'max-w-[1240px]'}`}`}>
             {me?.ssoRequired ? (
               // The workspace requires its single sign-on and this device came
               // in another way: the API refuses everything else here.

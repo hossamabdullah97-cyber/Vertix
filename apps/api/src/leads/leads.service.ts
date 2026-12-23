@@ -695,7 +695,7 @@ export class LeadsService {
   listStages() {
     return this.db.pipelineStage.findMany({
       orderBy: { order: 'asc' },
-      select: { id: true, name: true, order: true, color: true },
+      select: { id: true, name: true, order: true, color: true, isWon: true },
     });
   }
 

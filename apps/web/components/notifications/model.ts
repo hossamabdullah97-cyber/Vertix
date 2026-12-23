@@ -200,6 +200,8 @@ export function linkOf(n: Notif): string | null {
     case 'lead.follow_up':
     case 'lead.returned':
       return str(m.leadId) ? `/leads?lead=${encodeURIComponent(str(m.leadId))}` : '/leads';
+    case 'task.due':
+      return str(m.leadId) ? `/leads?lead=${encodeURIComponent(str(m.leadId))}` : '/leads?view=tasks';
     case 'automation.triggered':
       return str(data.leadId) ? `/leads?lead=${encodeURIComponent(str(data.leadId))}` : '/integrations?tab=automations';
     case 'automation.failed':

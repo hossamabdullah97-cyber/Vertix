@@ -1,35 +1,37 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import nextDynamic from 'next/dynamic';
+import type { CreateTaskInput } from '@vertex/shared';
 import { authFetch, getToken, peek } from '@/lib/client';
-import { BOARD_PAGE, ShowMore, useShowMore } from '@/components/crm/ShowMore';
 import { Icon } from '@/components/Icon';
 import AppShell, { OPEN_LEAD_EVENT } from '@/components/AppShell';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { useLocale } from '@/components/i18n/LanguageProvider';
-import { formatNumber, formatRelativeTime } from '@/lib/format';
-import { LeadCard, Heat } from '@/components/crm/LeadCard';
-import { LeadDrawer } from '@/components/crm/LeadDrawer';
+import { formatNumber } from '@/lib/format';
+import { LeadBoard } from '@/components/crm/LeadBoard';
+import { LeadRow } from '@/components/crm/LeadRow';
+import { LeadPanel } from '@/components/crm/LeadPanel';
 import { MergeDuplicates, useDuplicates } from '@/components/crm/MergeDuplicates';
-import { LeadList } from '@/components/crm/LeadList';
 import { AddLead } from '@/components/crm/AddLead';
 import { ImportLeads } from '@/components/crm/ImportLeads';
 import { FieldsManager } from '@/components/crm/FieldsManager';
+import { SmartFilters } from '@/components/crm/SmartFilters';
+import { LIST_PAGE, useLeadLists } from '@/components/crm/useLeadLists';
 import { useCustomFields } from '@/lib/custom-fields';
 import { downloadText, leadsCsv } from '@/lib/export-leads';
-import { SmartFilters } from '@/components/crm/SmartFilters';
-import nextDynamic from 'next/dynamic';
-import { type Lead, type Stage, type Temp, type Task, type TaskPriority, sourceMeta, wonStage, lostStage, formatMoney, stageKey } from '@/lib/crm';
-import type { CreateTaskInput } from '@vertex/shared';
+import { type Lead, type LeadDetail, type Stage, type Temp, type Task, type TaskPriority, sourceMeta, stageKey } from '@/lib/crm';
+import type { LeadQuery, LeadSummary } from '@/lib/lead-lists';
+import { useMediaQuery, useIsPhone } from '@/lib/useIsPhone';
 import { useShortcut } from '@/lib/shortcuts';
 
 // Only the active view mounts — the secondary views load on demand so opening
 // /leads doesn't ship all of them up front.
-const ViewFallback = () => <div className="v-skeleton h-64 w-full" />;
+const ViewFallback = () => <div className="v-skeleton h-64 w-full rounded-[24px]" />;
 const ContactsView = nextDynamic(() => import('@/components/crm/ContactsView').then((m) => m.ContactsView), { loading: ViewFallback });
 const CompaniesView = nextDynamic(() => import('@/components/crm/CompaniesView').then((m) => m.CompaniesView), { loading: ViewFallback });
 const ActivitiesTimeline = nextDynamic(() => import('@/components/crm/ActivitiesTimeline').then((m) => m.ActivitiesTimeline), { loading: ViewFallback });
@@ -38,36 +40,38 @@ const NotesView = nextDynamic(() => import('@/components/crm/NotesView').then((m
 const ReportsView = nextDynamic(() => import('@/components/crm/ReportsView').then((m) => m.ReportsView), { loading: ViewFallback });
 
 type View = 'pipeline' | 'contacts' | 'companies' | 'tasks' | 'timeline' | 'notes' | 'reports';
-type Layout = 'board' | 'table';
-/** Fewer leads than this on a phone are read at a glance: no search or filters above them. */
+const VIEWS: View[] = ['pipeline', 'tasks', 'contacts', 'companies', 'timeline', 'notes', 'reports'];
+type Layout = 'list' | 'board';
+/** Fewer leads than this are read at a glance: no search or filters above them. */
 const SEARCH_FROM = 6;
 
-/** On a phone, the two views used every day are tabs and the rest wait under More. */
+/** The two views used every day are tabs; the rest wait under More. */
 const MAIN_VIEWS: View[] = ['pipeline', 'tasks'];
 const VIEW_ICONS: Partial<Record<View, string>> = { contacts: 'user', companies: 'briefcase', timeline: 'clock', notes: 'file-text', reports: 'chart-bar' };
+/** Views worked out from every lead at once; the list itself reads a page at a time. */
+const WHOLE_VIEWS: View[] = ['contacts', 'companies', 'timeline', 'tasks', 'reports'];
 
 export default function LeadsPage() {
   const router = useRouter();
   const { t } = useTranslation('crm');
   const { locale } = useLocale();
-  // Opened again, the page starts from what it showed last time and refreshes behind it.
-  const [leads, setLeads] = useState<Lead[]>(() => peek<Lead[]>('/leads') ?? []);
+  const store = useLeadLists();
   const [stages, setStages] = useState<Stage[]>(() => peek<Stage[]>('/leads/stages') ?? []);
+  const [summary, setSummary] = useState<LeadSummary | null>(() => peek<LeadSummary>('/leads/summary') ?? null);
   const [tasks, setTasks] = useState<Task[]>(() => peek<Task[]>('/tasks') ?? []);
-  // How many cards each board column draws (see ShowMore).
-  const [boardLimit, setBoardLimit] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(() => !(peek('/leads') && peek('/leads/stages') && peek('/tasks')));
+  // Every lead at once, only once a view that needs them all is opened.
+  const [all, setAll] = useState<Lead[] | null>(null);
   const [error, setError] = useState('');
 
   const [view, setView] = useState<View>('pipeline');
-  const [layout, setLayout] = useState<Layout>('board');
-  const [query, setQuery] = useState('');
-  const [tempFilter, setTempFilter] = useState<Temp | null>(null);
-  const [sourceFilter, setSourceFilter] = useState<string | null>(null);
-  const [minDealValue, setMinDealValue] = useState<number>(0);
+  const [layout, setLayout] = useState<Layout>('list');
+  const [stage, setStage] = useState<string | null>(null);
+  const [typed, setTyped] = useState('');
+  const [search, setSearch] = useState('');
+  const [temperature, setTemperature] = useState<Temp | null>(null);
+  const [source, setSource] = useState<string | null>(null);
+  const [minValue, setMinValue] = useState(0);
 
-  const [dragId, setDragId] = useState<string | null>(null);
-  const [overStage, setOverStage] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [patchBusy, setPatchBusy] = useState(false);
   const [toast, setToast] = useState('');
@@ -77,28 +81,20 @@ export default function LeadsPage() {
   const customFields = useCustomFields();
   const [reviewing, setReviewing] = useState<{ focus: string | null } | null>(null);
   useShortcut('n', t('nav:shortcuts.newLead'), () => setAdding(true));
-  // On a phone the pipeline is a list filtered by stage, not side-scrolling columns.
-  const [isPhone, setIsPhone] = useState(false);
-  const [phoneStage, setPhoneStage] = useState<string | null>(null);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const update = () => setIsPhone(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+  const isPhone = useIsPhone();
+  // Room for a lead's page beside the list; narrower, it opens over it.
+  const wide = useMediaQuery('(min-width: 1180px)');
+  const beside = wide && view === 'pipeline' && layout === 'list';
 
-  const load = useCallback(async () => {
-    const [l, s, tk] = await Promise.all([
-      authFetch<Lead[]>('/leads'),
-      authFetch<Stage[]>('/leads/stages'),
-      authFetch<Task[]>('/tasks'),
-    ]);
-    setStages(s);
-    setLeads(l);
-    setTasks(tk);
-    setLoading(false);
-  }, []);
+  const fail = useCallback((e: unknown) => setError((e as Error).message), []);
+  const loadSummary = useCallback(() => authFetch<LeadSummary>('/leads/summary').then(setSummary), []);
+  // After a change the totals are read again, once however many came together.
+  const summarySoon = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshSummary = useCallback(() => {
+    if (summarySoon.current) clearTimeout(summarySoon.current);
+    summarySoon.current = setTimeout(() => void loadSummary().catch(() => undefined), 500);
+  }, [loadSummary]);
+  const loadAll = useCallback(() => authFetch<Lead[]>('/leads').then((l) => (setAll(l), l)), []);
 
   useEffect(() => {
     if (!getToken()) {
@@ -107,22 +103,47 @@ export default function LeadsPage() {
     }
     // Remember the last layout; open a lead named in the URL (the command menu links here).
     try {
-      const saved = localStorage.getItem('vertex_leads_layout');
-      if (saved === 'board' || saved === 'table') setLayout(saved);
+      if (localStorage.getItem('vertex_leads_layout') === 'board') setLayout('board');
     } catch {}
-    const linked = new URLSearchParams(window.location.search).get('lead');
+    const params = new URLSearchParams(window.location.search);
+    const linked = params.get('lead');
     if (linked) setSelected(linked);
     // A view named in the URL (the app's "Tasks" opens /leads?view=tasks).
-    const asked = new URLSearchParams(window.location.search).get('view');
-    if (asked && (['pipeline', 'contacts', 'companies', 'tasks', 'timeline', 'notes', 'reports'] as string[]).includes(asked)) setView(asked as View);
-    load().catch((e) => {
-      setError(e.message);
-      setLoading(false);
-    });
+    const asked = params.get('view') as View | null;
+    if (asked && VIEWS.includes(asked)) setView(asked);
+    authFetch<Stage[]>('/leads/stages').then(setStages, fail);
+    authFetch<Task[]>('/tasks').then(setTasks, fail);
+    loadSummary().catch(fail);
     const onOpenLead = (e: Event) => setSelected((e as CustomEvent<string>).detail);
     window.addEventListener(OPEN_LEAD_EVENT, onOpenLead);
     return () => window.removeEventListener(OPEN_LEAD_EVENT, onOpenLead);
-  }, [router, load]);
+  }, [router, fail, loadSummary]);
+
+  // Searched once the typing pauses.
+  useEffect(() => {
+    const id = setTimeout(() => setSearch(typed.trim()), typed ? 250 : 0);
+    return () => clearTimeout(id);
+  }, [typed]);
+
+  const narrow = useMemo<LeadQuery>(() => ({ q: search || undefined, temperature: temperature ?? undefined, source: source ?? undefined, minValue: minValue || undefined }), [search, temperature, source, minValue]);
+  const query = useMemo<LeadQuery>(() => ({ ...narrow, stage: stage ?? undefined }), [narrow, stage]);
+  const { open } = store;
+  useEffect(() => {
+    if (view === 'pipeline' && layout === 'list') void open(query).catch(fail);
+  }, [view, layout, query, open, fail]);
+  useEffect(() => {
+    if (WHOLE_VIEWS.includes(view) && !all) loadAll().catch(fail);
+  }, [view, all, loadAll, fail]);
+
+  // A lead opened by its link may be far down the list: it is read on its own.
+  const { byId, keep } = store;
+  const inHand = !selected || !!byId[selected] || !!all?.some((l) => l.id === selected);
+  useEffect(() => {
+    if (inHand || !selected) return;
+    authFetch<LeadDetail>(`/leads/${selected}`)
+      .then(({ activities: _, ...lead }) => keep([lead]))
+      .catch(() => setSelected(null));
+  }, [inHand, selected, keep]);
 
   function chooseLayout(next: Layout) {
     setLayout(next);
@@ -149,9 +170,15 @@ export default function LeadsPage() {
       await authFetch(`/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ completed }) });
     } catch (e) {
       setTasks(prev);
-      setError((e as Error).message);
+      fail(e);
     }
   }
+
+  const change = (id: string, fn: (l: Lead) => Lead) => {
+    store.patch(id, fn);
+    setAll((ls) => ls && ls.map((l) => (l.id === id ? fn(l) : l)));
+  };
+  const firstStage = useMemo(() => [...stages].sort((a, b) => a.order - b.order)[0]?.id, [stages]);
 
   async function patchLead(
     id: string,
@@ -167,7 +194,8 @@ export default function LeadsPage() {
     },
     label: string,
   ) {
-    const prev = leads;
+    const before = byId[id] ?? all?.find((l) => l.id === id);
+    if (!before) return;
     // A field's value lays over the lead's others; an empty one takes it off.
     const merged = (l: Lead) => {
       if (!patch.customFields) return { ...l, ...patch, customFields: l.customFields };
@@ -178,108 +206,81 @@ export default function LeadsPage() {
       }
       return { ...l, ...patch, customFields: next };
     };
-    setLeads((ls) => ls.map((l) => (l.id === id ? merged(l) : l)));
+    change(id, merged);
+    if (patch.stageId !== undefined) store.move(id, before.stageId, patch.stageId, firstStage);
     setPatchBusy(true);
     try {
       const saved = await authFetch<{ customFields?: Lead['customFields'] }>(`/leads/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
-      if (patch.customFields) setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, customFields: saved.customFields ?? null } : l)));
+      if (patch.customFields) change(id, (l) => ({ ...l, customFields: saved.customFields ?? null }));
+      if (patch.stageId !== undefined || patch.value !== undefined) refreshSummary();
       flash(label);
     } catch (e) {
-      setLeads(prev);
-      setError((e as Error).message);
+      change(id, () => before);
+      if (patch.stageId !== undefined) store.move(id, patch.stageId, before.stageId, firstStage);
+      fail(e);
     } finally {
       setPatchBusy(false);
     }
   }
-
-  const firstStage = stages[0]?.id;
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return leads.filter((l) => {
-      if (tempFilter && l.temperature !== tempFilter) return false;
-      if (sourceFilter && l.source !== sourceFilter) return false;
-      if (minDealValue > 0 && l.value < minDealValue) return false;
-      if (q) {
-        const hay = `${l.name ?? ''} ${l.company ?? ''} ${l.email ?? ''} ${l.phone ?? ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [leads, query, tempFilter, sourceFilter, minDealValue]);
-
-  const byStage = useMemo(() => {
-    const map: Record<string, Lead[]> = {};
-    for (const s of stages) map[s.id] = [];
-    for (const lead of filtered) {
-      const key = lead.stageId && map[lead.stageId] ? lead.stageId : firstStage;
-      if (key && map[key]) map[key].push(lead);
-    }
-    return map;
-  }, [filtered, stages, firstStage]);
-
-  // One line of numbers instead of a row of stat boxes.
-  const summary = useMemo(() => {
-    const won = wonStage(stages)?.id;
-    const lost = lostStage(stages)?.id;
-    const open = leads.filter((l) => l.stageId !== won && l.stageId !== lost);
-    const wonCount = won ? leads.filter((l) => l.stageId === won).length : 0;
-    return {
-      open: open.length,
-      pipeline: open.reduce((sum, l) => sum + (l.value || 0), 0),
-      wonPct: formatNumber(leads.length ? wonCount / leads.length : 0, locale, { style: 'percent', maximumFractionDigits: 0 }),
-    };
-  }, [leads, stages, locale]);
-
-  const openTasks = tasks.filter((tk) => !tk.completed).length;
-  const filtersActive = !!(query || tempFilter || sourceFilter || minDealValue);
-  const clearFilters = () => {
-    setQuery('');
-    setTempFilter(null);
-    setSourceFilter(null);
-    setMinDealValue(0);
+  const contacted = (id: string, times?: { firstContactedAt: string | null; lastContactedAt: string | null }) => {
+    const at = new Date().toISOString();
+    change(id, (l) => ({ ...l, firstContactedAt: l.firstContactedAt ?? at, lastContactedAt: at, ...times }));
+    refreshSummary();
+  };
+  const reloadAll = () => {
+    void Promise.all([store.reload(), loadSummary(), dupes.reload(), ...(all ? [loadAll()] : [])]).catch(fail);
   };
 
-  const selectedLead = leads.find((l) => l.id === selected) ?? null;
-  const dupes = useDuplicates(leads);
+  const filtersActive = !!(search || temperature || source || minValue);
+  const clearFilters = () => {
+    setTyped('');
+    setSearch('');
+    setTemperature(null);
+    setSource(null);
+    setMinValue(0);
+  };
+  const passes = (l: Lead) => {
+    if (temperature && l.temperature !== temperature) return false;
+    if (source && l.source !== source) return false;
+    if (minValue > 0 && l.value < minValue) return false;
+    return !search || `${l.name ?? ''} ${l.company ?? ''} ${l.email ?? ''} ${l.phone ?? ''}`.toLowerCase().includes(search.toLowerCase());
+  };
+  const whole = all?.filter(passes) ?? [];
+
+  const dupes = useDuplicates();
   const dupeCount = dupes.groups.reduce((n, g) => n + g.leads.length, 0);
 
+  const total = summary?.total ?? null;
+  const list = store.listOf(query);
+  const rows = (list?.ids ?? []).flatMap((id) => (byId[id] ? [byId[id]!] : []));
+  // Beside the list there is always a lead open: the one picked, else the one on top.
+  const openId = selected ?? (beside ? (rows[0]?.id ?? null) : null);
+  const openLead = openId ? (byId[openId] ?? all?.find((l) => l.id === openId) ?? null) : null;
+
+  const openTasks = tasks.filter((tk) => !tk.completed).length;
   const tabs: { id: View; label: string; count?: number }[] = [
-    // A phone shows them as a plain list, so it is called what it holds.
-    { id: 'pipeline', label: t(isPhone ? 'tabs.leads' : 'tabs.pipeline'), count: loading ? undefined : summary.open },
+    { id: 'pipeline', label: t('tabs.leads'), count: total ?? undefined },
+    { id: 'tasks', label: t('tabs.tasks'), count: openTasks || undefined },
     { id: 'contacts', label: t('tabs.contacts') },
     { id: 'companies', label: t('tabs.companies') },
-    { id: 'tasks', label: t('tabs.tasks'), count: openTasks || undefined },
     { id: 'timeline', label: t('tabs.timeline') },
     { id: 'notes', label: t('tabs.notes') },
     { id: 'reports', label: t('tabs.reports') },
   ];
-
-  const tabButton = (tab: (typeof tabs)[number]) => {
-    const active = view === tab.id;
-    return (
-      <button
-        key={tab.id}
-        role="tab"
-        aria-selected={active}
-        onClick={() => setView(tab.id)}
-        className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${
-          active ? 'text-ink' : 'text-muted hover:text-ink'
-        }`}
-      >
-        {tab.label}
-        {tab.count !== undefined && <span className="tabular text-xs text-faint">{tab.count}</span>}
-        {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-      </button>
-    );
+  const chooseView = (next: View) => {
+    setView(next);
+    if (next !== 'pipeline') setSelected(null);
   };
 
-  // Views that list leads share the filter toolbar.
-  const filterable = view === 'pipeline' || view === 'contacts' || view === 'companies' || view === 'timeline';
+  // The stages someone is in, as filters; while something narrows the list their numbers would not be its own.
+  const stageCount = (id: string) => summary?.byStage[id]?.count ?? 0;
+  const inUse = stages.filter((s) => stageCount(s.id) > 0 || s.id === stage);
 
-  // The leads on screen (all of them, or what the filters leave) as a CSV for Excel.
-  function exportLeads() {
-    const rows = filtersActive ? filtered : leads;
+  // Every lead (or what the filters leave of them) as a CSV for Excel.
+  async function exportLeads() {
+    const every = await loadAll().catch(fail);
+    if (!every) return;
+    const rows = filtersActive ? every.filter(passes) : every;
     const csv = leadsCsv(rows, stages, {
       headers: {
         name: t('export.headers.name'),
@@ -304,6 +305,52 @@ export default function LeadsPage() {
     downloadText(csv, `${t('export.file')}-${stamp}.csv`);
   }
 
+  const filterable = view !== 'tasks' && view !== 'notes' && view !== 'reports';
+  const toolbar = filterable && ((total ?? 0) >= SEARCH_FROM || filtersActive || !!typed) && (
+    <div className="flex items-center gap-2">
+      <label className="relative min-w-0 flex-1">
+        <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-muted">
+          <Icon name="search" size={17} />
+        </span>
+        <span className="sr-only">{t('toolbar.search')}</span>
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('toolbar.search')} type="search" enterKeyHint="search" className="v-field !ps-11" />
+      </label>
+      <SmartFilters
+        sources={(summary?.sources ?? []).map((s) => s.source)}
+        tempFilter={temperature}
+        setTempFilter={setTemperature}
+        sourceFilter={source}
+        setSourceFilter={setSource}
+        minDealValue={minValue}
+        setMinDealValue={setMinValue}
+        onClear={clearFilters}
+      />
+      {view === 'pipeline' && (
+        <button
+          type="button"
+          onClick={() => chooseLayout(layout === 'list' ? 'board' : 'list')}
+          aria-label={t(layout === 'list' ? 'view.board' : 'view.list')}
+          title={t(layout === 'list' ? 'view.board' : 'view.list')}
+          className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-[15px] bg-elevated text-muted hover:bg-line hover:text-ink md:flex"
+        >
+          <Icon name={layout === 'list' ? 'columns' : 'list'} size={17} />
+        </button>
+      )}
+    </div>
+  );
+  const stageChips = (inUse.length > 1 || stage) && (
+    <div role="radiogroup" aria-label={t('list.stages')} className="no-scrollbar flex gap-2 overflow-x-auto max-md:-mx-5 max-md:px-5 md:flex-wrap">
+      {[{ id: null as string | null, label: t('list.allStages'), count: total ?? 0 }, ...inUse.map((s) => ({ id: s.id as string | null, label: t(stageKey(s.name), s.name), count: stageCount(s.id) }))].map((c) => (
+        <button key={c.id ?? 'all'} type="button" role="radio" aria-checked={stage === c.id} onClick={() => setStage(c.id)} className="v-pick shrink-0">
+          {c.label}
+          {!filtersActive && <span className="tabular opacity-70">{formatNumber(c.count, locale)}</span>}
+        </button>
+      ))}
+    </div>
+  );
+
+  const nothingYet = total === 0 && !filtersActive && list?.state === 'ready' && rows.length === 0;
+
   return (
     <AppShell
       title={t('title')}
@@ -313,257 +360,139 @@ export default function LeadsPage() {
           {/* One main action in sight; moving leads in and out waits under More. */}
           <ActionMenu
             bordered
-            label={t('drawer.more')}
+            label={t('tabs.actions')}
             items={[
-              ...(isPhone ? [{ key: 'meet', label: t('meet.title'), icon: 'users', href: '/meet' }] : []),
+              { key: 'meet', label: t('meet.title'), icon: 'users', href: '/meet' },
               { key: 'import', label: t('import.button'), icon: 'upload', onSelect: () => setImporting(true) },
-              ...(leads.length > 0
-                ? [{ key: 'export', label: filtersActive ? t('export.filtered', { count: filtered.length }) : t('export.button'), icon: 'download', onSelect: exportLeads }]
-                : []),
+              ...(total ? [{ key: 'export', label: filtersActive && list ? t('export.filtered', { count: list.total }) : t('export.button'), icon: 'download', onSelect: () => void exportLeads() }] : []),
             ]}
           />
-          <Link href="/meet" className="v-btn v-btn-ghost max-md:hidden">
-            <Icon name="users" size={14} /> {t('meet.title')}
-          </Link>
-          <button type="button" onClick={() => setAdding(true)} aria-keyshortcuts="n" aria-label={t('add.button')} title={`${t('add.button')} (N)`} className="v-btn max-md:!w-11 max-md:!p-0">
-            <Icon name="plus" size={isPhone ? 18 : 14} /> <span className="max-md:hidden">{t('add.button')}</span>
+          <button type="button" onClick={() => setAdding(true)} aria-keyshortcuts="n" title={`${t('add.button')} (N)`} className="v-btn">
+            <Icon name="plus" size={17} /> {t('add.button')}
           </button>
         </div>
       }
     >
-      {loading ? (
-        // Not "no open leads" before they are in: a placeholder of the same height.
-        <p aria-hidden className="flex h-6 items-center gap-3 max-md:hidden">
-          <span className="v-skeleton block h-3.5 w-24 rounded" />
-          <span className="v-skeleton block h-3.5 w-32 rounded" />
-          <span className="v-skeleton block h-3.5 w-20 rounded" />
-        </p>
-      ) : (
-        // On a phone the leads themselves come first; these numbers are under Reports.
-        <p className="text-base text-muted max-md:hidden">
-          <span className="font-medium text-ink">{t('summary.open', { count: summary.open })}</span>
-          <span className="mx-2 text-faint" aria-hidden>·</span>
-          {t('summary.pipeline', { value: formatMoney(summary.pipeline, locale) })}
-          <span className="mx-2 text-faint" aria-hidden>·</span>
-          {t('summary.won', { pct: summary.wonPct })}
-        </p>
-      )}
-
       {dupes.groups.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-amber-500/[0.07] px-3 py-2 text-sm max-md:mb-5 md:mt-3 ring-1 ring-inset ring-amber-500/20">
-          <Icon name="users" size={14} className="text-amber-700 dark:text-amber-300" />
-          <span className="text-ink">{t('duplicates.banner', { count: dupeCount })}</span>
-          <button type="button" onClick={() => setReviewing({ focus: null })} className="font-medium text-accent hover:underline">
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[16px] bg-[#fff3cc] px-4 py-3 text-md text-[#4d3700] dark:bg-[#37300f] dark:text-[#eed58a]">
+          <span>{t('duplicates.banner', { count: dupeCount })}</span>
+          <button type="button" onClick={() => setReviewing({ focus: null })} className="v-hit font-semibold underline underline-offset-4">
             {t('duplicates.review')}
           </button>
         </div>
       )}
 
-      <nav className="-mx-5 -mt-3 flex items-center gap-5 border-b border-line px-5 md:hidden">
-        <div role="tablist" className="flex gap-5">
-          {tabs.filter((tab) => MAIN_VIEWS.includes(tab.id) || tab.id === view).map(tabButton)}
+      <nav className="flex items-center gap-6 border-b border-line max-md:-mt-2">
+        <div role="tablist" className="flex min-w-0 gap-6">
+          {tabs
+            .filter((tab) => MAIN_VIEWS.includes(tab.id) || tab.id === view)
+            .map((tab) => {
+              const active = view === tab.id;
+              return (
+                <button key={tab.id} role="tab" aria-selected={active} onClick={() => chooseView(tab.id)} className={`relative flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 text-md transition-colors ${active ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}>
+                  {tab.label}
+                  {tab.count !== undefined && <span className="tabular text-sm font-normal text-muted">{formatNumber(tab.count, locale)}</span>}
+                  {active && <span className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" />}
+                </button>
+              );
+            })}
         </div>
         <span className="ms-auto">
-          <ActionMenu text label={t('tabs.more')} items={tabs.filter((tab) => !MAIN_VIEWS.includes(tab.id) && tab.id !== view).map((tab) => ({ key: tab.id, label: tab.label, icon: VIEW_ICONS[tab.id] ?? 'list', onSelect: () => setView(tab.id) }))} />
+          <ActionMenu text label={t('tabs.more')} items={tabs.filter((tab) => !MAIN_VIEWS.includes(tab.id) && tab.id !== view).map((tab) => ({ key: tab.id, label: tab.label, icon: VIEW_ICONS[tab.id] ?? 'list', onSelect: () => chooseView(tab.id) }))} />
         </span>
       </nav>
-      <nav role="tablist" className="no-scrollbar -mx-5 mt-4 flex gap-5 overflow-x-auto max-md:hidden border-b border-line px-5 md:-mx-8 md:px-8">
-        {tabs.map(tabButton)}
-      </nav>
-
-      {filterable && !loading && leads.length > 0 && (!isPhone || leads.length >= SEARCH_FROM || filtersActive) && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <label className="relative min-w-0 flex-1 sm:min-w-[220px] sm:max-w-[320px]">
-            <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-faint">
-              <Icon name="search" size={14} />
-            </span>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('toolbar.search')}
-              className="v-field !ps-8 !text-sm sm:!h-8"
-            />
-          </label>
-          <SmartFilters
-            leads={leads}
-            tempFilter={tempFilter}
-            setTempFilter={setTempFilter}
-            sourceFilter={sourceFilter}
-            setSourceFilter={setSourceFilter}
-            minDealValue={minDealValue}
-            setMinDealValue={setMinDealValue}
-            onClear={clearFilters}
-          />
-          {filtersActive && (
-            <>
-              <span className="text-xs text-faint">{t('toolbar.results', { count: filtered.length })}</span>
-              <button onClick={clearFilters} className="min-h-11 text-xs font-medium text-accent hover:underline sm:min-h-0">
-                {t('toolbar.clear')}
-              </button>
-            </>
-          )}
-          {view === 'pipeline' && (
-            <div role="radiogroup" aria-label={t('view.label')} className="ms-auto hidden rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line md:inline-flex">
-              {(['board', 'table'] as const).map((l) => (
-                <button
-                  key={l}
-                  role="radio"
-                  aria-checked={layout === l}
-                  onClick={() => chooseLayout(l)}
-                  className={`flex h-11 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors sm:h-7 ${
-                    layout === l ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  <Icon name={l === 'board' ? 'columns' : 'list'} size={13} />
-                  {t(`view.${l}`)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       {error && (
-        <div role="alert" className="mt-4 rounded-lg border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-sm text-red-700 dark:text-red-300">
+        <div role="alert" className="mt-4 rounded-[16px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
 
-      <div className="mt-4 min-h-[400px]">
-        {loading ? (
-          <BoardSkeleton />
-        ) : leads.length === 0 && view === 'pipeline' ? (
-          <EmptyState />
-        ) : (
-          <>
-            {view === 'pipeline' && isPhone && (
-              <LeadList
-                leads={phoneStage ? filtered.filter((l) => (l.stageId ?? firstStage) === phoneStage) : filtered}
-                stages={stages}
-                stage={phoneStage}
-                onStage={setPhoneStage}
-                counts={Object.fromEntries(stages.map((st) => [st.id, (byStage[st.id] ?? []).length]))}
-                onOpen={setSelected}
-              />
-            )}
-            {view === 'pipeline' && !isPhone && layout === 'board' && (
-              <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-4 md:-mx-8 md:px-8">
-                {stages.map((stage) => {
-                  const items = byStage[stage.id] ?? [];
-                  const isOver = overStage === stage.id;
-                  const colValue = items.reduce((sum, l) => sum + l.value, 0);
-                  return (
-                    <section
-                      key={stage.id}
-                      aria-label={t(stageKey(stage.name), stage.name)}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setOverStage(stage.id);
-                      }}
-                      onDragLeave={() => setOverStage((s) => (s === stage.id ? null : s))}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (dragId) patchLead(dragId, { stageId: stage.id }, t('toasts.movedTo', { stage: t(stageKey(stage.name), stage.name) }));
-                        setDragId(null);
-                        setOverStage(null);
-                      }}
-                      className={`flex max-h-[calc(100vh-260px)] min-h-[320px] w-[272px] shrink-0 flex-col rounded-xl p-2 ring-1 ring-inset transition-colors ${
-                        isOver ? 'bg-accent/[0.05] ring-accent/40' : 'bg-elevated ring-line'
-                      }`}
-                    >
-                      <header className="flex items-center gap-2 px-1.5 pb-2.5 pt-1">
-                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: stage.color || 'hsl(var(--v-faint))' }} />
-                        <h3 className="truncate text-sm font-medium text-ink">{t(stageKey(stage.name), stage.name)}</h3>
-                        <span className="tabular text-xs text-faint">{items.length}</span>
-                        {colValue > 0 && <span className="tabular ms-auto text-xs text-faint">{formatMoney(colValue, locale)}</span>}
-                      </header>
-
-                      <div className="no-scrollbar flex min-h-[80px] flex-1 flex-col gap-2 overflow-y-auto p-0.5">
-                        <AnimatePresence>
-                          {items.slice(0, boardLimit[stage.id] ?? BOARD_PAGE).map((lead) => (
-                            <LeadCard
-                              key={lead.id}
-                              lead={lead}
-                              selected={selected === lead.id}
-                              dragging={dragId === lead.id}
-                              still={filtered.length > 100}
-                              onOpen={() => setSelected(lead.id)}
-                              onDragStart={() => setDragId(lead.id)}
-                              onDragEnd={() => setDragId(null)}
-                            />
-                          ))}
-                        </AnimatePresence>
-                        <ShowMore
-                          rest={items.length - (boardLimit[stage.id] ?? BOARD_PAGE)}
-                          shown={Math.min(items.length, boardLimit[stage.id] ?? BOARD_PAGE)}
-                          step={BOARD_PAGE}
-                          onMore={() => setBoardLimit((b) => ({ ...b, [stage.id]: (b[stage.id] ?? BOARD_PAGE) + BOARD_PAGE }))}
-                        />
-                        {items.length === 0 && (
-                          <div className="flex items-center justify-center rounded-lg border border-dashed border-line py-6 text-xs text-faint">
-                            {isOver ? t('board.releaseToDrop') : t('board.noLeads')}
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  );
-                })}
+      <div className="mt-4 min-h-[400px] md:mt-5">
+        {view === 'pipeline' && nothingYet ? (
+          <EmptyState onAdd={() => setAdding(true)} />
+        ) : view === 'pipeline' && layout === 'list' ? (
+          <div className={beside ? 'grid grid-cols-[minmax(0,1fr)_390px] items-start gap-5' : ''}>
+            <section aria-label={t('tabs.leads')} className="v-panel v-panel-bare space-y-3">
+              {toolbar}
+              {stageChips}
+              {!list || (list.state === 'loading' && rows.length === 0) ? (
+                <RowsSkeleton />
+              ) : rows.length === 0 ? (
+                <div className="py-14 text-center text-md text-muted">
+                  <p>{t('table.noMatch')}</p>
+                  {(filtersActive || stage) && (
+                    <button type="button" onClick={() => (clearFilters(), setStage(null))} className="v-hit mt-2 font-medium text-accent">
+                      {t('toolbar.clear')}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <ul data-testid="leads-list" className={`transition-opacity ${list.state === 'loading' ? 'opacity-60' : ''}`}>
+                    {rows.map((l) => (
+                      <LeadRow key={l.id} lead={l} stages={stages} selected={beside && l.id === openId} onOpen={setSelected} onContacted={(id) => contacted(id)} />
+                    ))}
+                  </ul>
+                  <MoreRows shown={rows.length} total={list.total} busy={list.state === 'more'} more={list.next ? () => void store.more(query).catch(fail) : null} />
+                </>
+              )}
+            </section>
+            {beside && (
+              <div className="sticky top-[72px]">
+                {openLead ? (
+                  <LeadPanel key="beside" inline lead={openLead} stages={stages} {...panel(openLead)} />
+                ) : (
+                  <div className="v-panel h-[420px]">{list?.state !== 'ready' && <span className="v-skeleton block h-8 w-40 rounded-lg" />}</div>
+                )}
               </div>
             )}
-
-            {view === 'pipeline' && !isPhone && layout === 'table' && <LeadTable leads={filtered} stages={stages} onOpen={setSelected} selected={selected} />}
-
-            {view === 'contacts' && <ContactsView leads={filtered} onOpen={setSelected} />}
-
+          </div>
+        ) : view === 'pipeline' ? (
+          <div className="space-y-4">
+            <div className="max-w-xl md:[&_.v-field]:bg-surface md:[&_button]:bg-surface">{toolbar}</div>
+            <LeadBoard store={store} stages={stages} narrow={narrow} summary={filtersActive ? null : summary} selected={selected} onOpen={setSelected} onDrop={(id, st) => void patchLead(id, { stageId: st.id }, t('toasts.movedTo', { stage: t(stageKey(st.name), st.name) }))} onError={fail} />
+          </div>
+        ) : WHOLE_VIEWS.includes(view) && !all ? (
+          <ViewFallback />
+        ) : (
+          <div className="space-y-4">
+            {toolbar && <div className="max-w-xl md:[&_.v-field]:bg-surface md:[&_button]:bg-surface">{toolbar}</div>}
+            {view === 'contacts' && <ContactsView leads={whole} onOpen={setSelected} />}
             {view === 'companies' && (
               <CompaniesView
-                leads={filtered}
+                leads={whole}
                 stages={stages}
                 onOpenCompany={(name) => {
-                  setQuery(name === 'No company' ? '' : name);
-                  setView('pipeline');
-                  chooseLayout('table');
+                  setTyped(name === 'No company' ? '' : name);
+                  setStage(null);
+                  chooseView('pipeline');
+                  chooseLayout('list');
                 }}
               />
             )}
-
-            {view === 'timeline' && <ActivitiesTimeline leads={filtered} filtered={filtersActive} stages={stages} onOpenLead={setSelected} />}
-
-            {view === 'tasks' && (
-              <TasksView leads={filtered} tasks={tasks} onAddTask={(input) => createTask(input)} onToggleTask={toggleTask} onOpenLead={setSelected} />
-            )}
-
+            {view === 'timeline' && <ActivitiesTimeline leads={whole} filtered={filtersActive} stages={stages} onOpenLead={setSelected} />}
+            {view === 'tasks' && <TasksView leads={all ?? []} tasks={tasks} onAddTask={(input) => createTask(input)} onToggleTask={toggleTask} onOpenLead={setSelected} />}
             {view === 'notes' && <NotesView onOpenLead={(id) => setSelected(id)} />}
-
-            {view === 'reports' && <ReportsView leads={leads} stages={stages} />}
-          </>
+            {view === 'reports' && <ReportsView leads={all ?? []} stages={stages} />}
+          </div>
         )}
       </div>
 
-      <ImportLeads open={importing} stages={stages} onClose={() => setImporting(false)} onImported={() => void load()} />
+      <ImportLeads open={importing} stages={stages} onClose={() => setImporting(false)} onImported={reloadAll} />
       <AddLead
         open={adding}
         onClose={() => setAdding(false)}
         onAdded={(lead) => {
-          setLeads((list) => [lead, ...list]);
+          store.add(lead, firstStage);
+          setAll((ls) => ls && [lead, ...ls]);
           setView('pipeline');
           setSelected(lead.id);
+          refreshSummary();
+          void dupes.reload();
         }}
       />
-      <LeadDrawer
-        lead={selectedLead}
-        stages={stages}
-        tasks={selectedLead ? tasks.filter((tk) => tk.leadId === selectedLead.id) : []}
-        busy={patchBusy}
-        onClose={() => setSelected(null)}
-        onPatch={(patch) => selectedLead && patchLead(selectedLead.id, patch, t('toasts.leadUpdated'))}
-        onAddTask={(input) => createTask(input)}
-        onToggleTask={toggleTask}
-        onContacted={(id, times) => setLeads((list) => list.map((l) => (l.id === id ? { ...l, ...times } : l)))}
-        duplicates={selectedLead ? dupes.of(selectedLead.id) : []}
-        onReviewDuplicates={() => selectedLead && setReviewing({ focus: selectedLead.id })}
-        onManageFields={() => setManagingFields(true)}
-      />
+      {!beside && <LeadPanel lead={selected ? openLead : null} stages={stages} onClose={() => setSelected(null)} {...panel(openLead)} />}
       {/* After the lead's panel, so it opens over it. */}
       <FieldsManager open={managingFields} onClose={() => setManagingFields(false)} />
 
@@ -577,7 +506,7 @@ export default function LeadsPage() {
         onMerged={(keepId, mergedIds) => {
           if (selected && mergedIds.includes(selected)) setSelected(keepId);
           flash(t('duplicates.done', { count: mergedIds.length + 1 }));
-          void load();
+          reloadAll();
         }}
       />
 
@@ -588,151 +517,93 @@ export default function LeadsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             role="status"
-            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[60] mx-auto flex w-fit items-center gap-2 rounded-lg bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-sm font-medium text-white shadow-lg"
+            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[60] mx-auto flex w-fit items-center gap-2 rounded-[14px] bg-[#17171a] px-4 py-3 text-md font-medium text-white shadow-lg ring-1 ring-white/10"
           >
-            <Icon name="check" size={14} /> {toast}
+            <Icon name="check" size={15} /> {toast}
           </motion.div>
         )}
       </AnimatePresence>
     </AppShell>
   );
+
+  /** What the lead's panel can do, wherever it opens. */
+  function panel(lead: Lead | null) {
+    return {
+      tasks: lead ? tasks.filter((tk) => tk.leadId === lead.id) : [],
+      busy: patchBusy,
+      onPatch: (patch: Parameters<typeof patchLead>[1]) => void (lead && patchLead(lead.id, patch, t('toasts.leadUpdated'))),
+      onAddTask: (input: CreateTaskInput) => createTask(input),
+      onToggleTask: toggleTask,
+      onContacted: contacted,
+      duplicates: lead ? dupes.of(lead.id) : [],
+      onReviewDuplicates: () => lead && setReviewing({ focus: lead.id }),
+      onManageFields: () => setManagingFields(true),
+    };
+  }
 }
 
-function BoardSkeleton() {
-  return (
-    <>
-    {/* A phone's list, then a wider screen's columns. */}
-    <div className="space-y-5 pt-1 md:hidden">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="flex items-center gap-3">
-          <span className="v-skeleton block h-10 w-10 shrink-0 rounded-full" />
-          <span className="flex-1 space-y-2">
-            <span className="v-skeleton block h-3.5 w-32 rounded" />
-            <span className="v-skeleton block h-3 w-44 max-w-full rounded" />
-          </span>
-        </div>
-      ))}
-    </div>
-    <div className="hidden gap-3 overflow-hidden md:flex">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="w-[272px] shrink-0 rounded-xl bg-elevated p-2 ring-1 ring-inset ring-line">
-          <div className="v-skeleton mb-3 h-5 w-24" />
-          <div className="space-y-2">
-            {[0, 1, 2].map((j) => (
-              <div key={j} className="v-skeleton h-[76px] w-full" />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-    </>
-  );
-}
-
-function EmptyState() {
-  const { t } = useTranslation('crm');
-  return (
-    <div className="v-card flex flex-col items-center gap-4 px-6 py-16 text-center">
-      <span className="v-icon-tile !h-11 !w-11">
-        <Icon name="inbox" size={20} />
-      </span>
-      <div>
-        <p className="text-md font-semibold text-ink">{t('emptyStateTitle')}</p>
-        <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">{t('emptyStateDesc')}</p>
-      </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Link href="/cards" className="v-btn">
-          <Icon name="grid" size={14} /> {t('openCards')}
-        </Link>
-        <Link href="/analytics" className="v-btn v-btn-ghost">
-          {t('viewAnalytics')}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function LeadTable({ leads, stages, onOpen, selected }: { leads: Lead[]; stages: Stage[]; onOpen: (id: string) => void; selected: string | null }) {
+/** The next page comes as the end of the list nears; the button is there for whoever does not scroll. */
+function MoreRows({ shown, total, busy, more }: { shown: number; total: number; busy: boolean; more: (() => void) | null }) {
   const { t } = useTranslation('crm');
   const { locale } = useLocale();
-  const stageOf = (id: string | null) => stages.find((s) => s.id === id);
-  const { shown, rest, more } = useShowMore(leads);
+  const ref = useRef<HTMLDivElement>(null);
+  const act = useRef(more);
+  act.current = more;
+  const waiting = !!more && !busy;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !waiting || typeof IntersectionObserver !== 'function') return;
+    const seen = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && act.current?.(), { rootMargin: '500px' });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [waiting, shown]);
+  if (total <= LIST_PAGE && !more) return null;
+  const fmt = (n: number) => formatNumber(n, locale);
   return (
-    <div className="v-card overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="v-table">
-          <thead>
-            <tr>
-              <th>{t('table.lead')}</th>
-              <th>{t('table.company')}</th>
-              <th>{t('table.stage')}</th>
-              <th>{t('table.temperature')}</th>
-              <th>{t('table.source')}</th>
-              <th className="!text-end">{t('table.value')}</th>
-              <th>{t('table.added')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((l) => {
-              const stage = stageOf(l.stageId);
-              const src = sourceMeta(l.source);
-              return (
-                <tr
-                  key={l.id}
-                  onClick={() => onOpen(l.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') onOpen(l.id);
-                  }}
-                  tabIndex={0}
-                  className={`cursor-pointer outline-none focus-visible:bg-elevated ${selected === l.id ? '[&>td]:!bg-accent/[0.06]' : ''}`}
-                >
-                  <td>
-                    <span className="block font-medium text-ink">{l.name || t('table.unknownLead')}</span>
-                    {(l.email || l.phone) && (
-                      <span dir="ltr" className="block text-start text-xs text-faint rtl:text-right">
-                        {l.email || l.phone}
-                      </span>
-                    )}
-                  </td>
-                  <td className="text-muted">{l.company || '—'}</td>
-                  <td>
-                    {stage ? (
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-elevated px-2 py-0.5 text-xs text-ink ring-1 ring-inset ring-line">
-                        <span className="h-1.5 w-1.5 rounded-full" style={{ background: stage.color || 'hsl(var(--v-faint))' }} />
-                        {t(stageKey(stage.name), stage.name)}
-                      </span>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td>
-                    <span className="inline-flex items-center gap-2 text-muted">
-                      <Heat temp={l.temperature} />
-                      {t(`temperature.${l.temperature.toLowerCase()}`)}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap text-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Icon name={src.icon} size={13} />
-                      {t(`sources.${l.source}`, src.label)}
-                    </span>
-                  </td>
-                  <td className="tabular text-end text-ink">{l.value ? formatMoney(l.value, locale) : '—'}</td>
-                  <td className="whitespace-nowrap text-faint">{formatRelativeTime(l.createdAt, locale, 'narrow')}</td>
-                </tr>
-              );
-            })}
-            {leads.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-14 text-center text-muted">
-                  {t('table.noMatch')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+    <div ref={ref} className="flex flex-col items-center gap-1.5 py-3">
+      {more && (
+        <button type="button" onClick={more} disabled={busy} className="v-btn v-btn-ghost">
+          {busy && <Icon name="loader" size={14} className="animate-spin" />}
+          {t('showMore.button', { count: Math.min(total - shown, LIST_PAGE), n: fmt(Math.min(total - shown, LIST_PAGE)) })}
+        </button>
+      )}
+      <span className="tabular text-sm text-muted">{t('showMore.of', { shown: fmt(shown), total: fmt(Math.max(total, shown)) })}</span>
+    </div>
+  );
+}
+
+function RowsSkeleton() {
+  return (
+    <div aria-hidden className="space-y-5 py-3">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex items-center gap-4">
+          <span className="flex-1 space-y-2.5">
+            <span className="v-skeleton block h-4 w-36 rounded" />
+            <span className="v-skeleton block h-3.5 w-56 max-w-full rounded" />
+          </span>
+          <span className="v-skeleton block h-11 w-11 rounded-[14px]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyState({ onAdd }: { onAdd: () => void }) {
+  const { t } = useTranslation('crm');
+  return (
+    <div className="v-panel flex flex-col items-center gap-5 !py-16 text-center">
+      <div>
+        <p className="text-2xl font-semibold text-ink">{t('emptyStateTitle')}</p>
+        <p className="mx-auto mt-2 max-w-sm text-md leading-relaxed text-muted">{t('emptyStateDesc')}</p>
       </div>
-      <ShowMore rest={rest} shown={shown.length} onMore={more} className="border-t border-line" />
+      <div className="flex flex-wrap justify-center gap-2">
+        <Link href="/meet" className="v-btn">
+          {t('emptyShare')}
+        </Link>
+        <button type="button" onClick={onAdd} className="v-btn bg-surface text-ink hover:bg-line">
+          {t('add.button')}
+        </button>
+      </div>
     </div>
   );
 }

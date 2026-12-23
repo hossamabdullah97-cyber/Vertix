@@ -487,6 +487,7 @@ model Task {
   dueDate     DateTime?
   completed   Boolean      @default(false)
   completedAt DateTime?
+  remindedAt  DateTime? // when its reminder went out
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   deletedAt   DateTime? // Soft delete
@@ -499,6 +500,7 @@ model Task {
   @@index([leadId])
   @@index([assignedTo])
   @@index([completed])
+  @@index([dueDate])
   @@index([deletedAt])
   @@map("tasks")
 }

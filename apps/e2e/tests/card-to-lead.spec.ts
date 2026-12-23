@@ -28,8 +28,8 @@ test.describe('from a card to a lead', () => {
     await expect(page.getByText('Youssef Visitor').first()).toBeVisible();
     await page.getByText('Youssef Visitor').first().click();
     // The contact details are editable in the panel: read the fields' values.
-    await expect.poll(() => page.getByRole('dialog').locator('input').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toContain('youssef.visitor@example.test');
-    await expect(page.getByRole('dialog').getByText(/Nobody has reached out yet/)).toBeVisible();
+    await expect.poll(() => page.getByTestId('lead-panel').locator('input').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toContain('youssef.visitor@example.test');
+    await expect(page.getByTestId('lead-panel').getByText(/Nobody has reached out yet/)).toBeVisible();
   });
 
   test('a card that is not published is not shown to anyone', async ({ page, account }) => {

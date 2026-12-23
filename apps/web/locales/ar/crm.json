@@ -1,5 +1,5 @@
 {
-  "title": "العملاء المحتملون",
+  "title": "العملاء",
   "tabs": {
     "pipeline": "المسار",
     "contacts": "جهات الاتصال",
@@ -9,19 +9,19 @@
     "notes": "الملاحظات",
     "reports": "التقارير",
     "more": "المزيد",
-    "leads": "العملاء"
+    "leads": "العملاء",
+    "actions": "إجراءات أخرى"
   },
-  "emptyStateTitle": "لا يوجد عملاء محتملون بعد",
+  "emptyStateTitle": "لا عملاء بعد",
   "emptyStateDesc": "في كل مرة يحفظ فيها شخص جهة اتصالك، أو يلمس بطاقة NFC، أو يرسل نموذجاً من ملفك الرقمي، يظهر هنا تلقائياً.",
   "openCards": "فتح بطاقاتي",
-  "viewAnalytics": "عرض التحليلات",
   "stages": {
     "new": "جديد",
     "contacted": "تم التواصل",
     "qualified": "مؤهل",
     "proposal": "تقديم عرض",
     "negotiation": "تفاوض",
-    "won": "تم الصفقة",
+    "won": "تمت الصفقة",
     "lost": "مفقود"
   },
   "temperature": {
@@ -39,14 +39,8 @@
     "noLeads": "لا عملاء"
   },
   "table": {
-    "lead": "العميل",
-    "company": "الشركة",
-    "stage": "المرحلة",
-    "source": "المصدر",
     "unknownLead": "عميل غير معروف",
     "noMatch": "لا عملاء يطابقون معايير التصفية.",
-    "temperature": "الحرارة",
-    "value": "القيمة",
     "added": "أُضيف"
   },
   "contacts": {
@@ -79,10 +73,6 @@
     "contact_many": "{{count}} جهة اتصال",
     "contact_other": "{{count}} جهة اتصال"
   },
-  "leadCard": {
-    "estimatedValue": "القيمة التقديرية للصفقة",
-    "leadScore": "نقاط العميل"
-  },
   "filters": {
     "smartFilters": "التصفية",
     "dashboard": "التصفية",
@@ -109,14 +99,11 @@
     "close": "إغلاق",
     "unassigned": "غير مُعيّن",
     "tabs": {
-      "info": "التفاصيل",
-      "timeline": "النشاط",
-      "tasks": "المهام"
+      "info": "التفاصيل"
     },
     "stageLabel": "المرحلة",
     "tempLabel": "الحرارة",
     "dealValue": "القيمة",
-    "contactDetails": "التواصل",
     "email": "البريد",
     "phone": "الهاتف",
     "company": "الشركة",
@@ -125,21 +112,22 @@
     "emailPlaceholder": "email@address.com",
     "phonePlaceholder": "+20 10 0000 0000",
     "companyPlaceholder": "اسم الشركة",
-    "addActivity": "أضف {{type}}…",
     "saving": "جارٍ الحفظ…",
     "log": "تسجيل",
     "leadCreated": "أُنشئ العميل",
-    "createdVia": "عبر {{source}} · {{date}}",
     "addTaskPlaceholder": "أضف مهمة لهذا العميل…",
     "addTask": "إضافة مهمة",
-    "noTasks": "لا مهام مُسندة لهذا العميل",
     "card": "البطاقة",
-    "more": "المزيد",
     "actions": {
       "call": "اتصال",
       "whatsapp": "واتساب",
       "email": "بريد"
-    }
+    },
+    "story": "ما حدث",
+    "write": "اكتب ما حدث",
+    "whatHappened": "ماذا حدث؟",
+    "wholeStory": "كل ما حدث ({{n}})",
+    "leftDetails": "ترك بياناته"
   },
   "notes": {
     "heading": "ملاحظات الفريق",
@@ -150,12 +138,11 @@
       "mine": "ملاحظاتي"
     },
     "empty": {
-      "all": "لا توجد ملاحظات بعد. افتح أي عميل واكتب ملاحظة في تبويب النشاط.",
+      "all": "لا توجد ملاحظات بعد. افتح أي عميل واكتب ملاحظة عند «ما حدث».",
       "mentions": "لم يذكرك أحد بعد.",
       "mine": "لم تكتب أي ملاحظات بعد."
     },
     "placeholder": "اكتب ملاحظة… اكتب @ لذكر زميل",
-    "hint": "@ لذكر زميل · ⌘/Ctrl + Enter",
     "you": "أنت",
     "someone": "أحد الأعضاء",
     "unnamedLead": "عميل",
@@ -236,9 +223,8 @@
     "noSources": "لا مصادر عملاء مسجّلة بعد."
   },
   "view": {
-    "board": "لوحة",
-    "table": "جدول",
-    "label": "طريقة العرض"
+    "board": "عرض كلوحة",
+    "list": "عرض كقائمة"
   },
   "summary": {
     "open_zero": "لا عملاء مفتوحون",
@@ -247,19 +233,11 @@
     "open_few": "{{count}} عملاء مفتوحون",
     "open_many": "{{count}} عميلاً مفتوحاً",
     "open_other": "{{count}} عميل مفتوح",
-    "pipeline": "{{value}} في المسار",
     "won": "{{pct}} صفقات رابحة"
   },
   "toolbar": {
-    "search": "فلترة بالاسم أو الشركة أو البريد…",
-    "all": "الكل",
-    "clear": "مسح",
-    "results_zero": "لا عملاء",
-    "results_one": "{{count}} عميل",
-    "results_two": "عميلان",
-    "results_few": "{{count}} عملاء",
-    "results_many": "{{count}} عميلاً",
-    "results_other": "{{count}} عميل"
+    "search": "ابحث عن عميل",
+    "clear": "مسح"
   },
   "sources": {
     "card_form": "نموذج البطاقة",
@@ -316,8 +294,7 @@
   },
   "export": {
     "button": "تصدير",
-    "all": "تنزيل كل العملاء كملف CSV لبرنامج Excel",
-    "filtered": "تنزيل العملاء الظاهرين ({{count}}) كملف CSV لبرنامج Excel",
+    "filtered": "تصدير المعروضين ({{count}})",
     "file": "العملاء",
     "headers": {
       "name": "الاسم",
@@ -334,7 +311,6 @@
   },
   "import": {
     "button": "استيراد",
-    "buttonHint": "إضافة عملاء من Excel أو CSV",
     "title": "استيراد العملاء",
     "subtitle": "من ملف Excel أو CSV، مثل تصدير من نظام آخر أو قائمة من معرض.",
     "close": "إغلاق",
@@ -528,7 +504,7 @@
     "metAt": "قابلته في {{name}}",
     "greeting": "سعدت بلقائك! هذه بطاقتي ليكون لديك بياناتي: {{url}}",
     "mailSubject": "سعدت بلقائك",
-    "saved": "أُضيف {{name}} إلى العملاء المحتملين",
+    "saved": "أُضيف {{name}} إلى العملاء",
     "sendNow": "أرسل له بطاقتك الآن، وأنتما ما زلتما معاً.",
     "savedNoContact": "أضف رقم هاتف أو بريداً لاحقاً للمتابعة.",
     "sendWhatsapp": "أرسل بطاقتي على واتساب",
@@ -538,7 +514,7 @@
     "waiting": "لا توجد شبكة: حُفظ على هذا الهاتف، وسيُضاف إلى عملائك فور عودة الاتصال."
   },
   "duplicates": {
-    "title": "عملاء محتملون مكررون",
+    "title": "عملاء مكررون",
     "subtitle": "العملاء الذين لهم نفس البريد أو رقم الهاتف غالباً شخص واحد أُدخل مرتين.",
     "none": "لا توجد تكرارات للمراجعة.",
     "by": {
@@ -557,11 +533,11 @@
     "merging": "جارٍ الدمج…",
     "different": "ليسوا نفس الشخص",
     "banner_zero": "لا توجد تكرارات",
-    "banner_one": "عميل محتمل يبدو مكرراً",
-    "banner_two": "عميلان محتملان يبدوان مكررين",
-    "banner_few": "{{count}} عملاء محتملين يبدون مكررين",
-    "banner_many": "{{count}} عميلاً محتملاً يبدون مكررين",
-    "banner_other": "{{count}} عميل محتمل يبدون مكررين",
+    "banner_one": "عميل يبدو مكرراً",
+    "banner_two": "عميلان يبدوان مكررين",
+    "banner_few": "{{count}} عملاء يبدون مكررين",
+    "banner_many": "{{count}} عميلاً يبدون مكررين",
+    "banner_other": "{{count}} عميل يبدون مكررين",
     "review": "مراجعة",
     "hint": "يبدو أنه نفس الشخص: {{names}}.",
     "done_zero": "تم الدمج",
@@ -705,5 +681,19 @@
     "more": "عرض الأقدم",
     "loading": "جارٍ التحميل…",
     "failed": "تعذّر تحميل النشاط. حاول مرة أخرى بعد قليل."
-  }
+  },
+  "request": {
+    "meeting": "طلب اجتماعًا {{when}}",
+    "quote": "طلب عرض سعر",
+    "left": "كُتبت على بطاقتك {{when}}"
+  },
+  "remind": {
+    "title": "ذكّرني",
+    "hour": "بعد ساعة",
+    "tomorrow": "غدًا الساعة 10",
+    "week": "الأسبوع القادم",
+    "other": "وقت آخر",
+    "task": "الرد على {{name}}"
+  },
+  "emptyShare": "شارك بطاقتك"
 }

@@ -110,7 +110,7 @@ export class LeadMergeService {
       where: { ...leadsVisibleTo(viewer), OR: [{ email: { not: null } }, { phone: { not: null } }] },
       orderBy: { createdAt: 'desc' },
       select: { ...SELECT, assignee: { select: { name: true, email: true } } },
-      take: 5000,
+      take: 20000,
     });
     const dismissed = new Set(await this.dismissed());
     return duplicateGroups(leads)

@@ -1,22 +1,12 @@
 {
   "title": "Analytics",
   "export": "Export CSV",
-  "summary": {
-    "period7": "Last 7 days",
-    "period30": "Last 30 days",
-    "period90": "Last 90 days",
-    "views_one": "1 view",
-    "views_other": "{{value}} views",
-    "people_one": "from 1 person",
-    "people_other": "from {{value}} people",
-    "leads_one": "1 new lead",
-    "leads_other": "{{value}} new leads"
-  },
   "period": {
     "label": "Period",
     "d7": "7 days",
     "d30": "30 days",
-    "d90": "90 days"
+    "d90": "90 days",
+    "d14": "14 days"
   },
   "views": {
     "label": "Analytics sections",
@@ -30,7 +20,6 @@
     "day": "Day"
   },
   "metrics": {
-    "label": "Metrics",
     "VIEW": "Views",
     "CLICK": "Link clicks",
     "SAVE": "Contact saves",
@@ -39,22 +28,9 @@
     "repeatTaps_one": "+{{value}} repeat tap by the same person",
     "repeatTaps_other": "+{{value}} repeat taps by the same people",
     "LEADS": "New leads",
-    "before": "Previous period: {{value}}",
-    "previous": "Previous period",
     "noActivity": "Nothing happened in this period yet. Share your card's link or tap a chip and the numbers start here.",
     "emptyShare": "Share your card",
     "emptyChip": "Link a chip"
-  },
-  "funnel": {
-    "title": "From view to lead",
-    "meta": "Share of views",
-    "empty": "No views in this period.",
-    "steps": {
-      "VIEW": "Viewed the card",
-      "CLICK": "Opened a link",
-      "SAVE": "Saved the contact",
-      "LEADS": "Left their details"
-    }
   },
   "sources": {
     "title": "Where visitors come from",
@@ -66,7 +42,6 @@
     "title": "Most active cards",
     "all": "All cards",
     "empty": "Nobody interacted with your cards in this period.",
-    "open": "Open cards",
     "leads_one": "1 lead",
     "leads_other": "{{count}} leads"
   },
@@ -114,9 +89,26 @@
     },
     "byStage": "Where they are now",
     "bySource": "Where they came from",
-    "byTemperature": "How warm they are",
-    "noStage": "No stage"
+    "byTemperature": "How warm they are"
   },
   "deletedCard": "A deleted card",
-  "deletedChip": "A deleted chip"
+  "deletedChip": "A deleted chip",
+  "did": {
+    "title": "What did they do?",
+    "VIEW": "opened your card",
+    "CLICK": "tapped a link",
+    "SAVE": "saved your contact",
+    "LEADS": "left their details",
+    "NFC_SCAN": "tapped a chip"
+  },
+  "tapped": {
+    "title": "What did they tap?",
+    "empty": "Nobody tapped a link in this period."
+  },
+  "more": "More",
+  "against": "{{pct}} on the period before",
+  "best": "Most on {{day}}",
+  "bestDuring": "Most on {{day}}, during {{occasion}}",
+  "bestWeek": "Most in the week of {{day}}",
+  "week": "{{from}} to {{to}}"
 }

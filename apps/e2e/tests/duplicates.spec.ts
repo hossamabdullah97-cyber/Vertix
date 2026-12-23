@@ -8,7 +8,7 @@ test('the same person entered twice is found and merged into one lead', async ({
   await signIn(page, account);
   await page.goto('/leads');
   await expect(page.getByText('2 leads look like duplicates')).toBeVisible();
-  await page.getByRole('button', { name: 'Review' }).click();
+  await page.getByRole('button', { name: 'Review' }).first().click();
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByText('Same phone')).toBeVisible();
   await sheet.getByRole('button', { name: 'Merge 2 into one' }).click();
@@ -26,7 +26,7 @@ test('"not the same person" is remembered for the whole team', async ({ page, br
 
   await signIn(page, account);
   await page.goto('/leads');
-  await page.getByRole('button', { name: 'Review' }).click();
+  await page.getByRole('button', { name: 'Review' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Not the same person' }).click();
   await expect(page.getByText('leads look like duplicates')).toHaveCount(0);
   await expect.poll(async () => (await account.api<string[]>('/leads/duplicates/dismissed')).data).toHaveLength(1);

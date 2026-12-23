@@ -37,11 +37,3 @@ export function occasionOn(occasions: Occasion[], key: string): { occasion: Occa
   if (!o) return null;
   return { occasion: o, day: (at(key) - at(o.startsOn)) / DAY + 1, days: (at(o.endsOn) - at(o.startsOn)) / DAY + 1 };
 }
-
-/** How many timestamps fall on the occasion's days, counted in UTC like the charts. */
-export function countDuring(o: Occasion, timestamps: string[]): number {
-  return timestamps.filter((ts) => {
-    const key = new Date(ts).toISOString().slice(0, 10);
-    return key >= o.startsOn && key <= o.endsOn;
-  }).length;
-}

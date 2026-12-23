@@ -25,6 +25,8 @@ export interface Point {
   SAVE: number;
   SHARE: number;
   NFC_SCAN: number;
+  /** Leads that came in that day. */
+  LEADS?: number;
 }
 
 export function startOfUtcDay(d: Date): Date {
@@ -53,19 +55,9 @@ export function rangeQuery(from: Date, to: Date): string {
 }
 
 /** One event type per day over `keys`, with missing days as zero. */
-export function eventSeries(points: Point[], keys: string[], type: EventType): number[] {
+export function eventSeries(points: Point[], keys: string[], type: EventType | 'LEADS'): number[] {
   const byDay = new Map(points.map((p) => [p.day, p]));
   return keys.map((k) => byDay.get(k)?.[type] ?? 0);
-}
-
-/** Items per day over `keys`, bucketed by the UTC day of `createdAt`. */
-export function countByDay(items: { createdAt: string }[], keys: string[]): number[] {
-  const counts = new Map<string, number>();
-  for (const it of items) {
-    const k = it.createdAt.slice(0, 10);
-    counts.set(k, (counts.get(k) ?? 0) + 1);
-  }
-  return keys.map((k) => counts.get(k) ?? 0);
 }
 
 /** A period-over-period change in percent, or null when there is nothing to compare against. */
@@ -82,4 +74,14 @@ export function formatChange(pct: number): string {
 /** `part` as a share of `whole`, or 0 when there is no whole. */
 export function shareOf(part: number, whole: number): number {
   return whole > 0 ? (part / whole) * 100 : 0;
+}
+
+/** Days gathered into weeks, counted back from the last day so the newest week is whole. */
+export function byWeek(values: number[], keys: string[]): { value: number; from: string; to: string }[] {
+  const weeks: { value: number; from: string; to: string }[] = [];
+  for (let end = keys.length; end > 0; end -= 7) {
+    const start = Math.max(0, end - 7);
+    weeks.unshift({ value: values.slice(start, end).reduce((a, b) => a + b, 0), from: keys[start]!, to: keys[end - 1]! });
+  }
+  return weeks;
 }

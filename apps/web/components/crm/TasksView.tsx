@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
-import { type Lead, type Task, type TaskPriority, TASK_PRIORITY, dueMeta, initials, avatarColor } from '@/lib/crm';
+import { type Lead, type Task, type TaskPriority, TASK_PRIORITY, dueMeta, dueWhen, initials, avatarColor } from '@/lib/crm';
 
 export function TasksView({
   leads,
@@ -20,6 +21,7 @@ export function TasksView({
   onOpenLead: (id: string) => void;
 }) {
   const { t } = useTranslation('crm');
+  const { locale } = useLocale();
   const [filterTab, setFilterTab] = useState<'pending' | 'completed' | 'all'>('pending');
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | 'ALL'>('ALL');
   const [search, setSearch] = useState('');
@@ -199,7 +201,7 @@ export function TasksView({
 
                     {/* Due Date Indicator */}
                     <span className="w-24 shrink-0 text-end text-2xs font-semibold" style={{ color: tk.completed ? 'hsl(var(--v-faint))' : toneColor }}>
-                      {due.label}
+                      {tk.dueDate ? dueWhen(tk.dueDate, locale) : ''}
                     </span>
                   </motion.div>
                 );

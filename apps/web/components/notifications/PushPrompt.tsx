@@ -37,7 +37,7 @@ export function PushPrompt() {
   }, []);
 
   // Nothing to ask about notifications (on an iPhone they need the app first): the app itself.
-  if (hidden || !state) return <InstallInvite className="mt-5" />;
+  if (hidden || !state) return <InstallInvite />;
 
   const dismiss = () => {
     setHidden(true);
@@ -62,7 +62,7 @@ export function PushPrompt() {
   }
 
   return (
-    <div role="region" aria-label={t('push.promptTitle')} className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+    <div role="region" aria-label={t('push.promptTitle')} className="v-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
         <Icon name="bell" size={18} />
       </span>

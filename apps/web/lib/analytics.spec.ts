@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { change, countByDay, dayKeys, eventSeries, formatChange, periodWindows, shareOf, type Point } from './analytics';
+import { byWeek, change, dayKeys, eventSeries, formatChange, periodWindows, shareOf, type Point } from './analytics';
 
 const point = (day: string, VIEW = 0, NFC_SCAN = 0): Point => ({ day, VIEW, CLICK: 0, SAVE: 0, SHARE: 0, NFC_SCAN });
 
@@ -27,10 +27,13 @@ describe('eventSeries', () => {
   });
 });
 
-describe('countByDay', () => {
-  it('buckets by the UTC day of createdAt and ignores days outside the keys', () => {
-    const items = [{ createdAt: '2026-03-01T23:59:00Z' }, { createdAt: '2026-03-01T01:00:00Z' }, { createdAt: '2026-02-01T00:00:00Z' }];
-    expect(countByDay(items, ['2026-03-01', '2026-03-02'])).toEqual([2, 0]);
+describe('byWeek', () => {
+  it('gathers days into weeks counted back from the last one', () => {
+    const keys = dayKeys(new Date('2026-03-01T00:00:00Z'), 10);
+    expect(byWeek([1, 1, 1, 1, 1, 1, 1, 1, 1, 5], keys)).toEqual([
+      { value: 3, from: '2026-03-01', to: '2026-03-03' },
+      { value: 11, from: '2026-03-04', to: '2026-03-10' },
+    ]);
   });
 });
 

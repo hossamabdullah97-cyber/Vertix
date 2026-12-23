@@ -81,6 +81,13 @@ export class AnalyticsController {
     return this.analytics.memberPerformance(orgId, f, t, AnalyticsService.ownerOf(tenant));
   }
 
+  /** Which of the cards' apps were tapped, most first. */
+  @Get('links')
+  links(@Tenant() tenant: TenantContext, @OrgId() orgId: string, @Query('from') from?: string, @Query('to') to?: string) {
+    const { f, t } = range(from, to);
+    return this.analytics.links(orgId, f, t, AnalyticsService.ownerOf(tenant));
+  }
+
   @Get('referrers')
   referrers(@Tenant() tenant: TenantContext, @Query('from') from?: string, @Query('to') to?: string) {
     const { f, t } = range(from, to);

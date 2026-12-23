@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { authFetch, type Card } from '@/lib/client';
-import { type Lead } from '@/lib/crm';
 import { shareOf } from '@/lib/analytics';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber } from '@/lib/format';
@@ -20,7 +19,7 @@ const STATS_CONCURRENCY = 4;
  * Every card side by side over its whole life. The API keeps per-card counts
  * all-time only, so this view says so rather than pretend to follow the period.
  */
-export function CardsView({ cards, leads }: { cards: Card[]; leads: Lead[] | null }) {
+export function CardsView({ cards, leads }: { cards: Card[]; /** By card id; null while it is on its way. */ leads: Record<string, number> | null }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
   const [stats, setStats] = useState<Record<string, CardStats | null>>({});
@@ -45,15 +44,9 @@ export function CardsView({ cards, leads }: { cards: Card[]; leads: Lead[] | nul
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cards]);
 
-  const leadsBySlug = useMemo(() => {
-    const by = new Map<string, number>();
-    for (const l of leads ?? []) if (l.card?.slug) by.set(l.card.slug, (by.get(l.card.slug) ?? 0) + 1);
-    return by;
-  }, [leads]);
-
   const valueOf = (c: Card, key: SortKey): number => {
     const s = stats[c.id];
-    if (key === 'leads') return leadsBySlug.get(c.slug) ?? 0;
+    if (key === 'leads') return leads?.[c.id] ?? 0;
     if (!s) return -1;
     if (key === 'saveRate') return shareOf(s.SAVE, s.VIEW);
     return s[key];
@@ -119,7 +112,7 @@ export function CardsView({ cards, leads }: { cards: Card[]; leads: Lead[] | nul
                   {columns.map((col) => (
                     <td key={col.key} className={`text-end ${col.className ?? ''}`}>
                       {col.key === 'leads' ? (
-                        <Num value={leads === null ? undefined : leadsBySlug.get(c.slug) ?? 0} />
+                        <Num value={leads === null ? undefined : leads?.[c.id] ?? 0} />
                       ) : col.key === 'saveRate' ? (
                         s === undefined ? (
                           <Num value={undefined} />

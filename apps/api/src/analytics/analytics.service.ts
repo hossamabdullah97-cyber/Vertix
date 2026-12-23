@@ -234,11 +234,21 @@ export class AnalyticsService {
       ORDER BY day ASC
     `);
 
+    // The leads of each day beside them, so a chart of leads needs no list of them.
+    const leads = await this.db.$queryRaw<Array<{ day: Date; count: number }>>(Prisma.sql`
+      SELECT date_trunc('day', "createdAt") AS day, count(*)::int AS count
+      FROM leads
+      WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL
+        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
+        ${mine ? Prisma.sql`AND ("assignedTo" = ${mine} OR "cardId" IN (SELECT id FROM cards WHERE "ownerId" = ${mine}))` : Prisma.empty}
+      GROUP BY day
+    `);
+
     const byDay = new Map<string, Record<string, number>>();
-    for (const r of rows) {
+    for (const r of [...rows, ...leads.map((l) => ({ ...l, type: 'LEADS' }))]) {
       const key = r.day.toISOString().slice(0, 10);
       if (!byDay.has(key)) {
-        byDay.set(key, { VIEW: 0, CLICK: 0, SAVE: 0, SHARE: 0, NFC_SCAN: 0 });
+        byDay.set(key, { VIEW: 0, CLICK: 0, SAVE: 0, SHARE: 0, NFC_SCAN: 0, LEADS: 0 });
       }
       byDay.get(key)![r.type] = r.count;
     }
@@ -495,6 +505,43 @@ export class AnalyticsService {
     return [...byUser.values()].sort(
       (a, b) => b.wonLeads - a.wonLeads || b.leads - a.leads || b.visitors - a.visitors,
     );
+  }
+
+  /**
+   * Which of the cards' apps were tapped, most first: each button's kind and
+   * where it goes (a website button may be an Instagram), and the payment
+   * apps. Told by the button's id, so its address is read here, never sent
+   * with the visit.
+   */
+  async links(orgId: string, from: Date, to: Date, mine?: string) {
+    const rows = await this.db.$queryRaw<Array<{ kind: string | null; type: string | null; action: string | null; platform: string | null; count: number }>>(Prisma.sql`
+      SELECT metadata->>'kind' AS kind, metadata->>'type' AS type, metadata->>'actionId' AS action, metadata->>'platform' AS platform, count(*)::int AS count
+      FROM events
+      WHERE "orgId" = ${orgId} AND type = 'CLICK'
+        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
+        AND metadata IS NOT NULL
+        ${this.ownCardsSql(mine)}
+      GROUP BY 1, 2, 3, 4
+      ORDER BY count DESC
+      LIMIT 200
+    `);
+    const ids = rows.flatMap((r) => (r.action ? [r.action] : []));
+    // Only this workspace's buttons, whatever id a visit claimed; a deleted one still says what it was.
+    const actions = ids.length
+      ? await this.db.$queryRaw<Array<{ id: string; type: string; url: string | null }>>(Prisma.sql`
+          SELECT a.id, a.type::text AS type, a.config->>'url' AS url
+          FROM card_actions a JOIN cards c ON c.id = a."cardId"
+          WHERE c."orgId" = ${orgId} AND a.id IN (${Prisma.join(ids)})
+        `)
+      : [];
+    const byId = new Map(actions.map((a) => [a.id, a]));
+    type Tapped = { type: string; platform: string | null; url: string | null; count: number };
+    return rows.flatMap((r): Tapped[] => {
+      if (r.kind === 'payment') return r.platform ? [{ type: 'PAYMENT', platform: r.platform, url: null, count: r.count }] : [];
+      const action = r.action ? byId.get(r.action) : undefined;
+      const type = action?.type ?? r.type;
+      return type ? [{ type, platform: null, url: action?.url ?? null, count: r.count }] : [];
+    });
   }
 
   async referrers(from: Date, to: Date, limit = 6, mine?: string) {

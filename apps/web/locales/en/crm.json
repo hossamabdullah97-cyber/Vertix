@@ -9,12 +9,12 @@
     "notes": "Notes",
     "reports": "Reports",
     "more": "More",
-    "leads": "Leads"
+    "leads": "Leads",
+    "actions": "More actions"
   },
   "emptyStateTitle": "No leads yet",
   "emptyStateDesc": "Every time someone saves your contact, taps your NFC card, or submits a form on your public profile, they land here automatically.",
   "openCards": "Open my cards",
-  "viewAnalytics": "View analytics",
   "stages": {
     "new": "New",
     "contacted": "Contacted",
@@ -39,14 +39,8 @@
     "noLeads": "No leads"
   },
   "table": {
-    "lead": "Lead",
-    "company": "Company",
-    "stage": "Stage",
-    "source": "Source",
     "unknownLead": "Unknown lead",
     "noMatch": "No leads match your filters.",
-    "temperature": "Temperature",
-    "value": "Value",
     "added": "Added"
   },
   "contacts": {
@@ -75,10 +69,6 @@
     "emptyTitle": "No companies yet",
     "emptyDesc": "Companies appear automatically once your captured leads include a company name."
   },
-  "leadCard": {
-    "estimatedValue": "Estimated deal value",
-    "leadScore": "Lead score"
-  },
   "filters": {
     "smartFilters": "Filters",
     "dashboard": "Filters",
@@ -105,14 +95,11 @@
     "close": "Close",
     "unassigned": "Unassigned",
     "tabs": {
-      "info": "Details",
-      "timeline": "Activity",
-      "tasks": "Tasks"
+      "info": "Details"
     },
     "stageLabel": "Stage",
     "tempLabel": "Temperature",
     "dealValue": "Value",
-    "contactDetails": "Contact",
     "email": "Email",
     "phone": "Phone",
     "company": "Company",
@@ -121,21 +108,22 @@
     "emailPlaceholder": "email@address.com",
     "phonePlaceholder": "+20 10 0000 0000",
     "companyPlaceholder": "Company name",
-    "addActivity": "Add a {{type}}…",
     "saving": "Saving…",
     "log": "Log",
     "leadCreated": "Lead created",
-    "createdVia": "via {{source}} · {{date}}",
     "addTaskPlaceholder": "Add a task for this lead…",
     "addTask": "Add Task",
-    "noTasks": "No tasks assigned to this lead",
     "card": "Card",
-    "more": "More",
     "actions": {
       "call": "Call",
       "whatsapp": "WhatsApp",
       "email": "Email"
-    }
+    },
+    "story": "What happened",
+    "write": "Write what happened",
+    "whatHappened": "What happened?",
+    "wholeStory": "Everything ({{n}})",
+    "leftDetails": "Left their details"
   },
   "notes": {
     "heading": "Team notes",
@@ -146,12 +134,11 @@
       "mine": "Mine"
     },
     "empty": {
-      "all": "No notes yet. Open a lead and write one in its Activity tab.",
+      "all": "No notes yet. Open a lead and write one under “What happened”.",
       "mentions": "Nobody has mentioned you yet.",
       "mine": "You haven't written any notes yet."
     },
     "placeholder": "Write a note… Type @ to mention a teammate",
-    "hint": "@ to mention · ⌘/Ctrl + Enter",
     "you": "You",
     "someone": "Someone",
     "unnamedLead": "A lead",
@@ -232,22 +219,17 @@
     "noSources": "No lead sources recorded yet."
   },
   "view": {
-    "board": "Board",
-    "table": "Table",
-    "label": "Layout"
+    "board": "Show as a board",
+    "list": "Show as a list"
   },
   "summary": {
     "open_one": "{{count}} open lead",
     "open_other": "{{count}} open leads",
-    "pipeline": "{{value}} in pipeline",
     "won": "{{pct}} won"
   },
   "toolbar": {
-    "search": "Filter by name, company, email…",
-    "all": "All",
-    "clear": "Clear",
-    "results_one": "{{count}} lead",
-    "results_other": "{{count}} leads"
+    "search": "Search leads",
+    "clear": "Clear"
   },
   "sources": {
     "card_form": "Card form",
@@ -304,8 +286,7 @@
   },
   "export": {
     "button": "Export",
-    "all": "Download every lead as a CSV for Excel",
-    "filtered": "Download the {{count}} leads shown as a CSV for Excel",
+    "filtered": "Export the {{count}} shown",
     "file": "leads",
     "headers": {
       "name": "Name",
@@ -322,7 +303,6 @@
   },
   "import": {
     "button": "Import",
-    "buttonHint": "Bring leads in from Excel or CSV",
     "title": "Import leads",
     "subtitle": "From Excel or a CSV file, such as an export from another CRM or a list from an event.",
     "close": "Close",
@@ -649,5 +629,19 @@
     "more": "Show earlier",
     "loading": "Loading…",
     "failed": "The activity could not be loaded. Try again in a moment."
-  }
+  },
+  "request": {
+    "meeting": "Asked to meet {{when}}",
+    "quote": "Asked for a quote",
+    "left": "Written on your card {{when}}"
+  },
+  "remind": {
+    "title": "Remind me",
+    "hour": "In an hour",
+    "tomorrow": "Tomorrow at 10",
+    "week": "Next week",
+    "other": "Another time",
+    "task": "Get back to {{name}}"
+  },
+  "emptyShare": "Share your card"
 }
