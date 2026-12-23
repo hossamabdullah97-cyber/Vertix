@@ -6,35 +6,44 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { offerUndo } from '@/lib/undo';
 import { problemOf, useChecks } from '@/lib/validate';
-import { authFetch, getToken, peek, remember, type Card as CardType, type Section, type CardAction, type NfcTag } from '@/lib/client';
+import { authFetch, getToken, peek, remember, type Card as CardType, type Me, type Section, type CardAction, type NfcTag } from '@/lib/client';
+import { can } from '@/lib/permissions';
+import { ORG_UPDATED } from '@/components/OrgMark';
 
 import { CardProfiles } from '@/components/CardProfiles';
 import PaymentLinksManager, { type PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
 import { LinkComposer, type LinkDraft } from '@/components/cards/LinkComposer';
-import { configFor, kindOf, quickByDefault, valueProblem, type Found, type LinkKind } from '@/lib/link-kinds';
+import { configFor, kindOf, isQuickAction, quickByDefault, valueProblem, type Found, type LinkKind } from '@/lib/link-kinds';
 import QuickStart from '@/components/cards/QuickStart';
 import NfcProgrammer from '@/components/nfc/NfcProgrammer';
 import AppShell from '@/components/AppShell';
 import { PublishedSheet } from '@/components/cards/PublishedSheet';
-import { coverOf, fontOf, layoutOf, linkStyleOf, modeOf, type CardFont, type CoverStyle, type Layout, type LinkStyle, type ThemeMode } from '@/lib/profile';
+import { lookOf, type Look, type MainAction, type OwnPart } from '@/lib/look';
+import { teamLookFrom, teamLookOf, withTeamLook, type TeamLock } from '@vertex/shared';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { MeetingHours } from '@/components/cards/MeetingHours';
-import { paletteFromImage } from '@/lib/palette';
+import { logoColors } from '@/lib/logo';
 import { PresenceBadge, useCardPresence } from '@/components/cards/Presence';
 import { Icon } from '@/components/Icon';
 import { MoveCard } from '@/components/cards/MoveCard';
-import { useIsPhone, useMediaQuery } from '@/lib/useIsPhone';
+import { useMediaQuery } from '@/lib/useIsPhone';
+import { useBackStep } from '@/lib/useBackStep';
 import { contactAfter, sameNumber } from '@/lib/contact-sync';
-import { keptCover, withCover } from '@/lib/covers';
-import { CardStage, type StagePart } from '@/components/studio/CardStage';
-import { PhoneStudio } from '@/components/studio/PhoneStudio';
-import { CoverPicker } from '@/components/studio/CoverPicker';
+import { withCover } from '@/lib/covers';
+import type { StagePart } from '@/components/studio/CardStage';
+import { EditorFrame, type EditorPage } from '@/components/studio/EditorFrame';
+import { BrandPane, type EditorOrg } from '@/components/studio/BrandPane';
+import { ColorsAndFont, Details, LOOK_GROUPS, ReadyDesigns, type LookDetail, type LookGroup, type LookPaneProps } from '@/components/studio/LookPane';
 import { InfoPane } from '@/components/studio/InfoPane';
 import { AppsPane } from '@/components/studio/AppsPane';
 import { ContentPane } from '@/components/studio/ContentPane';
-import { LookOptions } from '@/components/studio/LookOptions';
+import { useStudioProfile } from '@/components/preview/useStudioProfile';
+import { surprise } from '@/lib/look';
 import { Field, Fold } from '@/components/studio/parts';
+
+/** The parts of the theme this editor holds: the look, and three switches beside it. */
+type CardTheme = Look & { lang: 'en' | 'ar'; openInApp: boolean; brand: boolean };
 
 /**
  * The single canonical shape persisted for a card's identity + theme. Both the
@@ -45,35 +54,37 @@ function identityPayload(
   slug: string,
   templateId: string,
   vcard: Record<string, string>,
-  theme: { accent: string; mode: string; cover: string; lang: string; links: LinkStyle; openInApp: boolean; layout: Layout; brand: boolean; font: CardFont },
+  theme: CardTheme,
 ) {
   return { slug, templateId, theme, vcardData: vcard };
 }
 
-/** The card's four parts, in the order it is made; its settings are apart, in the menu. */
-const PARTS = ['cover', 'info', 'apps', 'content'] as const;
-type TabId = (typeof PARTS)[number] | 'settings';
-/** Older addresses (`?tab=links` …) still open the part that now holds what they showed. */
-const LEGACY_TABS: Record<string, TabId> = {
-  settings: 'settings',
-  profiles: 'settings',
-  nfc: 'settings',
-  card: 'cover',
-  design: 'cover',
-  templates: 'cover',
-  profile: 'info',
-  links: 'apps',
-  extras: 'content',
-  sections: 'content',
+/** Where in the editor an address opens (`?tab=`): a page, a part of the form, or a group of the look. */
+type Place = { page: EditorPage; part?: DataPart; group?: LookGroup; settings?: boolean };
+const DATA_PARTS = ['info', 'apps', 'content'] as const;
+type DataPart = (typeof DATA_PARTS)[number];
+/** Older addresses still open what now holds what they showed. */
+const PLACES: Record<string, Place> = {
+  info: { page: 'data', part: 'info' },
+  profile: { page: 'data', part: 'info' },
+  apps: { page: 'data', part: 'apps' },
+  links: { page: 'data', part: 'apps' },
+  content: { page: 'data', part: 'content' },
+  extras: { page: 'data', part: 'content' },
+  sections: { page: 'data', part: 'content' },
+  look: { page: 'look' },
+  cover: { page: 'look' },
+  card: { page: 'look' },
+  design: { page: 'look' },
+  templates: { page: 'look' },
+  brand: { page: 'look', group: 'brand' },
+  colors: { page: 'look', group: 'colors' },
+  details: { page: 'look', group: 'details' },
+  settings: { page: 'data', settings: true },
+  profiles: { page: 'data', settings: true },
+  nfc: { page: 'data', settings: true },
 };
-function tabFromUrl(): TabId {
-  if (typeof window === 'undefined') return 'cover';
-  const q = new URLSearchParams(window.location.search).get('tab') ?? '';
-  return (PARTS as readonly string[]).includes(q) ? (q as TabId) : (LEGACY_TABS[q] ?? 'cover');
-}
-const PART_ICONS: Record<(typeof PARTS)[number], string> = { cover: 'image', info: 'user', apps: 'grid', content: 'list' };
-/** What the card beside the tools shows while a part is open. */
-const PART_SHOWN: Record<TabId, StagePart> = { cover: 'cover', info: 'identity', apps: 'apps', content: 'content', settings: 'cover' };
+const placeFromUrl = (): Place => (typeof window === 'undefined' ? { page: 'data' } : (PLACES[new URLSearchParams(window.location.search).get('tab') ?? ''] ?? { page: 'data' }));
 
 export default function CardBuilderStudio(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
@@ -83,8 +94,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
   // Visual Builder States
   const [justPublished, setJustPublished] = useState(false);
-  const isPhone = useIsPhone();
-  // Beside the tools on a wide screen; on a phone or a tablet the card is the screen, and a tool opens over it.
+  // The card stands beside the form on a wide screen; on a phone or a tablet it is on the page itself.
   const wide = useMediaQuery('(min-width: 1024px)', true);
   const [windowHeight, setWindowHeight] = useState(800);
   useEffect(() => {
@@ -105,10 +115,14 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [openFold, setOpenFold] = useState<'payments' | 'meetings' | null>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('connected') ? 'meetings' : null,
   );
-  // The part open, kept in the address (?tab=) so a reload or a link comes back to it.
-  const [activeTab, setActiveTab] = useState<TabId>(tabFromUrl);
-  // On a phone, whether its tool is open over the card: from the start when the address asks for a part.
-  const [toolOpen, setToolOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tab'));
+  // The page open, kept in the address (?tab=) so a reload or a link comes back to it.
+  const [start] = useState(placeFromUrl);
+  const [page, setPage] = useState<EditorPage>(start.page);
+  const [group, setGroup] = useState<LookGroup>(start.group ?? 'ready');
+  const [detail, setDetail] = useState<LookDetail | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(!!start.settings);
+  // The whole card, over the page, on a phone.
+  const [preview, setPreview] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'Saved' | 'Saving...' | 'Offline'>('Saved');
 
   // Backend States
@@ -134,26 +148,24 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [slug, setSlug] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [vcard, setVcard] = useState<Record<string, string>>({});
-  const [accent, setAccent] = useState('#2563eb');
-  const [mode, setMode] = useState<ThemeMode>('light');
-  const [cover, setCover] = useState<CoverStyle>('solid');
-  const [layout, setLayout] = useState<Layout>('classic');
+  const [look, setLook] = useState<Look>(() => lookOf(null));
   // The workspace's name and logo on the card.
   const [showBrand, setShowBrand] = useState(true);
-  // A person's own workspace puts no name or logo on the card, so there is nothing to switch.
-  const [personalWorkspace, setPersonalWorkspace] = useState(false);
+  // The workspace behind the card: its logo, and what its cards share.
+  const [org, setOrg] = useState<EditorOrg | null>(null);
+  const [manages, setManages] = useState(false);
   useEffect(() => {
-    authFetch<{ kind?: string }>('/orgs/current')
-      .then((o) => setPersonalWorkspace(o?.kind === 'PERSONAL'))
+    authFetch<EditorOrg>('/orgs/current')
+      .then(setOrg)
+      .catch(() => undefined);
+    authFetch<Me>('/auth/me')
+      .then((me) => setManages(can(me, 'workspace', 'full')))
       .catch(() => undefined);
   }, []);
   const [lang, setLang] = useState<'en' | 'ar'>('en');
-  const [linkStyle, setLinkStyle] = useState<LinkStyle>('icons');
   // Teammates with this card open right now.
   const others = useCardPresence(id);
   const [openInApp, setOpenInApp] = useState(false);
-  const [font, setFont] = useState<CardFont>('modern');
-  const editorRef = useRef<HTMLDivElement>(null);
   /** What each section will hold once the saves on their way land. */
   const sectionSaves = useRef(new Map<string, Record<string, unknown>>());
 
@@ -200,33 +212,23 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const applyCard = useCallback((c: CardType) => {
     suppressSaveRef.current = true;
     const vc = (c.vcardData as Record<string, string>) ?? {};
-    const th = (c.theme ?? {}) as Record<string, string>;
-    const accentV = th.accent ?? '#2563eb';
-    const modeV = modeOf(th.mode);
-    const coverV: CoverStyle = coverOf(th.cover);
-    const layoutV = layoutOf(th.layout);
-    const brandV = (th as Record<string, unknown>).brand !== false;
-    const langV = (th.lang as 'en' | 'ar') === 'ar' ? 'ar' : 'en';
-    const linksV = linkStyleOf(th.links);
-    const inAppV = (th as Record<string, unknown>).openInApp === true;
-    const fontV = fontOf((th as Record<string, unknown>).font);
+    const th = (c.theme ?? {}) as Record<string, unknown>;
+    const lookV = lookOf(th, vc);
+    const brandV = th.brand !== false;
+    const langV = th.lang === 'ar' ? 'ar' : 'en';
+    const inAppV = th.openInApp === true;
     setCard(c);
     setSlug(c.slug);
     setTemplateId(c.templateId);
     setVcard(vc);
-    setAccent(accentV);
-    setMode(modeV);
-    setCover(coverV);
-    setLayout(layoutV);
+    setLook(lookV);
     setShowBrand(brandV);
     setLang(langV);
-    setLinkStyle(linksV);
     setOpenInApp(inAppV);
-    setFont(fontV);
     setSections([...(c.sections ?? [])].sort((a, b) => a.order - b.order));
     setActions([...(c.actions ?? [])].sort((a, b) => a.order - b.order));
     lastSavedRef.current = JSON.stringify(
-      identityPayload(c.slug, c.templateId, vc, { accent: accentV, mode: modeV, cover: coverV, lang: langV, links: linksV, openInApp: inAppV, layout: layoutV, brand: brandV, font: fontV }),
+      identityPayload(c.slug, c.templateId, vc, { ...lookV, lang: langV, openInApp: inAppV, brand: brandV }),
     );
   }, []);
 
@@ -317,7 +319,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (!loadedRef.current) return; // don't save before the first load lands
     if (!latestRef.current) return; // nor before its values are on screen (a re-run of this effect can see the blank first render)
     if (suppressSaveRef.current) { suppressSaveRef.current = false; return; } // ignore server echoes
-    const body = JSON.stringify(identityPayload(slug, templateId, vcard, { accent, mode, cover, lang, links: linkStyle, openInApp, layout, brand: showBrand, font }));
+    const body = JSON.stringify(identityPayload(slug, templateId, vcard, { ...look, lang, openInApp, brand: showBrand }));
     if (body === lastSavedRef.current) {
       // Nothing to save: back to what the card already holds (e.g. the link put right again).
       setAutoSaveStatus((st) => (st === 'Offline' ? 'Saved' : st));
@@ -346,35 +348,43 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       }
     }, 700);
     return () => clearTimeout(handle);
-  }, [slug, templateId, vcard, accent, mode, cover, lang, linkStyle, openInApp, layout, showBrand, font, id]);
+  }, [slug, templateId, vcard, look, lang, openInApp, showBrand, id]);
 
-  // Opening the cover's part, the colours of the photo, cover and workspace logo already on the card are read
+  // On the look's page, the colours of the photo, cover and logo already on the card are read
   // (a picture another site will not share is skipped).
   const avatarUrl = vcard.avatar ?? '';
   const coverUrl = vcard.coverImage ?? '';
+  const orgLogo = typeof org?.branding?.logo === 'string' ? org.branding.logo : '';
+  const logoUrl = look.logo ?? orgLogo;
   useEffect(() => {
-    if (activeTab !== 'cover') return;
+    if (page !== 'look') return;
     let cancelled = false;
-    const read = (src: string) =>
-      new Promise<string[]>((resolve) => {
-        if (!src) return resolve([]);
-        const el = new Image();
-        el.crossOrigin = 'anonymous';
-        el.onload = () => resolve(paletteFromImage(el, 3));
-        el.onerror = () => resolve([]);
-        el.src = src;
-      });
-    void (async () => {
-      const logo = await authFetch<{ branding: Record<string, unknown> | null }>('/orgs/current')
-        .then((o) => (typeof o.branding?.logo === 'string' ? o.branding.logo : ''))
-        .catch(() => '');
-      const found = (await Promise.all([logo, avatarUrl, coverUrl].map(read))).flat();
+    void Promise.all([logoUrl, avatarUrl, coverUrl].map((src) => (src ? logoColors(src) : []))).then((all) => {
+      const found = all.flatMap((c) => c.slice(0, 3));
       if (!cancelled && found.length) addColors(found);
-    })();
+    });
     return () => {
       cancelled = true;
     };
-  }, [activeTab, avatarUrl, coverUrl, addColors]);
+  }, [page, logoUrl, avatarUrl, coverUrl, addColors]);
+
+  // The page open is said in the address, so a reload or a shared link comes back to it.
+  const openedAt = settingsOpen ? 'settings' : page === 'look' ? (group === 'ready' ? 'look' : group) : '';
+  const arrived = useRef(false);
+  useEffect(() => {
+    // An address that named a part of the form keeps it until something else is opened.
+    if (!arrived.current) return void (arrived.current = true);
+    const at = setTimeout(() => {
+      const url = new URL(window.location.href);
+      if (openedAt) url.searchParams.set('tab', openedAt);
+      else url.searchParams.delete('tab');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }, 200);
+    return () => clearTimeout(at);
+  }, [openedAt]);
+
+  // The phone's Back closes an app's finer choices before it leaves the card.
+  useBackStep(!!composer && !wide, () => setComposer(null));
 
   // Opened from the getting-started guide to share the card: its ways to be shared open at once.
   const cardLoaded = !!card;
@@ -382,6 +392,14 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (!cardLoaded || new URLSearchParams(window.location.search).get('share') !== '1') return;
     setJustPublished(true);
   }, [cardLoaded]);
+  // An address naming a part of the form, or back from connecting a calendar: straight to it.
+  useEffect(() => {
+    const to = openFold === 'meetings' ? 'studio-meetings' : start.part && start.part !== 'info' ? `part-${start.part}` : '';
+    if (!cardLoaded || guided !== false || !to) return;
+    const at = setTimeout(() => document.getElementById(to)?.scrollIntoView({ block: 'start' }), 60);
+    return () => clearTimeout(at);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardLoaded, guided]);
 
   // Undo / Redo Actions — both restore a full snapshot through applyCard, the
   // single entry point for turning a card object into editor state.
@@ -397,17 +415,14 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     setSlug(sl);
     setTemplateId(tpl);
     setVcard(vcardData);
-    setAccent(th.accent);
-    setMode(th.mode as typeof mode);
-    setCover(th.cover as CoverStyle);
+    setLook(lookOf(th as unknown as Record<string, unknown>, vcardData));
     setLang(th.lang === 'ar' ? 'ar' : 'en');
-    setLinkStyle(th.links);
     setOpenInApp(th.openInApp);
-    setFont(fontOf(th.font));
-    setLayout(th.layout);
     setShowBrand(th.brand);
   };
   const handleUndo = () => {
+    // A change still on its way to being saved is the last one: it is what goes.
+    if (historyIndex >= 0 && bodyRef.current !== history[historyIndex] && restoringRef.current === null) return restoreSnapshot(historyIndex);
     if (historyIndex <= 0) return;
     restoreSnapshot(historyIndex - 1);
   };
@@ -418,7 +433,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
   // What the editor holds right now, for work that outlives the render it started in.
   const bodyRef = useRef('');
-  bodyRef.current = JSON.stringify(identityPayload(slug, templateId, vcard, { accent, mode, cover, lang, links: linkStyle, openInApp, layout, brand: showBrand, font }));
+  bodyRef.current = JSON.stringify(identityPayload(slug, templateId, vcard, { ...look, lang, openInApp, brand: showBrand }));
   const heldVcard = () => (JSON.parse(bodyRef.current) as ReturnType<typeof identityPayload>).vcardData;
 
   /**
@@ -510,21 +525,36 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       .catch(() => {});
 
   const openComposer = (kind: LinkKind, action?: CardAction, initial?: string) => setComposer({ kind, action, initial });
+  /** The new order shows at once; the card's own comes back if it is refused. */
+  const reorderApps = (ids: string[]) => {
+    const before = actions;
+    setActions(ids.flatMap((x) => before.find((a) => a.id === x) ?? []).map((a, order) => ({ ...a, order })));
+    void reorder('actions', ids).catch(() => setActions(before));
+  };
 
   /**
    * A button from the composer, made or changed in one go. The number and
    * email people save with the contact follow the button they came from.
    */
-  const saveLink = async ({ config }: LinkDraft) => {
-    if (!composer) return;
-    const { kind, action } = composer;
+  const saveApp = async (kind: LinkKind, config: Record<string, unknown>, action?: CardAction) => {
     const fill = contactAfter(vcard, actions, action, kind, config);
     await run(async () => {
       if (action) await authFetch(`/cards/${id}/actions/${action.id}`, { method: 'PATCH', body: JSON.stringify({ config }) });
       else await authFetch(`/cards/${id}/actions`, { method: 'POST', body: JSON.stringify({ type: kind.type, config }) });
       if (Object.keys(fill).length) await authFetch(`/cards/${id}`, { method: 'PATCH', body: JSON.stringify({ vcardData: { ...heldVcard(), ...fill } }) });
     });
+  };
+  const saveLink = async ({ config }: LinkDraft) => {
+    if (!composer) return;
+    await saveApp(composer.kind, config, composer.action);
     setComposer(null);
+  };
+  /** A line of the form: its number or username made into an app, or changed in the one it holds. */
+  const saveRow = (kind: LinkKind, value: string, action?: CardAction) => {
+    const kept = { ...((action?.config ?? {}) as Record<string, unknown>) };
+    // The value's own keys are replaced whole (a username may have become a link).
+    for (const k of ['phone', 'email', 'url', 'query']) delete kept[k];
+    return saveApp(kind, { ...kept, ...configFor(kind, value), isQuick: action ? isQuickAction(action) : quickByDefault(kind) }, action);
   };
 
   /**
@@ -579,13 +609,11 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     // The studio's own outline while the card loads: beside its tools, or alone over them on a phone.
     return (
       <AppShell title={t('shell.loadingTitle')} bleed screen>
-        <div role="status" aria-label={t('shell.loading')} className="flex h-[100dvh] flex-col bg-surface lg:h-[calc(100vh-72px)] lg:flex-row">
-          <div className="flex min-h-0 flex-1 justify-center pt-14 lg:order-2 lg:items-center lg:bg-canvas lg:pt-0">
-            <span className="v-skeleton block h-full w-full max-w-[640px] lg:h-[80%] lg:w-[340px] lg:rounded-[36px]" />
-          </div>
-          <div className="flex h-[78px] items-center justify-around px-4 lg:h-auto lg:w-[430px] lg:shrink-0 lg:items-start lg:border-e lg:border-line lg:px-6 lg:pt-6">
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className="v-skeleton block h-5 w-14 rounded-md" />
+        <div role="status" aria-label={t('shell.loading')} className="mx-auto flex max-w-[620px] flex-col items-center gap-5 bg-surface px-4 pt-20 lg:mx-0 lg:max-w-none lg:flex-row-reverse lg:items-start lg:justify-between lg:p-0">
+          <span className="v-skeleton block h-[280px] w-[140px] rounded-[16px] lg:mx-auto lg:mt-12 lg:h-[640px] lg:w-[320px]" />
+          <div className="w-full space-y-4 lg:h-[calc(100vh-72px)] lg:w-[470px] lg:border-e lg:border-line lg:p-6">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="v-skeleton block h-[54px] w-full rounded-[15px]" />
             ))}
           </div>
         </div>
@@ -672,9 +700,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     />
   );
   const menu = [
+    ...(wide ? [] : [{ key: 'share', label: card.isPublished ? t('phoneBar.share') : t('commandBar.publish'), icon: 'share', onSelect: share }]),
     // As visitors open it, in a page of its own.
     ...(wide ? [] : [{ key: 'view', label: t('commandBar.viewProfile'), icon: 'eye', onSelect: () => void window.open(card.isPublished ? `/c/${card.slug}` : `/preview/${id}`, '_blank', 'noopener') }]),
-    { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => switchTab('settings') },
+    { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => openPlace({ page, settings: true }) },
     ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),
     { key: 'delete', label: t('settings.deleteCard'), icon: 'trash', onSelect: () => setShowDeleteConfirm(true), danger: true, separated: true },
   ];
@@ -713,36 +742,28 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     </div>
   );
 
-  // A new part starts at its top and the address says which part is open.
-  const switchTab = (next: TabId, focus?: string) => {
-    setActiveTab(next);
-    setToolOpen(true);
-    const url = new URL(window.location.href);
-    if (next === 'cover') url.searchParams.delete('tab');
-    else url.searchParams.set('tab', next);
-    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-    if (focus) {
-      setTimeout(() => {
-        const el = document.getElementById(focus);
-        if (el?.matches('input, textarea')) el.focus();
-        else el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 80);
-      return;
-    }
-    if (editorRef.current) editorRef.current.scrollTop = 0;
-  };
-  /** Puts the tool away, on a phone: the card alone again. */
-  const closeTool = () => {
-    (document.activeElement as HTMLElement | null)?.blur?.();
-    setToolOpen(false);
-    if (activeTab === 'settings') setActiveTab('cover');
-    const url = new URL(window.location.href);
-    url.searchParams.delete('tab');
-    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  /** Goes to a page of the editor, and to one part or field of it. */
+  const openPlace = (to: Place, focus?: string) => {
+    setSettingsOpen(!!to.settings);
+    setPage(to.page);
+    if (to.group) setGroup(to.group);
+    setPreview(false);
+    if (to.page !== 'data') setComposer(null);
+    const target = focus ?? (to.part && `part-${to.part}`);
+    if (!target) return;
+    setTimeout(() => {
+      const el = document.getElementById(target);
+      if (el?.matches('input, textarea')) {
+        // What is folded away opens first.
+        el.closest('details')?.setAttribute('open', '');
+        el.focus();
+      }
+      el?.scrollIntoView({ block: focus && !focus.startsWith('part-') ? 'center' : 'start' });
+    }, 90);
   };
   const openContent = (fold: 'payments' | 'meetings') => {
     setOpenFold(fold);
-    switchTab('content', `studio-${fold}`);
+    openPlace({ page: 'data' }, `studio-${fold}`);
   };
 
   // What a tap on a part of the card opens.
@@ -750,17 +771,21 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (target.startsWith('action:')) {
       const a = actions.find((x) => x.id === target.slice(7));
       if (!a) return;
-      if (activeTab !== 'apps') switchTab('apps');
-      return openComposer(kindOf(a), a);
+      openPlace({ page: 'data', part: 'apps' });
+      // Once the whole card has closed, and with it its step in the phone's Back.
+      return void setTimeout(() => openComposer(kindOf(a), a), preview ? 160 : 0);
     }
-    if (target === 'cover') return switchTab('cover');
-    if (target === 'photo') return switchTab('info');
-    if (target === 'identity') return switchTab('info', 'info-fullName');
-    if (target === 'details') return switchTab('info', 'info-location');
-    if (target === 'about') return switchTab('info', 'info-about');
-    if (target === 'main') return switchTab('info', 'info-phone');
+    const detailOf: Record<string, LookDetail> = { cover: 'cover', main: 'buttons' };
+    if (detailOf[target]) {
+      setDetail(detailOf[target]);
+      return openPlace({ page: 'look', group: 'details' });
+    }
+    if (target === 'photo') return openPlace({ page: 'data', part: 'info' });
+    if (target === 'identity') return openPlace({ page: 'data' }, 'info-fullName');
+    if (target === 'details') return openPlace({ page: 'data' }, 'info-location');
+    if (target === 'about') return openPlace({ page: 'data' }, 'info-about');
     if (target === 'payments') return openContent('payments');
-    if (target === 'sections') return switchTab('content');
+    if (target === 'sections') return openPlace({ page: 'data', part: 'content' });
   };
 
   // Content is saved whole, so a field left while the one before it is still being saved is laid over it, not over what the card held.
@@ -793,6 +818,17 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       // The error banner says why; the text stays in the field to try again.
     }
   };
+  /** One place earlier or later among the apps, for whoever does not drag them. */
+  const placesOf = (appId: string) => {
+    const ids = actions.map((a) => a.id);
+    const i = ids.indexOf(appId);
+    const to = (j: number) => () => {
+      const next = ids.filter((x) => x !== appId);
+      next.splice(j, 0, appId);
+      reorderApps(next);
+    };
+    return { back: i > 0 ? to(i - 1) : undefined, forward: i < ids.length - 1 ? to(i + 1) : undefined };
+  };
   const extras = sections.filter((s) => s.id !== bio?.id);
   const moveSection = (i: number, dir: -1 | 1) => {
     const j = i + dir;
@@ -812,132 +848,20 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           ? [{ id: 'about-draft', type: 'BIO', order: -1, isVisible: true, content: { body: aboutDraft } }, ...sections]
           : sections;
 
-  const shownCard = {
-    ...card,
-    vcardData: vcard,
-    theme: { ...card.theme, accent, mode, cover, lang, links: linkStyle, openInApp, layout, brand: showBrand, font },
-  } as CardType;
-  const stage = { card: shownCard, sections: shownSections, actions, paymentLinks };
-  const settingsOpen = activeTab === 'settings';
-  const tabs = (
-    <div role="tablist" aria-label={t('tabs.heading')} className="grid grid-cols-4 px-2 lg:px-5">
-      {PARTS.map((part) => {
-        const active = activeTab === part;
-        return (
-          <button
-            key={part}
-            role="tab"
-            aria-selected={active}
-            onClick={() => switchTab(part)}
-            data-testid={`tab-${part}`}
-            className={`relative flex min-h-12 min-w-0 items-center justify-center px-1 text-md transition-colors ${active ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}
-          >
-            <span className="relative flex h-full max-w-full items-center">
-              <span className="truncate">{t(`tabs.${part}`)}</span>
-              {active && <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-ink" />}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-  const settingsBar = (
-    <div className="flex min-h-12 items-center gap-1 px-2 lg:px-3">
-      <button type="button" onClick={() => (wide ? switchTab('cover') : closeTool())} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-elevated hover:text-ink">
-        <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
-      </button>
-      <h2 className="text-lg font-semibold text-ink">{t('settingsPart.title')}</h2>
-    </div>
-  );
+  // The company's part of the look: an admin edits their own card freely and sends it to the team; for anyone else it is laid over theirs here too.
+  const company = !!org && org.kind !== 'PERSONAL';
+  const theme: CardTheme = { ...look, lang, openInApp, brand: showBrand };
+  const team = company ? teamLookOf(org.branding) : null;
+  const inTeam = team ? withTeamLook<Record<string, unknown>, Record<string, unknown>>({ theme: { ...theme }, vcardData: vcard }, org!.branding) : null;
+  const shown = inTeam && !manages ? inTeam : { theme: { ...theme } as Record<string, unknown>, vcardData: vcard as Record<string, unknown> };
+  const locked: TeamLock[] = team && !manages ? (Object.keys(team.locks) as TeamLock[]) : [];
+  /** An admin's card no longer matches what the company's cards share. */
+  const apart = !!inTeam && manages && JSON.stringify([lookOf(inTeam.theme), inTeam.vcardData.coverImage || '']) !== JSON.stringify([lookOf(shown.theme), vcard.coverImage || '']);
 
-  const pane = (
-    <div
-      className="px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-5 max-lg:mx-auto max-lg:max-w-[620px] lg:px-6 [&_input]:scroll-mt-12 [&_textarea]:scroll-mt-12"
-      data-testid={`pane-${activeTab}`}
-      onFocusCapture={(e) => !wide && (e.target as HTMLElement).matches('textarea, input:not([type=file]):not([type=color]):not([type=checkbox])') && setTypingSoon(true)}
-      onBlurCapture={() => setTypingSoon(false)}
-    >
-      {activeTab === 'cover' && (
-        <div className="space-y-6">
-          <CoverPicker
-            photo={vcard.coverImage ?? ''}
-            kept={keptCover(vcard)}
-            own={vcard.coverOwn ?? ''}
-            onPhoto={(url) => setVcard(withCover(vcard, url))}
-            accent={accent}
-            onAccent={setAccent}
-            offered={photoColors}
-            onColors={addColors}
-          />
-          <Fold title={t('lookPart.title')} hint={t('lookPart.hint')} testId="look-more">
-            <LookOptions
-              accent={accent}
-              hasPhoto={!!vcard.coverImage}
-              mode={mode}
-              onMode={setMode}
-              font={font}
-              onFont={setFont}
-              cover={cover}
-              onCover={setCover}
-              layout={layout}
-              onLayout={setLayout}
-              linkStyle={linkStyle}
-              onLinkStyle={setLinkStyle}
-              lang={lang}
-              onLang={setLang}
-              brand={personalWorkspace ? null : showBrand}
-              onBrand={() => setShowBrand((v) => !v)}
-            />
-          </Fold>
-        </div>
-      )}
+  const shownCard = { ...card, vcardData: shown.vcardData, theme: { ...card.theme, ...shown.theme } } as CardType;
+  const stage = { card: shownCard, sections: shownSections, actions, paymentLinks, part: STAGE_PART[page === 'look' ? 'look' : (composer && 'apps') || 'info'], onEdit: editPart };
 
-      {activeTab === 'info' && (
-        <InfoPane
-          vcard={vcard}
-          onChange={setVcard}
-          about={about}
-          onAbout={setAboutDraft}
-          onAboutDone={() => void saveAbout()}
-          onColors={addColors}
-          say={say}
-          bind={checks.bind}
-          onNumber={followContact}
-          lang={lang}
-        />
-      )}
-
-      {activeTab === 'apps' && (
-        <AppsPane
-          actions={actions}
-          onAdd={addApp}
-          onAddMany={addMany}
-          onEdit={(a) => openComposer(kindOf(a), a)}
-          onToggle={(a) => void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {})}
-          onReorder={(ids) => void reorder('actions', ids).catch(() => {})}
-          onPayments={() => openContent('payments')}
-        />
-      )}
-
-      {activeTab === 'content' && (
-        <ContentPane
-          sections={extras}
-          onAdd={addSection}
-          onPatch={(s, key, value) => void patchSection(s, key, value).catch(() => {})}
-          onShow={(s, visible) => void run(() => authFetch(`/cards/${id}/sections/${s.id}`, { method: 'PATCH', body: JSON.stringify({ isVisible: visible }) })).catch(() => {})}
-          onMove={moveSection}
-          onRemove={(s) => void removeWithUndo('sections', s.id, t('sections.removed'))}
-        >
-          <Fold id="studio-payments" title={t('paymentLinks:title')} hint={t('contentPart.payments')} icon="wallet" open={openFold === 'payments'} onOpen={(o) => setOpenFold((f) => (o ? 'payments' : f === 'payments' ? null : f))}>
-            <PaymentLinksManager cardId={id} onChange={setPaymentLinks} compact />
-          </Fold>
-          <Fold id="studio-meetings" title={t('meetings.title')} hint={t('contentPart.meetings')} icon="clock" open={openFold === 'meetings'} onOpen={(o) => setOpenFold((f) => (o ? 'meetings' : f === 'meetings' ? null : f))}>
-            <MeetingHours cardId={id} slug={card.slug} lang={lang} stored={(card.theme as Record<string, unknown> | null)?.availability} />
-          </Fold>
-        </ContentPane>
-      )}
-
-      {settingsOpen && (
+  const settingsPane = (
         <div className="space-y-6">
           <Field label={t('settings.title')} error={say('slug')} errorId="studio-slug-err">
             <div dir="ltr" className={`flex items-center rounded-[15px] bg-elevated ring-1 ring-inset focus-within:ring-accent ${say('slug') ? 'ring-red-600/70' : 'ring-transparent'}`}>
@@ -1025,8 +949,6 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
             <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.dangerZone')}</p>
           </div>
         </div>
-      )}
-    </div>
   );
 
   const problem = error && (
@@ -1039,85 +961,283 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         </div>
   );
 
+  const onLook = (patch: Partial<Look>, own?: OwnPart) =>
+    setLook((l) => {
+      const next = { ...l, ...patch, own: own && !l.own.includes(own) ? [...l.own, own] : l.own };
+      // The words' light or dark follows the background, as the card will read it.
+      return patch.bg !== undefined || patch.mode ? { ...next, mode: lookOf(next as unknown as Record<string, unknown>).mode } : next;
+    });
+  const onCover = (url: string, own = false) => {
+    setVcard(withCover(vcard, url));
+    setLook((l) => ({ ...l, own: own && url ? [...new Set([...l.own, 'photo' as const])] : l.own.filter((k) => k !== 'photo') }));
+  };
+  const onDressed = (next: Look, coverImage: string) => {
+    setLook(next);
+    if (coverImage !== (vcard.coverImage ?? '')) setVcard(withCover(vcard, coverImage));
+  };
+  const saveOrg = async (branding: Record<string, unknown>) => {
+    try {
+      const saved = await authFetch<EditorOrg>('/orgs/current', { method: 'PATCH', body: JSON.stringify({ branding }) });
+      setOrg((o) => ({ ...(o ?? saved), ...saved }));
+      window.dispatchEvent(new Event(ORG_UPDATED));
+    } catch (e) {
+      setError((e as Error).message);
+      throw e;
+    }
+  };
+  const phoneOf = (type: 'CALL' | 'WHATSAPP') => actions.some((a) => a.isActive && a.type === type && !!a.config?.phone);
+  const mainReady: Record<MainAction, boolean> = {
+    save: true,
+    whatsapp: phoneOf('WHATSAPP'),
+    call: phoneOf('CALL'),
+    booking: sections.some((s) => s.type === 'BOOKING' && s.isVisible && typeof s.content.bookingUrl === 'string' && !!s.content.bookingUrl.trim()),
+  };
+
+  const jump = (
+    <div className="flex gap-2 px-4 py-2.5 lg:px-6">
+      {DATA_PARTS.map((part) => (
+        <button
+          key={part}
+          type="button"
+          onClick={() => document.getElementById(`part-${part}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+          data-testid={`jump-${part}`}
+          className="h-11 min-w-0 flex-1 truncate rounded-[14px] bg-elevated px-2 text-md font-medium text-ink hover:bg-line"
+        >
+          {t(`pages.parts.${part}`)}
+        </button>
+      ))}
+    </div>
+  );
+  const groups = (
+    <div role="tablist" aria-label={t('pages.look')} className="flex gap-1.5 px-3 py-2.5 lg:px-6">
+      {LOOK_GROUPS.map((g) => (
+        <button
+          key={g}
+          type="button"
+          role="tab"
+          aria-selected={group === g}
+          onClick={() => setGroup(g)}
+          data-testid={`look-${g}`}
+          className={`h-11 flex-auto whitespace-nowrap rounded-[14px] px-2 text-base font-medium transition-colors max-[380px]:px-1.5 max-[380px]:text-sm ${group === g ? 'bg-ink text-surface' : 'bg-elevated text-ink hover:bg-line'}`}
+        >
+          {t(`look.groups.${g}`)}
+        </button>
+      ))}
+    </div>
+  );
+  const settingsBar = (
+    <div className="flex min-h-12 items-center gap-1 px-2 lg:px-3">
+      <button type="button" onClick={() => setSettingsOpen(false)} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-elevated hover:text-ink">
+        <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
+      </button>
+      <h2 className="text-lg font-semibold text-ink">{t('settingsPart.title')}</h2>
+    </div>
+  );
+  const heading = (part: DataPart, hint?: string) => (
+    <div className="mb-3">
+      <h2 className="text-xl font-semibold text-ink">{t(`pages.titles.${part}`)}</h2>
+      {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+    </div>
+  );
+  const PART_BOX = 'scroll-mt-[180px] lg:scroll-mt-[124px]';
+
+  const data = (
+    <div className="space-y-10">
+      <section id="part-info" className={PART_BOX} data-testid="pane-info">
+        {heading('info')}
+        <InfoPane
+          vcard={vcard}
+          onChange={setVcard}
+          about={about}
+          onAbout={setAboutDraft}
+          onAboutDone={() => void saveAbout()}
+          onColors={addColors}
+          say={say}
+          bind={checks.bind}
+          onNumber={followContact}
+          lang={lang}
+        />
+      </section>
+      <section id="part-apps" className={PART_BOX} data-testid="pane-apps">
+        {/* An app's finer choices open in the list's place, and the list comes back as it was. */}
+        <div className={composer ? 'hidden' : undefined}>
+          {heading('apps', t('appsPart.formHint'))}
+          <AppsPane
+            actions={actions}
+            onAdd={addApp}
+            onAddMany={addMany}
+            onSave={saveRow}
+            onRemove={(a) => void removeWithUndo('actions', a.id, t('links.removed'))}
+            onEdit={(a) => openComposer(kindOf(a), a)}
+            onMore={(kind) => openComposer(kind)}
+            onPayments={() => openContent('payments')}
+          />
+        </div>
+        <LinkComposer
+          inline
+          kind={composer?.kind ?? null}
+          // As it is now: it may have been hidden or changed since it was picked.
+          action={composer?.action && (actions.find((a) => a.id === composer.action!.id) ?? composer.action)}
+          initial={composer?.initial}
+          onClose={() => setComposer(null)}
+          onSubmit={saveLink}
+          onDelete={
+            composer?.action &&
+            (() => {
+              const a = composer.action!;
+              setComposer(null);
+              void removeWithUndo('actions', a.id, t('links.removed'));
+            })
+          }
+          onHide={
+            composer?.action &&
+            (() => {
+              const a = composer.action!;
+              setComposer(null);
+              void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {});
+            })
+          }
+          onMove={composer?.action && placesOf(composer.action.id)}
+        />
+      </section>
+      <section id="part-content" className={PART_BOX} data-testid="pane-content">
+        {heading('content', t('contentPart.formHint'))}
+        <ContentPane
+          sections={extras}
+          onAdd={addSection}
+          onPatch={(s, key, value) => void patchSection(s, key, value).catch(() => {})}
+          onShow={(s, visible) => void run(() => authFetch(`/cards/${id}/sections/${s.id}`, { method: 'PATCH', body: JSON.stringify({ isVisible: visible }) })).catch(() => {})}
+          onMove={moveSection}
+          onRemove={(s) => void removeWithUndo('sections', s.id, t('sections.removed'))}
+        >
+          <Fold id="studio-payments" title={t('paymentLinks:title')} hint={t('contentPart.payments')} icon="wallet" open={openFold === 'payments'} onOpen={(o) => setOpenFold((f) => (o ? 'payments' : f === 'payments' ? null : f))}>
+            <PaymentLinksManager cardId={id} onChange={setPaymentLinks} compact />
+          </Fold>
+          <Fold id="studio-meetings" title={t('meetings.title')} hint={t('contentPart.meetings')} icon="clock" open={openFold === 'meetings'} onOpen={(o) => setOpenFold((f) => (o ? 'meetings' : f === 'meetings' ? null : f))}>
+            <MeetingHours cardId={id} slug={card.slug} lang={lang} stored={(card.theme as Record<string, unknown> | null)?.availability} />
+          </Fold>
+        </ContentPane>
+      </section>
+      <button type="button" onClick={() => openPlace({ page: 'look' })} className="v-btn !h-14 w-full text-lg" data-testid="to-look">
+        {t('pages.toLook')}
+      </button>
+    </div>
+  );
+
   return (
     <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={!wide} screen>
       {wide && problem}
-
-      {wide ? (
-        <div className="flex h-[calc(100vh-72px)]">
-          <div ref={editorRef} className="w-[430px] shrink-0 overflow-y-auto border-e border-line bg-surface">
-            <div className="sticky top-0 z-10 bg-surface pt-2">{settingsOpen ? settingsBar : tabs}</div>
-            {pane}
-          </div>
-          <aside aria-label={t('phonePreview.title')} className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-canvas">
-            <CardStage {...stage} height={Math.max(420, Math.min(780, windowHeight - 72 - 48))} part={PART_SHOWN[activeTab]} onEdit={editPart} />
-          </aside>
-        </div>
-      ) : (
-        <PhoneStudio
-          notice={problem}
-          bar={
-            <>
-              <Link href="/cards" aria-label={t('commandBar.backToCards')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink active:bg-elevated">
-                <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
-              </Link>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-lg font-semibold leading-tight text-ink">{cardName}</span>
-                <span className="flex items-center gap-1.5 text-xs text-muted" role="status">
-                  {saveIcon(11)}
-                  {statusLabel}
+      <Editing
+        card={shownCard}
+        sections={shownSections}
+        actions={actions}
+        paymentLinks={paymentLinks}
+        look={lookOf(shown.theme, shown.vcardData)}
+        rest={{
+          coverImage: (shown.vcardData.coverImage as string) ?? '',
+          ownCover: vcard.coverOwn ?? '',
+          onLook,
+          onCover,
+          onDressed,
+          onReorder: reorderApps,
+          mainReady,
+          offered: photoColors,
+          locked,
+          lang,
+          onLang: setLang,
+          brand: company ? showBrand : null,
+          onBrand: () => setShowBrand((v) => !v),
+          open: detail,
+          onOpen: setDetail,
+        }}
+      >
+        {(pane) => (
+          <EditorFrame
+            wide={wide}
+            page={page}
+            onPage={(p) => openPlace({ page: p })}
+            windowHeight={windowHeight}
+            notice={problem}
+            jump={jump}
+            groups={groups}
+            scrollKey={group}
+            settings={settingsOpen ? settingsBar : undefined}
+            typing={typing}
+            stage={stage}
+            undo={historyIndex > 0 || autoSaveStatus === 'Saving...' ? handleUndo : undefined}
+            onSurprise={() => {
+              const to = surprise(pane.look, pane.coverImage, !!pane.profile.brand?.mark);
+              onDressed(to.look, to.coverImage);
+            }}
+            preview={preview}
+            onPreview={setPreview}
+            previewAction={
+              <button type="button" onClick={share} className="v-btn !h-11 px-5 text-md" data-testid="studio-share">
+                {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
+              </button>
+            }
+            bar={
+              <>
+                <Link href="/cards" aria-label={t('commandBar.backToCards')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink active:bg-elevated">
+                  <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
+                </Link>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-lg font-semibold leading-tight text-ink">{cardName}</span>
+                  <span className="flex items-center gap-1.5 text-sm text-muted" role="status">
+                    {saveIcon(12)}
+                    {statusLabel}
+                  </span>
                 </span>
-              </span>
-              {/* While a tool is open, the way back to the whole card; then the way to send it. */}
-              {toolOpen && !settingsOpen ? (
-                <button type="button" onClick={closeTool} className="v-btn !h-11 px-6 text-md" data-testid="studio-done">
-                  {t('phoneBar.done')}
+                <button type="button" onClick={() => setPreview(true)} className="v-btn !h-11 px-4 text-md" data-testid="see-card">
+                  {t('phoneBar.see')}
                 </button>
+                <ActionMenu label={t('commandBar.more')} items={menu} />
+              </>
+            }
+          >
+            <div
+              className="[&_input]:scroll-mt-48 [&_textarea]:scroll-mt-48"
+              onFocusCapture={(e) => !wide && (e.target as HTMLElement).matches('textarea, input:not([type=file]):not([type=color]):not([type=checkbox]):not([type=range])') && setTypingSoon(true)}
+              onBlurCapture={() => setTypingSoon(false)}
+            >
+              {settingsOpen ? (
+                settingsPane
+              ) : page === 'data' ? (
+                data
               ) : (
-                <button type="button" onClick={share} className="v-btn !h-11 px-5 text-md" data-testid="studio-share">
-                  {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
-                </button>
+                <>
+                  {apart && (
+                    <div className="mb-6 rounded-[18px] bg-elevated p-4" data-testid="team-apart">
+                      <p className="text-md text-ink">{t('look.team.apart')}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => void saveOrg({ team: teamLookFrom(theme, vcard, team!.locks) }).catch(() => {})} className="v-btn !h-11">
+                          {t('look.team.apply')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDressed({ ...lookOf(inTeam!.theme, inTeam!.vcardData), own: look.own }, (inTeam!.vcardData.coverImage as string) ?? '')}
+                          className="v-btn v-btn-ghost !h-11"
+                        >
+                          {t('look.team.return')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {group === 'ready' && <ReadyDesigns {...pane} />}
+                  {group === 'brand' && <BrandPane {...pane} org={org} canManage={manages} onOrg={saveOrg} cardId={id} theme={{ ...theme }} vcard={vcard} />}
+                  {group === 'colors' && <ColorsAndFont {...pane} />}
+                  {group === 'details' && <Details {...pane} />}
+                  {!wide && (
+                    <button type="button" onClick={share} className="v-btn mt-10 !h-14 w-full text-lg" data-testid="look-share">
+                      {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
+                    </button>
+                  )}
+                </>
               )}
-              <ActionMenu label={t('commandBar.more')} items={menu} />
-            </>
-          }
-          tools={PARTS.map((id) => ({ id, label: t(`tabs.${id}`), icon: PART_ICONS[id] }))}
-          open={toolOpen ? activeTab : null}
-          onOpen={(part) => switchTab(part as TabId)}
-          onClose={closeTool}
-          alone={toolOpen && settingsOpen ? settingsBar : undefined}
-          typing={typing}
-          stage={{ ...stage, part: PART_SHOWN[activeTab], onEdit: editPart }}
-        >
-          {pane}
-        </PhoneStudio>
-      )}
-
-      <LinkComposer
-        kind={composer?.kind ?? null}
-        action={composer?.action}
-        initial={composer?.initial}
-        onClose={() => setComposer(null)}
-        onSubmit={saveLink}
-        onDelete={
-          composer?.action
-            ? () => {
-                const a = composer.action!;
-                setComposer(null);
-                void removeWithUndo('actions', a.id, t('links.removed'));
-              }
-            : undefined
-        }
-        onHide={
-          composer?.action
-            ? () => {
-                const a = composer.action!;
-                setComposer(null);
-                void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {});
-              }
-            : undefined
-        }
-      />
+            </div>
+          </EditorFrame>
+        )}
+      </Editing>
 
       <ConfirmDialog
         open={showDeleteConfirm}
@@ -1134,4 +1254,30 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       <PublishedSheet open={justPublished} onClose={() => setJustPublished(false)} slug={card.slug} name={cardName} />
     </AppShell>
   );
+}
+
+/** What the card beside the form shows: its top, or its apps while one is being changed. */
+const STAGE_PART: Record<'look' | 'info' | 'apps', StagePart> = { look: 'cover', info: 'identity', apps: 'apps' };
+
+/** The card as the look's pages draw it: made once here, for all their small pictures. */
+function Editing({
+  card,
+  sections,
+  actions,
+  paymentLinks,
+  look,
+  rest,
+  children,
+}: {
+  card: CardType;
+  sections: Section[];
+  actions: CardAction[];
+  paymentLinks: PaymentLinkRow[];
+  look: Look;
+  rest: Omit<LookPaneProps, 'profile' | 'look' | 'actions'>;
+  children: (pane: LookPaneProps) => React.ReactNode;
+}) {
+  // The small pictures are of the card's top: its sections would only be drawn to be cut off.
+  const profile = useStudioProfile({ card, sections: sections.filter((s) => s.type === 'BIO'), actions, paymentLinks, slug: card.slug });
+  return children({ ...rest, profile, look, actions });
 }

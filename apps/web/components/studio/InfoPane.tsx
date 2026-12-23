@@ -120,8 +120,6 @@ export function InfoPane({
           <input className="v-field" value={vcard.company ?? ''} onChange={set('company')} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
         </Field>
       </div>
-      {contact('phone')}
-      {contact('email')}
       <Field label={t('profileTab.about')}>
         <textarea
           id="info-about"
@@ -137,8 +135,11 @@ export function InfoPane({
         <input id="info-location" className="v-field" value={vcard.location ?? ''} onChange={set('location')} placeholder={t('profile.locationPlaceholder')} autoComplete="address-level2" />
       </Field>
 
-      <Fold title={t('infoPart.more')} hint={t('infoPart.moreHint')}>
+      <Fold id="info-more" title={t('infoPart.more')} hint={t('infoPart.moreHint')} testId="info-more">
         <div className="space-y-4">
+          <p className="text-sm text-muted">{t('infoPart.savedContact')}</p>
+          {contact('phone')}
+          {contact('email')}
           <Field label={t('profile.greeting')}>
             <input className="v-field" value={vcard.greeting ?? ''} onChange={set('greeting')} placeholder={t('profile.greetingPlaceholder')} maxLength={60} />
           </Field>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
@@ -30,7 +30,10 @@ export function LinkComposer({
   onSubmit,
   onDelete,
   onHide,
+  onMove,
   plain = false,
+  inline = false,
+  finish,
 }: {
   /** The kind being added or edited; null closes the dialog. */
   kind: LinkKind | null;
@@ -43,6 +46,12 @@ export function LinkComposer({
   onDelete?: () => void;
   /** Takes it off the card, or puts it back, with what it holds kept. */
   onHide?: () => void;
+  /** Moves it one place among the card's apps; absent where it stands at that end. */
+  onMove?: { back?: () => void; forward?: () => void };
+  /** In the place of what opened it, as a page of the same panel, rather than over it. */
+  inline?: boolean;
+  /** Set to what the panel's own "Done" does while this is open: saves what was changed, or goes back when nothing was. */
+  finish?: React.MutableRefObject<(() => void) | null>;
   /** Only what it opens, without the finer choices of a button already on a card. */
   plain?: boolean;
 }) {
@@ -75,6 +84,8 @@ export function LinkComposer({
     setShown(false);
     setFailed(null);
     setBusy(false);
+    // Changing one may be about its place or hiding it: no keyboard over those until the field is tapped.
+    if (inline && phone && action) return;
     const focus = setTimeout(() => inputRef.current?.focus(), 60);
     return () => clearTimeout(focus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,6 +136,31 @@ export function LinkComposer({
     }
   }
 
+  const stored = (action?.config ?? {}) as Record<string, unknown>;
+  const touched = !kind || !action ? !!value.trim() : value !== valueOf(kind, stored) || message !== (typeof stored.text === 'string' ? stored.text : '') || primary !== (stored.isPrimary === true);
+  useEffect(() => {
+    if (!finish) return;
+    finish.current = kind ? () => (touched ? void submit() : onClose()) : null;
+    return () => {
+      finish.current = null;
+    };
+  });
+
+  // In a panel it opens at its top, and what was under it comes back where it was left.
+  const formRef = useRef<HTMLFormElement>(null);
+  const isOpen = !!kind;
+  useLayoutEffect(() => {
+    if (!inline || !isOpen) return;
+    let box = formRef.current?.parentElement ?? null;
+    while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+    if (!box) return;
+    const [scroller, was] = [box, box.scrollTop];
+    scroller.scrollTop += formRef.current!.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 124;
+    return () => {
+      scroller.scrollTop = was;
+    };
+  }, [inline, isOpen]);
+
   /** One tap: whatever the phone copied (the app's Copy link), down to what goes in the field. */
   const paste = async () => {
     if (!kind) return;
@@ -154,31 +190,14 @@ export function LinkComposer({
             ? t('composer.placeholders.place')
             : t('composer.placeholders.url');
 
-  return (
-    <AnimatePresence>
-      {kind && (
-        <motion.div
-          key="composer"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="v-scrim fixed inset-0 z-[130] flex items-end justify-center bg-canvas/70 sm:items-start sm:px-4 sm:pt-[12vh]"
-        >
-          <motion.form
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            onSubmit={submit}
-            onClick={(e) => e.stopPropagation()}
-            // A phone's sheet rises from the bottom and stops without a bounce.
-            initial={phone ? { y: '100%' } : { y: 16, opacity: 0 }}
-            animate={phone ? { y: 0 } : { y: 0, opacity: 1 }}
-            exit={phone ? { y: '100%' } : { y: 16, opacity: 0 }}
-            transition={phone ? { type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.18 } : { duration: 0.16 }}
-            className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl will-change-transform sm:max-w-[460px] sm:rounded-[24px]"
-          >
-            <header className="flex items-center gap-3.5 px-5 pb-1 pt-5">
+  const content = kind && (
+    <>
+            <header className={`flex items-center gap-3.5 pb-1 ${inline ? '' : 'px-5 pt-5'}`}>
+              {inline && (
+                <button type="button" onClick={onClose} aria-label={t('appsPart.back')} title={t('appsPart.back')} data-testid="composer-back" className="-me-1 -ms-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated">
+                  <Icon name="arrow-left" size={19} className="rtl:rotate-180" />
+                </button>
+              )}
               <BrandTile icon={kind.icon} color={kind.color} size={46} radius={12} />
               <div className="min-w-0 flex-1">
                 <h2 id={titleId} className="truncate text-lg font-semibold text-ink">
@@ -186,6 +205,7 @@ export function LinkComposer({
                 </h2>
                 <p className="text-sm text-muted">{t(`composer.ask.${input}`)}</p>
               </div>
+              {!inline && (
               <button
                 type="button"
                 onClick={onClose}
@@ -194,9 +214,10 @@ export function LinkComposer({
               >
                 <Icon name="x" size={16} />
               </button>
+              )}
             </header>
 
-            <div className="space-y-5 px-5 py-5">
+            <div className={`space-y-5 py-5 ${inline ? '' : 'px-5'}`}>
               {input !== 'none' ? (
                 <div>
                   <label htmlFor={fieldId} className="mb-1.5 block text-sm text-muted">
@@ -228,6 +249,7 @@ export function LinkComposer({
                       }}
                       onBlur={() => value && setShown(true)}
                       placeholder={placeholder}
+                      enterKeyHint="done"
                       inputMode={input === 'phone' ? 'tel' : input === 'email' ? 'email' : input === 'place' ? 'text' : 'url'}
                       autoComplete={input === 'phone' ? 'tel' : input === 'email' ? 'email' : 'off'}
                       autoCapitalize="off"
@@ -301,7 +323,26 @@ export function LinkComposer({
               )}
             </div>
 
-            <footer className="flex items-center gap-2 px-5 pb-5 pt-1">
+            {onMove && (onMove.back || onMove.forward) && (
+              <div className="mb-4 flex items-center gap-2">
+                <span className="me-auto text-sm text-muted">{t('appsPart.place')}</span>
+                {(['back', 'forward'] as const).map((way) => (
+                  <button
+                    key={way}
+                    type="button"
+                    onClick={onMove[way]}
+                    disabled={!onMove[way]}
+                    aria-label={t(way === 'back' ? 'appsPart.earlier' : 'appsPart.later')}
+                    title={t(way === 'back' ? 'appsPart.earlier' : 'appsPart.later')}
+                    className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-elevated text-ink hover:bg-line disabled:opacity-35"
+                    data-testid={`composer-${way}`}
+                  >
+                    <Icon name="arrow-left" size={17} className={way === 'back' ? 'rtl:rotate-180' : 'rotate-180 rtl:rotate-0'} />
+                  </button>
+                ))}
+              </div>
+            )}
+            <footer className={`flex items-center gap-2 pt-1 ${inline ? '' : 'px-5 pb-5'}`}>
               <button type="submit" disabled={busy} className="v-btn !h-[52px] min-w-0 flex-1 text-md" data-testid="composer-submit">
                 {busy && <Icon name="loader" size={15} className="animate-spin" />}
                 {action ? t('composer.save') : t('composer.add')}
@@ -317,6 +358,42 @@ export function LinkComposer({
                 </button>
               )}
             </footer>
+    </>
+  );
+
+  if (inline)
+    return kind ? (
+      <form ref={formRef} role="group" aria-labelledby={titleId} onSubmit={submit} data-testid="composer">
+        {content}
+      </form>
+    ) : null;
+
+  return (
+    <AnimatePresence>
+      {kind && (
+        <motion.div
+          key="composer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="v-scrim fixed inset-0 z-[130] flex items-end justify-center bg-canvas/70 sm:items-start sm:px-4 sm:pt-[12vh]"
+        >
+          <motion.form
+            role="dialog"
+            data-testid="composer"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            onSubmit={submit}
+            onClick={(e) => e.stopPropagation()}
+            // A phone's sheet rises from the bottom and stops without a bounce.
+            initial={phone ? { y: '100%' } : { y: 16, opacity: 0 }}
+            animate={phone ? { y: 0 } : { y: 0, opacity: 1 }}
+            exit={phone ? { y: '100%' } : { y: 16, opacity: 0 }}
+            transition={phone ? { type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.18 } : { duration: 0.16 }}
+            className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl will-change-transform sm:max-w-[460px] sm:rounded-[24px]"
+          >
+            {content}
           </motion.form>
         </motion.div>
       )}

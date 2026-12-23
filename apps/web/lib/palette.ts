@@ -7,7 +7,7 @@
 const toHex = (r: number, g: number, b: number) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 
 /** From raw RGBA pixels (a canvas's getImageData().data). */
-export function paletteFromPixels(data: ArrayLike<number>, max = 4): string[] {
+export function paletteFromPixels(data: ArrayLike<number>, max = 4, /** The least share of the picture a colour must have: none, or enough to leave out the blur between two. */ least = 0): string[] {
   // Colours grouped in buckets of 16 levels per channel; each bucket keeps its average.
   const buckets = new Map<number, { n: number; r: number; g: number; b: number; sat: number }>();
   for (let i = 0; i + 3 < data.length; i += 4) {
@@ -26,7 +26,9 @@ export function paletteFromPixels(data: ArrayLike<number>, max = 4): string[] {
     e.sat += sat;
     buckets.set(key, e);
   }
+  const counted = [...buckets.values()].reduce((n, e) => n + e.n, 0);
   const ranked = [...buckets.values()]
+    .filter((e) => e.n >= counted * least)
     .map((e) => ({ r: e.r / e.n, g: e.g / e.n, b: e.b / e.n, score: e.n * (0.5 + e.sat / e.n) }))
     .sort((x, y) => y.score - x.score);
   const chosen: { r: number; g: number; b: number }[] = [];
@@ -39,7 +41,7 @@ export function paletteFromPixels(data: ArrayLike<number>, max = 4): string[] {
 }
 
 /** From an image or canvas in the page; empty when the browser may not read it (another site's picture). */
-export function paletteFromImage(source: HTMLImageElement | HTMLCanvasElement, max = 4): string[] {
+export function paletteFromImage(source: HTMLImageElement | HTMLCanvasElement, max = 4, least = 0): string[] {
   try {
     const size = 48;
     const canvas = document.createElement('canvas');
@@ -48,7 +50,7 @@ export function paletteFromImage(source: HTMLImageElement | HTMLCanvasElement, m
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return [];
     ctx.drawImage(source, 0, 0, size, size);
-    return paletteFromPixels(ctx.getImageData(0, 0, size, size).data, max);
+    return paletteFromPixels(ctx.getImageData(0, 0, size, size).data, max, least);
   } catch {
     return [];
   }

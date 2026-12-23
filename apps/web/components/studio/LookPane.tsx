@@ -1,0 +1,375 @@
+'use client';
+
+import { useTranslation } from 'react-i18next';
+import { useMemo, useState } from 'react';
+import { Icon } from '@/components/Icon';
+import { ImageUpload } from '@/components/ImageUpload';
+import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl } from '@/lib/covers';
+import { kindOf, shortName } from '@/lib/link-kinds';
+import { useLocale } from '@/components/i18n/LanguageProvider';
+import type { CardAction } from '@/lib/client';
+import {
+  BUTTON_STYLES,
+  CARD_FONTS,
+  COVER_H,
+  COVER_STYLES,
+  DESIGNS,
+  DESIGN_FIELDS,
+  dress,
+  LAYOUTS,
+  LINK_STYLES,
+  NAME_SIZE,
+  PANELS,
+  PHOTO_SHAPES,
+  wears,
+  type DesignField,
+  type Look,
+  type MainAction,
+  type OwnPart,
+} from '@/lib/look';
+import { FONT_STACKS, type ProfileData } from '@/lib/profile';
+import type { TeamLock } from '@vertex/shared';
+import { AppTile } from './AppsPane';
+import { SortableApps } from './SortableApps';
+import { LookChoice } from './LookThumb';
+import { Colors, Opens, Part, RING, Slide, Swipe, Switch, Word } from './lookParts';
+
+export const LOOK_GROUPS = ['ready', 'brand', 'colors', 'details'] as const;
+export type LookGroup = (typeof LOOK_GROUPS)[number];
+export const LOOK_DETAILS = ['cover', 'layout', 'name', 'apps', 'buttons', 'language'] as const;
+export type LookDetail = (typeof LOOK_DETAILS)[number];
+
+const BACKGROUNDS = ['#FFFFFF', '#FAF6EF', '#F1F4F9', '#14171C', '#0C1B33', '#201018'] as const;
+/** The height each layout gives its cover when the owner has not set one. */
+const OWN_HEIGHT: Record<Look['layout'], number> = { classic: 400, centered: 164, spotlight: 380, banner: 300, split: 240, minimal: COVER_H.min };
+
+export interface LookPaneProps {
+  /** The card as it is being edited. */
+  profile: ProfileData;
+  look: Look;
+  coverImage: string;
+  /** The owner's own last upload, offered beside the ready photos. */
+  ownCover: string;
+  /** A change, and which of the owner's choices it is, if it is one. */
+  onLook: (patch: Partial<Look>, own?: OwnPart) => void;
+  onCover: (url: string, own?: boolean) => void;
+  onDressed: (look: Look, coverImage: string) => void;
+  actions: CardAction[];
+  onReorder: (ids: string[]) => void;
+  /** Which first buttons have something to open. */
+  mainReady: Record<MainAction, boolean>;
+  /** Colours found in the owner's pictures and logo. */
+  offered: string[];
+  /** The parts the company keeps to itself, which cannot be changed here. */
+  locked: TeamLock[];
+  lang: 'en' | 'ar';
+  onLang: (lang: 'en' | 'ar') => void;
+  /** Whether the workspace's name and logo show; null where there is no company behind the card. */
+  brand: boolean | null;
+  onBrand: () => void;
+  open: LookDetail | null;
+  onOpen: (d: LookDetail | null) => void;
+}
+
+function Locked() {
+  const { t } = useTranslation('cardEditor');
+  return (
+    <p className="flex items-center gap-2.5 rounded-[15px] bg-elevated px-4 py-3.5 text-sm text-muted" data-testid="look-locked">
+      <Icon name="lock" size={16} className="shrink-0" />
+      {t('look.locked')}
+    </p>
+  );
+}
+
+/** Ready designs, each drawn with the owner's own card. */
+export function ReadyDesigns({ profile, look, coverImage, onDressed, locked }: LookPaneProps) {
+  const { t } = useTranslation('cardEditor');
+  const [field, setField] = useState<DesignField | null>(null);
+  // The switch is about this visit: their choices are kept until they say otherwise.
+  const [keep, setKeep] = useState(true);
+  const mine = look.own.length > 0;
+  const tile = (d: (typeof DESIGNS)[number]) => {
+    const to = dress(look, coverImage, d, keep);
+    return <LookChoice key={d.key} testId={`design-${d.key}`} name={t(`look.designs.${d.key as 'villa'}`)} on={wears(look, coverImage, d, keep)} profile={profile} look={to.look} coverImage={to.coverImage} onPick={() => onDressed(to.look, to.coverImage)} />;
+  };
+  const first = DESIGNS.filter((d) => !field || d.field === field);
+  const rest = field ? DESIGNS.filter((d) => d.field !== field) : [];
+  return (
+    <div className="space-y-6">
+      {mine && (
+        <Switch
+          on={keep}
+          onChange={() => setKeep(!keep)}
+          title={t('look.keep.title', { what: look.own.map((k) => t(`look.keep.${k}`)).join(t('look.keep.and')) })}
+          hint={t('look.keep.hint')}
+          testId="look-keep"
+        />
+      )}
+      {locked.includes('colors') && <Locked />}
+      <Swipe label={t('look.field')}>
+        <Word on={!field} onPick={() => setField(null)}>
+          {t('look.fields.all')}
+        </Word>
+        {DESIGN_FIELDS.map((f) => (
+          <Word key={f} on={field === f} onPick={() => setField(f)} testId={`field-${f}`}>
+            {t(`look.fields.${f}`)}
+          </Word>
+        ))}
+      </Swipe>
+      <Part title={t('look.allYours')}>
+        <Grid>{first.map(tile)}</Grid>
+      </Part>
+      {rest.length > 0 && (
+        <Part title={t('look.others')}>
+          <Grid>{rest.map(tile)}</Grid>
+        </Part>
+      )}
+    </div>
+  );
+}
+
+export function Grid({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-3 justify-items-center gap-x-3 gap-y-5">{children}</div>;
+}
+
+/** The card's colours and its typeface. */
+export function ColorsAndFont({ profile, look, onLook, offered, locked }: LookPaneProps) {
+  const { t } = useTranslation('cardEditor');
+  const colors = [...offered, ...CARD_COLORS, '#0E7C86', '#6D4AFF'];
+  const bg = look.bg ?? (look.mode === 'dark' ? '#14171C' : look.mode === 'auto' ? '' : '#FFFFFF');
+  // White and near-black are the card's own light and dark, drawn with their own greys.
+  const setBg = (c: string) => onLook(c === '#FFFFFF' ? { bg: null, mode: 'light' } : c === '#14171C' ? { bg: null, mode: 'dark' } : { bg: c }, 'colors');
+  return (
+    <div className="space-y-7">
+      {locked.includes('colors') ? (
+        <Locked />
+      ) : (
+        <Part title={t('look.accent')} hint={t('look.accentHint')}>
+          <Colors name={t('look.accent')} value={look.accent} offered={colors} onPick={(c) => onLook({ accent: c }, 'colors')} />
+        </Part>
+      )}
+      {locked.includes('font') ? (
+        <Locked />
+      ) : (
+        <Part title={t('designTab.font')}>
+          <Swipe label={t('designTab.font')}>
+            {CARD_FONTS.map((f) => (
+              <button key={f} type="button" onClick={() => onLook({ font: f }, 'font')} aria-pressed={look.font === f} data-testid={`font-${f}`} className={`min-h-[76px] max-w-[200px] rounded-[16px] bg-elevated px-[18px] py-2 text-ink transition-shadow ${look.font === f ? RING : 'hover:bg-line'}`}>
+                <span className="block truncate text-xl font-semibold leading-snug" style={{ fontFamily: FONT_STACKS[f] }}>
+                  {profile.name}
+                </span>
+                <span className="block text-sm text-muted">{t(`designTab.fonts.${f}.label`)}</span>
+              </button>
+            ))}
+          </Swipe>
+        </Part>
+      )}
+      {!locked.includes('colors') && (
+        <>
+          <Part title={t('look.background')} hint={look.mode === 'auto' && !look.bg ? t('design.autoHint') : t('look.backgroundHint')}>
+            <Colors
+              name={t('look.background')}
+              value={bg || '#FFFFFF'}
+              offered={BACKGROUNDS}
+              onPick={setBg}
+              extra={
+                <Word on={look.mode === 'auto' && !look.bg} onPick={() => onLook({ bg: null, mode: 'auto' }, 'colors')} testId="bg-auto">
+                  {t('look.followPhone')}
+                </Word>
+              }
+            />
+          </Part>
+          <Part title={t('look.accent2')} hint={t('look.accent2Hint')}>
+            <Colors name={t('look.accent2')} value={look.accent2 ?? look.accent} offered={colors} onPick={(c) => onLook({ accent2: c }, 'colors')} />
+          </Part>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Everything else, one part open at a time. */
+export function Details(props: LookPaneProps) {
+  const { t } = useTranslation('cardEditor');
+  const { look, coverImage, open, onOpen, profile, onLook, mainReady, actions } = props;
+  const { locale } = useLocale();
+  const row = (id: LookDetail, icon: string, now: string, children: () => React.ReactNode) => (
+    <Opens key={id} id={id} icon={icon} title={t(`look.parts.${id}`)} now={now} open={open === id} onOpen={(o) => onOpen(o ? id : null)}>
+      {open === id && children()}
+    </Opens>
+  );
+  const layoutOn = look.layout;
+  const main: MainAction = mainReady[look.cta] ? look.cta : 'save';
+  return (
+    <div>
+      {row('cover', 'image', coverImage ? t(readyCoverOf(coverImage) ? 'look.coverReady' : 'look.coverOwn') : t('look.coverColour', { pattern: t(`design.covers.${look.cover}`) }), () => (
+        <CoverPart {...props} />
+      ))}
+      {row('layout', 'layout', t(`look.layouts.${layoutOn}`), () => (
+        <Grid>
+          {LAYOUTS.map((l) => (
+            <LookChoice key={l} testId={`layout-${l}`} name={t(`look.layouts.${l}`)} on={l === layoutOn} profile={profile} look={{ ...look, layout: l, coverH: null }} coverImage={coverImage} onPick={() => onLook({ layout: l, coverH: null })} />
+          ))}
+        </Grid>
+      ))}
+      {row('name', 'user', t('look.nameNow'), () => (
+        <>
+          <Part title={t('look.nameSize')}>
+            <Slide name={t('look.nameSize')} low={t('look.small')} high={t('look.big')} min={NAME_SIZE.min} max={NAME_SIZE.max} value={look.nameSize ?? 30} onChange={(v) => onLook({ nameSize: v })} />
+          </Part>
+          {layoutOn === 'classic' && coverImage && (
+            <Part title={t('look.panel')}>
+              <Swipe label={t('look.panel')}>
+                {PANELS.map((p) => (
+                  <Word key={p} on={look.panel === p} onPick={() => onLook({ panel: p })} testId={`panel-${p}`}>
+                    {t(`look.panels.${p}`)}
+                  </Word>
+                ))}
+              </Swipe>
+            </Part>
+          )}
+          <Part title={t('look.photoShape')}>
+            <Swipe label={t('look.photoShape')}>
+              {PHOTO_SHAPES.map((p) => (
+                <Word key={p} on={(look.photoShape ?? (layoutOn === 'centered' ? 'circle' : 'rounded')) === p} onPick={() => onLook({ photoShape: p })} testId={`shape-${p}`}>
+                  {t(`look.shapes.${p}`)}
+                </Word>
+              ))}
+            </Swipe>
+          </Part>
+        </>
+      ))}
+      {row('apps', 'grid', t(`look.links.${look.links}`), () => (
+        <>
+          <Part title={t('look.linksShape')}>
+            <Swipe label={t('look.linksShape')}>
+              {LINK_STYLES.map((s) => (
+                <Word key={s} on={look.links === s} onPick={() => onLook({ links: s, linksPicked: true })} testId={`links-${s}`}>
+                  {t(`look.links.${s}`)}
+                </Word>
+              ))}
+            </Swipe>
+          </Part>
+          <Switch on={look.mono} onChange={() => onLook({ mono: !look.mono })} title={t('look.mono')} hint={t('look.monoHint')} testId="look-mono" />
+          {actions.length > 1 && (
+            <Part title={t('look.order')} hint={t('look.orderHint')}>
+              <SortableApps testId="apps-on-card" items={actions} onReorder={props.onReorder}>
+                {(a) => <AppTile kind={kindOf(a)} label={shortName(kindOf(a), locale)} state={a.isActive ? undefined : 'hidden'} onClick={() => {}} />}
+              </SortableApps>
+            </Part>
+          )}
+        </>
+      ))}
+      {row('buttons', 'button', t('look.mainNow', { name: t(`look.main.${main}`) }), () => (
+        <>
+          <Part title={t('look.mainTitle')} hint={t('look.mainHint')}>
+            <Swipe label={t('look.mainTitle')}>
+              {(Object.keys(mainReady) as MainAction[])
+                .filter((m) => mainReady[m])
+                .map((m) => (
+                  <Word key={m} on={main === m} onPick={() => onLook({ cta: m })} testId={`main-${m}`}>
+                    {t(`look.main.${m}`)}
+                  </Word>
+                ))}
+            </Swipe>
+          </Part>
+          <Part title={t('look.buttonShape')}>
+            <Swipe label={t('look.buttonShape')}>
+              {BUTTON_STYLES.map((b) => (
+                <Word key={b} on={look.buttons === b} onPick={() => onLook({ buttons: b })} testId={`buttons-${b}`}>
+                  {t(`look.buttons.${b}`)}
+                </Word>
+              ))}
+            </Swipe>
+          </Part>
+          <Part title={t('look.corners')}>
+            <Slide name={t('look.corners')} low={t('look.sharp')} high={t('look.round')} min={0} max={1.2} step={0.1} value={look.radius} onChange={(v) => onLook({ radius: v })} />
+          </Part>
+        </>
+      ))}
+      {row('language', 'globe', props.lang === 'ar' ? 'العربية' : 'English', () => (
+        <>
+          <Part title={t('design.cardLanguage')}>
+            <Swipe label={t('design.cardLanguage')}>
+              {(['ar', 'en'] as const).map((l) => (
+                <Word key={l} on={props.lang === l} onPick={() => props.onLang(l)}>
+                  {l === 'ar' ? 'العربية' : 'English'}
+                </Word>
+              ))}
+            </Swipe>
+          </Part>
+          {props.brand !== null && !props.locked.includes('logo') && <Switch on={props.brand} onChange={props.onBrand} title={t('design.brand.title')} hint={t('design.brand.hint')} />}
+        </>
+      ))}
+    </div>
+  );
+}
+
+function CoverPart({ look, coverImage, ownCover, onLook, onCover, locked, profile }: LookPaneProps) {
+  const { t } = useTranslation('cardEditor');
+  const mine = [coverImage, ownCover].find((url) => url && !readyCoverOf(url)) ?? '';
+  const patterns = COVER_STYLES.filter((c) => c !== 'logo' || profile.brand?.mark);
+  // Patterns are shown as the cover would draw them: the card itself, cut to its cover.
+  const plain = useMemo(() => ({ ...look, layout: 'centered' as const, coverH: 340, logoTag: false }), [look]);
+  if (locked.includes('cover')) return <Locked />;
+  const tile = 'h-[72px] w-[72px] rounded-[16px] bg-elevated bg-cover bg-center transition-shadow';
+  return (
+    <>
+      <Part title={t('look.coverPhoto')}>
+        <Swipe label={t('look.coverPhoto')}>
+          <ImageUpload
+            label={t('profile.coverLabel')}
+            shape="wide"
+            crop
+            value={coverImage}
+            onChange={(url) => onCover(url, true)}
+            trigger={({ open, busy }) => (
+              <button type="button" onClick={open} aria-label={t('coverPart.upload')} data-testid="cover-upload" className={`${tile} flex items-center justify-center text-ink hover:bg-line`}>
+                <Icon name={busy ? 'loader' : 'camera'} size={22} className={busy ? 'animate-spin' : undefined} />
+              </button>
+            )}
+          />
+          {mine && <button type="button" onClick={() => onCover(mine, true)} aria-pressed={coverImage === mine} aria-label={t('coverPart.mine')} className={`${tile} ${coverImage === mine ? RING : ''}`} style={{ backgroundImage: `url(${JSON.stringify(mine)})` }} />}
+          {READY_COVERS.map((k) => (
+            <button key={k} type="button" onClick={() => onCover(readyCoverUrl(k))} aria-pressed={readyCoverOf(coverImage) === k} aria-label={t(`coverPart.ready.${k}`)} data-testid={`cover-${k}`} className={`${tile} ${readyCoverOf(coverImage) === k ? RING : ''}`} style={{ backgroundImage: `url(${readyCoverThumb(k)})` }} />
+          ))}
+        </Swipe>
+      </Part>
+      <Part title={t('look.orColour')}>
+        <Grid>
+          {patterns.map((c) => (
+            <LookChoice
+              key={c}
+              testId={`pattern-${c}`}
+              name={t(`design.covers.${c}`)}
+              on={!coverImage && look.cover === c}
+              profile={profile}
+              look={{ ...plain, cover: c }}
+              coverImage=""
+              height={78}
+              onPick={() => {
+                onLook({ cover: c });
+                if (coverImage) onCover('');
+              }}
+            />
+          ))}
+        </Grid>
+      </Part>
+      {look.layout !== 'minimal' && (
+        <Part title={t('look.coverHeight')}>
+          <Slide name={t('look.coverHeight')} low={t('look.short')} high={t('look.tall')} min={COVER_H.min} max={COVER_H.max} step={10} value={look.coverH ?? OWN_HEIGHT[look.layout]} onChange={(v) => onLook({ coverH: v })} />
+        </Part>
+      )}
+      {coverImage && (
+        <>
+          <Part title={t('look.coverDim')}>
+            <Slide name={t('look.coverDim')} low={t('look.lightest')} high={t('look.darkest')} min={0} max={70} step={5} value={look.coverDim} onChange={(v) => onLook({ coverDim: v })} />
+          </Part>
+          <Part title={t('look.coverPos')}>
+            <Slide name={t('look.coverPos')} low={t('look.top')} high={t('look.foot')} min={0} max={100} step={5} value={look.coverPos} onChange={(v) => onLook({ coverPos: v })} />
+          </Part>
+        </>
+      )}
+    </>
+  );
+}

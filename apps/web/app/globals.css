@@ -652,6 +652,24 @@ textarea.v-field {
 }
 
 /* Public card: a brand colour made readable (see inkStyle in lib/profile.ts). */
+/* The apps' logos in the card's own colour: greyed, then tinted, so white marks stay white. */
+.p-mono {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: fit-content;
+}
+.p-mono > * {
+  filter: grayscale(1) contrast(1.15);
+}
+.p-mono::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--p-accent);
+  mix-blend-mode: color;
+}
+
 .p-ink {
   color: var(--ink);
 }

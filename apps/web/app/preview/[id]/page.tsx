@@ -6,7 +6,7 @@ import { PublicProfile } from '@/components/profile/PublicProfile';
 import type { PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
 import { buildProfile, type CardBrand } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
-import { isPaidPlan, type Plan } from '@vertex/shared';
+import { isPaidPlan, withTeamLook, type Plan } from '@vertex/shared';
 
 /** What the phone app's editor sends while someone edits: the card as it stands, saved or not. */
 interface LiveCard {
@@ -39,6 +39,7 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
   const [sent, setSent] = useState<LiveCard | null>(null);
   const [paymentLinks, setPaymentLinks] = useState<PaymentLinkRow[]>([]);
   const [brand, setBrand] = useState<CardBrand | null>(null);
+  const [shared, setShared] = useState<Record<string, unknown> | null>(null);
   const [verified, setVerified] = useState(false);
   const [error, setError] = useState('');
   // The card's language on screen, when it has two; the switch on the card sets it.
@@ -72,8 +73,14 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
             setBrand(
               o.kind === 'PERSONAL'
                 ? null
-                : { name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null },
+                : {
+                    name: o.name,
+                    logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null,
+                    mark: o.branding?.markOf === o.branding?.logo && typeof o.branding?.logoMark === 'string' ? o.branding.logoMark : null,
+                  },
             );
+            // As visitors get it: what the company shares laid over the card's own look.
+            setShared(o.kind === 'PERSONAL' ? null : o.branding);
             // The verified badge, as the plan earns it on the published card.
             setVerified(isPaidPlan(o.plan));
           })
@@ -96,8 +103,7 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
         slug: card.slug,
         brand: sent?.brand !== undefined ? sent.brand : brand,
         verified,
-        theme: card.theme,
-        vcardData: card.vcardData,
+        ...withTeamLook({ theme: card.theme, vcardData: card.vcardData }, shared),
         sections: card.sections ?? [],
         actions: (card.actions ?? []).filter((a) => a.isActive),
         paymentLinks: paymentLinks
@@ -113,7 +119,7 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
         fallbackName: profileStrings(card.theme?.lang === 'ar' ? 'ar' : 'en').yourName,
         viewLang,
       }),
-    [card, sent, brand, verified, paymentLinks, viewLang],
+    [card, sent, brand, shared, verified, paymentLinks, viewLang],
   );
 
   if (error) return <p className="px-6 py-16 text-center text-sm text-muted">{error}</p>;

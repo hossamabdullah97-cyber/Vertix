@@ -6,7 +6,7 @@ import { call, closeAccount, expect, PASSWORD, signIn, test, type Account } from
 /** An app picked by its logo, with what it opens. */
 async function pickApp(page: Page, key: string, field: string, value: string) {
   await page.getByTestId(`quickstart-app-${key}`).click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByTestId('composer');
   await dialog.getByLabel(field, { exact: true }).fill(value);
   await page.getByTestId('composer-submit').click();
   await expect(dialog).toBeHidden();
@@ -44,9 +44,9 @@ test('what the guided start asks for is kept on the card, not only as its button
 
   // The studio shows them filled in, not empty.
   await page.reload();
-  await page.getByRole('tab', { name: 'Details' }).click();
-  await expect(page.locator('input[value="+201029665534"]').first()).toBeVisible();
-  await expect(page.locator('input[value="hossam@example.test"]').first()).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Phone', exact: true })).toHaveValue('+201029665534');
+  await expect(page.getByRole('textbox', { name: 'WhatsApp', exact: true })).toHaveValue('+201129052244');
+  await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue('hossam@example.test');
 });
 
 test('a photo of the paper card fills the card in, and it can go live from there', async ({ page, account }) => {
@@ -78,7 +78,7 @@ test('a photo of the paper card fills the card in, and it can go live from there
   expect(card.theme.accent).not.toBe('#534ab7');
   await expect.poll(async () => (await account.api<{ isPublished: boolean }>(`/cards/${id}`)).data.isPublished).toBe(true);
   await page.getByTestId('quickstart-edit').click();
-  await expect(page.getByRole('tab', { name: 'Cover' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Card look' })).toBeVisible();
 });
 
 test('from sign-up to a live card: what the account knows is not asked again', async ({ page }) => {
@@ -142,7 +142,7 @@ test('from sign-up to a live card: what the account knows is not asked again', a
     await page.getByTestId('quickstart-edit').click();
     // On a phone the studio opens on the card itself.
     await expect(page.getByTestId('card-stage')).toBeVisible();
-    await expect(page.getByTestId('studio-phone-bar').getByTestId('studio-share')).toBeVisible();
+    await expect(page.getByTestId('studio-phone-bar').getByTestId('see-card')).toBeVisible();
     await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
 
     // The card as visitors see it: the name once (a person's own workspace is not a
