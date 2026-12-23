@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { authFetch, getToken, type Me } from '@/lib/client';
 import AppShell from '@/components/AppShell';
+import { Tabs } from '@/components/ui/Page';
 import { Overview } from '@/components/admin/Overview';
 import { Workspaces } from '@/components/admin/Workspaces';
 import { People } from '@/components/admin/People';
@@ -61,37 +62,21 @@ export default function AdminConsole() {
   if (me && !me.isSuperAdmin) {
     return (
       <AppShell title={t('title')}>
-        <div className="mx-auto max-w-[520px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-          <p className="text-sm leading-relaxed text-muted">{t('denied')}</p>
+        <div className="v-card mx-auto max-w-[520px] px-6 py-10 text-center">
+          <p className="text-md leading-relaxed text-muted">{t('denied')}</p>
         </div>
       </AppShell>
     );
   }
 
   return (
-    <AppShell title={t('title')}>
-      <nav role="tablist" aria-label={t('title')} className="no-scrollbar -mx-5 mb-6 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
-        {TABS.map((id) => {
-          const active = tab === id;
-          return (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={active}
-              onClick={() => choose(id)}
-              className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm font-medium transition-colors sm:min-h-10 ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
-            >
-              {t(`tabs.${id}`)}
-              {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-            </button>
-          );
-        })}
-      </nav>
+    <AppShell title={t('title')} fluid>
+      <Tabs className="mb-4 max-md:-mt-2 md:mb-5" label={t('title')} tabs={TABS.map((id) => ({ id, label: t(`tabs.${id}`) }))} value={tab} onChange={choose} />
 
       {!me ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="v-skeleton h-24 rounded-xl" />
+            <div key={i} className="v-skeleton h-24 rounded-[20px]" />
           ))}
         </div>
       ) : (

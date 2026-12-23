@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
 import { OrgMark } from '@/components/OrgMark';
 import { Sheet } from '@/components/ui/Sheet';
+import { ShowMore, useShowMore } from '@/components/crm/ShowMore';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, PasswordField, Pills, SearchField, type AdminUser } from './shared';
 
@@ -37,11 +38,12 @@ export function People({ onChanged }: { onChanged: () => void }) {
       (filter === 'ALL' || (filter === 'ADMINS' ? u.isSuperAdmin : isSuspended(u))) &&
       (!needle || u.email.toLowerCase().includes(needle) || u.name?.toLowerCase().includes(needle) || u.organizations.some((o) => o.name.toLowerCase().includes(needle))),
   );
+  const page = useShowMore(shown);
   const open = users?.find((u) => u.id === openId) ?? null;
   const n = (v: number) => formatNumber(v, locale);
 
   return (
-    <div className="max-w-[1180px]">
+    <div>
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <SearchField value={q} onChange={setQ} placeholder={t('people.searchPlaceholder')} className="lg:w-72" />
         <Pills
@@ -55,14 +57,14 @@ export function People({ onChanged }: { onChanged: () => void }) {
           ]}
         />
         <button onClick={() => setCreating(true)} className="v-btn shrink-0 lg:ms-auto">
-          <Icon name="plus" size={14} /> {t('people.new')}
+          <Icon name="plus" size={16} /> {t('people.new')}
         </button>
       </div>
 
       {!users ? (
-        <div className="v-skeleton h-72 rounded-xl" />
+        <div className="v-skeleton h-72 rounded-[20px]" />
       ) : shown.length === 0 ? (
-        <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('people.empty')}</p>
+        <p className="v-card px-6 py-14 text-center text-md text-muted">{t('people.empty')}</p>
       ) : (
         <div className="v-card overflow-hidden">
           <div className="overflow-x-auto">
@@ -77,7 +79,7 @@ export function People({ onChanged }: { onChanged: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {shown.map((u) => (
+                {page.shown.map((u) => (
                   <tr
                     key={u.id}
                     tabIndex={0}
@@ -87,7 +89,7 @@ export function People({ onChanged }: { onChanged: () => void }) {
                   >
                     <td className="w-full max-w-0">
                       <span className="flex items-center gap-3">
-                        <Avatar user={u} size={32} />
+                        <Avatar user={u} size={38} />
                         <span className="min-w-0">
                           <span className="flex items-center gap-2">
                             <span className="truncate font-medium text-ink">{u.name || u.email}</span>
@@ -95,7 +97,7 @@ export function People({ onChanged }: { onChanged: () => void }) {
                             {isSuspended(u) && <span className="v-badge v-badge-warning shrink-0">{t('people.suspended')}</span>}
                           </span>
                           {u.name && (
-                            <span dir="ltr" className="block truncate text-xs text-faint rtl:text-right">
+                            <span dir="ltr" className="block truncate text-sm text-muted rtl:text-right">
                               {u.email}
                             </span>
                           )}
@@ -104,24 +106,25 @@ export function People({ onChanged }: { onChanged: () => void }) {
                     </td>
                     <td className="hidden max-w-[260px] md:table-cell">
                       {u.organizations.length === 0 ? (
-                        <span className="text-sm text-faint">{t('people.noWorkspace')}</span>
+                        <span className="text-md text-muted">{t('people.noWorkspace')}</span>
                       ) : (
-                        <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+                        <span className="flex min-w-0 items-center gap-1.5 text-md text-muted">
                           <span className="truncate">
                             {u.organizations[0].name} · {t(`roles.${u.organizations[0].role}`, { defaultValue: u.organizations[0].role })}
                           </span>
-                          {u.organizations.length > 1 && <span className="shrink-0 text-faint">{t('people.more', { count: u.organizations.length - 1 })}</span>}
+                          {u.organizations.length > 1 && <span className="shrink-0 text-muted">{t('people.more', { count: u.organizations.length - 1 })}</span>}
                         </span>
                       )}
                     </td>
                     <td className="tabular hidden !text-end sm:table-cell">{n(u.cardsCount)}</td>
                     <td className="tabular hidden !text-end lg:table-cell">{n(u.leadsCount)}</td>
-                    <td className="hidden whitespace-nowrap text-sm text-muted lg:table-cell">{formatDate(u.createdAt, locale, { year: 'numeric', month: 'short', day: 'numeric' })}</td>
+                    <td className="hidden whitespace-nowrap text-md text-muted lg:table-cell">{formatDate(u.createdAt, locale, { year: 'numeric', month: 'short', day: 'numeric' })}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <ShowMore rest={page.rest} shown={page.shown.length} onMore={page.more} className="border-t border-line" />
         </div>
       )}
 
@@ -172,7 +175,7 @@ function PersonSheet({ user, onClose, onChanged }: { user: AdminUser | null; onC
         closeLabel={t('close')}
         title={
           <span className="flex items-center gap-3">
-            <Avatar user={u} size={32} />
+            <Avatar user={u} size={38} />
             <span className="min-w-0 truncate">{name}</span>
           </span>
         }
@@ -188,25 +191,25 @@ function PersonSheet({ user, onClose, onChanged }: { user: AdminUser | null; onC
             {suspended && <span className="v-badge v-badge-warning">{t('people.suspended')}</span>}
             {u.twoFactorEnabled && (
               <span className="v-badge">
-                <Icon name="shield" size={11} /> {t('people.twoStepOn')}
+                <Icon name="shield" size={16} /> {t('people.twoStepOn')}
               </span>
             )}
-            <span className="text-xs text-faint">
+            <span className="text-sm text-muted">
               {t('people.cols.joined')} {formatDate(u.createdAt, locale)}
             </span>
           </div>
 
           <section>
-            <h3 className="mb-2 text-sm font-semibold text-ink">{t('people.memberships')}</h3>
+            <h3 className="mb-2 text-md font-semibold text-ink">{t('people.memberships')}</h3>
             {u.organizations.length === 0 ? (
-              <p className="text-sm text-faint">{t('people.noWorkspace')}</p>
+              <p className="text-md text-muted">{t('people.noWorkspace')}</p>
             ) : (
-              <ul className="divide-y divide-line rounded-lg ring-1 ring-inset ring-line">
+              <ul className="divide-y divide-line rounded-[18px] bg-elevated">
                 {u.organizations.map((o) => (
                   <li key={o.id} className="flex items-center gap-3 px-3 py-2.5">
                     <OrgMark name={o.name} size={26} />
-                    <span className="min-w-0 flex-1 truncate text-sm text-ink">{o.name}</span>
-                    <span className="shrink-0 text-xs text-muted">{t(`roles.${o.role}`, { defaultValue: o.role })}</span>
+                    <span className="min-w-0 flex-1 truncate text-md text-ink">{o.name}</span>
+                    <span className="shrink-0 text-base text-muted">{t(`roles.${o.role}`, { defaultValue: o.role })}</span>
                     {o.status !== 'ACTIVE' && <span className="v-badge v-badge-warning shrink-0">{t('people.suspended')}</span>}
                   </li>
                 ))}
@@ -214,28 +217,28 @@ function PersonSheet({ user, onClose, onChanged }: { user: AdminUser | null; onC
             )}
           </section>
 
-          <p className="text-sm text-muted">
+          <p className="text-md text-muted">
             {t('people.cols.cards')}: <span className="tabular text-ink">{formatNumber(u.cardsCount, locale)}</span> · {t('people.cols.leads')}:{' '}
             <span className="tabular text-ink">{formatNumber(u.leadsCount, locale)}</span>
           </p>
 
           {u.twoFactorEnabled && (
             <section className="border-t border-line pt-5">
-              <h3 className="text-sm font-semibold text-ink">{t('people.twoStepTitle')}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{t('people.twoStepHint')}</p>
-              {resetError && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{resetError}</p>}
+              <h3 className="text-md font-semibold text-ink">{t('people.twoStepTitle')}</h3>
+              <p className="mt-1 text-md leading-relaxed text-muted">{t('people.twoStepHint')}</p>
+              {resetError && <p role="alert" className="mt-2 text-md text-red-600 dark:text-red-400">{resetError}</p>}
               <button onClick={() => (setResetError(''), setResetting(true))} className="v-btn v-btn-ghost mt-3">
-                <Icon name="shield" size={14} /> {t('people.twoStepReset')}
+                <Icon name="shield" size={16} /> {t('people.twoStepReset')}
               </button>
             </section>
           )}
 
           <section className="border-t border-line pt-5">
-            <h3 className="text-sm font-semibold text-ink">{t('people.signOutTitle')}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{t('people.signOutHint')}</p>
-            {signOutNote && <p role="status" className="mt-2 text-sm text-muted">{signOutNote}</p>}
+            <h3 className="text-md font-semibold text-ink">{t('people.signOutTitle')}</h3>
+            <p className="mt-1 text-md leading-relaxed text-muted">{t('people.signOutHint')}</p>
+            {signOutNote && <p role="status" className="mt-2 text-md text-muted">{signOutNote}</p>}
             <button onClick={() => (setSignOutNote(''), setSigningOut(true))} className="v-btn v-btn-ghost mt-3">
-              <Icon name="logout" size={14} /> {t('people.signOutAll')}
+              <Icon name="logout" size={16} /> {t('people.signOutAll')}
             </button>
           </section>
 
@@ -354,7 +357,7 @@ function NewPerson({ open, onClose, onCreated }: { open: boolean; onClose: () =>
       title={t('people.new')}
       footer={
         <div className="flex items-center justify-end gap-2">
-          {err && <p className="me-auto text-xs text-red-600 dark:text-red-400">{err}</p>}
+          {err && <p className="me-auto text-base text-red-600 dark:text-red-400">{err}</p>}
           <button type="button" onClick={onClose} className="v-btn v-btn-ghost">
             {t('cancel')}
           </button>
@@ -377,11 +380,11 @@ function NewPerson({ open, onClose, onCreated }: { open: boolean; onClose: () =>
         <Field label={t('people.form.workspace')} htmlFor="p-ws" hint={t('people.form.workspaceHint')}>
           <input id="p-ws" value={f.workspace} onChange={(e) => setF({ ...f, workspace: e.target.value })} maxLength={120} className="v-field w-full" />
         </Field>
-        <label className="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-inset ring-line">
+        <label className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-elevated p-4">
           <input type="checkbox" checked={f.superAdmin} onChange={(e) => setF({ ...f, superAdmin: e.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-accent" />
           <span>
-            <span className="block text-sm font-medium text-ink">{t('people.form.superAdmin')}</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-faint">{t('people.form.superAdminHint')}</span>
+            <span className="block text-md font-medium text-ink">{t('people.form.superAdmin')}</span>
+            <span className="mt-0.5 block text-sm leading-relaxed text-muted">{t('people.form.superAdminHint')}</span>
           </span>
         </label>
       </form>

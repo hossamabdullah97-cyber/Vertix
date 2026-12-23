@@ -68,8 +68,8 @@ export function Support() {
   const replyHref = (r: Request) => `mailto:${r.email}?subject=${encodeURIComponent(`Re: [${r.ref}] ${r.subject}`)}`;
 
   return (
-    <div className="max-w-[1180px]">
-      <p className="mb-5 text-sm text-muted">{t('support.intro')}</p>
+    <div>
+      <p className="mb-5 text-md text-muted">{t('support.intro')}</p>
       <div className="mb-4">
         <Pills
           label={t('support.viewLabel')}
@@ -91,18 +91,18 @@ export function Support() {
 
       {view === 'emails' ? (
         !emails ? (
-          <div className="v-skeleton h-72 rounded-xl" />
+          <div className="v-skeleton h-72 rounded-[20px]" />
         ) : (
           <div className="space-y-4">
-            <p className="text-sm text-muted">{t('support.emails.intro')}</p>
-            <ul className="divide-y divide-line rounded-xl ring-1 ring-inset ring-line" data-testid="engagement-stats">
+            <p className="text-md text-muted">{t('support.emails.intro')}</p>
+            <ul className="v-card divide-y divide-line" data-testid="engagement-stats">
               {EMAIL_KINDS.map((k) => (
-                <li key={k} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                <li key={k} className="flex flex-wrap items-center gap-3 px-4 py-3 text-md">
                   <span className="min-w-[200px] flex-1">
                     <span className="block font-medium text-ink">{t(`support.emails.kinds.${k}.name`)}</span>
-                    <span className="block text-xs text-muted">{t(`support.emails.kinds.${k}.when`)}</span>
+                    <span className="block text-base text-muted">{t(`support.emails.kinds.${k}.when`)}</span>
                   </span>
-                  <span className="tabular text-xs text-muted">{t('support.emails.sent', { count: emails.sent[k] ?? 0 })}</span>
+                  <span className="tabular text-sm text-muted">{t('support.emails.sent', { count: emails.sent[k] ?? 0 })}</span>
                   {k !== 'verifyEmail' &&
                     (['en', 'ar'] as const).map((lang) => (
                       <button
@@ -123,7 +123,7 @@ export function Support() {
                             }
                           })()
                         }
-                        className="text-xs font-medium text-accent hover:underline disabled:opacity-50"
+                        className="text-base font-medium text-accent hover:underline disabled:opacity-50"
                       >
                         {previewed === `${k}-${lang}` ? t('support.emails.previewSent') : t(`support.emails.preview_${lang}`)}
                       </button>
@@ -131,14 +131,14 @@ export function Support() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-faint">{t('support.emails.optedOut', { count: emails.optedOut })}</p>
+            <p className="text-sm text-muted">{t('support.emails.optedOut', { count: emails.optedOut })}</p>
           </div>
         )
       ) : view === 'articles' ? (
         !feedback ? (
-          <div className="v-skeleton h-72 rounded-xl" />
+          <div className="v-skeleton h-72 rounded-[20px]" />
         ) : feedback.length === 0 ? (
-          <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('support.emptyArticles')}</p>
+          <p className="v-card px-6 py-14 text-center text-md text-muted">{t('support.emptyArticles')}</p>
         ) : (
           <div className="v-card overflow-hidden">
             <div className="overflow-x-auto">
@@ -168,9 +168,9 @@ export function Support() {
           </div>
         )
       ) : !list ? (
-        <div className="v-skeleton h-72 rounded-xl" />
+        <div className="v-skeleton h-72 rounded-[20px]" />
       ) : list.length === 0 ? (
-        <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{view === 'OPEN' ? t('support.emptyOpen') : t('support.emptyClosed')}</p>
+        <p className="v-card px-6 py-14 text-center text-md text-muted">{view === 'OPEN' ? t('support.emptyOpen') : t('support.emptyClosed')}</p>
       ) : (
         <div className="v-card overflow-hidden">
           <div className="overflow-x-auto">
@@ -190,7 +190,7 @@ export function Support() {
                       <button type="button" className="block max-w-full truncate text-start font-medium text-ink hover:underline" onClick={() => setOpen(r)}>
                         <bdi>{r.subject}</bdi>
                       </button>
-                      <span className="tabular text-xs text-faint">
+                      <span className="tabular text-sm text-muted">
                         <bdi>{r.ref}</bdi>
                       </span>
                     </td>
@@ -198,7 +198,7 @@ export function Support() {
                       <span className="block truncate text-ink">
                         <bdi>{r.name || r.email}</bdi>
                       </span>
-                      <span className="block truncate text-xs text-faint">
+                      <span className="block truncate text-sm text-muted">
                         <bdi>{r.orgName ?? r.email}</bdi>
                       </span>
                     </td>
@@ -222,10 +222,10 @@ export function Support() {
           open && (
             <div className="flex gap-2">
               <a href={replyHref(open)} className="v-btn v-btn-primary flex-1">
-                <Icon name="mail" size={14} /> {t('support.reply')}
+                <Icon name="mail" size={16} /> {t('support.reply')}
               </a>
               <button type="button" onClick={() => toggle(open)} disabled={busy === open.id} className="v-btn flex-1 disabled:opacity-50">
-                <Icon name={open.status === 'OPEN' ? 'check' : 'undo'} size={14} /> {open.status === 'OPEN' ? t('support.markAnswered') : t('support.reopen')}
+                <Icon name={open.status === 'OPEN' ? 'check' : 'undo'} size={16} /> {open.status === 'OPEN' ? t('support.markAnswered') : t('support.reopen')}
               </button>
             </div>
           )
@@ -233,10 +233,10 @@ export function Support() {
       >
         {open && (
           <>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink" dir="auto">
+            <p className="whitespace-pre-wrap text-md leading-relaxed text-ink" dir="auto">
               {open.message}
             </p>
-            <dl className="mt-6 space-y-3 border-t border-line pt-4 text-sm">
+            <dl className="mt-6 space-y-3 border-t border-line pt-4 text-md">
               {[
                 [t('support.from'), `${open.name ? `${open.name} · ` : ''}${open.email}`],
                 [t('support.workspace'), open.orgName ?? '—'],
@@ -245,7 +245,7 @@ export function Support() {
                 [t('support.browser'), open.userAgent ?? '—'],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-xs text-faint">{k}</dt>
+                  <dt className="text-sm text-muted">{k}</dt>
                   <dd className="mt-0.5 break-words text-ink">
                     <bdi>{v}</bdi>
                   </dd>

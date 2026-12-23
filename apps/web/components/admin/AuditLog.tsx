@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { ShowMore, useShowMore } from '@/components/crm/ShowMore';
 import { authFetch } from '@/lib/client';
 import { formatDate, formatTime } from '@/lib/format';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -52,6 +53,7 @@ export function AuditLog() {
   const { locale } = useLocale();
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Entry[] | null>(null);
+  const page = useShowMore(rows ?? []);
   const [error, setError] = useState('');
   const [open, setOpen] = useState<Entry | null>(null);
 
@@ -84,11 +86,11 @@ export function AuditLog() {
   const who = (e: Entry) => (e.actor ? e.actor.name || e.actor.email : t('log.system'));
 
   return (
-    <div className="max-w-[1180px]">
+    <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchField value={q} onChange={setQ} placeholder={t('log.searchPlaceholder')} className="sm:w-96" />
         <button onClick={exportCsv} disabled={!rows?.length} className="v-btn v-btn-ghost shrink-0 disabled:opacity-50 sm:ms-auto">
-          <Icon name="download" size={14} /> {t('log.export')}
+          <Icon name="download" size={16} /> {t('log.export')}
         </button>
       </div>
       {error && (
@@ -98,9 +100,9 @@ export function AuditLog() {
       )}
 
       {!rows ? (
-        <div className="v-skeleton h-72 rounded-xl" />
+        <div className="v-skeleton h-72 rounded-[20px]" />
       ) : rows.length === 0 ? (
-        <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('log.empty')}</p>
+        <p className="v-card px-6 py-14 text-center text-md text-muted">{t('log.empty')}</p>
       ) : (
         <div className="v-card overflow-hidden">
           <div className="overflow-x-auto">
@@ -113,12 +115,12 @@ export function AuditLog() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((e) => {
+                {page.shown.map((e) => {
                   const target = targetOf(e);
                   return (
                     <tr key={e.id} tabIndex={0} onClick={() => setOpen(e)} onKeyDown={(k) => k.key === 'Enter' && setOpen(e)} className="cursor-pointer outline-none focus-visible:[&>td]:bg-elevated">
                       <td className="w-full max-w-0">
-                        <span className="block truncate text-sm text-ink">
+                        <span className="block truncate text-md text-ink">
                           <span className="font-medium">{who(e)}</span> <span className="text-muted">{describeAction(e.action, t)}</span>
                           {target && (
                             <>
@@ -127,14 +129,14 @@ export function AuditLog() {
                             </>
                           )}
                         </span>
-                        <span dir="ltr" className="block truncate font-mono text-2xs text-faint rtl:text-right">
+                        <span dir="ltr" className="block truncate font-mono text-sm text-muted rtl:text-right">
                           {e.action}
                         </span>
                       </td>
                       <td className="hidden max-w-[220px] md:table-cell">
-                        <span className="block truncate text-sm text-muted">{e.orgName}</span>
+                        <span className="block truncate text-md text-muted">{e.orgName}</span>
                       </td>
-                      <td className="whitespace-nowrap !text-end text-sm text-muted">
+                      <td className="whitespace-nowrap !text-end text-md text-muted">
                         {formatDate(e.createdAt, locale, { month: 'short', day: 'numeric' })} · {formatTime(e.createdAt, locale)}
                       </td>
                     </tr>
@@ -143,28 +145,29 @@ export function AuditLog() {
               </tbody>
             </table>
           </div>
+          <ShowMore rest={page.rest} shown={page.shown.length} onMore={page.more} className="border-t border-line" />
         </div>
       )}
 
       <Sheet open={!!open} onClose={() => setOpen(null)} closeLabel={t('close')} title={open ? describeAction(open.action, t) : ''} subtitle={open ? `${formatDate(open.createdAt, locale)} · ${formatTime(open.createdAt, locale)}` : undefined}>
         {open && (
-          <dl className="space-y-4 text-sm">
+          <dl className="space-y-4 text-md">
             {[
               [t('log.cols.who'), open.actor ? `${open.actor.name ? `${open.actor.name} · ` : ''}${open.actor.email}` : t('log.system')],
               [t('log.cols.workspace'), open.orgName],
               [t('log.target'), [open.targetType, open.targetId].filter(Boolean).join(' · ') || '—'],
             ].map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs text-muted">{label}</dt>
+                <dt className="text-base text-muted">{label}</dt>
                 <dd className="mt-0.5 break-words text-ink">
                   <bdi>{value}</bdi>
                 </dd>
               </div>
             ))}
             <div>
-              <dt className="text-xs text-muted">{t('log.details')}</dt>
+              <dt className="text-base text-muted">{t('log.details')}</dt>
               <dd className="mt-1.5">
-                <pre dir="ltr" className="overflow-x-auto rounded-lg bg-elevated px-3.5 py-3 text-start font-mono text-xs leading-relaxed text-ink ring-1 ring-inset ring-line">
+                <pre dir="ltr" className="overflow-x-auto rounded-[14px] bg-elevated px-3.5 py-3 text-start font-mono text-sm leading-relaxed text-ink">
                   {JSON.stringify({ action: open.action, ...(open.metadata ?? {}) }, null, 2)}
                 </pre>
               </dd>

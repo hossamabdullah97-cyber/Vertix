@@ -8,6 +8,8 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { OrgMark } from '@/components/OrgMark';
 import { Sheet } from '@/components/ui/Sheet';
+import { ShowMore, useShowMore } from '@/components/crm/ShowMore';
+import { Segments } from '@/components/ui/Page';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, Notice, PLANS, PLAN_BADGE, PasswordField, Pills, SearchField, type AdminOrg, type Plan } from './shared';
 
@@ -27,6 +29,7 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
       (plan === 'ALL' || o.plan === plan) &&
       (!needle || o.name.toLowerCase().includes(needle) || o.slug.includes(needle) || o.owner?.email.toLowerCase().includes(needle) || o.owner?.name?.toLowerCase().includes(needle)),
   );
+  const page = useShowMore(shown);
   const open = orgs?.find((o) => o.id === openId) ?? null;
   const n = (v: number) => formatNumber(v, locale);
   // Deleting moves a workspace from the table to the deleted list below.
@@ -37,7 +40,7 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
   };
 
   return (
-    <div className="max-w-[1180px]">
+    <div>
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <SearchField value={q} onChange={setQ} placeholder={t('workspaces.searchPlaceholder')} className="lg:w-72" />
         <Pills
@@ -47,14 +50,14 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
           options={[{ key: 'ALL' as Filter, label: t('workspaces.all') }, ...PLANS.map((p) => ({ key: p as Filter, label: t(`plans.${p}`) }))]}
         />
         <button onClick={() => setCreating(true)} className="v-btn shrink-0 lg:ms-auto">
-          <Icon name="plus" size={14} /> {t('workspaces.new')}
+          <Icon name="plus" size={16} /> {t('workspaces.new')}
         </button>
       </div>
 
       {!orgs ? (
-        <div className="v-skeleton h-72 rounded-xl" />
+        <div className="v-skeleton h-72 rounded-[20px]" />
       ) : shown.length === 0 ? (
-        <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('workspaces.empty')}</p>
+        <p className="v-card px-6 py-14 text-center text-md text-muted">{t('workspaces.empty')}</p>
       ) : (
         <div className="v-card overflow-hidden">
           <div className="overflow-x-auto">
@@ -72,7 +75,7 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
                 </tr>
               </thead>
               <tbody>
-                {shown.map((o) => (
+                {page.shown.map((o) => (
                   <tr
                     key={o.id}
                     tabIndex={0}
@@ -82,13 +85,13 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
                   >
                     <td className="w-full max-w-0">
                       <span className="flex items-center gap-3">
-                        <OrgMark name={o.name} size={30} />
+                        <OrgMark name={o.name} size={38} />
                         <span className="min-w-0">
                           <span className="flex items-center gap-2">
                             <span className="truncate font-medium text-ink">{o.name}</span>
                             {!o.isActive && <span className="v-badge v-badge-warning shrink-0">{t('workspaces.suspended')}</span>}
                           </span>
-                          <span dir="ltr" className="block truncate font-mono text-xs text-faint rtl:text-right">
+                          <span dir="ltr" className="block truncate font-mono text-sm text-muted rtl:text-right">
                             {o.slug}
                           </span>
                         </span>
@@ -96,9 +99,9 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
                     </td>
                     <td className="hidden max-w-[220px] md:table-cell">
                       {o.owner ? (
-                        <span className="block truncate text-sm text-muted">{o.owner.name || o.owner.email}</span>
+                        <span className="block truncate text-md text-muted">{o.owner.name || o.owner.email}</span>
                       ) : (
-                        <span className="text-sm text-faint">{t('workspaces.noOwner')}</span>
+                        <span className="text-md text-muted">{t('workspaces.noOwner')}</span>
                       )}
                     </td>
                     <td>
@@ -108,12 +111,13 @@ export function Workspaces({ orgs, reload }: { orgs: AdminOrg[] | null; reload: 
                     <td className="tabular hidden !text-end lg:table-cell">{n(o.cardsCount)}</td>
                     <td className="tabular hidden !text-end lg:table-cell">{n(o.nfcCount)}</td>
                     <td className="tabular hidden !text-end xl:table-cell">{n(o.leadsCount)}</td>
-                    <td className="hidden whitespace-nowrap text-sm text-muted md:table-cell">{formatDate(o.createdAt, locale, { year: 'numeric', month: 'short', day: 'numeric' })}</td>
+                    <td className="hidden whitespace-nowrap text-md text-muted md:table-cell">{formatDate(o.createdAt, locale, { year: 'numeric', month: 'short', day: 'numeric' })}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <ShowMore rest={page.rest} shown={page.shown.length} onMore={page.more} className="border-t border-line" />
         </div>
       )}
 
@@ -173,7 +177,7 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
         closeLabel={t('close')}
         title={
           <span className="flex items-center gap-3">
-            <OrgMark name={o.name} size={30} />
+            <OrgMark name={o.name} size={38} />
             <span className="min-w-0 truncate">{o.name}</span>
           </span>
         }
@@ -189,11 +193,11 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
               {msg.text}
             </Notice>
           )}
-          <p className="text-sm text-muted">{t('workspaces.counts', { members: n(o.membersCount), cards: n(o.cardsCount), chips: n(o.nfcCount), leads: n(o.leadsCount) })}</p>
+          <p className="text-md text-muted">{t('workspaces.counts', { members: n(o.membersCount), cards: n(o.cardsCount), chips: n(o.nfcCount), leads: n(o.leadsCount) })}</p>
 
           <Section title={t('workspaces.status')}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="flex items-center gap-2 text-sm text-ink">
+              <span className="flex items-center gap-2 text-md text-ink">
                 <span className={`h-2 w-2 rounded-full ${o.isActive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                 {o.isActive ? t('workspaces.active') : t('workspaces.suspended')}
               </span>
@@ -211,7 +215,7 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
                 </button>
               )}
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-faint">{o.isActive ? t('workspaces.statusActive') : t('workspaces.statusSuspended')}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{o.isActive ? t('workspaces.statusActive') : t('workspaces.statusSuspended')}</p>
           </Section>
 
           <Section title={t('workspaces.plan')}>
@@ -231,7 +235,7 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
                 {busy === 'plan' ? t('saving') : t('save')}
               </button>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-faint">{t('workspaces.planHint')}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t('workspaces.planHint')}</p>
           </Section>
 
           <Section title={t('workspaces.owner')}>
@@ -239,15 +243,15 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
               <span className="min-w-0">
                 {o.owner ? (
                   <>
-                    <span className="block truncate text-sm font-medium text-ink">{o.owner.name || o.owner.email}</span>
+                    <span className="block truncate text-md font-medium text-ink">{o.owner.name || o.owner.email}</span>
                     {o.owner.name && (
-                      <span dir="ltr" className="block truncate text-xs text-faint rtl:text-right">
+                      <span dir="ltr" className="block truncate text-sm text-muted rtl:text-right">
                         {o.owner.email}
                       </span>
                     )}
                   </>
                 ) : (
-                  <span className="text-sm text-faint">{t('workspaces.noOwner')}</span>
+                  <span className="text-md text-muted">{t('workspaces.noOwner')}</span>
                 )}
               </span>
               {!ownerOpen && (
@@ -258,7 +262,7 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
             </div>
             {ownerOpen && (
               <form
-                className="mt-4 space-y-3 rounded-lg p-4 ring-1 ring-inset ring-line"
+                className="mt-4 space-y-3 rounded-[18px] bg-elevated p-4"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!owner.email.trim()) return;
@@ -296,11 +300,11 @@ function WorkspaceSheet({ org, onClose, reload }: { org: AdminOrg | null; onClos
 
           <Section title={t('workspaces.danger')}>
             <button onClick={() => setConfirm('delete')} className="v-btn v-btn-ghost text-red-600 dark:text-red-400">
-              <Icon name="trash" size={14} /> {t('workspaces.delete')}
+              <Icon name="trash" size={16} /> {t('workspaces.delete')}
             </button>
           </Section>
 
-          <p className="text-xs text-faint">{formatDate(o.createdAt, locale)}</p>
+          <p className="text-sm text-muted">{formatDate(o.createdAt, locale)}</p>
         </div>
       </Sheet>
 
@@ -361,6 +365,8 @@ function DeletedWorkspaces({ version, onRestored }: { version: number; onRestore
   const [restoring, setRestoring] = useState<DeletedOrg | null>(null);
   const [done, setDone] = useState('');
 
+  const page = useShowMore(rows ?? [], 20);
+
   useEffect(() => {
     authFetch<DeletedOrg[]>('/admin/organizations/deleted').then(setRows).catch(() => setRows([]));
   }, [version]);
@@ -371,8 +377,8 @@ function DeletedWorkspaces({ version, onRestored }: { version: number; onRestore
 
   return (
     <section className="mt-10">
-      <h2 className="text-sm font-semibold text-ink">{t('workspaces.deleted.title', { count: rows?.length ?? 0, n: n(rows?.length ?? 0) })}</h2>
-      <p className="mb-3 mt-1 text-sm text-muted">{t('workspaces.deleted.hint')}</p>
+      <h2 className="text-md font-semibold text-ink">{t('workspaces.deleted.title', { count: rows?.length ?? 0, n: n(rows?.length ?? 0) })}</h2>
+      <p className="mb-3 mt-1 text-md text-muted">{t('workspaces.deleted.hint')}</p>
       {done && (
         <Notice tone="success" onDismiss={() => setDone('')}>
           {done}
@@ -381,26 +387,27 @@ function DeletedWorkspaces({ version, onRestored }: { version: number; onRestore
       {!!rows?.length && (
         <div className="v-card overflow-hidden">
           <ul className="divide-y divide-line">
-            {rows.map((o) => (
+            {page.shown.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <OrgMark name={o.name} size={30} />
+                <OrgMark name={o.name} size={38} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-ink">{o.name}</span>
-                  <span className="block text-xs text-muted">
+                  <span className="block text-base text-muted">
                     {t('workspaces.deleted.counts', { members: n(o.membersCount), cards: n(o.cardsCount), leads: n(o.leadsCount) })}
                   </span>
                 </span>
-                <span className="text-xs text-muted">
+                <span className="text-base text-muted">
                   {t('workspaces.deleted.on', { date: date(o.deletedAt) })}
-                  <span className="mx-1.5 text-faint">·</span>
+                  <span className="mx-1.5 text-muted">·</span>
                   <span className="font-medium text-red-700 dark:text-red-300">{t('workspaces.deleted.erasedOn', { date: date(o.purgeAt) })}</span>
                 </span>
                 <button onClick={() => setRestoring(o)} className="v-btn v-btn-ghost shrink-0">
-                  <Icon name="undo" size={14} /> {t('workspaces.deleted.restore')}
+                  <Icon name="undo" size={16} /> {t('workspaces.deleted.restore')}
                 </button>
               </li>
             ))}
           </ul>
+          <ShowMore rest={page.rest} shown={page.shown.length} onMore={page.more} step={20} className="border-t border-line" />
         </div>
       )}
       <ConfirmDialog
@@ -427,7 +434,7 @@ function DeletedWorkspaces({ version, onRestored }: { version: number; onRestore
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-t border-line pt-5">
-      <h3 className="mb-3 text-sm font-semibold text-ink">{title}</h3>
+      <h3 className="mb-3 text-md font-semibold text-ink">{title}</h3>
       {children}
     </section>
   );
@@ -480,7 +487,7 @@ function NewWorkspace({ open, onClose, onCreated }: { open: boolean; onClose: ()
       title={t('workspaces.new')}
       footer={
         <div className="flex items-center justify-end gap-2">
-          {err && <p className="me-auto text-xs text-red-600 dark:text-red-400">{err}</p>}
+          {err && <p className="me-auto text-base text-red-600 dark:text-red-400">{err}</p>}
           <button type="button" onClick={onClose} className="v-btn v-btn-ghost">
             {t('cancel')}
           </button>
@@ -504,21 +511,17 @@ function NewWorkspace({ open, onClose, onCreated }: { open: boolean; onClose: ()
           </select>
         </Field>
         <div>
-          <p className="mb-1.5 text-xs font-medium text-ink">{t('workspaces.form.ownerChoice')}</p>
-          <div role="radiogroup" className="grid grid-cols-2 rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
-            {(['existing', 'new'] as const).map((w) => (
-              <button
-                key={w}
-                type="button"
-                role="radio"
-                aria-checked={f.who === w}
-                onClick={() => setF({ ...f, who: w })}
-                className={`h-9 rounded-md text-sm font-medium sm:h-8 ${f.who === w ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'}`}
-              >
-                {w === 'existing' ? t('workspaces.form.existing') : t('workspaces.form.newPerson')}
-              </button>
-            ))}
-          </div>
+          <p className="mb-1.5 text-base font-medium text-ink">{t('workspaces.form.ownerChoice')}</p>
+          <Segments
+            full
+            label={t('workspaces.form.ownerChoice')}
+            options={[
+              { id: 'existing', label: t('workspaces.form.existing') },
+              { id: 'new', label: t('workspaces.form.newPerson') },
+            ]}
+            value={f.who}
+            onChange={(who) => setF({ ...f, who })}
+          />
         </div>
         <Field label={t('workspaces.form.email')} htmlFor="ws-email">
           <input id="ws-email" type="email" dir="ltr" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className="v-field w-full rtl:text-right" />

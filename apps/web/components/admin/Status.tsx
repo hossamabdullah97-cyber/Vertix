@@ -101,8 +101,8 @@ export function Status() {
   const formReady = form && form.title.trim().length >= 3 && form.message.trim().length >= 2 && form.components.length > 0 && (form.impact !== 'MAINTENANCE' || (form.startsAt && form.endsAt));
 
   return (
-    <div className="max-w-[1180px] space-y-8">
-      <p className="text-sm text-muted">{t('status.intro')}</p>
+    <div className="space-y-8">
+      <p className="text-md text-muted">{t('status.intro')}</p>
       {error && (
         <Notice tone="danger" onDismiss={() => setError('')}>
           {error}
@@ -111,34 +111,34 @@ export function Status() {
 
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-ink">{t('status.checks')}</h2>
+          <h2 className="text-md font-semibold text-ink">{t('status.checks')}</h2>
           <div className="flex gap-2">
             <a href="/status" target="_blank" rel="noreferrer" className="v-btn v-btn-ghost">
-              <Icon name="external-link" size={14} /> {t('status.openPage')}
+              <Icon name="external-link" size={16} /> {t('status.openPage')}
             </a>
             <button type="button" onClick={runChecks} disabled={busy === 'checks'} className="v-btn disabled:opacity-50">
-              <Icon name="refresh" size={14} /> {t('status.runChecks')}
+              <Icon name="refresh" size={16} /> {t('status.runChecks')}
             </button>
           </div>
         </div>
         {!checks ? (
-          <div className="v-skeleton h-40 rounded-xl" />
+          <div className="v-skeleton h-40 rounded-[20px]" />
         ) : checks.length === 0 ? (
-          <p className="rounded-xl py-8 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('status.noChecks')}</p>
+          <p className="v-card px-6 py-10 text-center text-md text-muted">{t('status.noChecks')}</p>
         ) : (
-          <ul className="divide-y divide-line rounded-xl ring-1 ring-inset ring-line" data-testid="status-checks">
+          <ul className="v-card divide-y divide-line" data-testid="status-checks">
             {checks.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+              <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-md">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${STATE_TONE[c.status].dot}`} aria-hidden />
                 <span className="min-w-[160px] flex-1 font-medium text-ink">{s.components[c.id].name}</span>
-                <span className={`text-xs font-medium ${STATE_TONE[c.status].text}`}>{s.state[c.status]}</span>
-                {c.latencyMs !== null && <span className="tabular text-xs text-faint">{c.latencyMs} ms</span>}
+                <span className={`text-base font-medium ${STATE_TONE[c.status].text}`}>{s.state[c.status]}</span>
+                {c.latencyMs !== null && <span className="tabular text-sm text-muted">{c.latencyMs} ms</span>}
                 {c.detail && (
-                  <bdi className="text-xs text-muted" dir="ltr">
+                  <bdi className="text-base text-muted" dir="ltr">
                     {c.detail}
                   </bdi>
                 )}
-                <span className="text-xs text-faint">{formatRelativeTime(c.checkedAt, locale)}</span>
+                <span className="text-sm text-muted">{formatRelativeTime(c.checkedAt, locale)}</span>
               </li>
             ))}
           </ul>
@@ -147,17 +147,17 @@ export function Status() {
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-ink">{t('status.incidents')}</h2>
+          <h2 className="text-md font-semibold text-ink">{t('status.incidents')}</h2>
           <button type="button" onClick={() => setForm({ ...blank })} className="v-btn v-btn-primary">
-            <Icon name="plus" size={14} /> {t('status.new')}
+            <Icon name="plus" size={16} /> {t('status.new')}
           </button>
         </div>
         {!incidents ? (
-          <div className="v-skeleton h-40 rounded-xl" />
+          <div className="v-skeleton h-40 rounded-[20px]" />
         ) : incidents.length === 0 ? (
-          <p className="rounded-xl py-8 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('status.noIncidents')}</p>
+          <p className="v-card px-6 py-10 text-center text-md text-muted">{t('status.noIncidents')}</p>
         ) : (
-          <ul className="divide-y divide-line rounded-xl ring-1 ring-inset ring-line">
+          <ul className="v-card divide-y divide-line">
             {incidents.map((i) => (
               <li key={i.id}>
                 <button
@@ -167,14 +167,14 @@ export function Status() {
                     setOpen(i);
                     setUpdate({ status: i.status === 'SCHEDULED' ? 'IDENTIFIED' : i.status === 'RESOLVED' ? 'RESOLVED' : 'MONITORING', message: '', messageAr: '' });
                   }}
-                  className="flex w-full flex-wrap items-center gap-3 px-4 py-3 text-start text-sm hover:bg-elevated"
+                  className="flex w-full flex-wrap items-center gap-3 px-4 py-3 text-start text-md hover:bg-elevated"
                 >
                   <span className="min-w-[200px] flex-1 font-medium text-ink" dir="auto">
                     {i.title}
                   </span>
                   <span className="v-badge">{s.impact[i.impact]}</span>
                   <span className={`v-badge ${i.status === 'RESOLVED' ? 'v-badge-success' : 'v-badge-warning'}`}>{s.status[i.status]}</span>
-                  <span className="text-xs text-faint">{formatRelativeTime(i.createdAt, locale)}</span>
+                  <span className="text-sm text-muted">{formatRelativeTime(i.createdAt, locale)}</span>
                 </button>
               </li>
             ))}
@@ -193,17 +193,17 @@ export function Status() {
                   role="radio"
                   aria-checked={form.impact === imp}
                   onClick={() => setForm({ ...form, impact: imp })}
-                  className={`rounded-lg px-3 py-2 text-sm ring-1 ring-inset ${form.impact === imp ? 'bg-accent/10 font-medium text-accent ring-accent/40' : 'text-muted ring-line hover:bg-elevated'}`}
+                  className={`min-h-11 rounded-[13px] px-4 text-md ${form.impact === imp ? 'bg-ink font-medium text-surface' : 'bg-elevated text-ink hover:bg-line'}`}
                 >
                   {s.impact[imp]}
                 </button>
               ))}
             </div>
             <fieldset>
-              <legend className="mb-1.5 text-xs font-medium text-ink">{t('status.components')}</legend>
+              <legend className="mb-1.5 text-base font-medium text-ink">{t('status.components')}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {STATUS_COMPONENTS.map((c) => (
-                  <label key={c} className="flex items-center gap-2 text-sm text-ink">
+                  <label key={c} className="flex items-center gap-2 text-md text-ink">
                     <input
                       type="checkbox"
                       checked={form.components.includes(c)}
@@ -215,31 +215,31 @@ export function Status() {
               </div>
             </fieldset>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-ink">{t('status.title')}</span>
+              <span className="mb-1.5 block text-base font-medium text-ink">{t('status.title')}</span>
               <input className="v-field w-full" dir="ltr" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={160} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-ink">{t('status.titleAr')}</span>
+              <span className="mb-1.5 block text-base font-medium text-ink">{t('status.titleAr')}</span>
               <input className="v-field w-full" dir="rtl" value={form.titleAr} onChange={(e) => setForm({ ...form, titleAr: e.target.value })} maxLength={160} />
             </label>
             {form.impact === 'MAINTENANCE' && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-ink">{t('status.startsAt')}</span>
+                  <span className="mb-1.5 block text-base font-medium text-ink">{t('status.startsAt')}</span>
                   <input type="datetime-local" className="v-field w-full" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-ink">{t('status.endsAt')}</span>
+                  <span className="mb-1.5 block text-base font-medium text-ink">{t('status.endsAt')}</span>
                   <input type="datetime-local" className="v-field w-full" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
                 </label>
               </div>
             )}
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-ink">{t('status.message')}</span>
+              <span className="mb-1.5 block text-base font-medium text-ink">{t('status.message')}</span>
               <textarea className="v-field min-h-[96px] w-full" dir="ltr" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={2000} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-ink">{t('status.messageAr')}</span>
+              <span className="mb-1.5 block text-base font-medium text-ink">{t('status.messageAr')}</span>
               <textarea className="v-field min-h-[96px] w-full" dir="rtl" value={form.messageAr} onChange={(e) => setForm({ ...form, messageAr: e.target.value })} maxLength={2000} />
             </label>
             <button className="v-btn v-btn-primary disabled:opacity-50" disabled={!formReady || busy === 'create'}>
@@ -255,14 +255,14 @@ export function Status() {
             <ol className="space-y-3 border-s-2 border-line ps-4">
               {open.updates.map((u) => (
                 <li key={u.id}>
-                  <p className="text-xs text-faint">
+                  <p className="text-sm text-muted">
                     <span className="font-medium text-ink">{s.status[u.status]}</span> · {formatDateTime(u.createdAt, locale)}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted" dir="auto">
+                  <p className="mt-1 whitespace-pre-wrap text-md text-muted" dir="auto">
                     {u.message}
                   </p>
                   {u.messageAr && (
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted" dir="rtl">
+                    <p className="mt-1 whitespace-pre-wrap text-md text-muted" dir="rtl">
                       {u.messageAr}
                     </p>
                   )}
@@ -270,8 +270,8 @@ export function Status() {
               ))}
             </ol>
             {open.status !== 'RESOLVED' && (
-              <form onSubmit={postUpdate} className="mt-6 space-y-3 rounded-xl p-4 ring-1 ring-inset ring-line">
-                <h3 className="text-sm font-semibold text-ink">{t('status.postUpdate')}</h3>
+              <form onSubmit={postUpdate} className="mt-6 space-y-3 rounded-[18px] bg-elevated p-4">
+                <h3 className="text-md font-semibold text-ink">{t('status.postUpdate')}</h3>
                 <select className="v-field w-full" aria-label={t('status.newStatus')} value={update.status} onChange={(e) => setUpdate({ ...update, status: e.target.value as IncidentStatus })}>
                   {INCIDENT_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -300,7 +300,7 @@ export function Status() {
                 </button>
               </form>
             )}
-            <button type="button" onClick={() => remove(open)} disabled={busy === 'delete'} className="mt-6 text-xs font-medium text-red-600 hover:underline">
+            <button type="button" onClick={() => remove(open)} disabled={busy === 'delete'} className="mt-6 text-base font-medium text-red-600 hover:underline">
               {t('status.delete')}
             </button>
           </>

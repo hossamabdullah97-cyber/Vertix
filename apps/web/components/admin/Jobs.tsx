@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ShowMore, useShowMore } from '@/components/crm/ShowMore';
 import { authFetch } from '@/lib/client';
 import { formatRelativeTime } from '@/lib/format';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -29,6 +30,7 @@ export function Jobs() {
   const { t } = useTranslation('admin');
   const { locale } = useLocale();
   const [jobs, setJobs] = useState<Job[] | null>(null);
+  const page = useShowMore(jobs ?? []);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
 
@@ -62,17 +64,17 @@ export function Jobs() {
   }
 
   return (
-    <div className="max-w-[1180px]">
-      <p className="mb-5 text-sm text-muted">{t('jobs.intro')}</p>
+    <div>
+      <p className="mb-5 text-md text-muted">{t('jobs.intro')}</p>
       {error && (
         <Notice tone="danger" onDismiss={() => setError('')}>
           {error}
         </Notice>
       )}
       {!jobs ? (
-        <div className="v-skeleton h-72 rounded-xl" />
+        <div className="v-skeleton h-72 rounded-[20px]" />
       ) : jobs.length === 0 ? (
-        <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('jobs.empty')}</p>
+        <p className="v-card px-6 py-14 text-center text-md text-muted">{t('jobs.empty')}</p>
       ) : (
         <div className="v-card overflow-hidden">
           <div className="overflow-x-auto">
@@ -88,12 +90,12 @@ export function Jobs() {
                 </tr>
               </thead>
               <tbody>
-                {jobs.map((j) => (
+                {page.shown.map((j) => (
                   <tr key={j.id}>
                     <td className="w-full max-w-0">
                       <span className="block truncate text-ink">{name(j)}</span>
                       {j.error && (
-                        <span dir="auto" className="block truncate text-xs text-red-600 dark:text-red-400" title={j.error}>
+                        <span dir="auto" className="block truncate text-start rtl:text-right text-base text-red-600 dark:text-red-400" title={j.error}>
                           {j.error}
                         </span>
                       )}
@@ -102,18 +104,18 @@ export function Jobs() {
                       <span className={`v-badge ${BADGE[j.status] ?? 'v-badge-neutral'}`}>{t(`jobs.status.${j.status}`, { defaultValue: j.status })}</span>
                     </td>
                     <td className="hidden max-w-[220px] md:table-cell">
-                      <span dir="ltr" className="block truncate font-mono text-xs text-muted rtl:text-right">
+                      <span dir="ltr" className="block truncate font-mono text-sm text-muted rtl:text-right">
                         {j.worker}
                       </span>
                     </td>
                     <td className="tabular hidden !text-end sm:table-cell" dir="ltr">
                       {j.attempts}
                     </td>
-                    <td className="hidden whitespace-nowrap !text-end text-sm text-muted md:table-cell">{formatRelativeTime(j.startedAt, locale)}</td>
+                    <td className="hidden whitespace-nowrap !text-end text-md text-muted md:table-cell">{formatRelativeTime(j.startedAt, locale)}</td>
                     <td className="!text-end">
                       {j.retryable && (
-                        <button onClick={() => retry(j)} disabled={!!busy} className="flex h-8 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-accent hover:underline disabled:opacity-60">
-                          <Icon name="refresh" size={13} />
+                        <button onClick={() => retry(j)} disabled={!!busy} className="flex h-8 items-center gap-1.5 whitespace-nowrap text-base font-medium text-accent hover:underline disabled:opacity-60">
+                          <Icon name="refresh" size={16} />
                           {busy === j.id ? t('jobs.retrying') : t('jobs.retry')}
                         </button>
                       )}
@@ -123,6 +125,7 @@ export function Jobs() {
               </tbody>
             </table>
           </div>
+          <ShowMore rest={page.rest} shown={page.shown.length} onMore={page.more} className="border-t border-line" />
         </div>
       )}
     </div>

@@ -46,12 +46,12 @@ export function Overview({ orgs, onOpen }: { orgs: AdminOrg[] | null; onOpen: (t
   }, []);
 
   const n = (v: number) => formatNumber(v, locale);
-  if (error) return <p className="text-sm text-muted">{error}</p>;
+  if (error) return <p className="text-md text-muted">{error}</p>;
   if (!k) {
     return (
-      <div className="grid gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="bg-surface p-5">
+          <div key={i} className="v-panel">
             <div className="v-skeleton h-3 w-24 rounded" />
             <div className="v-skeleton mt-3 h-7 w-16 rounded" />
           </div>
@@ -94,55 +94,55 @@ export function Overview({ orgs, onOpen }: { orgs: AdminOrg[] | null; onOpen: (t
   const PLAN_BAR: Record<string, string> = { FREE: 'bg-line-strong', PERSONAL: 'bg-accent/40', PRO: 'bg-accent', BUSINESS: 'bg-accent/60', ENTERPRISE: 'bg-emerald-500' };
 
   return (
-    <div className="max-w-[1180px] space-y-8">
-      <p className="text-sm text-muted">{t('overview.intro')}</p>
+    <div className="space-y-4 md:space-y-5">
+      <p className="text-md text-muted">{t('overview.intro')}</p>
 
-      <dl className="grid gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {metrics.map((m) => (
-          <div key={m.label} className="bg-surface p-5">
-            <dt className="text-xs text-muted" title={m.hint}>
+          <div key={m.label} className="v-panel min-w-0">
+            <dt className="text-base text-muted" title={m.hint}>
               {m.label}
             </dt>
-            <dd className="tabular mt-1.5 text-4xl font-semibold leading-none tracking-[-0.02em] text-ink">
+            <dd className="tabular mt-1.5 text-3xl font-semibold leading-none [overflow-wrap:anywhere] md:text-4xl tracking-[-0.02em] text-ink">
               <bdi>{m.value}</bdi>
             </dd>
-            {m.sub && <dd className="mt-2 text-xs text-faint">{m.sub}</dd>}
+            {m.sub && <dd className="mt-2 text-sm text-muted">{m.sub}</dd>}
           </div>
         ))}
       </dl>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section className="v-card p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-ink">{t('overview.recent')}</h2>
-            <button onClick={() => onOpen('workspaces')} className="v-hit text-xs font-medium text-accent hover:underline">
+            <h2 className="text-xl font-semibold text-ink">{t('overview.recent')}</h2>
+            <button onClick={() => onOpen('workspaces')} className="v-hit text-base font-medium text-accent hover:underline">
               {t('overview.seeAll')}
             </button>
           </div>
-          <ul className="-mx-5 mt-3 divide-y divide-line border-t border-line">
+          <ul className="-mx-5 mt-3 divide-y divide-line">
             {recent.map((o) => (
               <li key={o.id} className="flex items-center gap-3 px-5 py-3">
-                <OrgMark name={o.name} size={30} />
+                <OrgMark name={o.name} size={38} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{o.name}</span>
-                  <span className="block truncate text-xs text-faint">{o.owner ? o.owner.name || o.owner.email : t('workspaces.noOwner')}</span>
+                  <span className="block truncate text-md font-medium text-ink">{o.name}</span>
+                  <span className="block truncate text-sm text-muted">{o.owner ? o.owner.name || o.owner.email : t('workspaces.noOwner')}</span>
                 </span>
                 <span className={`v-badge ${PLAN_BADGE[o.plan]}`}>{t(`plans.${o.plan}`)}</span>
-                <span className="hidden w-24 shrink-0 text-end text-xs text-faint sm:block">{formatDate(o.createdAt, locale, { month: 'short', day: 'numeric' })}</span>
+                <span className="hidden w-24 shrink-0 text-end text-sm text-muted sm:block">{formatDate(o.createdAt, locale, { month: 'short', day: 'numeric' })}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-5">
           <section className="v-card p-5">
-            <h2 className="text-base font-semibold text-ink">{t('overview.plans')}</h2>
+            <h2 className="text-xl font-semibold text-ink">{t('overview.plans')}</h2>
             <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-elevated" aria-hidden>
               {byPlan.map((p) => (p.count ? <span key={p.plan} className={PLAN_BAR[p.plan]} style={{ width: `${(p.count / total) * 100}%`, ...(p.plan === 'FREE' ? { background: 'hsl(var(--v-border-strong))' } : {}) }} /> : null))}
             </div>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
               {byPlan.map((p) => (
-                <li key={p.plan} className="flex items-center justify-between text-sm">
+                <li key={p.plan} className="flex items-center justify-between text-md">
                   <span className="flex items-center gap-2 text-muted">
                     <span className={`h-2 w-2 rounded-full ${PLAN_BAR[p.plan]}`} style={p.plan === 'FREE' ? { background: 'hsl(var(--v-border-strong))' } : undefined} />
                     {t(`plans.${p.plan}`)}
@@ -154,8 +154,8 @@ export function Overview({ orgs, onOpen }: { orgs: AdminOrg[] | null; onOpen: (t
           </section>
 
           <section className="v-card p-5">
-            <h2 className="text-base font-semibold text-ink">{t('overview.server')}</h2>
-            <dl className="mt-3 space-y-2.5 text-sm">
+            <h2 className="text-xl font-semibold text-ink">{t('overview.server')}</h2>
+            <dl className="mt-3 space-y-2.5 text-md">
               {[
                 [t('overview.uptime'), uptime],
                 [t('overview.memory'), `${n(k.system.memoryMb)} MB`],
@@ -170,8 +170,8 @@ export function Overview({ orgs, onOpen }: { orgs: AdminOrg[] | null; onOpen: (t
                 </div>
               ))}
             </dl>
-            <button onClick={() => onOpen('jobs')} className="v-hit mt-4 flex items-center gap-1.5 text-xs font-medium text-accent hover:underline">
-              {t('overview.seeJobs')} <Icon name="arrow" size={13} className="rtl:-scale-x-100" />
+            <button onClick={() => onOpen('jobs')} className="v-hit mt-4 flex items-center gap-1.5 text-base font-medium text-accent hover:underline">
+              {t('overview.seeJobs')} <Icon name="arrow" size={16} className="rtl:-scale-x-100" />
             </button>
           </section>
         </div>
