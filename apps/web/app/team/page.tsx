@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import type { UsageSummary } from '@vertex/shared';
+import { withTeamLook, type UsageSummary } from '@vertex/shared';
 import { can, canChangeRoles } from '@/lib/permissions';
 import { authFetch, getActiveOrgId, getToken, inviteMember, PlanLimitError, type Card, type Me, type Member, type NfcTag, type Role, type Team, apiMessageOf, type ApiError, peek } from '@/lib/client';
 import { problemOf, useChecks } from '@/lib/validate';
@@ -19,6 +19,7 @@ import { CardThumb } from '@/components/cards/CardThumb';
 import { ActionMenu, type ActionItem } from '@/components/ui/ActionMenu';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Sheet } from '@/components/ui/Sheet';
+import { TeamLookBand, type LookOrg } from '@/components/team/TeamLookBand';
 import { TeamsView, type Department, type TeamRow } from '@/components/team/TeamsView';
 import { ImportPeople } from '@/components/team/ImportPeople';
 import { RolesView } from '@/components/team/RolesView';
@@ -51,6 +52,7 @@ function TeamPage() {
   const [departments, setDepartments] = useState<Department[]>(() => peek<Department[]>('/orgs/departments') ?? []);
   const [cards, setCards] = useState<Card[]>(() => peek<Card[]>('/cards') ?? []);
   const [tags, setTags] = useState<NfcTag[]>(() => peek<NfcTag[]>('/nfc/tags') ?? []);
+  const [org, setOrg] = useState<LookOrg | null>(() => peek<LookOrg>('/orgs/current') ?? null);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -85,6 +87,7 @@ function TeamPage() {
     const seesTeams = can(who, 'teams');
     if (seesPeople) void loadRoles();
     else setCustomRoles([]);
+    void authFetch<LookOrg>('/orgs/current').then(setOrg).catch(() => undefined);
     const [mem, tm, dep, crd, tg] = await Promise.all([
       seesPeople ? authFetch<MemberRow[]>('/orgs/members') : Promise.resolve([] as MemberRow[]),
       seesTeams ? authFetch<TeamRow[]>('/orgs/teams').catch(() => []) : Promise.resolve([] as TeamRow[]),
@@ -240,9 +243,9 @@ function TeamPage() {
     return (
       <AppShell title={t('title')}>
         <div className="mx-auto max-w-[560px] space-y-4">
-          <div className="rounded-xl px-6 py-8 text-center ring-1 ring-inset ring-line">
-            <h2 className="text-lg font-semibold text-ink">{t('personal.title')}</h2>
-            <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{t('personal.body')}</p>
+          <div className="v-card px-6 py-10 text-center">
+            <h2 className="text-xl font-semibold text-ink">{t('personal.title')}</h2>
+            <p className="mx-auto mt-2 max-w-sm text-md leading-relaxed text-muted">{t('personal.body')}</p>
             {me?.role === 'OWNER' && (
               <Link href="/workspace" className="v-btn mt-5">
                 <Icon name="users" size={14} /> {t('personal.convert')}
@@ -253,6 +256,9 @@ function TeamPage() {
       </AppShell>
     );
   }
+
+  // The team's look is set on a card: one's own, or else any of the team's.
+  const lookCard = (me && cardsByOwner.get(me.id)?.[0]) ?? cards[0];
 
   const views = VIEWS.filter((v) =>
     v === 'activity' ? can(me, 'workspace', 'full') : v === 'teams' ? can(me, 'teams') : can(me, 'people'),
@@ -266,18 +272,18 @@ function TeamPage() {
         canInvite && (
           <div className="flex gap-2">
             <button onClick={() => setImporting(true)} aria-label={t('import.button')} className="v-btn v-btn-ghost">
-              <Icon name="upload" size={14} /> <span className="hidden sm:inline">{t('import.button')}</span>
+              <Icon name="upload" size={16} /> <span className="hidden sm:inline">{t('import.button')}</span>
             </button>
             <button onClick={() => setInviting(true)} className="v-btn">
-              <Icon name="plus" size={14} /> {t('invite.button')}
+              <Icon name="plus" size={16} /> {t('invite.button')}
             </button>
           </div>
         )
       }
     >
       {members && members.length > 0 && (
-        <p className="text-base text-muted">
-          <span className="font-medium text-ink">{t('summary.people', { count: counts.all, value: fmt(counts.all) })}</span>
+        <p className="text-md text-muted max-md:-mt-2">
+          <span className="font-semibold text-ink">{t('summary.people', { count: counts.all, value: fmt(counts.all) })}</span>
           <span className="mx-2 text-faint" aria-hidden>
             ·
           </span>
@@ -298,13 +304,13 @@ function TeamPage() {
       )}
 
       {forbidden ? (
-        <div className="mx-auto mt-6 max-w-[520px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-          <h2 className="text-lg font-semibold text-ink">{t('forbidden.title')}</h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{t('forbidden.body')}</p>
+        <div className="mx-auto mt-6 v-card max-w-[520px] px-6 py-10 text-center">
+          <h2 className="text-xl font-semibold text-ink">{t('forbidden.title')}</h2>
+          <p className="mx-auto mt-2 max-w-sm text-md leading-relaxed text-muted">{t('forbidden.body')}</p>
         </div>
       ) : (
         <>
-          <nav role="tablist" aria-label={t('views.label')} className="no-scrollbar -mx-5 mt-4 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
+          <nav role="tablist" aria-label={t('views.label')} className="no-scrollbar -mx-5 mt-2 flex gap-6 overflow-x-auto border-b border-line px-5 md:mx-0 md:px-0">
             {views.map((v) => {
               const active = view === v;
               const count = v === 'members' ? counts.all : v === 'teams' ? teams.length : undefined;
@@ -314,23 +320,21 @@ function TeamPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => chooseView(v)}
-                  className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${
-                    active ? 'text-ink' : 'text-muted hover:text-ink'
-                  }`}
+                  className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-md transition-colors ${active ? 'font-semibold text-ink' : 'text-muted hover:text-ink'}`}
                 >
                   {t(`views.${v}`)}
-                  {count !== undefined && members && <span className="tabular text-xs text-faint">{count}</span>}
-                  {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
+                  {count !== undefined && members && <span className="tabular text-sm font-normal text-muted">{fmt(count)}</span>}
+                  {active && <span className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-ink" />}
                 </button>
               );
             })}
           </nav>
 
           {error && !selected && !inviting && (
-            <div role="alert" className="mt-4 flex items-start gap-3 rounded-lg bg-red-500/[0.06] px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
+            <div role="alert" className="mt-4 flex items-center gap-3 rounded-[16px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
               <span className="flex-1">{error}</span>
-              <button onClick={() => setError('')} aria-label={t('actions.dismiss')} className="-m-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-red-500/10">
-                <Icon name="x" size={13} />
+              <button onClick={() => setError('')} aria-label={t('actions.dismiss')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] hover:bg-red-500/10">
+                <Icon name="x" size={16} />
               </button>
             </div>
           )}
@@ -338,131 +342,86 @@ function TeamPage() {
           {members === null ? (
             <div className="mt-6 space-y-2">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="v-skeleton h-14 w-full rounded-lg" />
+                <div key={i} className="v-skeleton h-[72px] w-full rounded-[18px]" />
               ))}
             </div>
           ) : view === 'members' ? (
             <>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <label className="relative min-w-[220px] flex-1 sm:max-w-[320px]">
-                  <span className="sr-only">{t('filters.search')}</span>
-                  <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-faint">
-                    <Icon name="search" size={14} />
-                  </span>
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('filters.search')} className="v-field !ps-8 !text-sm sm:!h-8" />
-                </label>
-                <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | '')} aria-label={t('filters.role')} className="v-field !h-11 !w-auto !py-0 !pe-8 !text-sm sm:!h-8">
-                  <option value="">{t('filters.allRoles')}</option>
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {t(`roles.${r}.name`)}
-                    </option>
-                  ))}
-                </select>
-                {teams.length > 0 && (
-                  <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label={t('filters.team')} className="v-field !h-11 !w-auto !py-0 !pe-8 !text-sm sm:!h-8">
-                    <option value="">{t('filters.allTeams')}</option>
-                    {teams.map((tm) => (
-                      <option key={tm.id} value={tm.id}>
-                        {tm.name}
+              {org && lookCard && can(me, 'workspace', 'full') && <TeamLookBand org={org} cards={cards} editCardId={lookCard.id} />}
+
+              {/* Nothing to search among one or two people. */}
+              {(members.length > 3 || filtersActive) && (
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <label className="relative min-w-[220px] flex-1 max-sm:basis-full sm:max-w-[360px]">
+                    <span className="sr-only">{t('filters.search')}</span>
+                    <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-muted">
+                      <Icon name="search" size={17} />
+                    </span>
+                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('filters.search')} className="v-field !ps-11 md:!bg-surface" />
+                  </label>
+                  <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | '')} aria-label={t('filters.role')} className="v-field !w-auto min-w-0 !pe-9 max-sm:flex-1 md:!bg-surface">
+                    <option value="">{t('filters.allRoles')}</option>
+                    {ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {t(`roles.${r}.name`)}
                       </option>
                     ))}
-                    <option value="none">{t('filters.noTeam')}</option>
                   </select>
-                )}
-                {filtersActive && (
-                  <>
-                    <span className="text-xs text-faint">{t('filters.results', { count: shown.length })}</span>
-                    <button
-                      onClick={() => {
-                        setQuery('');
-                        setRoleFilter('');
-                        setTeamFilter('');
-                      }}
-                      className="min-h-11 text-xs font-medium text-accent hover:underline sm:min-h-0"
-                    >
-                      {t('filters.clear')}
-                    </button>
-                  </>
-                )}
-              </div>
+                  {teams.length > 0 && (
+                    <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label={t('filters.team')} className="v-field !w-auto min-w-0 !pe-9 max-sm:flex-1 md:!bg-surface">
+                      <option value="">{t('filters.allTeams')}</option>
+                      {teams.map((tm) => (
+                        <option key={tm.id} value={tm.id}>
+                          {tm.name}
+                        </option>
+                      ))}
+                      <option value="none">{t('filters.noTeam')}</option>
+                    </select>
+                  )}
+                  {filtersActive && (
+                    <>
+                      <span className="text-sm text-muted">{t('filters.results', { count: shown.length })}</span>
+                      <button
+                        onClick={() => {
+                          setQuery('');
+                          setRoleFilter('');
+                          setTeamFilter('');
+                        }}
+                        className="min-h-11 text-base font-medium text-accent hover:underline"
+                      >
+                        {t('filters.clear')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
 
-              <div className="mt-4">
-                {members.length <= 1 && canInvite && !filtersActive ? (
-                  <div className="mb-4 flex flex-col items-start gap-3 rounded-xl border border-dashed border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm text-muted">{t('empty.alone')}</p>
-                    <button onClick={() => setInviting(true)} className="v-btn v-btn-ghost shrink-0">
-                      <Icon name="plus" size={14} /> {t('invite.button')}
-                    </button>
-                  </div>
-                ) : null}
-                {shown.length === 0 ? (
-                  <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line px-6 py-14 text-center">
-                    <p className="text-sm text-muted">{t('empty.noMatch')}</p>
-                  </div>
-                ) : (
-                  <div className="v-card overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="v-table">
-                        {/* On a phone the rows read as a list of people: a header over two columns adds nothing. */}
-                        <thead className="max-sm:hidden">
-                          <tr>
-                            <th>{t('table.person')}</th>
-                            <th>{t('table.role')}</th>
-                            <th className="hidden md:table-cell">{t('table.team')}</th>
-                            <th className="hidden sm:table-cell">{t('table.status')}</th>
-                            <th className="hidden !text-end lg:table-cell">{t('table.cards')}</th>
-                            <th className="hidden !text-end lg:table-cell">{t('table.chips')}</th>
-                            <th className="w-12">
-                              <span className="sr-only">{t('table.actions')}</span>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {shown.map((m) => (
-                            <tr
-                              key={m.id}
-                              tabIndex={0}
-                              onClick={() => setSelectedId(m.id)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' && e.target === e.currentTarget) setSelectedId(m.id);
-                              }}
-                              className={`cursor-pointer outline-none focus-visible:[&>td]:bg-elevated ${selectedId === m.id ? '[&>td]:!bg-accent/[0.06]' : ''}`}
-                            >
-                              <td className="w-full max-w-0">
-                                <span className="flex min-w-0 items-center gap-3">
-                                  <Avatar user={m.user} size={32} />
-                                  <span className="min-w-0">
-                                    <span className="flex items-center gap-1.5">
-                                      <span className="truncate font-medium text-ink">{personName(m)}</span>
-                                      {m.user.id === me?.id && <span className="shrink-0 text-xs text-faint">{t('table.you')}</span>}
-                                    </span>
-                                    {m.user.name && (
-                                      <span dir="ltr" className="block truncate text-start text-xs text-faint rtl:text-right">
-                                        {m.user.email}
-                                      </span>
-                                    )}
-                                  </span>
-                                </span>
-                              </td>
-                              <td className="whitespace-nowrap text-muted">{m.customRole?.name ?? t(`roles.${m.role}.name`)}</td>
-                              <td className="hidden whitespace-nowrap md:table-cell">{m.team ? <span className="text-muted">{m.team.name}</span> : <span className="text-faint">—</span>}</td>
-                              <td className="hidden sm:table-cell">
-                                <MemberStatus status={m.status} />
-                              </td>
-                              <td className="hidden text-end lg:table-cell">{fmt(cardsByOwner.get(m.user.id)?.length ?? 0)}</td>
-                              <td className="hidden text-end lg:table-cell">{fmt(chipsByHolder.get(m.user.id) ?? 0)}</td>
-                              <td>
-                                <ActionMenu label={t('actions.more')} items={menuFor(m)} />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
+              {shown.length === 0 ? (
+                <p className="v-card mt-4 px-6 py-14 text-center text-md text-muted">{t('empty.noMatch')}</p>
+              ) : (
+                <ul className="v-card mt-4 divide-y divide-line px-5 py-1.5 max-md:!mt-2 max-md:!rounded-none max-md:!border-0 max-md:!px-0">
+                  {shown.map((m) => (
+                    <PersonRow
+                      key={m.id}
+                      member={m}
+                      self={m.user.id === me?.id}
+                      cards={(cardsByOwner.get(m.user.id) ?? []).map((c) => (org ? { ...c, ...withTeamLook({ theme: c.theme, vcardData: c.vcardData }, org.branding) } : c))}
+                      chips={chipsByHolder.get(m.user.id) ?? 0}
+                      menu={menuFor(m)}
+                      onOpen={() => setSelectedId(m.id)}
+                    />
+                  ))}
+                </ul>
+              )}
+
+              {members.length <= 1 && canInvite && !filtersActive && (
+                <div className="v-card mt-4 flex flex-col items-center px-6 py-10 text-center">
+                  <p className="max-w-md text-md leading-relaxed text-muted">{t('empty.alone')}</p>
+                  <button onClick={() => setInviting(true)} className="v-btn mt-4 !h-12 px-6">
+                    <Icon name="plus" size={16} /> {t('invite.button')}
+                  </button>
+                </div>
+              )}
             </>
           ) : view === 'teams' ? (
             <TeamsView
@@ -502,7 +461,7 @@ function TeamPage() {
         member={selected}
         me={me}
         teams={teams}
-        cards={selected ? cardsByOwner.get(selected.user.id) ?? [] : []}
+        cards={selected ? (cardsByOwner.get(selected.user.id) ?? []).map((c) => (org ? { ...c, ...withTeamLook({ theme: c.theme, vcardData: c.vcardData }, org.branding) } : c)) : []}
         chips={selected ? chipsByHolder.get(selected.user.id) ?? 0 : 0}
         canManage={canRoles}
         customRoles={customRoles ?? []}
@@ -552,13 +511,49 @@ function TeamPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             role="status"
-            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[110] mx-auto flex w-fit items-center gap-2 rounded-lg bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-sm font-medium text-white shadow-lg"
+            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[110] mx-auto flex w-fit items-center gap-2 rounded-[14px] bg-[#17171a] ring-1 ring-white/10 px-4 py-3 text-md font-medium text-white shadow-lg"
           >
             <Icon name="check" size={14} /> {toast}
           </motion.div>
         )}
       </AnimatePresence>
     </AppShell>
+  );
+}
+
+/**
+ * A person in the list: who they are, what they do here, and their card as it
+ * looks now. Someone without one is said to be, which is what is left to do.
+ */
+function PersonRow({ member: m, self, cards, chips, menu, onOpen }: { member: MemberRow; self: boolean; cards: Card[]; chips: number; menu: ActionItem[]; onOpen: () => void }) {
+  const { t } = useTranslation('teams');
+  const { locale } = useLocale();
+  const count = (key: 'cards' | 'chips', n: number) => t(`row.${key}`, { count: n, value: formatNumber(n, locale) });
+  const role = m.customRole?.name ?? t(`roles.${m.role}.name`);
+  return (
+    <li className="flex items-center gap-1" data-testid="person">
+      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 rounded-[16px] py-3 text-start outline-none focus-visible:shadow-[var(--v-ring)] sm:gap-4">
+        <Avatar user={m.user} size={44} />
+        <span className="min-w-0 flex-1">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-lg font-semibold leading-snug text-ink">{personName(m)}</span>
+            {self && <span className="shrink-0 text-sm text-muted">{t('table.you')}</span>}
+          </span>
+          <span className="block truncate text-md text-muted">
+            {role}
+            {m.team && ` · ${m.team.name}`}
+            {!cards.length && <span className="sm:hidden"> · {t('row.noCard')}</span>}
+          </span>
+        </span>
+        {m.status !== 'ACTIVE' && <MemberStatus status={m.status} />}
+        <span className="hidden w-[118px] shrink-0 text-md text-muted sm:block">
+          <span className="block">{cards.length ? count('cards', cards.length) : t('row.noCard')}</span>
+          {chips > 0 && <span className="block text-sm">{count('chips', chips)}</span>}
+        </span>
+        {cards[0] ? <CardThumb card={cards[0]} tall /> : <span aria-hidden className="h-14 w-10 shrink-0 rounded-[9px] border border-dashed border-line-strong" />}
+      </button>
+      <ActionMenu label={t('actions.more')} items={menu} />
+    </li>
   );
 }
 
@@ -588,16 +583,16 @@ function RolePicker({ value, onChange, allowOwner, disabled }: { value: Role; on
             aria-checked={checked}
             disabled={disabled || (r === 'OWNER' && !allowOwner)}
             onClick={() => !checked && onChange(r)}
-            className={`flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-              checked ? 'bg-accent/[0.06] ring-1 ring-inset ring-accent/40' : 'ring-1 ring-inset ring-line hover:bg-elevated'
+            className={`flex w-full items-start gap-3 rounded-[16px] px-4 py-3 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+              checked ? 'bg-accent/[0.07] ring-2 ring-inset ring-accent' : 'bg-elevated hover:bg-line'
             }`}
           >
-            <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${checked ? 'bg-accent ring-accent' : 'ring-[hsl(var(--v-border-strong))]'}`}>
+            <span className={`mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${checked ? 'bg-accent ring-accent' : 'ring-[hsl(var(--v-border-strong))]'}`}>
               {checked && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-ink">{t(`roles.${r}.name`)}</span>
-              <span className="block text-xs leading-relaxed text-faint">{t(`roles.${r}.summary`)}</span>
+              <span className="block text-md font-medium text-ink">{t(`roles.${r}.name`)}</span>
+              <span className="block text-sm leading-relaxed text-muted">{t(`roles.${r}.summary`)}</span>
             </span>
           </button>
         );
@@ -651,11 +646,11 @@ function MemberDetails({
       title={
         member && (
           <span className="flex items-center gap-3">
-            <Avatar user={member.user} size={36} />
+            <Avatar user={member.user} size={44} />
             <span className="min-w-0">
               <span className="block truncate">{personName(member)}</span>
               {member.user.name && (
-                <span dir="ltr" className="block truncate text-start text-xs font-normal text-faint rtl:text-right">
+                <span dir="ltr" className="block truncate text-start text-sm font-normal text-muted rtl:text-right">
                   {member.user.email}
                 </span>
               )}
@@ -683,27 +678,49 @@ function MemberDetails({
       {member && (
         <div className="space-y-5">
           {error && (
-            <p role="alert" className="rounded-lg bg-red-500/[0.06] px-3 py-2.5 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
+            <p role="alert" className="rounded-[14px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
               {error}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-faint">
+          <div className="flex flex-wrap items-center gap-2 text-base text-muted">
             <MemberStatus status={member.status} />
             {member.createdAt && <span>{t(member.status === 'INVITED' ? 'details.invited' : 'details.joined', { when: formatRelativeTime(member.createdAt, locale) })}</span>}
           </div>
-          {member.status === 'INVITED' && <p className="text-xs leading-relaxed text-muted">{t('details.invitedNote')}</p>}
-          {member.status === 'SUSPENDED' && <p className="text-xs leading-relaxed text-muted">{t('details.suspendedNote')}</p>}
-          {self && <p className="text-xs leading-relaxed text-muted">{t('details.selfNote')}</p>}
+          {member.status === 'INVITED' && <p className="text-base leading-relaxed text-muted">{t('details.invitedNote')}</p>}
+          {member.status === 'SUSPENDED' && <p className="text-base leading-relaxed text-muted">{t('details.suspendedNote')}</p>}
+          {self && <p className="text-base leading-relaxed text-muted">{t('details.selfNote')}</p>}
 
           <div>
-            <p className="mb-1.5 text-xs text-muted">{t('details.role')}</p>
+            <p className="mb-2 flex items-baseline gap-2 text-base text-muted">
+              {t('details.cards')}
+              <span className="tabular text-faint">{formatNumber(cards.length, locale)}</span>
+            </p>
+            {cards.length === 0 ? (
+              <p className="text-md text-muted">{t('details.noCards')}</p>
+            ) : (
+              <ul className="space-y-2">
+                {cards.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/cards/${c.id}`} className="flex items-center gap-3 rounded-[16px] bg-elevated px-3.5 py-3 hover:bg-line">
+                      <CardThumb card={c} tall />
+                      <span className="min-w-0 flex-1 truncate text-md font-medium text-ink">{((c.vcardData?.fullName as string) || '').trim() || `/c/${c.slug}`}</span>
+                      <span className={`v-badge ${c.isPublished ? 'v-badge-success' : 'v-badge-neutral'}`}>{c.isPublished ? t('details.live') : t('details.draft')}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div>
+            <p className="mb-2 text-base text-muted">{t('details.role')}</p>
             <RolePicker value={member.role} onChange={onRole} allowOwner={me?.role === 'OWNER'} disabled={!editable} />
           </div>
 
           {member.role !== 'OWNER' && (customRoles.length > 0 || member.customRole) && (
             <label className="block">
-              <span className="mb-1.5 block text-xs text-muted">{t('customRoles.assign')}</span>
+              <span className="mb-2 block text-base text-muted">{t('customRoles.assign')}</span>
               <select className="v-field" value={member.customRole?.id ?? ''} onChange={(e) => onCustomRole(e.target.value || null)} disabled={!editable}>
                 <option value="">{t('customRoles.assignNone')}</option>
                 {customRoles.map((r) => (
@@ -712,12 +729,12 @@ function MemberDetails({
                   </option>
                 ))}
               </select>
-              <span className="mt-1 block text-xs text-faint">{t('customRoles.assignHint')}</span>
+              <span className="mt-1.5 block text-sm text-muted">{t('customRoles.assignHint')}</span>
             </label>
           )}
 
           <label className="block">
-            <span className="mb-1.5 block text-xs text-muted">{t('details.team')}</span>
+            <span className="mb-2 block text-base text-muted">{t('details.team')}</span>
             <select className="v-field" value={member.teamId ?? ''} onChange={(e) => onTeam(e.target.value)} disabled={!canManage}>
               <option value="">{t('details.noTeam')}</option>
               {teams.map((tm) => (
@@ -728,29 +745,7 @@ function MemberDetails({
             </select>
           </label>
 
-          <div>
-            <p className="mb-1.5 flex items-baseline gap-2 text-xs text-muted">
-              {t('details.cards')}
-              <span className="tabular text-faint">{formatNumber(cards.length, locale)}</span>
-            </p>
-            {cards.length === 0 ? (
-              <p className="text-sm text-faint">{t('details.noCards')}</p>
-            ) : (
-              <ul className="divide-y divide-line overflow-hidden rounded-lg ring-1 ring-inset ring-line">
-                {cards.map((c) => (
-                  <li key={c.id}>
-                    <Link href={`/cards/${c.id}`} className="flex min-h-11 items-center gap-3 px-3 py-2 hover:bg-elevated">
-                      <CardThumb card={c} />
-                      <span className="min-w-0 flex-1 truncate text-sm text-ink">{((c.vcardData?.fullName as string) || '').trim() || `/c/${c.slug}`}</span>
-                      <span className={`v-badge ${c.isPublished ? 'v-badge-success' : 'v-badge-neutral'}`}>{c.isPublished ? t('details.live') : t('details.draft')}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <p className="flex items-center justify-between text-sm">
+          <p className="flex items-center justify-between text-md">
             <span className="text-muted">{t('details.chips')}</span>
             <Link href="/tags" className="v-hit tabular font-medium text-accent hover:underline">
               {formatNumber(chips, locale)}
@@ -812,23 +807,23 @@ function InvitePeople({ open, onClose, teams, myRole, onInvited }: { open: boole
       <form onSubmit={submit} noValidate className="space-y-4">
         {full && <PlanLimitNotice text={full} />}
         <label className="block">
-          <span className="mb-1.5 block text-xs text-muted">{t('invite.email')}</span>
+          <span className="mb-2 block text-base text-muted">{t('invite.email')}</span>
           <input type="email" dir="ltr" className="v-field rtl:text-right" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" {...checks.bind('email', 'invite-email-err')} />
           <FieldError id="invite-email-err">{emailProblem && t(`common:validation.${emailProblem}`)}</FieldError>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-xs text-muted">
+          <span className="mb-2 block text-base text-muted">
             {t('invite.name')} <span className="text-faint">· {t('invite.optional')}</span>
           </span>
           <input className="v-field" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <div>
-          <p className="mb-1.5 text-xs text-muted">{t('details.role')}</p>
+          <p className="mb-2 text-base text-muted">{t('details.role')}</p>
           <RolePicker value={role} onChange={setRole} allowOwner={myRole === 'OWNER'} />
         </div>
         {teams.length > 0 && (
           <label className="block">
-            <span className="mb-1.5 block text-xs text-muted">{t('details.team')}</span>
+            <span className="mb-2 block text-base text-muted">{t('details.team')}</span>
             <select className="v-field" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
               <option value="">{t('details.noTeam')}</option>
               {teams.map((tm) => (
@@ -839,18 +834,18 @@ function InvitePeople({ open, onClose, teams, myRole, onInvited }: { open: boole
             </select>
           </label>
         )}
-        <button disabled={busy || !!full} className="v-btn w-full disabled:opacity-60">
+        <button disabled={busy || !!full} className="v-btn !h-12 w-full disabled:opacity-60">
           {busy ? t('invite.sending') : t('invite.send')}
         </button>
         {result?.upgrade ? <PlanLimitNotice text={result.text} /> : result && (
           <p
             role={result.tone === 'error' ? 'alert' : 'status'}
-            className={`rounded-lg px-3 py-2.5 text-sm ring-1 ring-inset ${
+            className={`rounded-[14px] px-4 py-3 text-md ${
               result.tone === 'ok'
-                ? 'bg-emerald-500/[0.06] text-emerald-800 ring-emerald-500/20 dark:text-emerald-300'
+                ? 'bg-emerald-500/[0.06] text-emerald-800 dark:text-emerald-300'
                 : result.tone === 'warn'
-                  ? 'bg-amber-500/[0.06] text-amber-800 ring-amber-500/25 dark:text-amber-300'
-                  : 'bg-red-500/[0.06] text-red-700 ring-red-500/20 dark:text-red-300'
+                  ? 'bg-amber-500/[0.06] text-amber-800 dark:text-amber-300'
+                  : 'bg-red-500/[0.06] text-red-700 dark:text-red-300'
             }`}
           >
             {result.text}
@@ -865,7 +860,7 @@ function InvitePeople({ open, onClose, teams, myRole, onInvited }: { open: boole
 function PlanLimitNotice({ text }: { text: string }) {
   const { t } = useTranslation('common');
   return (
-    <div role="alert" className="rounded-lg bg-amber-500/[0.06] px-3 py-2.5 text-sm text-amber-800 ring-1 ring-inset ring-amber-500/25 dark:text-amber-300">
+    <div role="alert" className="rounded-[14px] bg-amber-500/[0.1] px-4 py-3 text-md text-amber-800 dark:text-amber-300">
       <p>{text}</p>
       <Link href="/billing" className="mt-1.5 inline-flex min-h-11 items-center font-medium text-ink underline-offset-2 hover:underline sm:min-h-0">
         {t('planLimit.upgrade')}

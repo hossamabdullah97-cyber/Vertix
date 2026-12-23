@@ -13,22 +13,22 @@ beforeEach(() => {
 
 describe('the card tried on the home page', () => {
   it('is there for the sign-up that follows, and gone once used', () => {
-    keepTriedCard({ name: ' منى عادل ', title: 'مديرة المبيعات', look: 'swiss-green' });
-    expect(triedCard()).toEqual({ name: 'منى عادل', title: 'مديرة المبيعات', look: 'swiss-green' });
+    keepTriedCard({ name: ' منى عادل ', title: 'مديرة المبيعات', look: 'green' });
+    expect(triedCard()).toEqual({ name: 'منى عادل', title: 'مديرة المبيعات', look: 'green' });
     forgetTriedCard();
     expect(triedCard()).toBeNull();
   });
 
   it('is not kept when nothing was typed or chosen, nor for longer than a day', () => {
-    keepTriedCard({ name: '', title: ' ', look: 'swiss-blue' });
+    keepTriedCard({ name: '', title: ' ', look: 'towers' });
     expect(store.size).toBe(0);
-    keepTriedCard({ name: 'Mona', title: '', look: 'swiss-blue' });
+    keepTriedCard({ name: 'Mona', title: '', look: 'towers' });
     expect(triedCard(Date.now() + 25 * 3600_000)).toBeNull();
   });
 
   it('falls back to a look that exists, and survives anything else in its place', () => {
     keepTriedCard({ name: 'Mona', title: '', look: 'gone' });
-    expect(triedCard()?.look).toBe('swiss-blue');
+    expect(triedCard()?.look).toBe('towers');
     store.set('vertex_tried_card', '{broken');
     expect(triedCard()).toBeNull();
   });

@@ -100,27 +100,27 @@ export function TeamsView({
     <div className="mt-4 space-y-4">
       {canManage && (
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setOpenTeam('new')} className="v-btn v-btn-ghost">
+          <button onClick={() => setOpenTeam('new')} className="v-btn v-btn-ghost md:!bg-surface">
             <Icon name="plus" size={14} /> {t('teams.newTeam')}
           </button>
-          <button onClick={() => setOpenDept('new')} className="v-btn v-btn-ghost">
+          <button onClick={() => setOpenDept('new')} className="v-btn v-btn-ghost md:!bg-surface">
             <Icon name="plus" size={14} /> {t('teams.newDepartment')}
           </button>
         </div>
       )}
 
       {teams.length === 0 && departments.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line px-6 py-12 text-center">
-          <p className="text-base font-medium text-ink">{t('teams.emptyTitle')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">{t('teams.emptyBody')}</p>
+        <div className="v-card px-6 py-12 text-center">
+          <p className="text-xl font-semibold text-ink">{t('teams.emptyTitle')}</p>
+          <p className="mx-auto mt-1.5 max-w-sm text-md leading-relaxed text-muted">{t('teams.emptyBody')}</p>
         </div>
       ) : (
         groups.map(({ dept: d, teams: list }) => (
           <section key={d?.id ?? 'none'} className="v-card overflow-hidden">
-            <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-              <h2 className="truncate text-base font-semibold text-ink">{d ? d.name : departments.length ? t('teams.noDepartment') : t('teams.allTeams')}</h2>
+            <header className="flex items-center gap-2 px-5 pb-1 pt-4">
+              <h2 className="truncate text-lg font-semibold text-ink">{d ? d.name : departments.length ? t('teams.noDepartment') : t('teams.allTeams')}</h2>
               {d && (
-                <span className="tabular shrink-0 text-xs text-faint">
+                <span className="tabular shrink-0 text-sm text-muted">
                   {t('teams.teamsCount', { count: list.length, value: fmt(list.length) })}
                   {' · '}
                   {(() => {
@@ -129,7 +129,7 @@ export function TeamsView({
                   })()}
                 </span>
               )}
-              {d?.manager && <span className="hidden truncate text-xs text-faint sm:inline">· {t('teams.ledBy', { name: personName(d.manager) })}</span>}
+              {d?.manager && <span className="hidden truncate text-sm text-muted sm:inline">· {t('teams.ledBy', { name: personName(d.manager) })}</span>}
               {d && canManage && (
                 <span className="ms-auto">
                   <ActionMenu
@@ -143,26 +143,26 @@ export function TeamsView({
               )}
             </header>
             {list.length === 0 ? (
-              <p className="px-4 py-4 text-sm text-faint">{t('teams.deptEmpty')}</p>
+              <p className="px-5 pb-5 pt-2 text-md text-muted">{t('teams.deptEmpty')}</p>
             ) : (
               <ul className="divide-y divide-line">
                 {list.map((tm) => (
                   <li key={tm.id}>
-                    <button onClick={() => setOpenTeam(tm.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start hover:bg-elevated">
+                    <button onClick={() => setOpenTeam(tm.id)} className="flex min-h-[68px] w-full items-center gap-3 px-5 py-3 text-start hover:bg-elevated">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tm.color || 'hsl(var(--v-faint))' }} aria-hidden />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-ink">{tm.name}</span>
-                        <span className="block truncate text-xs text-faint">
+                        <span className="block truncate text-lg font-semibold text-ink">{tm.name}</span>
+                        <span className="block truncate text-md text-muted">
                           {tm.manager ? t('teams.ledBy', { name: personName(tm.manager) }) : t('teams.noLead')}
                         </span>
                       </span>
                       <span className="hidden items-center -space-x-1.5 sm:flex rtl:space-x-reverse" aria-hidden>
                         {tm.memberships.slice(0, 4).map((m) => (
-                          <Avatar key={m.id} user={m.user} size={24} ring />
+                          <Avatar key={m.id} user={m.user} size={32} ring />
                         ))}
                       </span>
-                      <span className="tabular w-20 shrink-0 text-end text-xs text-muted">{t('teams.people', { count: tm._count.memberships, value: fmt(tm._count.memberships) })}</span>
-                      <span className="tabular hidden w-24 shrink-0 text-end text-xs text-muted md:block">{t('teams.leads', { count: tm.leads ?? 0, value: fmt(tm.leads ?? 0) })}</span>
+                      <span className="tabular shrink-0 text-end text-md text-muted sm:w-24">{t('teams.people', { count: tm._count.memberships, value: fmt(tm._count.memberships) })}</span>
+                      <span className="tabular hidden w-28 shrink-0 text-end text-md text-muted md:block">{t('teams.leads', { count: tm.leads ?? 0, value: fmt(tm.leads ?? 0) })}</span>
                       <Icon name="chevron-down" size={14} className="shrink-0 -rotate-90 text-faint rtl:rotate-90" />
                     </button>
                   </li>
@@ -248,7 +248,7 @@ export function TeamsView({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs text-muted">{label}</span>
+      <span className="mb-2 block text-base text-muted">{label}</span>
       {children}
     </label>
   );
@@ -372,8 +372,8 @@ function TeamSheet({
               {leadOptions}
             </select>
           </Field>
-          {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-          <button disabled={busy || !name.trim()} className="v-btn w-full disabled:opacity-60">
+          {error && <p role="alert" className="text-base text-red-600 dark:text-red-400">{error}</p>}
+          <button disabled={busy || !name.trim()} className="v-btn !h-12 w-full disabled:opacity-60">
             {busy ? t('actions.saving') : t('teams.create')}
           </button>
         </form>
@@ -405,24 +405,24 @@ function TeamSheet({
     >
       <div className="space-y-5">
         {error && (
-          <p role="alert" className="rounded-lg bg-red-500/[0.06] px-3 py-2.5 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
+          <p role="alert" className="rounded-[14px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
             {error}
           </p>
         )}
 
-        <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg bg-line ring-1 ring-line">
+        <div className="grid grid-cols-3 gap-2">
           {[
             { label: t('teams.viewsLabel'), value: fmt(team.views ?? 0) },
             { label: t('teams.leadsLabel'), value: fmt(team.leads ?? 0) },
             { label: t('teams.tasksLabel'), value: tasksLabel },
           ].map((s) => (
-            <div key={s.label} className="bg-surface px-3 py-2.5">
-              <p className="text-xs text-faint">{s.label}</p>
+            <div key={s.label} className="rounded-[16px] bg-elevated px-3.5 py-3">
+              <p className="text-sm text-muted">{s.label}</p>
               <p className="tabular mt-0.5 text-md font-medium text-ink">{s.value}</p>
             </div>
           ))}
         </div>
-        <p className="-mt-3 text-xs leading-relaxed text-faint">{t('teams.statsNote')}</p>
+        <p className="-mt-3 text-sm leading-relaxed text-muted">{t('teams.statsNote')}</p>
 
         {canManage && (
           <>
@@ -464,20 +464,20 @@ function TeamSheet({
         )}
 
         <div>
-          <p className="mb-1.5 flex items-baseline gap-2 text-xs text-muted">
+          <p className="mb-1.5 flex items-baseline gap-2 text-base text-muted">
             {t('teams.members')}
             <span className="tabular text-faint">{fmt(inTeam.length)}</span>
           </p>
           {inTeam.length === 0 ? (
-            <p className="text-sm text-faint">{t('teams.noMembers')}</p>
+            <p className="text-md text-muted">{t('teams.noMembers')}</p>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-lg ring-1 ring-inset ring-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-[18px] bg-elevated">
               {inTeam.map((m) => (
                 <li key={m.id} className="flex items-center gap-2 pe-1.5">
                   <button onClick={() => onOpenMember(m.id)} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-start hover:bg-elevated">
                     <Avatar user={m.user} size={26} />
-                    <span className="min-w-0 flex-1 truncate text-sm text-ink">{personName(m.user)}</span>
-                    <span className="shrink-0 text-xs text-faint">{t(`roles.${m.role}.name`)}</span>
+                    <span className="min-w-0 flex-1 truncate text-md font-medium text-ink">{personName(m.user)}</span>
+                    <span className="shrink-0 text-sm text-muted">{t(`roles.${m.role}.name`)}</span>
                   </button>
                   {canManage && (
                     <button
@@ -485,7 +485,7 @@ function TeamSheet({
                       disabled={busy}
                       aria-label={t('teams.removeFromTeam', { name: personName(m.user) })}
                       title={t('teams.removeFromTeam', { name: personName(m.user) })}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-faint hover:bg-elevated hover:text-ink sm:h-8 sm:w-8"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-muted hover:bg-line hover:text-ink"
                     >
                       <Icon name="x" size={13} />
                     </button>
@@ -514,7 +514,7 @@ function TeamSheet({
               </button>
             </div>
           )}
-          {canManage && others.length > 0 && <p className="mt-1.5 text-xs text-faint">{t('teams.moveNote')}</p>}
+          {canManage && others.length > 0 && <p className="mt-1.5 text-sm text-muted">{t('teams.moveNote')}</p>}
         </div>
       </div>
     </Sheet>
@@ -583,8 +583,8 @@ function DepartmentSheet({
             ))}
           </select>
         </Field>
-        {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-        <button disabled={busy || !name.trim()} className="v-btn w-full disabled:opacity-60">
+        {error && <p role="alert" className="text-base text-red-600 dark:text-red-400">{error}</p>}
+        <button disabled={busy || !name.trim()} className="v-btn !h-12 w-full disabled:opacity-60">
           {busy ? t('actions.saving') : department ? t('actions.save') : t('teams.createDepartment')}
         </button>
       </form>

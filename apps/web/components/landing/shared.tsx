@@ -6,15 +6,21 @@ export const REGISTER = '/login?mode=register';
 
 /** The page's column: the same width and gutters in every section. */
 export const WRAP = 'mx-auto w-full max-w-[1160px] px-4 sm:px-6';
+/** A section's room above and below, and where a link to it stops, under the header. */
+export const SECTION = 'scroll-mt-16 py-7 sm:py-14';
+/** A soft grey panel on the white page. */
+export const TILE = 'rounded-[26px] bg-elevated sm:rounded-[30px]';
+/** The page's headings. */
+export const H2 = 'text-3xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[38px] rtl:leading-[1.4] rtl:tracking-normal';
 
 export function Brand() {
   return (
     // Shrinks before anything beside it does, so a phone with large text keeps the header's buttons on screen.
     <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accent text-white">
-        <VMark size={14} />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent text-white">
+        <VMark size={19} />
       </span>
-      <span className="truncate whitespace-nowrap text-md font-semibold tracking-tight text-ink">Vertex Connect</span>
+      <span className="truncate whitespace-nowrap text-lg font-semibold tracking-tight text-ink">Vertex Connect</span>
     </Link>
   );
 }
@@ -23,30 +29,14 @@ export function Brand() {
  * A section's heading: a plain title and a line under it. No coloured label
  * above it: the title says what the section is.
  */
-export function SectionHead({ title, subtitle, id }: { label?: string; title: string; subtitle?: string; id?: string }) {
+export function SectionHead({ title, subtitle, id }: { title: string; subtitle?: string; id?: string }) {
   return (
     <div className="max-w-2xl">
-      <h2 id={id} className="text-4xl font-medium leading-[1.2] tracking-[-0.02em] text-ink sm:text-[34px] rtl:leading-[1.4] rtl:tracking-normal">
+      <h2 id={id} className={H2}>
         {title}
       </h2>
-      {subtitle && <p className="mt-3 max-w-xl text-md leading-relaxed text-muted">{subtitle}</p>}
+      {subtitle && <p className="mt-2 max-w-xl text-md leading-relaxed text-muted sm:mt-4 sm:text-lg">{subtitle}</p>}
     </div>
-  );
-}
-
-/** Initials in a tinted circle, for the sample people in the illustrations. */
-export function Initials({ name, hue, size = 28 }: { name: string; hue: number; size?: number }) {
-  // Arabic letters would join into a word, so an Arabic name shows one.
-  const words = name.trim().split(/\s+/);
-  const letters = /[؀-ۿ]/.test(name) ? words[0][0] : words.slice(0, 2).map((w) => w[0]).join('');
-  return (
-    <span
-      aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--h)_70%_92%)] text-2xs font-semibold text-[hsl(var(--h)_55%_28%)] dark:bg-[hsl(var(--h)_30%_20%)] dark:text-[hsl(var(--h)_70%_80%)]"
-      style={{ width: size, height: size, ['--h' as string]: hue }}
-    >
-      {letters}
-    </span>
   );
 }
 

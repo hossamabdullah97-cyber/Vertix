@@ -64,8 +64,8 @@ export function ActivityView() {
   if (error) return <p className="mt-4 text-sm text-muted">{error}</p>;
   if (logs.length === 0) {
     return (
-      <div className="mt-4 rounded-xl border border-dashed border-line px-6 py-12 text-center">
-        <p className="text-sm text-muted">{t('activity.empty')}</p>
+      <div className="v-card mt-4 px-6 py-12 text-center">
+        <p className="text-md text-muted">{t('activity.empty')}</p>
       </div>
     );
   }
@@ -74,19 +74,19 @@ export function ActivityView() {
     <div className="mt-4 space-y-4">
       {days.map(([day, entries]) => (
         <section key={day} className="v-card overflow-hidden">
-          <h2 className="border-b border-line px-4 py-2.5 text-xs font-medium text-faint">{formatDate(`${day}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+          <h2 className="px-5 pb-1 pt-4 text-base font-semibold text-muted">{formatDate(`${day}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
           <ul className="divide-y divide-line">
             {entries.map((l) => {
               const who = l.actor ? l.actor.name || l.actor.email : t('activity.system');
               const what = target(l);
               return (
-                <li key={l.id} className="flex items-start gap-3 px-4 py-3">
-                  <span className="v-icon-tile !h-8 !w-8 shrink-0">
-                    <Icon name={iconFor(l.action)} size={14} />
+                <li key={l.id} className="flex items-center gap-3.5 px-5 py-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-elevated text-ink">
+                    <Icon name={iconFor(l.action)} size={18} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-ink">
-                      <span className="font-medium">{who}</span> <span className="text-muted">{describe(l.action)}</span>
+                    <span className="block text-md text-ink [overflow-wrap:anywhere]">
+                      <span className="font-semibold">{who}</span> <span className="text-muted">{describe(l.action)}</span>
                       {what && (
                         <>
                           {' '}
@@ -97,7 +97,7 @@ export function ActivityView() {
                       )}
                     </span>
                   </span>
-                  <time dateTime={l.createdAt} title={formatDate(l.createdAt, locale, { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions)} className="shrink-0 whitespace-nowrap text-xs text-faint">
+                  <time dateTime={l.createdAt} title={formatDate(l.createdAt, locale, { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions)} className="shrink-0 whitespace-nowrap text-sm text-muted">
                     {formatRelativeTime(l.createdAt, locale, 'short')}
                   </time>
                 </li>

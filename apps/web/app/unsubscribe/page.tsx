@@ -29,7 +29,7 @@ export default function UnsubscribePage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink antialiased">
+    <div className="v-calm flex min-h-screen flex-col bg-canvas text-ink antialiased">
       <header className="flex h-16 items-center justify-between border-b border-line bg-surface px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">V</span>

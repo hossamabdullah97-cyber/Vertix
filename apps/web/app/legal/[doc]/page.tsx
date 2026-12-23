@@ -33,7 +33,7 @@ export default async function LegalPage(props: { params: Promise<{ doc: string }
   const updated = formatDate(LEGAL_UPDATED, locale);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink antialiased">
+    <div className="v-calm min-h-screen bg-surface text-ink antialiased">
       <header className="border-b border-line bg-surface">
         <div className={`${WRAP} flex h-16 items-center justify-between gap-3`}>
           <Brand />

@@ -1,16 +1,22 @@
+import { readyCoverUrl, type ReadyCover } from './covers';
+
 /**
- * The few looks offered where a first card is made: on the home page, to try,
- * and in the quick start. The full list is under Design in the Studio.
+ * The few looks offered where a card is first tried, on the home page: a
+ * cover photo or a plain colour, the same two choices the first steps offer
+ * (see lib/covers.ts), where every photo and colour is.
  */
-export type Look = { key: string; id: string; accent: string; mode: 'light' | 'dark'; from?: 'card' | 'logo' | 'workspace' };
-export const LOOKS: Look[] = [
-  { key: 'swiss-blue', id: 'swiss-blue', accent: '#2563eb', mode: 'light' },
-  { key: 'swiss-green', id: 'swiss-green', accent: '#15803d', mode: 'light' },
-  { key: 'swiss-violet', id: 'swiss-violet', accent: '#7c3aed', mode: 'light' },
-  { key: 'noir-blue', id: 'noir-blue', accent: '#60a5fa', mode: 'dark' },
-  { key: 'noir-amber', id: 'noir-amber', accent: '#fbbf24', mode: 'dark' },
-  { key: 'carbon', id: 'carbon', accent: '#ffffff', mode: 'dark' },
+export type TryLook = { key: string; accent: string; photo?: ReadyCover };
+export const LOOKS: TryLook[] = [
+  { key: 'towers', accent: '#1557e6', photo: 'towers' },
+  { key: 'dining', accent: '#a33a17', photo: 'dining' },
+  { key: 'home', accent: '#1f3d36', photo: 'home' },
+  { key: 'blue', accent: '#1557e6' },
+  { key: 'green', accent: '#1f3d36' },
+  { key: 'wine', accent: '#5a1f2e' },
+  { key: 'yellow', accent: '#ffc22e' },
 ];
+export const tryLook = (key: string): TryLook => LOOKS.find((l) => l.key === key) ?? LOOKS[0];
+export const lookPhoto = (l: TryLook): string => (l.photo ? readyCoverUrl(l.photo) : '');
 
 export const isArabic = (s: string) => /[؀-ۿ]/.test(s);
 

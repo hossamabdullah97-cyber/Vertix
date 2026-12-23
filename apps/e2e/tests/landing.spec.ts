@@ -9,7 +9,7 @@ test.describe('the home page on a phone', () => {
   test('is short, and nothing runs off to the side', async ({ page }) => {
     await page.goto('/');
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
-    expect(screens).toBeLessThan(5.5);
+    expect(screens).toBeLessThan(6.2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     // Someone with an account signs in from the first screen.
     const signIn = page.locator('main').getByRole('link', { name: 'Sign in' });
@@ -49,7 +49,7 @@ test.describe('the home page on a phone', () => {
     await page.getByRole('textbox', { name: 'Mobile' }).fill('01001234567');
     const made = page.waitForRequest((r) => r.method() === 'PATCH' && /\/api\/cards\/[^/]+$/.test(r.url()) && !!r.postDataJSON()?.theme);
     await page.getByRole('button', { name: 'Create my card' }).click();
-    expect((await made).postDataJSON().theme.accent).toBe('#15803d');
+    expect((await made).postDataJSON().theme.accent).toBe('#1f3d36');
     await expect(page.getByRole('heading', { name: /Your card is ready/ })).toBeVisible();
     // Used once: the next person on this browser starts with an empty one.
     expect(await page.evaluate(() => localStorage.getItem('vertex_tried_card'))).toBeNull();

@@ -156,7 +156,7 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
   return (
     <Sheet open={open} onClose={close} closeLabel={t('actions.close')} title={t('import.title')} subtitle={t('import.subtitle')} footer={footer}>
       {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-500/[0.07] px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:text-red-300">
+        <p role="alert" className="mb-4 rounded-[14px] bg-red-500/[0.08] px-4 py-3 text-md leading-relaxed text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
@@ -176,13 +176,13 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
               setDragging(false);
               void load(e.dataTransfer.files[0]);
             }}
-            className={`flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-9 text-center transition-colors ${dragging ? 'border-accent bg-accent/5' : 'border-line hover:bg-elevated'}`}
+            className={`flex w-full flex-col items-center gap-2 rounded-[20px] px-4 py-10 text-center transition-colors ${dragging ? 'bg-accent/10' : 'bg-elevated hover:bg-line'}`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink ring-1 ring-inset ring-line">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-surface text-ink">
               <Icon name="upload" size={18} />
             </span>
-            <span className="text-sm font-medium text-ink">{t('import.pick')}</span>
-            <span className="text-xs text-muted">{t('import.pickHint', { max: fmt(MAX_ROWS) })}</span>
+            <span className="text-md font-medium text-ink">{t('import.pick')}</span>
+            <span className="text-sm text-muted">{t('import.pickHint', { max: fmt(MAX_ROWS) })}</span>
           </button>
           <input
             ref={input}
@@ -195,15 +195,15 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
             }}
           />
 
-          <h3 className="mt-6 text-sm font-semibold text-ink">{t('import.columnsTitle')}</h3>
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
+          <h3 className="mt-6 text-md font-semibold text-ink">{t('import.columnsTitle')}</h3>
+          <ul className="mt-2 space-y-1.5 text-base leading-relaxed text-muted">
             <li>
               <span className="font-medium text-ink">{t('import.columns.email')}</span> · {t('import.required')}
             </li>
             <li>{t('import.columns.others')}</li>
             <li>{t('import.columns.role')}</li>
           </ul>
-          <button type="button" onClick={downloadTemplate} className="v-hit mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline">
+          <button type="button" onClick={downloadTemplate} className="v-hit mt-4 inline-flex items-center gap-1.5 text-base font-medium text-accent hover:underline">
             <Icon name="download" size={14} />
             {t('import.template')}
           </button>
@@ -212,13 +212,13 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
 
       {preview && (
         <>
-          <p className="text-sm text-muted">
+          <p className="text-md text-muted">
             <span className="font-medium text-ink">{preview.file}</span> · {t('import.ready', { count: ready.length, value: fmt(ready.length) })}
             {skipped > 0 && <span className="text-amber-700 dark:text-amber-400"> · {t('import.skipped', { count: skipped, value: fmt(skipped) })}</span>}
           </p>
-          {preview.tooMany && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{t('import.tooMany', { max: fmt(MAX_ROWS) })}</p>}
+          {preview.tooMany && <p className="mt-2 text-base text-amber-700 dark:text-amber-400">{t('import.tooMany', { max: fmt(MAX_ROWS) })}</p>}
           {room && room.members !== null && ready.length > room.members && (
-            <p className="mt-3 rounded-lg bg-amber-500/[0.08] px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+            <p className="mt-3 rounded-[14px] bg-amber-500/[0.1] px-4 py-3 text-md leading-relaxed text-amber-800 dark:text-amber-300">
               {room.members === 0 ? t('import.planFull') : t('import.planRoom', { count: room.members, value: fmt(room.members) })}{' '}
               <Link href="/billing" className="font-medium underline underline-offset-2">
                 {t('import.upgrade')}
@@ -226,11 +226,11 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
             </p>
           )}
 
-          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-inset ring-line">
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-[18px] bg-elevated p-4">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[hsl(var(--v-accent))]" checked={createCards} onChange={(e) => setCreateCards(e.target.checked)} />
             <span>
-              <span className="block text-sm font-medium text-ink">{t('import.createCards')}</span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t('import.createCardsHint')}</span>
+              <span className="block text-md font-medium text-ink">{t('import.createCards')}</span>
+              <span className="mt-0.5 block text-base leading-relaxed text-muted">{t('import.createCardsHint')}</span>
             </span>
           </label>
 
@@ -239,11 +239,11 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
               <li key={r.line} className={`flex items-start gap-3 px-5 py-2.5 ${r.problem ? 'bg-amber-500/[0.05]' : ''}`}>
                 <span className="tabular mt-0.5 w-6 shrink-0 text-2xs text-faint">{r.line}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{r.name || r.email || '—'}</span>
-                  <span className="block truncate text-xs text-muted" dir="ltr" style={{ textAlign: 'start' }}>
+                  <span className="block truncate text-md font-medium text-ink">{r.name || r.email || '—'}</span>
+                  <span className="block truncate text-sm text-muted" dir="ltr" style={{ textAlign: 'start' }}>
                     {r.email || t('import.noEmail')}
                   </span>
-                  {(r.title || r.team) && <span className="block truncate text-xs text-faint">{[r.title, r.team].filter(Boolean).join(' · ')}</span>}
+                  {(r.title || r.team) && <span className="block truncate text-sm text-muted">{[r.title, r.team].filter(Boolean).join(' · ')}</span>}
                 </span>
                 {r.problem ? (
                   <span className="v-badge v-badge-warning shrink-0">{t(`import.problems.${r.problem}`)}</span>
@@ -284,25 +284,25 @@ function Summary({ results }: { results: Result[] }) {
         </span>
         <p className="text-base font-medium text-ink">{nobody ? t('import.done.nobody') : t('import.done.title')}</p>
       </div>
-      <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-xl ring-1 ring-inset ring-line">
+      <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[18px] bg-elevated">
         {stats.map((s, i) => (
           <div key={s.label} className={`px-3 py-3 ${i ? 'border-s border-line' : ''}`}>
-            <dt className="text-xs text-muted">{s.label}</dt>
+            <dt className="text-sm text-muted">{s.label}</dt>
             <dd className="tabular mt-1 text-2xl font-semibold text-ink">{fmt(s.value)}</dd>
           </div>
         ))}
       </dl>
-      {!nobody && <p className="mt-3 text-xs leading-relaxed text-muted">{t('import.done.next')}</p>}
+      {!nobody && <p className="mt-3 text-base leading-relaxed text-muted">{t('import.done.next')}</p>}
       {problems.length > 0 && (
         <>
-          <h3 className="mt-5 text-sm font-semibold text-ink">{t('import.done.problems', { count: problems.length, value: fmt(problems.length) })}</h3>
+          <h3 className="mt-5 text-md font-semibold text-ink">{t('import.done.problems', { count: problems.length, value: fmt(problems.length) })}</h3>
           <ul className="-mx-5 mt-2 divide-y divide-line border-y border-line">
             {problems.map((r) => (
               <li key={`${r.row}-${r.email}`} className="px-5 py-2.5">
-                <span className="block truncate text-sm text-ink" dir="ltr" style={{ textAlign: 'start' }}>
+                <span className="block truncate text-md font-medium text-ink" dir="ltr" style={{ textAlign: 'start' }}>
                   {r.email}
                 </span>
-                <span className="block text-xs text-muted">
+                <span className="block text-sm text-muted">
                   {r.status === 'duplicate'
                     ? t('import.problems.duplicate')
                     : r.status === 'failed'
