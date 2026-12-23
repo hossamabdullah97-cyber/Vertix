@@ -1,8 +1,8 @@
 # Vertex Connect — the phone app (Android and iOS)
 
-The same account as the website, on the phone. What people do away from a
-desk is native; everything else opens the website inside the app, already
-signed in.
+The same account as the website, on the phone, and what it does natively. A
+few pages for the desk open the website inside the app, already signed in:
+integrations, single sign-on, shared files, custom roles, importing a file.
 
 **Native screens**
 
@@ -10,21 +10,27 @@ signed in.
   six-digit code when two-step verification is on; a new account for oneself
   or a company. The session is kept in the phone's secure storage
   (`expo-secure-store`).
-- **Home** — the person's own card with how many opened and saved it, who is
-  waiting for a reply (WhatsApp in one tap), who came back to a card, and
-  today's tasks. Switch workspaces from the name on top.
-- **Leads** — search, filters (waiting, came back, hot), and each lead's page:
-  WhatsApp, call or email (each one logged), stage, a reminder in one tap, a
-  note, and the history.
-- **Share** — meeting someone: one's own QR code, their paper card read by the
-  camera (when the server has card reading on), or their details typed in.
-- **Cards** — each card as it looks, its QR code and its link to send. A new
-  card is made here.
-- **NFC card** — links a physical card to a digital one, saying every step
-  (hold it, read, linking, setting up, done, or what went wrong), on Android
-  and iPhone; or says which card a chip opens. The same request as the website
-  (`POST /nfc/tags/link`): linked first, written second, so a refused chip
-  keeps what it carries.
+- **Home** — the person's own card, the four things done most, who to talk to
+  today (most interested first), tasks due, goals, and how the week went.
+- **Leads** — each with a number for how interested they look and the last
+  thing they did (`GET /leads/interest`; the rule is
+  `apps/api/src/leads/interest.ts`); search, filters, and tools: duplicates,
+  notes, companies, a report, occasions. A lead's page has a message ready to
+  send, their meeting request to answer, stage, reminders, the workspace's own
+  fields, and the whole story.
+- **Share** — the middle button: one's own QR code, or linking an NFC card,
+  saying every step (hold it, read, linking, setting up, done, or what went
+  wrong). The same request as the website (`POST /nfc/tags/link`): linked
+  first, written second, so a refused chip keeps what it carries.
+- **Paper card** — photographed, and read by the website's own reader on a page
+  kept out of sight (`/preview/reader`): its QR code, the server when it can,
+  else the phone.
+- **Stats** — any number large with its days, what was tapped, where people
+  came from; and each card, chip and person in full.
+- **My card** — how complete it is, the next thing worth adding, other cards.
+- **Account, team, workspace, NFC chips, plan, help, invitations,
+  notifications** — the website's pages, each a screen. A plan is shown but
+  not sold: the stores do not allow it outside their own payments.
 - **Card editor** — everything the website's Studio has, laid out as it is
   there on a phone: *My details* (photo, name, About, second language, apps
   and links with paste, the work sections of each trade, payment links,
@@ -43,9 +49,11 @@ inside the app's screens (`/preview/<id>`, `/looks`, `/work`;
 `src/components/SitePart.tsx`, `apps/web/lib/app-bridge.ts`), so they are what
 visitors get.
 
-**The look** is the website's on a phone: a white page, soft grey tiles with no
-outline, Readex Pro, one blue (`src/lib/theme.ts`, `src/components/ui.tsx`).
-Fields and quiet buttons turn white by themselves on a tile (`OnTile`).
+**The look:** white cards on a grey page, one blue that opens the main screens,
+Readex Pro, a bar floating over the page (`src/lib/theme.ts`,
+`src/components/{ui,hero,TabBar,people,charts,motion}.tsx`). Fields and quiet
+buttons turn grey by themselves on a card (`OnTile`). Movement stops when the
+phone asks for less.
 
 **One account, one session.** The app signs in through the same API as the
 website and hands its session to the website pages it opens, so nobody signs in
@@ -53,14 +61,13 @@ twice. The website hides its own phone header and bottom bar there. Sessions
 the app opens are listed under the account's devices as "Vertex app".
 
 **Arabic and English.** The phone's language is used at first, and can be
-changed under More. Arabic lays the app out right to left (on Android and iOS
+changed from the photo on Home. Arabic lays the app out right to left (on Android and iOS
 that takes effect after the app is reopened).
 
 **Notifications on the lock screen.** The same notifications as in the app
 (a new lead, a meeting request, someone back on a card, a lead waiting for a
 reply…), in the app's language. A tap opens what it is about, in its
-workspace. The app asks once after the first sign-in; More › Notifications on
-this phone turns them on later. Signing out stops them on that phone.
+workspace. The app asks once after the first sign-in; the account's notification settings turn them on later. Signing out stops them on that phone.
 
 **Links open the app.** A link to the website's signed-in pages (from an
 email or a message: `/leads?lead=…`, `/notifications`, `/cards/…`) opens the
@@ -86,7 +93,7 @@ connection is back, as on the website (src/lib/outbox.ts): a new record whose
 connection failed mid-way is not sent twice. Signing out warns about anything
 still waiting.
 
-**Face ID / fingerprint lock** (More), asked when the app opens and after a
+**Face ID / fingerprint lock** (from the photo on Home), asked when the app opens and after a
 minute away.
 
 **Errors are reported.** A screen that fails to draw, or an error nothing

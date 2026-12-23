@@ -8,9 +8,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#FFFFFF",
+    "backgroundColor": "#F0F1F3",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "dev.vertex.connect",
       "infoPlist": {
         "NFCReaderUsageDescription": "Vertex Connect uses NFC to program and read your smart business cards.",
@@ -68,7 +68,8 @@
         "expo-image-picker",
         {
           "cameraPermission": "Vertex Connect uses the camera for your card's photos and to read paper business cards into new leads.",
-          "photosPermission": "Vertex Connect uses the photos you choose on your card, or reads a business card in them into a new lead."
+          "photosPermission": "Vertex Connect uses the photos you choose on your card, or reads a business card in them into a new lead.",
+          "microphonePermission": false
         }
       ],
       [

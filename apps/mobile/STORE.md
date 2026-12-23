@@ -56,51 +56,59 @@ so no in-app purchase is needed)
 
 **Short description (Google Play, 80 characters)**
 - EN: Your smart business card, and every lead it brings, in your pocket.
-- AR: بطاقتك الذكية وكل عميل جابته، في جيبك.
+- AR: بطاقتك الذكية وكل عميل تأتي به، في جيبك.
 
 **Description**
 
 EN:
-> Vertex Connect is your digital business card and the place the people you
-> meet end up. Share your card by QR code or an NFC chip, and every visitor
+> Vertex Connect is your digital business card, and the place where everyone
+> you meet ends up. Share your card by QR code or an NFC tap, and each visitor
 > who leaves their details becomes a lead you can follow up.
 >
-> • Today: who is waiting for your reply, who came back to your card, and
->   your tasks for the day.
-> • Leads: call, WhatsApp or email in one tap, move them through your
->   pipeline, write a note, and see everything that happened.
-> • Met someone? Add them in seconds, or read their paper card with the
->   camera.
-> • Your cards: show the QR code across the table, share the link, or
->   program an NFC chip.
+> • Talk to the right person first: every lead has a number for how
+>   interested they look, from what they really did on your card.
+> • Call, WhatsApp or email in one tap, with a message ready to send.
+> • Met someone? Photograph their paper card, and their details are filled in.
+> • Design your card on your phone: ready designs, your brand's colours, your
+>   work, menu, prices, opening hours, reviews and booking.
+> • Link an NFC card to it in seconds, and change what it opens any time.
+> • See who opened your card, what they tapped and where they came from.
+> • Work as a team: people, roles, goals and shared leads.
 > • Notifications the moment a new lead or meeting request arrives.
-> • Arabic and English, light and dark.
+> • Arabic and English, light and dark, and it works without a signal.
 >
-> The same account as on the Vertex Connect website, with your team's workspace.
+> The same account as on the Vertex Connect website.
 
 AR:
-> Vertex Connect هو كارت البيزنس الرقمي بتاعك، والمكان اللي بيتجمع فيه كل
-> اللي بتقابلهم. شارك كارتك بكود QR أو بشريحة NFC، وكل زائر يسيب بياناته
-> بيبقى عميل تقدر تتابعه.
+> Vertex Connect هو بطاقتك الرقمية، والمكان الذي يجتمع فيه كل من تقابلهم.
+> شارك بطاقتك برمز QR أو بلمسة NFC، وكل زائر يترك بياناته يصبح عميلًا
+> تتابعه.
 >
-> • اليوم: مين مستني ردك، ومين رجع لكارتك، ومهامك النهارده.
-> • العملاء: اتصال أو واتساب أو إيميل بلمسة، وحرّكهم في مراحل البيع، واكتب
->   ملاحظة، وشوف كل اللي حصل.
-> • قابلت حد؟ ضيفه في ثواني، أو صوّر كارته الورق والتطبيق يقراه.
-> • كروتك: اعرض كود QR، أو شارك الرابط، أو برمج شريحة NFC.
-> • إشعار أول ما يوصل عميل جديد أو طلب اجتماع.
-> • عربي وإنجليزي، وضع فاتح وغامق.
+> • ابدأ بالأهم: لكل عميل رقم يقول مدى اهتمامه، محسوب مما فعله فعلًا على
+>   بطاقتك.
+> • اتصل أو راسل على واتساب أو البريد بلمسة، ومعك رسالة جاهزة.
+> • قابلت أحدًا؟ صوّر بطاقته الورقية وتُكتب بياناته وحدها.
+> • صمّم بطاقتك من هاتفك: تصاميم جاهزة، وألوان علامتك، وأعمالك، وقائمتك
+>   وأسعارك، ومواعيدك، وآراء عملائك، والحجز.
+> • اربط بها بطاقة NFC في ثوانٍ، وغيّر ما تفتحه متى شئت.
+> • اعرف من فتح بطاقتك، وعلى ماذا ضغط، ومن أين جاء.
+> • اعمل مع فريقك: أشخاص وأدوار وأهداف وعملاء مشتركون.
+> • إشعار فور وصول عميل جديد أو طلب اجتماع.
+> • عربي وإنجليزي، فاتح وداكن، ويعمل دون اتصال.
 >
-> نفس حسابك على الموقع، مع مساحة عمل فريقك.
+> الحساب نفسه على موقع Vertex Connect.
 
 **Keywords (iOS, 100 characters):**
-`business card,digital card,nfc,qr,crm,leads,networking,بطاقة,كارت,عملاء`
+`business card,digital card,nfc,qr,crm,leads,networking,بطاقة,عملاء,باركود`
 
 **URLs:** support `https://<site>/help`, privacy policy `https://<site>/legal/privacy`.
 
-**Screenshots:** iPhone 6.9" (1320 × 2868) and 6.5" (1284 × 2778); Android
-phone (1080 × 1920 or more), in Arabic and English: Today, Leads, a lead,
-Add with the card scan, a card's QR code, More.
+**Pictures:** ready in `store/`, made from the app with made-up people:
+`store/ar` and `store/en` each have six for the App Store's 6.9" iPhone
+(`ios-1…6.jpg`, 1320 × 2868; the smaller sizes are taken from these), six for
+Google Play (`play-1…6.jpg`, 1080 × 2160) and Play's banner
+(`play-feature.jpg`, 1024 × 500). `store/play-icon.png` is Play's icon. The
+app is for iPhone, so no iPad pictures are asked for.
 
 ## 5. Privacy answers
 
@@ -119,8 +127,8 @@ the rest):
   tracking; no third-party advertising or analytics SDKs.
 - **Google Data safety:** collected: personal info (name, email), contacts
   (leads), photos (optional); encrypted in transit (HTTPS); people can ask for
-  deletion (in the app: More › Delete account, and on the website).
-- **Account deletion** is reachable inside the app (More › Delete account),
+  deletion (in the app: Account › Delete account, and on the website).
+- **Account deletion** is reachable inside the app (photo on Home › Delete account),
   as both stores require.
 - **Encryption:** only HTTPS (`ITSAppUsesNonExemptEncryption` is false in
   app.json), so no export compliance documents.
@@ -131,9 +139,10 @@ Give the reviewers a demo account with data (a workspace with a card, a few
 leads and a task), and write in the review notes:
 
 > Sign in with the demo account below. NFC chip programming needs a physical
-> NTAG chip; without one, the Cards › Read a chip screen shows the NFC prompt.
-> Card scanning uses the camera on a paper business card. Accounts are
-> created on the website (the app links to it); the app has no purchases.
+> NTAG chip; without one, the middle button › NFC card shows the NFC prompt.
+> Home › Paper card uses the camera on a paper business card. An account can be
+> made in the app. The app sells nothing: it shows the workspace's plan, and
+> does not link to paying for one.
 
 The texts iOS shows when the app asks for the camera, photos and NFC are in
 `native-locales/` in Arabic and English, picked by the phone's language.

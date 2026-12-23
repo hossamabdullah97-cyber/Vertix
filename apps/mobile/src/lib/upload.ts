@@ -11,7 +11,8 @@ export interface Picked {
   type: string;
 }
 
-const allowed = async (source: ImageSource) => (await (source === 'camera' ? ImagePicker.requestCameraPermissionsAsync() : ImagePicker.requestMediaLibraryPermissionsAsync())).granted;
+/** The phone's own photo picker hands over only what is chosen, so it needs no permission; the camera does. */
+const allowed = async (source: ImageSource) => source === 'library' || (await ImagePicker.requestCameraPermissionsAsync()).granted;
 const pickedOf = (a: ImagePicker.ImagePickerAsset): Picked => {
   const type = a.mimeType ?? 'image/jpeg';
   return { uri: a.uri, type, name: a.fileName ?? `photo.${type === 'image/png' ? 'png' : 'jpg'}` };

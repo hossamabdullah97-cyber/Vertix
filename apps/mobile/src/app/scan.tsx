@@ -40,8 +40,8 @@ export default function Scan() {
 
   async function take(from: 'camera' | 'library') {
     setError(null);
-    const ask = from === 'camera' ? ImagePicker.requestCameraPermissionsAsync : ImagePicker.requestMediaLibraryPermissionsAsync;
-    if (Platform.OS !== 'web' && !(await ask()).granted) return setState({ at: 'rest', problem: t('add.noPermission') });
+    // The photo picker hands over only what is chosen, and needs no permission.
+    if (from === 'camera' && Platform.OS !== 'web' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return setState({ at: 'rest', problem: t('add.noPermission') });
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.5, base64: true };
     const got = from === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     const asset = got.canceled ? null : got.assets[0];
