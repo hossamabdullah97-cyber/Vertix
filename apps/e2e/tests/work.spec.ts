@@ -4,6 +4,10 @@ import { expect, signIn, test } from './support';
 type Card = { slug: string; theme: Record<string, unknown>; sections: { id: string; type: string; isVisible: boolean; content: Record<string, any> }[] };
 const LOGO = join(__dirname, '../fixtures/logo.png');
 
+// The video players are other companies' pages: an error in their own scripts,
+// or the network to them, is not ours to pass or fail on.
+test.beforeEach(({ page }) => page.route(/^https:\/\/([\w-]+\.)*(tiktok|youtube|youtube-nocookie|vimeo)\.com\//, (r) => r.fulfill({ contentType: 'text/html', body: '<title>A player</title>' })));
+
 test('a restaurant says what it is, pastes its menu, and the card opens on it', async ({ page, account }) => {
   const id = (await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-blue', fullName: 'Lamma', theme: { lang: 'en' } } })).data.id;
   const card = async () => (await account.api<Card>(`/cards/${id}`)).data;
