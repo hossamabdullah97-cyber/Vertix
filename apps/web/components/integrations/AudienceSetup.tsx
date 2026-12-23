@@ -34,12 +34,12 @@ function ListPicker({ lists, value, onChange, name }: { lists: List[]; value: st
   if (!lists.length) return <Notice icon="info">{t('apps.audience.noLists')}</Notice>;
   return (
     <fieldset>
-      <legend className="mb-2 text-xs font-medium text-ink">{t('apps.audience.list')}</legend>
+      <legend className="mb-2 text-base font-medium text-ink">{t('apps.audience.list')}</legend>
       <div className="max-h-64 space-y-1.5 overflow-y-auto">
         {lists.map((l) => (
-          <label key={l.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ring-1 ring-inset ${value === l.id ? 'ring-accent' : 'ring-line'}`}>
+          <label key={l.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 ring-1 ring-inset ${value === l.id ? 'ring-accent' : 'ring-line'}`}>
             <input type="radio" name={name} value={l.id} checked={value === l.id} onChange={() => onChange(l.id)} className="accent-[hsl(var(--v-accent))]" />
-            <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.name}</span>
+            <span className="min-w-0 flex-1 truncate text-md text-ink">{l.name}</span>
           </label>
         ))}
       </div>
@@ -95,18 +95,18 @@ export function AudienceSetup({ appKey, appName, onConnected }: { appKey: string
     <SheetSection title={t('apps.audience.setUp', { name: appName })}>
       <div className="space-y-5">
         {error && <Notice tone="danger" icon="x">{error}</Notice>}
-        <p className="text-sm leading-relaxed text-ink">{t(`apps.audience.where.${appKey}`)}</p>
-        <a href={KEY_PAGE[appKey]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-          {t('apps.audience.openKeys', { name: appName })} <Icon name="external-link" size={13} />
+        <p className="text-md leading-relaxed text-ink">{t(`apps.audience.where.${appKey}`)}</p>
+        <a href={KEY_PAGE[appKey]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-md font-medium text-accent hover:underline">
+          {t('apps.audience.openKeys', { name: appName })} <Icon name="external-link" size={16} />
         </a>
         <form onSubmit={check} className="space-y-3">
           {ac && (
             <Field label={t('apps.audience.accountUrl')} htmlFor="aud-url">
-              <input id="aud-url" dir="ltr" type="url" autoComplete="off" spellCheck={false} value={accountUrl} onChange={(e) => setAccountUrl(e.target.value)} placeholder="https://youraccount.api-us1.com" className="v-field w-full font-mono text-sm" />
+              <input id="aud-url" dir="ltr" type="url" autoComplete="off" spellCheck={false} value={accountUrl} onChange={(e) => setAccountUrl(e.target.value)} placeholder="https://youraccount.api-us1.com" className="v-field w-full font-mono text-md" />
             </Field>
           )}
           <Field label={t('apps.audience.key')} htmlFor="aud-key" hint={t('apps.audience.keyHint')}>
-            <input id="aud-key" dir="ltr" type="password" autoComplete="off" spellCheck={false} value={apiKey} onChange={(e) => setApiKey(e.target.value)} className="v-field w-full font-mono text-sm" />
+            <input id="aud-key" dir="ltr" type="password" autoComplete="off" spellCheck={false} value={apiKey} onChange={(e) => setApiKey(e.target.value)} className="v-field w-full font-mono text-md" />
           </Field>
           <button type="submit" disabled={!apiKey.trim() || (ac && !accountUrl.trim()) || !!busy} className="v-btn v-btn-ghost disabled:opacity-60">
             {busy === 'check' ? t('apps.audience.checking') : account ? t('apps.audience.recheck') : t('apps.audience.check')}
@@ -115,17 +115,17 @@ export function AudienceSetup({ appKey, appName, onConnected }: { appKey: string
 
         {account !== null && (
           <form onSubmit={connect} className="space-y-5">
-            <p className="flex items-center gap-2 text-sm text-ink">
-              <Icon name="check" size={14} className="text-emerald-600" /> {t('apps.audience.account', { account: iso(account) })}
+            <p className="flex items-center gap-2 text-md text-ink">
+              <Icon name="check" size={16} className="text-emerald-600" /> {t('apps.audience.account', { account: iso(account) })}
             </p>
             <ListPicker lists={lists} value={listId} onChange={setListId} name="aud-list" />
             {lists.length > 0 && (
               <>
-                <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 ring-1 ring-inset ring-line">
-                  <span className="text-sm text-ink">{t('apps.audience.autoSync')}</span>
+                <div className="flex items-center justify-between gap-3 rounded-[14px] px-3 py-2.5 bg-elevated">
+                  <span className="text-md text-ink">{t('apps.audience.autoSync')}</span>
                   <Toggle on={autoSync} onChange={() => setAutoSync(!autoSync)} label={t('apps.audience.autoSync')} />
                 </div>
-                <p className="text-xs leading-relaxed text-faint">{t('apps.audience.consent')}</p>
+                <p className="text-sm leading-relaxed text-muted">{t('apps.audience.consent')}</p>
                 <button type="submit" disabled={!listId || !!busy} className="v-btn w-full disabled:opacity-60 sm:w-auto">
                   {busy === 'connect' ? t('apps.audience.connecting') : t('apps.audience.connect')}
                 </button>
@@ -189,7 +189,7 @@ export function AudienceSettings({ appKey, canManage, onChanged }: { appKey: str
     }
   }
 
-  if (!s) return <div className="v-skeleton h-40 rounded-lg" />;
+  if (!s) return <div className="v-skeleton h-40 rounded-[14px]" />;
   return (
     <SheetSection title={t('apps.audience.settings')}>
       <div className="space-y-5">
@@ -198,10 +198,10 @@ export function AudienceSettings({ appKey, canManage, onChanged }: { appKey: str
             {note.text}
           </Notice>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-md">
           <span className="text-ink">{t('apps.audience.addsTo', { list: iso(s.listName ?? '—') })}</span>
           {canManage && lists === null && (
-            <button onClick={showLists} disabled={!!busy} className="text-sm font-medium text-accent hover:underline disabled:opacity-60">
+            <button onClick={showLists} disabled={!!busy} className="text-md font-medium text-accent hover:underline disabled:opacity-60">
               {busy === 'lists' ? t('apps.audience.checking') : t('apps.audience.change')}
             </button>
           )}
@@ -217,22 +217,22 @@ export function AudienceSettings({ appKey, canManage, onChanged }: { appKey: str
             }}
           />
         )}
-        <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 ring-1 ring-inset ring-line">
-          <span className="text-sm text-ink">{t('apps.audience.autoSync')}</span>
+        <div className="flex items-center justify-between gap-3 rounded-[14px] px-3 py-2.5 bg-elevated">
+          <span className="text-md text-ink">{t('apps.audience.autoSync')}</span>
           <Toggle on={s.autoSync} disabled={!canManage || !!busy} onChange={() => void save({ autoSync: !s.autoSync })} label={t('apps.audience.autoSync')} />
         </div>
         <dl className="grid grid-cols-3 gap-2 text-center">
           {(['synced', 'skipped', 'failed'] as const).map((k) => (
-            <div key={k} className="rounded-lg bg-elevated px-2 py-2.5 ring-1 ring-inset ring-line">
-              <dt className="text-xs text-muted">{t(`apps.audience.counts.${k}`)}</dt>
-              <dd className="tabular mt-0.5 text-base font-semibold text-ink">{s.sent[k]}</dd>
+            <div key={k} className="rounded-[14px] bg-elevated px-2 py-2.5">
+              <dt className="text-base text-muted">{t(`apps.audience.counts.${k}`)}</dt>
+              <dd className="tabular mt-0.5 text-lg font-semibold text-ink">{s.sent[k]}</dd>
             </div>
           ))}
         </dl>
-        {s.sent.skipped > 0 && <p className="text-xs leading-relaxed text-faint">{t('apps.audience.skippedWhy')}</p>}
+        {s.sent.skipped > 0 && <p className="text-sm leading-relaxed text-muted">{t('apps.audience.skippedWhy')}</p>}
         {canManage && (
           <button onClick={syncRecent} disabled={!!busy} className="v-btn v-btn-ghost disabled:opacity-60">
-            <Icon name="refresh" size={14} /> {busy === 'sync' ? t('apps.audience.syncing') : t('apps.audience.syncRecent')}
+            <Icon name="refresh" size={16} /> {busy === 'sync' ? t('apps.audience.syncing') : t('apps.audience.syncRecent')}
           </button>
         )}
       </div>

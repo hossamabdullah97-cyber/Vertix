@@ -203,14 +203,14 @@ export function LinkComposer({
                 <h2 id={titleId} className="truncate text-lg font-semibold text-ink">
                   {action ? t('composer.editTitle', { name }) : t('composer.addTitle', { name })}
                 </h2>
-                <p className="text-sm text-muted">{t(`composer.ask.${input}`)}</p>
+                <p className="text-md text-muted">{t(`composer.ask.${input}`)}</p>
               </div>
               {!inline && (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t('settings.cancel')}
-                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-elevated hover:text-ink sm:h-8 sm:w-8"
+                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
               >
                 <Icon name="x" size={16} />
               </button>
@@ -220,7 +220,7 @@ export function LinkComposer({
             <div className={`space-y-5 py-5 ${inline ? '' : 'px-5'}`}>
               {input !== 'none' ? (
                 <div>
-                  <label htmlFor={fieldId} className="mb-1.5 block text-sm text-muted">
+                  <label htmlFor={fieldId} className="mb-1.5 block text-md text-muted">
                     {t(`composer.fields.${input}`)}
                   </label>
                   <div
@@ -230,7 +230,7 @@ export function LinkComposer({
                     }`}
                   >
                     {input === 'handle' && (
-                      <span className="shrink-0 select-none ps-4 text-sm text-faint">{handlePrefix(kind)}</span>
+                      <span className="shrink-0 select-none ps-4 text-md text-muted">{handlePrefix(kind)}</span>
                     )}
                     <input
                       ref={inputRef}
@@ -270,25 +270,25 @@ export function LinkComposer({
                     ) : null}
                   </div>
                   {shown && problem ? (
-                    <p id={errorId} className="mt-1.5 text-sm text-red-600 dark:text-red-400">
+                    <p id={errorId} className="mt-1.5 text-md text-red-600 dark:text-red-400">
                       {problem}
                     </p>
                   ) : note ? (
-                    <p role="status" className="mt-1.5 text-sm text-amber-700 dark:text-amber-400">
+                    <p role="status" className="mt-1.5 text-md text-amber-700 dark:text-amber-400">
                       {note}
                     </p>
                   ) : (
-                    <p className="mt-1.5 text-sm text-muted">{t(`composer.hints.${input}`)}</p>
+                    <p className="mt-1.5 text-md text-muted">{t(`composer.hints.${input}`)}</p>
                   )}
                   {home && !action && (
-                    <div className="mt-1 text-sm">
+                    <div className="mt-1 text-md">
                       <button type="button" onClick={() => setHelp(!help)} aria-expanded={help} className="min-h-11 font-medium text-accent">
                         {t('accounts.dontKnow')}
                       </button>
                       {help && (
                         <div className="rounded-[15px] bg-elevated px-4 py-3 leading-relaxed text-muted">
                           <p>{t(account === 'FACEBOOK' || account === 'LINKEDIN' ? 'accounts.howMe' : 'accounts.how', { name })}</p>
-                          <a href={home} target="_blank" rel="noreferrer" className="v-btn mt-2.5 text-sm" data-testid="composer-open-app">
+                          <a href={home} target="_blank" rel="noreferrer" className="v-btn mt-2.5 text-md" data-testid="composer-open-app">
                             {t('accounts.openApp', { name })}
                           </a>
                         </div>
@@ -297,27 +297,27 @@ export function LinkComposer({
                   )}
                 </div>
               ) : (
-                <p className="rounded-[15px] bg-elevated px-4 py-3.5 text-sm text-muted">{t('composer.saveContactHint')}</p>
+                <p className="rounded-[15px] bg-elevated px-4 py-3.5 text-md text-muted">{t('composer.saveContactHint')}</p>
               )}
 
               {kind.type === 'WHATSAPP' && !plain && (
                 <div>
-                  <label htmlFor={`${fieldId}-msg`} className="mb-1.5 block text-sm text-muted">
-                    {t('links.whatsappMessage')} <span className="text-faint">({t('sections.optional')})</span>
+                  <label htmlFor={`${fieldId}-msg`} className="mb-1.5 block text-md text-muted">
+                    {t('links.whatsappMessage')} <span className="text-muted">({t('sections.optional')})</span>
                   </label>
                   <input id={`${fieldId}-msg`} className="v-field" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('links.whatsappMessagePlaceholder')} />
                 </div>
               )}
 
               {action && !plain && (
-                <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5 text-sm text-muted">
+                <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5 text-md text-muted">
                   <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="h-5 w-5 shrink-0 rounded accent-[var(--v-accent)]" />
                   <span>{t('links.primaryRedirect')}</span>
                 </label>
               )}
 
               {failed && (
-                <p role="alert" className="rounded-lg bg-red-500/[0.06] px-3 py-2 text-sm text-red-700 dark:text-red-300">
+                <p role="alert" className="rounded-[14px] bg-red-500/[0.06] px-3 py-2 text-md text-red-700 dark:text-red-300">
                   {failed}
                 </p>
               )}
@@ -325,7 +325,7 @@ export function LinkComposer({
 
             {onMove && (onMove.back || onMove.forward) && (
               <div className="mb-4 flex items-center gap-2">
-                <span className="me-auto text-sm text-muted">{t('appsPart.place')}</span>
+                <span className="me-auto text-md text-muted">{t('appsPart.place')}</span>
                 {(['back', 'forward'] as const).map((way) => (
                   <button
                     key={way}
@@ -344,7 +344,7 @@ export function LinkComposer({
             )}
             <footer className={`flex items-center gap-2 pt-1 ${inline ? '' : 'px-5 pb-5'}`}>
               <button type="submit" disabled={busy} className="v-btn !h-[52px] min-w-0 flex-1 text-md" data-testid="composer-submit">
-                {busy && <Icon name="loader" size={15} className="animate-spin" />}
+                {busy && <Icon name="loader" size={17} className="animate-spin" />}
                 {action ? t('composer.save') : t('composer.add')}
               </button>
               {action && onHide && (
@@ -401,4 +401,4 @@ export function LinkComposer({
   );
 }
 
-const IN_FIELD = 'flex h-[54px] shrink-0 items-center px-4 text-sm font-medium text-accent';
+const IN_FIELD = 'flex h-[54px] shrink-0 items-center px-4 text-md font-medium text-accent';

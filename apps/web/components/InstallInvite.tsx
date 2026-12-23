@@ -48,8 +48,8 @@ export function InstallInvite({ className = '' }: { className?: string }) {
           <VMark size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-base font-semibold text-ink">{t(done ? 'install.doneTitle' : 'install.title')}</p>
-          <p className="mt-0.5 text-sm leading-relaxed text-muted">{t(done ? 'install.doneBody' : 'install.body')}</p>
+          <p className="text-lg font-semibold text-ink">{t(done ? 'install.doneTitle' : 'install.title')}</p>
+          <p className="mt-0.5 text-md leading-relaxed text-muted">{t(done ? 'install.doneBody' : 'install.body')}</p>
         </div>
         {!done && (
           <button type="button" onClick={dismiss} aria-label={t('push.promptNo')} className="-me-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted">
@@ -60,21 +60,21 @@ export function InstallInvite({ className = '' }: { className?: string }) {
       {way === 'prompt' && !done && (
         <button
           type="button"
-          className="v-btn mt-3 !h-11 w-full text-sm"
+          className="v-btn mt-3 !h-11 w-full text-md"
           onClick={async () => {
             // Refused in the browser's own window: that was the answer.
             if (await promptInstall()) setDone(true);
             else dismiss();
           }}
         >
-          <Icon name="download" size={15} /> {t('install.button')}
+          <Icon name="download" size={17} /> {t('install.button')}
         </button>
       )}
       {way === 'ios' && !done && (
-        <ol className="mt-3 space-y-2 border-t border-line pt-3 text-sm text-ink">
+        <ol className="mt-3 space-y-2 border-t border-line pt-3 text-md text-ink">
           {(['share', 'plus'] as const).map((icon, i) => (
             <li key={icon} className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-elevated text-accent ring-1 ring-inset ring-line">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-accent">
                 <Icon name={icon} size={16} />
               </span>
               {t(`install.ios.${i + 1}`)}

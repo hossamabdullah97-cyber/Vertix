@@ -77,7 +77,7 @@ export function InviteForm({ token }: { token: string }) {
             <Field
               label={
                 <>
-                  {t('invite.name')} <span className="font-normal text-faint">· {t('invite.optional')}</span>
+                  {t('invite.name')} <span className="font-normal text-muted">· {t('invite.optional')}</span>
                 </>
               }
             >

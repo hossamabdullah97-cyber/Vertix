@@ -22,23 +22,23 @@ export function InvoiceList() {
 
   return (
     <section aria-labelledby="invoices-title">
-      <h2 id="invoices-title" className="text-md font-semibold text-ink">
+      <h2 id="invoices-title" className="text-xl font-semibold text-ink">
         {t('invoices.title')}
       </h2>
-      <p className="mt-1 text-sm text-muted">{t('invoices.hint')}</p>
+      <p className="mt-1 text-md text-muted">{t('invoices.hint')}</p>
       {error ? (
-        <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-4 text-md text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : !list ? (
-        <div className="v-skeleton mt-4 h-24 rounded-xl" />
+        <div className="v-skeleton mt-4 h-24 rounded-[20px]" />
       ) : list.length === 0 ? (
-        <p className="mt-4 rounded-xl px-4 py-6 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('invoices.empty')}</p>
+        <p className="v-card mt-4 px-4 py-6 text-center text-md text-muted">{t('invoices.empty')}</p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-xl ring-1 ring-inset ring-line">
-          <table className="w-full min-w-[560px] text-sm">
+        <div className="v-card mt-4 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-md">
             <thead>
-              <tr className="border-b border-line text-start text-xs text-muted">
+              <tr className="border-b border-line text-start text-base text-muted">
                 <th className="px-4 py-2.5 text-start font-medium">{t('invoices.date')}</th>
                 <th className="px-4 py-2.5 text-start font-medium">{t('invoices.number')}</th>
                 <th className="px-4 py-2.5 text-start font-medium">{t('invoices.plan')}</th>
@@ -50,14 +50,14 @@ export function InvoiceList() {
               {list.map((inv) => (
                 <tr key={inv.id} data-testid="invoice-row">
                   <td className="px-4 py-3 text-ink">{formatDate(inv.paidAt, locale)}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-muted">
+                  <td className="px-4 py-3 font-mono text-sm text-muted">
                     <bdi>{inv.number}</bdi>
                   </td>
                   <td className="px-4 py-3 text-ink">{t(`plans.${inv.plan}`, { defaultValue: inv.plan })}</td>
                   <td className="tabular px-4 py-3 text-end text-ink">{formatMoneyExact(inv.amountCents, locale, inv.currency)}</td>
                   <td className="px-4 py-3 text-end">
-                    <Link href={`/billing/invoices/${inv.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
-                      {t('invoices.view')} <Icon name="arrow" size={13} className="rtl:-scale-x-100" />
+                    <Link href={`/billing/invoices/${inv.id}`} className="inline-flex items-center gap-1 text-md font-medium text-accent hover:underline">
+                      {t('invoices.view')} <Icon name="arrow" size={16} className="rtl:-scale-x-100" />
                     </Link>
                   </td>
                 </tr>
@@ -114,7 +114,7 @@ export function BillingDetailsForm() {
 
   const field = (key: keyof BillingDetails, kind: 'text' | 'email' = 'text', multiline = false) => (
     <label className={multiline ? 'sm:col-span-2' : ''}>
-      <span className="mb-1.5 block text-xs font-medium text-ink">{t(`details.${key}`)}</span>
+      <span className="mb-1.5 block text-base font-medium text-ink">{t(`details.${key}`)}</span>
       {multiline ? (
         <textarea
           className="v-field min-h-[72px] w-full"
@@ -140,14 +140,14 @@ export function BillingDetailsForm() {
 
   return (
     <section aria-labelledby="details-title">
-      <h2 id="details-title" className="text-md font-semibold text-ink">
+      <h2 id="details-title" className="text-xl font-semibold text-ink">
         {t('details.title')}
       </h2>
-      <p className="mt-1 text-sm text-muted">{t('details.hint')}</p>
+      <p className="mt-1 text-md text-muted">{t('details.hint')}</p>
       {!form ? (
-        <div className="v-skeleton mt-4 h-40 rounded-xl" />
+        <div className="v-skeleton mt-4 h-40 rounded-[20px]" />
       ) : (
-        <form onSubmit={save} className="mt-4 rounded-xl p-4 ring-1 ring-inset ring-line">
+        <form onSubmit={save} className="v-card mt-4 p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             {field('legalName')}
             {field('taxId')}
@@ -159,7 +159,7 @@ export function BillingDetailsForm() {
               {busy ? t('details.saving') : t('details.save')}
             </button>
             {note && (
-              <span role="status" className={`text-sm ${note.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'}`}>
+              <span role="status" className={`text-md ${note.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'}`}>
                 {note.text}
               </span>
             )}

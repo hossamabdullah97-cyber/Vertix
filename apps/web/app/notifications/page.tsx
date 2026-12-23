@@ -7,6 +7,7 @@ import { authFetch, getActiveOrgId, getToken } from '@/lib/client';
 import { formatNumber } from '@/lib/format';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import AppShell from '@/components/AppShell';
+import { Tabs } from '@/components/ui/Page';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { NotificationRow } from '@/components/notifications/NotificationRow';
@@ -162,35 +163,18 @@ export default function NotificationsPage() {
         <div className="flex items-center gap-2">
           {unread > 0 && tab !== 'archived' && (
             <button onClick={markAll} aria-label={t('markAll')} title={t('markAll')} className="v-btn v-btn-ghost">
-              <Icon name="check" size={14} />
+              <Icon name="check" size={16} />
               <span className="hidden sm:inline">{t('markAll')}</span>
             </button>
           )}
           <button onClick={() => setPrefsOpen(true)} aria-label={t('settings')} title={t('settings')} className="v-btn v-btn-ghost !px-0 w-11 sm:w-[34px]">
-            <Icon name="settings" size={15} />
+            <Icon name="settings" size={17} />
           </button>
         </div>
       }
     >
       <div className="max-w-[860px]">
-        <nav role="tablist" aria-label={t('title')} className="no-scrollbar -mx-5 flex gap-5 overflow-x-auto border-b border-line px-5 md:mx-0 md:px-0">
-          {TABS.map((id) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(id)}
-                className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
-              >
-                {t(`tabs.${id}`)}
-                {id === 'unread' && unread > 0 && <span className="tabular rounded-full bg-accent/10 px-1.5 text-2xs font-medium text-accent">{formatNumber(unread, locale)}</span>}
-                {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-              </button>
-            );
-          })}
-        </nav>
+        <Tabs label={t('title')} tabs={TABS.map((id) => ({ id, label: t(`tabs.${id}`), count: id === 'unread' && unread > 0 ? formatNumber(unread, locale) : undefined }))} value={tab} onChange={setTab} />
 
         <div className="no-scrollbar -mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:px-0">
           {['all', ...CATEGORIES].map((c) => (
@@ -198,9 +182,9 @@ export default function NotificationsPage() {
               key={c}
               onClick={() => setCat(c)}
               aria-pressed={cat === c}
-              className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors sm:h-8 ${cat === c ? 'bg-ink text-canvas' : 'text-muted ring-1 ring-inset ring-line hover:text-ink'}`}
+              className="v-pick v-pick-page shrink-0"
             >
-              {c !== 'all' && <Icon name={CATEGORY_ICON[c]} size={13} />}
+              {c !== 'all' && <Icon name={CATEGORY_ICON[c]} size={16} />}
               {t(`categories.${c}`)}
             </button>
           ))}
@@ -220,18 +204,18 @@ export default function NotificationsPage() {
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center rounded-xl px-6 py-16 text-center ring-1 ring-inset ring-line">
+            <div className="v-card flex flex-col items-center px-6 py-16 text-center">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-muted">
                 <Icon name={tab === 'unread' ? 'check' : tab === 'archived' ? 'inbox' : 'bell'} size={19} />
               </span>
-              <p className="mt-3 text-base font-medium text-ink">{t(`empty.${tab}Title`)}</p>
-              <p className="mt-1 max-w-[380px] text-sm leading-relaxed text-muted">{tab === 'archived' ? t('empty.archivedBody') : t('empty.body')}</p>
+              <p className="mt-3 text-lg font-medium text-ink">{t(`empty.${tab}Title`)}</p>
+              <p className="mt-1 max-w-[380px] text-md leading-relaxed text-muted">{tab === 'archived' ? t('empty.archivedBody') : t('empty.body')}</p>
             </div>
           ) : (
             <div className="space-y-7">
               {groups.map((g) => (
                 <section key={g.key} aria-labelledby={`notif-${g.key}`}>
-                  <h2 id={`notif-${g.key}`} className="mb-2 text-xs font-medium text-muted">
+                  <h2 id={`notif-${g.key}`} className="mb-2 text-base font-medium text-muted">
                     {t(`groups.${g.key}`)}
                   </h2>
                   <ul className="v-card divide-y divide-line overflow-hidden">
@@ -289,19 +273,19 @@ function Preferences({ open, onClose }: { open: boolean; onClose: () => void }) 
 
   return (
     <Sheet open={open} onClose={onClose} title={t('settings')} closeLabel={t('close')}>
-      <p className="text-sm leading-relaxed text-muted">{t('prefs.intro')}</p>
+      <p className="text-md leading-relaxed text-muted">{t('prefs.intro')}</p>
       <ul className="-mx-5 mt-4 divide-y divide-line border-y border-line">
         {CATEGORIES.map((c) => {
           const on = prefs?.[c] ?? true;
           return (
             <li key={c}>
               <label className="flex cursor-pointer items-start gap-3 px-5 py-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
-                  <Icon name={CATEGORY_ICON[c]} size={15} />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted">
+                  <Icon name={CATEGORY_ICON[c]} size={17} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-ink">{t(`categories.${c}`)}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t(`prefs.${c}`)}</span>
+                  <span className="block text-md font-medium text-ink">{t(`categories.${c}`)}</span>
+                  <span className="mt-0.5 block text-base leading-relaxed text-muted">{t(`prefs.${c}`)}</span>
                 </span>
                 <button
                   type="button"

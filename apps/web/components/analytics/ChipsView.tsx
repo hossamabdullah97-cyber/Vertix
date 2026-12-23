@@ -48,14 +48,14 @@ export function ChipsView({ from }: { from: Date }) {
     };
   }, [from]);
 
-  if (rows === null) return <div className="v-skeleton h-64 w-full rounded-xl" />;
+  if (rows === null) return <div className="v-skeleton h-64 w-full rounded-[20px]" />;
 
   const sum = (k: 'scans' | 'repeats' | 'visitors' | 'leads') => rows.reduce((s, r) => s + (r[k] ?? 0), 0);
 
   return (
     <div className="space-y-4">
       {rows.length > 0 && (
-        <p className="text-base text-muted">
+        <p className="text-md text-muted">
           {t('chips.summary', {
             taps: fmt(sum('scans')),
             repeats: fmt(sum('repeats')),
@@ -69,7 +69,7 @@ export function ChipsView({ from }: { from: Date }) {
         <PanelHeader
           title={t('chips.title')}
           action={
-            <Link href="/tags" className="v-hit text-xs font-medium text-accent hover:underline">
+            <Link href="/tags" className="v-hit text-base font-medium text-accent hover:underline">
               {t('chips.manage')}
             </Link>
           }
@@ -97,22 +97,22 @@ export function ChipsView({ from }: { from: Date }) {
                   <tr key={r.tagId}>
                     <td>
                       {r.uid ? (
-                        <span dir="ltr" className="block font-mono text-xs text-ink rtl:text-right">
+                        <span dir="ltr" className="block font-mono text-sm text-ink rtl:text-right">
                           {r.uid}
                         </span>
                       ) : (
-                        <span className="block text-xs text-faint">{t('deletedChip')}</span>
+                        <span className="block text-sm text-muted">{t('deletedChip')}</span>
                       )}
-                      {r.hardwareType && <span className="block text-xs text-faint">{t(`nfc:hardwareType.${r.hardwareType.toLowerCase()}`, r.hardwareType)}</span>}
+                      {r.hardwareType && <span className="block text-sm text-muted">{t(`nfc:hardwareType.${r.hardwareType.toLowerCase()}`, r.hardwareType)}</span>}
                     </td>
                     <td className="hidden text-muted md:table-cell">{r.holder ? r.holder.name || r.holder.email : '—'}</td>
                     <td className="hidden lg:table-cell">
                       {r.cardSlug ? (
-                        <span dir="ltr" className="font-mono text-xs text-muted">
+                        <span dir="ltr" className="font-mono text-sm text-muted">
                           /c/{r.cardSlug}
                         </span>
                       ) : (
-                        <span className="text-faint">—</span>
+                        <span className="text-muted">—</span>
                       )}
                     </td>
                     <td className="text-end">{fmt(r.scans)}</td>

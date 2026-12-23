@@ -87,35 +87,35 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
           <Link href="/analytics" className="shrink-0 text-muted hover:text-ink">
             {t('eventReport.crumb')}
           </Link>
-          <span className="text-faint">/</span>
+          <span className="text-muted">/</span>
           <span className="truncate">{o?.name ?? '…'}</span>
         </span>
       }
       action={
         r && r.leads.length > 0 ? (
           <button type="button" onClick={exportCsv} className="v-btn v-btn-ghost gap-1.5">
-            <Icon name="download" size={14} /> {t('eventReport.export')}
+            <Icon name="download" size={16} /> {t('eventReport.export')}
           </button>
         ) : undefined
       }
     >
       {error ? (
-        <p role="alert" className="rounded-xl bg-red-500/[0.06] px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
+        <p role="alert" className="rounded-[20px] bg-red-500/[0.06] px-4 py-3 text-md text-red-700 dark:text-red-300">
           {error}
         </p>
       ) : !r || !o ? (
         <div className="space-y-4">
-          <div className="v-skeleton h-24 rounded-xl" />
-          <div className="v-skeleton h-40 rounded-xl" />
+          <div className="v-skeleton h-24 rounded-[20px]" />
+          <div className="v-skeleton h-40 rounded-[20px]" />
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-            <Icon name="calendar" size={14} />
+          <div className="flex flex-wrap items-center gap-2 text-md text-muted">
+            <Icon name="calendar" size={16} />
             <span>{range({ id: o.id, name: o.name, startsOn: o.startsOn, endsOn: o.endsOn })}</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                o.status === 'live' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-elevated text-muted ring-1 ring-inset ring-line'
+              className={`rounded-full px-2 py-0.5 text-base font-medium ${
+                o.status === 'live' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-elevated text-muted'
               }`}
             >
               {o.status === 'live' && <span className="me-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500 align-middle" />}
@@ -124,12 +124,12 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
           </div>
 
           {o.status === 'upcoming' ? (
-            <p className="mt-6 rounded-xl bg-elevated px-5 py-8 text-center text-sm text-muted ring-1 ring-inset ring-line">{t('eventReport.notYet')}</p>
+            <p className="mt-6 rounded-[20px] bg-elevated px-5 py-8 text-center text-md text-muted">{t('eventReport.notYet')}</p>
           ) : (
             <>
               {/* The headline: against an ordinary day. */}
               {r.totals.leads > 0 && (
-                <p className="mt-5 rounded-xl bg-accent/[0.06] px-4 py-3 text-base font-medium text-ink ring-1 ring-inset ring-accent/15">
+                <p className="mt-5 rounded-[20px] bg-accent/[0.06] px-4 py-3 text-lg font-medium text-ink ring-1 ring-inset ring-accent/15">
                   {times !== null && times >= 1.5
                     ? t('eventReport.times', { x: formatNumber(Math.round(times * 10) / 10, locale), per: formatNumber(Math.round(perDay * 10) / 10, locale) })
                     : times === null
@@ -146,9 +146,9 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
                   { label: t('eventReport.meetings'), value: r.totals.meetings, sub: t('eventReport.views', { n: n(r.totals.views) }) },
                 ].map((s, i) => (
                   <div key={s.label} className={`px-4 py-4 ${i % 2 ? 'border-s border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-s' : ''}`}>
-                    <p className="text-xs font-medium text-muted">{s.label}</p>
+                    <p className="text-base font-medium text-muted">{s.label}</p>
                     <p className="tabular mt-2 text-4xl font-semibold leading-none tracking-[-0.025em] text-ink">{n(s.value)}</p>
-                    <p className="mt-1.5 truncate text-xs text-faint">{s.sub}</p>
+                    <p className="mt-1.5 truncate text-sm text-muted">{s.sub}</p>
                   </div>
                 ))}
               </div>
@@ -156,19 +156,19 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 {/* Following up */}
                 <section className="v-card p-5">
-                  <h2 className="text-sm font-semibold text-ink">{t('eventReport.followUp')}</h2>
+                  <h2 className="text-md font-semibold text-ink">{t('eventReport.followUp')}</h2>
                   {r.totals.leads === 0 ? (
-                    <p className="mt-2 text-sm text-muted">{t('eventReport.noLeads')}</p>
+                    <p className="mt-2 text-md text-muted">{t('eventReport.noLeads')}</p>
                   ) : (
                     <>
-                      <div className="mt-3 flex items-baseline justify-between gap-3 text-sm">
+                      <div className="mt-3 flex items-baseline justify-between gap-3 text-md">
                         <span className="text-ink">{t('eventReport.contacted', { c: n(r.totals.contacted), n: n(r.totals.leads) })}</span>
                         <span className="tabular font-semibold text-ink">{n(Math.round((r.totals.contacted / r.totals.leads) * 100))}%</span>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-elevated">
                         <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(r.totals.contacted / r.totals.leads) * 100}%` }} />
                       </div>
-                      <ul className="mt-4 space-y-1.5 text-sm text-muted">
+                      <ul className="mt-4 space-y-1.5 text-md text-muted">
                         {r.totals.medianReplyHours !== null && (
                           <li>{t('eventReport.median', { span: spanOf(r.totals.medianReplyHours, t) })}</li>
                         )}
@@ -189,13 +189,13 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
 
                 {/* Day by day */}
                 <section className="v-card p-5">
-                  <h2 className="text-sm font-semibold text-ink">{t('eventReport.byDay')}</h2>
+                  <h2 className="text-md font-semibold text-ink">{t('eventReport.byDay')}</h2>
                   <ul className="mt-3 space-y-3">
                     {r.days.map((d) => {
                       const max = Math.max(1, ...r.days.map((x) => x.leads));
                       return (
                         <li key={d.date}>
-                          <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <div className="flex items-baseline justify-between gap-2 text-base">
                             <span className="text-ink">{formatDate(`${d.date}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'short' })}</span>
                             <span className="text-muted">
                               {t('eventReport.dayLine', { leads: n(d.leads), views: n(d.views), taps: n(d.taps) })}
@@ -215,8 +215,8 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
               {peak >= 0 && r.hours[peak] > 0 && (
                 <section className="v-card mt-4 p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-ink">{t('eventReport.hours')}</h2>
-                    <span className="text-xs text-muted">{t('eventReport.peak', { from: hourLabel(peak), to: hourLabel((peak + 1) % 24) })}</span>
+                    <h2 className="text-md font-semibold text-ink">{t('eventReport.hours')}</h2>
+                    <span className="text-base text-muted">{t('eventReport.peak', { from: hourLabel(peak), to: hourLabel((peak + 1) % 24) })}</span>
                   </div>
                   <div className="mt-3 grid gap-[3px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }} dir="ltr">
                     {r.hours.map((v, h) => (
@@ -225,19 +225,19 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
                           className="h-8 w-full rounded-[4px] bg-accent"
                           style={{ opacity: v === 0 ? 0.07 : 0.2 + (0.8 * v) / r.hours[peak] }}
                         />
-                        <span className="whitespace-nowrap text-3xs text-faint">{h % 6 === 0 ? hourLabel(h) : ''}</span>
+                        <span className="whitespace-nowrap text-3xs text-muted">{h % 6 === 0 ? hourLabel(h) : ''}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-faint">{t('eventReport.hoursHint')}</p>
+                  <p className="mt-2 text-sm text-muted">{t('eventReport.hoursHint')}</p>
                 </section>
               )}
 
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 <section className="v-card overflow-hidden">
-                  <h2 className="px-5 pt-5 text-sm font-semibold text-ink">{t('eventReport.team')}</h2>
+                  <h2 className="px-5 pt-5 text-md font-semibold text-ink">{t('eventReport.team')}</h2>
                   {r.members.length === 0 ? (
-                    <p className="px-5 pb-5 pt-2 text-sm text-muted">{t('eventReport.noTeam')}</p>
+                    <p className="px-5 pb-5 pt-2 text-md text-muted">{t('eventReport.noTeam')}</p>
                   ) : (
                     <table className="v-table mt-2">
                       <thead>
@@ -263,15 +263,15 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
                 </section>
 
                 <section className="v-card p-5">
-                  <h2 className="text-sm font-semibold text-ink">{t('eventReport.chips')}</h2>
+                  <h2 className="text-md font-semibold text-ink">{t('eventReport.chips')}</h2>
                   {r.chips.length === 0 ? (
-                    <p className="mt-2 text-sm text-muted">{t('eventReport.noChips')}</p>
+                    <p className="mt-2 text-md text-muted">{t('eventReport.noChips')}</p>
                   ) : (
                     <ul className="mt-3 divide-y divide-line">
                       {r.chips.map((c) => (
-                        <li key={c.tagId} className="flex items-center justify-between gap-3 py-2 text-sm">
-                          <span className="min-w-0 truncate text-ink">{c.holder?.name || c.holder?.email || <span dir="ltr" className="font-mono text-xs">{c.uid}</span>}</span>
-                          <span className="shrink-0 text-xs text-muted">{t('eventReport.chipLine', { taps: n(c.scans), leads: n(c.leads) })}</span>
+                        <li key={c.tagId} className="flex items-center justify-between gap-3 py-2 text-md">
+                          <span className="min-w-0 truncate text-ink">{c.holder?.name || c.holder?.email || <span dir="ltr" className="font-mono text-sm">{c.uid}</span>}</span>
+                          <span className="shrink-0 text-base text-muted">{t('eventReport.chipLine', { taps: n(c.scans), leads: n(c.leads) })}</span>
                         </li>
                       ))}
                     </ul>
@@ -282,10 +282,10 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
               {/* Every lead it brought */}
               <section className="v-card mt-4 overflow-hidden">
                 <div className="flex items-center justify-between gap-3 px-5 pt-5">
-                  <h2 className="text-sm font-semibold text-ink">{t('eventReport.leadsTitle', { n: n(r.leads.length) })}</h2>
+                  <h2 className="text-md font-semibold text-ink">{t('eventReport.leadsTitle', { n: n(r.leads.length) })}</h2>
                 </div>
                 {r.leads.length === 0 ? (
-                  <p className="px-5 pb-5 pt-2 text-sm text-muted">{t('eventReport.noLeads')}</p>
+                  <p className="px-5 pb-5 pt-2 text-md text-muted">{t('eventReport.noLeads')}</p>
                 ) : (
                   <ul className="mt-2 divide-y divide-line">
                     {r.leads.map((l) => {
@@ -294,19 +294,19 @@ function OccasionReportPage(props: { params: Promise<{ id: string }> }) {
                         <li key={l.id}>
                           <Link href={`/leads?lead=${encodeURIComponent(l.id)}`} className="flex items-center gap-3 px-5 py-3 hover:bg-elevated">
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-medium text-ink">{l.name || t('eventReport.unnamed')}</span>
-                              <span className="block truncate text-xs text-muted">
+                              <span className="block truncate text-md font-medium text-ink">{l.name || t('eventReport.unnamed')}</span>
+                              <span className="block truncate text-base text-muted">
                                 {[l.company, l.by && t('eventReport.by', { name: l.by }), formatRelativeTime(l.createdAt, locale, 'narrow')].filter(Boolean).join(' · ')}
                               </span>
                             </span>
                             {waiting !== null && waiting >= 1 ? (
                               <WaitingBadge hours={waiting} className="shrink-0" />
                             ) : l.firstContactedAt ? (
-                              <span className="inline-flex shrink-0 items-center gap-1 text-2xs font-medium text-emerald-700 dark:text-emerald-300">
-                                <Icon name="check" size={11} /> {t('eventReport.reachedOut')}
+                              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                                <Icon name="check" size={16} /> {t('eventReport.reachedOut')}
                               </span>
                             ) : null}
-                            {l.stageId && <span className="hidden shrink-0 text-xs text-faint sm:inline">{stageName(l.stageId)}</span>}
+                            {l.stageId && <span className="hidden shrink-0 text-sm text-muted sm:inline">{stageName(l.stageId)}</span>}
                           </Link>
                         </li>
                       );

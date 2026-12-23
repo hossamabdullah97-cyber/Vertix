@@ -144,14 +144,14 @@ export default function MeetPage() {
   }
 
   return (
-    <div data-theme={theme} className="flex min-h-[100dvh] flex-col bg-canvas text-ink">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
-        <Link href="/dashboard" aria-label={t('meet.back')} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-ink">
+    <div data-theme={theme} className="v-calm flex min-h-[100dvh] flex-col bg-canvas text-ink">
+      <header className="flex h-16 shrink-0 items-center gap-1 bg-surface px-3">
+        <Link href="/dashboard" aria-label={t('meet.back')} className="flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-elevated hover:text-ink">
           <Icon name="arrow-left" size={18} className="rtl:rotate-180" />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{t('meet.title')}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{t('meet.title')}</h1>
         {occasion && (
-          <span className="flex max-w-[45%] items-center gap-1.5 truncate rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          <span className="flex max-w-[45%] items-center gap-1.5 truncate rounded-full bg-emerald-500/10 px-2.5 py-1 text-base font-medium text-emerald-700 dark:text-emerald-300">
             <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
             <span className="truncate">{occasion.name}</span>
           </span>
@@ -180,22 +180,22 @@ export default function MeetPage() {
         {saved ? (
           <SendCard lead={saved} url={url} greeting={greeting} onDone={() => setSaved(null)} />
         ) : cards === null ? (
-          <div className="v-skeleton mx-auto mt-6 aspect-square w-full max-w-[320px] rounded-2xl" />
+          <div className="v-skeleton mx-auto mt-6 aspect-square w-full max-w-[320px] rounded-[30px]" />
         ) : !card ? (
-          <div className="mt-10 rounded-xl p-6 text-center ring-1 ring-inset ring-line">
-            <p className="text-sm leading-relaxed text-muted">{t('meet.noCard')}</p>
+          <div className="v-card mt-10 p-6 text-center">
+            <p className="text-md leading-relaxed text-muted">{t('meet.noCard')}</p>
             <Link href="/cards" className="v-btn mt-4 inline-flex">
               {t('meet.makeCard')}
             </Link>
           </div>
         ) : (
           <div className="flex flex-1 flex-col items-center">
-            <p className="text-center text-sm text-muted">{t('meet.qrHint')}</p>
-            <div className="mt-4 w-full max-w-[340px] rounded-3xl bg-white p-5 shadow-sm ring-1 ring-line">
+            <p className="text-center text-md text-muted">{t('meet.qrHint')}</p>
+            <div className="mt-4 w-full max-w-[340px] rounded-[30px] bg-white p-6">
               <QRCode value={`${url}?via=qr`} size={300} />
             </div>
-            <p className="mt-4 text-center text-lg font-semibold">{nameOf(card) || card.slug}</p>
-            <p dir="ltr" className="mt-0.5 max-w-full truncate text-xs text-faint">
+            <p className="mt-4 text-center text-2xl font-semibold">{nameOf(card) || card.slug}</p>
+            <p dir="ltr" className="mt-0.5 max-w-full truncate text-sm text-muted">
               {url.replace(/^https?:\/\//, '')}
             </p>
             {cards.length > 1 && (
@@ -207,15 +207,15 @@ export default function MeetPage() {
                 ))}
               </select>
             )}
-            <button type="button" onClick={shareLink} className="v-btn v-btn-ghost mt-4">
-              <Icon name="send" size={14} /> {t('meet.shareLink')}
+            <button type="button" onClick={shareLink} className="v-btn v-btn-ghost mt-4 !h-12 !bg-surface px-6">
+              <Icon name="send" size={16} /> {t('meet.shareLink')}
             </button>
           </div>
         )}
       </main>
 
       {/* The three ways, within the thumb's reach. */}
-      <nav aria-label={t('meet.title')} className="sticky bottom-0 border-t border-line bg-surface/95 backdrop-blur-md" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav aria-label={t('meet.title')} className="sticky bottom-0 bg-surface" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="mx-auto grid max-w-[480px] grid-cols-3 gap-2 p-3">
           {(
             [
@@ -229,8 +229,8 @@ export default function MeetPage() {
               type="button"
               onClick={() => pick(m)}
               aria-pressed={m === 'qr' && mode === 'qr' && !saved}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition-colors ${
-                m === 'qr' && mode === 'qr' && !saved ? 'bg-accent text-white' : 'bg-elevated text-ink ring-1 ring-inset ring-line hover:bg-surface'
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-[20px] px-1 text-sm font-medium transition-colors sm:text-base ${
+                m === 'qr' && mode === 'qr' && !saved ? 'bg-accent text-white' : 'bg-elevated text-ink hover:bg-line'
               }`}
             >
               <Icon name={icon} size={20} />
@@ -270,10 +270,10 @@ function SendCard({ lead, url, greeting, onDone }: { lead: Lead; url: string; gr
         <Icon name="check" size={26} />
       </span>
       <h2 className="mt-4 text-xl font-semibold">{t('meet.saved', { name: lead.name || lead.phone || lead.email || '' })}</h2>
-      <p className="mt-1.5 text-sm text-muted">{wa || mail ? t('meet.sendNow') : t('meet.savedNoContact')}</p>
+      <p className="mt-1.5 text-md text-muted">{wa || mail ? t('meet.sendNow') : t('meet.savedNoContact')}</p>
       {waiting && (
-        <p className="mt-3 flex items-center gap-2 rounded-lg bg-amber-500/[0.08] px-3 py-2 text-xs text-amber-800 ring-1 ring-inset ring-amber-500/20 dark:text-amber-300">
-          <Icon name="wifi-off" size={13} /> {t('meet.waiting')}
+        <p className="mt-3 flex items-center gap-2 rounded-[14px] bg-amber-500/[0.08] px-3 py-2 text-base text-amber-800 dark:text-amber-300">
+          <Icon name="wifi-off" size={16} /> {t('meet.waiting')}
         </p>
       )}
       <div className="mt-6 grid w-full gap-2">

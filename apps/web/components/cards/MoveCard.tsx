@@ -57,27 +57,27 @@ export function MoveCard({ cardId, cardName }: { cardId: string; cardName: strin
   }
 
   return (
-    <section className="rounded-xl ring-1 ring-inset ring-line" aria-labelledby="move-card-title">
+    <section className="rounded-[20px] bg-elevated" aria-labelledby="move-card-title">
       <div className="px-4 py-4">
-        <h2 id="move-card-title" className="text-base font-semibold text-ink">
+        <h2 id="move-card-title" className="text-lg font-semibold text-ink">
           {t('move.title')}
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{t('move.hint')}</p>
+        <p className="mt-1 text-md leading-relaxed text-muted">{t('move.hint')}</p>
       </div>
       <div className="space-y-3 border-t border-line px-4 py-3">
         <ul className="space-y-1.5" role="radiogroup" aria-label={t('move.to')}>
           {data.targets.map((x) => (
             <li key={x.id}>
               <label
-                className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 ring-1 ring-inset transition-colors ${
+                className={`flex cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2.5 ring-1 ring-inset transition-colors ${
                   to === x.id ? 'bg-accent/[0.06] ring-2 ring-accent' : 'ring-line hover:bg-elevated'
                 } ${x.ownerIsMember ? '' : 'cursor-not-allowed opacity-60'}`}
               >
                 <input type="radio" name="move-to" value={x.id} className="sr-only" disabled={!x.ownerIsMember} checked={to === x.id} onChange={() => { setTo(x.id); setConfirming(false); }} />
                 <OrgMark name={x.name} size={24} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{x.name}</span>
-                  <span className="block text-xs text-faint">{x.ownerIsMember ? t(x.kind === 'PERSONAL' ? 'move.kindPersonal' : 'move.kindTeam') : t('move.ownerNotIn')}</span>
+                  <span className="block truncate text-md font-medium text-ink">{x.name}</span>
+                  <span className="block text-sm text-muted">{x.ownerIsMember ? t(x.kind === 'PERSONAL' ? 'move.kindPersonal' : 'move.kindTeam') : t('move.ownerNotIn')}</span>
                 </span>
               </label>
             </li>
@@ -91,7 +91,7 @@ export function MoveCard({ cardId, cardName }: { cardId: string; cardName: strin
         )}
 
         {target && confirming && (
-          <div className="rounded-lg bg-elevated/70 p-3.5 text-sm">
+          <div className="rounded-[14px] bg-elevated/70 p-3.5 text-md">
             <p className="font-medium text-ink">{t('move.confirmTitle', { card: cardName, name: target.name })}</p>
             <ul className="mt-2 list-disc space-y-1 ps-5 text-muted">
               <li>{t('move.leads', { count: data.leads, value: formatNumber(data.leads, locale) })}</li>
@@ -99,7 +99,7 @@ export function MoveCard({ cardId, cardName }: { cardId: string; cardName: strin
               {data.chips > 0 && <li>{t('move.chips', { count: data.chips, value: formatNumber(data.chips, locale) })}</li>}
               <li>{t('move.link')}</li>
             </ul>
-            {error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="mt-2 text-base text-red-600 dark:text-red-400">{error}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => void move()} disabled={busy} className="v-btn disabled:opacity-60">
                 {busy ? t('move.moving') : t('move.confirm')}

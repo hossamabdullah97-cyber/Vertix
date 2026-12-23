@@ -104,14 +104,14 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; la
 function LinkRow({ href, onCopy, label, note }: { href: string; onCopy: () => void; label: string; note?: string }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg bg-elevated px-3 ring-1 ring-inset ring-line">
-        <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-xs text-muted rtl:text-right">
+      <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[14px] bg-elevated px-3">
+        <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-sm text-muted rtl:text-right">
           {href}
         </span>
-        {note && <span className="shrink-0 text-2xs text-faint">{note}</span>}
+        {note && <span className="shrink-0 text-sm text-muted">{note}</span>}
       </div>
-      <button onClick={onCopy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-9">
-        <Icon name="copy" size={13} /> {label}
+      <button onClick={onCopy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-11">
+        <Icon name="copy" size={16} /> {label}
       </button>
     </div>
   );
@@ -212,23 +212,23 @@ export function CardProfiles({ cardId, slug }: { cardId: string; slug: string })
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold tracking-[-0.012em] text-ink rtl:tracking-normal">{t('variants.title')}</h2>
-          <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">{t('variants.subtitle')}</p>
+          <p className="mt-1 max-w-xl text-md leading-relaxed text-muted">{t('variants.subtitle')}</p>
         </div>
         <button onClick={addVariant} disabled={busy} className="v-btn v-btn-ghost shrink-0">
-          <Icon name={busy ? 'loader' : 'plus'} size={14} className={busy ? 'animate-spin' : undefined} /> {t('variants.add')}
+          <Icon name={busy ? 'loader' : 'plus'} size={16} className={busy ? 'animate-spin' : undefined} /> {t('variants.add')}
         </button>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg bg-red-500/[0.06] px-3 py-2.5 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-400">
+        <div role="alert" className="rounded-[14px] bg-red-500/[0.06] px-3 py-2.5 text-md text-red-700 dark:text-red-400">
           {error}
         </div>
       )}
 
       {conflicts.length > 0 && (
-        <div className="rounded-lg bg-amber-500/[0.06] px-3.5 py-3 ring-1 ring-inset ring-amber-500/25">
-          <p className="text-sm font-medium text-amber-800 dark:text-amber-300">{t('variants.conflictsTitle')}</p>
-          <ul className="mt-1 list-disc space-y-0.5 ps-5 text-xs text-muted">
+        <div className="rounded-[14px] bg-amber-500/[0.06] px-3.5 py-3">
+          <p className="text-md font-medium text-amber-800 dark:text-amber-300">{t('variants.conflictsTitle')}</p>
+          <ul className="mt-1 list-disc space-y-0.5 ps-5 text-base text-muted">
             {conflicts.map((c, i) => (
               <li key={i}>{conflictText(c)}</li>
             ))}
@@ -237,17 +237,17 @@ export function CardProfiles({ cardId, slug }: { cardId: string; slug: string })
       )}
 
       {/* The default profile is the card itself. */}
-      <div className="rounded-xl p-4 ring-1 ring-inset ring-line">
+      <div className="rounded-[20px] p-4 bg-elevated">
         <div className="flex items-start gap-3">
           <span className="v-icon-tile">
-            <Icon name="user" size={15} />
+            <Icon name="user" size={17} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-base font-medium text-ink">
+            <p className="flex items-center gap-2 text-lg font-medium text-ink">
               {t('variants.default.title')}
               <span className="v-badge v-badge-neutral">{t('variants.default.badge')}</span>
             </p>
-            <p className="mt-0.5 text-xs text-muted">{t('variants.default.hint')}</p>
+            <p className="mt-0.5 text-base text-muted">{t('variants.default.hint')}</p>
           </div>
         </div>
         <div className="mt-3">
@@ -258,15 +258,15 @@ export function CardProfiles({ cardId, slug }: { cardId: string; slug: string })
       {variants === null ? (
         <div className="space-y-3">
           {[0, 1].map((i) => (
-            <div key={i} className="v-skeleton h-40 rounded-xl" />
+            <div key={i} className="v-skeleton h-40 rounded-[20px]" />
           ))}
         </div>
       ) : variants.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
-          <p className="text-base font-medium text-ink">{t('variants.emptyTitle')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">{t('variants.emptyBody')}</p>
+        <div className="rounded-[20px] px-6 py-10 text-center bg-elevated">
+          <p className="text-lg font-medium text-ink">{t('variants.emptyTitle')}</p>
+          <p className="mx-auto mt-1 max-w-sm text-md leading-relaxed text-muted">{t('variants.emptyBody')}</p>
           <button onClick={addVariant} disabled={busy} className="v-btn v-btn-ghost mt-4">
-            <Icon name="plus" size={14} /> {t('variants.add')}
+            <Icon name="plus" size={16} /> {t('variants.add')}
           </button>
         </div>
       ) : (
@@ -290,8 +290,8 @@ export function CardProfiles({ cardId, slug }: { cardId: string; slug: string })
       />
 
       {toast && (
-        <div role="status" className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[60] mx-auto flex w-fit items-center gap-2 rounded-lg bg-[#17171a] px-3.5 py-2.5 text-sm font-medium text-white shadow-lg ring-1 ring-white/10">
-          <Icon name="check" size={14} /> {toast}
+        <div role="status" className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[60] mx-auto flex w-fit items-center gap-2 rounded-[14px] bg-[#17171a] px-3.5 py-2.5 text-md font-medium text-white shadow-lg ring-1 ring-white/10">
+          <Icon name="check" size={16} /> {toast}
         </div>
       )}
     </div>
@@ -322,21 +322,21 @@ function VariantCard({
   const live = isLiveNow(v);
   const vcard = (v.vcardData ?? {}) as Record<string, string>;
   const shareLink = v.accessKey ? `${baseLink}?p=${encodeURIComponent(v.accessKey)}` : baseLink;
-  const label = 'mb-1.5 flex items-baseline gap-1.5 text-xs text-muted';
+  const label = 'mb-1.5 flex items-baseline gap-1.5 text-base text-muted';
 
   return (
-    <div className="rounded-xl ring-1 ring-inset ring-line">
+    <div className="rounded-[20px] bg-elevated">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         <input
           value={v.name}
           aria-label={t('variants.nameLabel')}
           onChange={(e) => onSaveLocal(v.id, { name: e.target.value })}
           onBlur={(e) => onSave(v.id, { name: e.target.value.trim() || t('variants.fallbackName') })}
-          className="-ms-1.5 min-w-0 flex-1 rounded-md bg-transparent px-1.5 py-1 text-base font-medium text-ink outline-none hover:bg-elevated focus:bg-elevated"
+          className="-ms-1.5 min-w-0 flex-1 rounded-[11px] bg-transparent px-1.5 py-1 text-lg font-medium text-ink outline-none hover:bg-elevated focus:bg-elevated"
         />
         {v.accessKey ? (
           <span className="v-badge v-badge-neutral shrink-0">
-            <Icon name="lock" size={11} /> {t('variants.status.private')}
+            <Icon name="lock" size={16} /> {t('variants.status.private')}
           </span>
         ) : live ? (
           <span className="v-badge v-badge-success shrink-0">
@@ -349,15 +349,15 @@ function VariantCard({
           onClick={() => onDelete(v.id)}
           aria-label={t('variants.deleteProfile')}
           title={t('variants.deleteProfile')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-red-500/10 hover:text-red-600 sm:h-8 sm:w-8"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] text-muted transition-colors hover:bg-red-500/10 hover:text-red-600 sm:h-10 sm:w-10"
         >
-          <Icon name="trash" size={14} />
+          <Icon name="trash" size={16} />
         </button>
       </div>
 
       <div className="grid gap-5 p-4 lg:grid-cols-2">
         <div className="space-y-3">
-          <p className="text-xs font-medium text-ink">{t('variants.look')}</p>
+          <p className="text-base font-medium text-ink">{t('variants.look')}</p>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className={label}>{t('variants.displayName')}</span>
@@ -393,11 +393,11 @@ function VariantCard({
         </div>
 
         <div className="space-y-3 lg:border-s lg:border-line lg:ps-5">
-          <p className="text-xs font-medium text-ink">{t('variants.audience')}</p>
-          <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 ring-1 ring-inset ring-line">
+          <p className="text-base font-medium text-ink">{t('variants.audience')}</p>
+          <div className="flex items-center justify-between gap-3 rounded-[14px] px-3 py-2.5 bg-elevated">
             <span className="min-w-0">
-              <span className="block text-sm text-ink">{t('variants.manual')}</span>
-              <span className="block text-xs text-faint">{t('variants.manualHint')}</span>
+              <span className="block text-md text-ink">{t('variants.manual')}</span>
+              <span className="block text-sm text-muted">{t('variants.manualHint')}</span>
             </span>
             <Switch on={v.manualActive} onChange={() => onSave(v.id, { manualActive: !v.manualActive })} label={t('variants.manual')} />
           </div>
@@ -407,7 +407,7 @@ function VariantCard({
               <input
                 type="datetime-local"
                 dir="ltr"
-                className="v-field tabular !text-xs rtl:text-right"
+                className="v-field tabular rtl:text-right"
                 value={toLocalInput(v.scheduleStart)}
                 onChange={(e) => onSave(v.id, { scheduleStart: fromLocalInput(e.target.value) })}
               />
@@ -417,7 +417,7 @@ function VariantCard({
               <input
                 type="datetime-local"
                 dir="ltr"
-                className="v-field tabular !text-xs rtl:text-right"
+                className="v-field tabular rtl:text-right"
                 value={toLocalInput(v.scheduleEnd)}
                 onChange={(e) => onSave(v.id, { scheduleEnd: fromLocalInput(e.target.value) })}
               />
@@ -426,11 +426,11 @@ function VariantCard({
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className={label}>
-                {t('variants.key')} <span className="text-xs text-faint">· ?p=</span>
+                {t('variants.key')} <span className="text-sm text-muted">· ?p=</span>
               </span>
               <input
                 dir="ltr"
-                className="v-field font-mono !text-xs rtl:text-right"
+                className="v-field font-mono rtl:text-right"
                 value={v.accessKey ?? ''}
                 onChange={(e) => onSaveLocal(v.id, { accessKey: e.target.value })}
                 onBlur={(e) => onSave(v.id, { accessKey: e.target.value.trim() || null })}
@@ -441,7 +441,7 @@ function VariantCard({
               <span className={label}>{t('variants.passcode')}</span>
               <input
                 dir="ltr"
-                className="v-field font-mono !text-xs rtl:text-right"
+                className="v-field font-mono rtl:text-right"
                 value={v.passcode ?? ''}
                 onChange={(e) => onSaveLocal(v.id, { passcode: e.target.value })}
                 onBlur={(e) => onSave(v.id, { passcode: e.target.value.trim() || null })}
@@ -457,11 +457,11 @@ function VariantCard({
         <button
           onClick={() => setShowContent((s) => !s)}
           aria-expanded={showContent}
-          className="flex min-h-11 w-full items-center gap-2 px-4 py-2.5 text-start text-sm text-ink hover:bg-elevated"
+          className="flex min-h-11 w-full items-center gap-2 px-4 py-2.5 text-start text-md text-ink hover:bg-elevated"
         >
-          <Icon name="chevron-down" size={14} className={`shrink-0 text-faint transition-transform ${showContent ? '' : '-rotate-90 rtl:rotate-90'}`} />
+          <Icon name="chevron-down" size={16} className={`shrink-0 text-muted transition-transform ${showContent ? '' : '-rotate-90 rtl:rotate-90'}`} />
           <span className="flex-1">{t('variants.contentToggle')}</span>
-          <span className="tabular text-xs text-faint">{t('variants.contentCount', { links: v.actions.length, sections: v.sections.length })}</span>
+          <span className="tabular text-sm text-muted">{t('variants.contentCount', { links: v.actions.length, sections: v.sections.length })}</span>
         </button>
         {showContent && (
           <div className="px-4 pb-4">
@@ -509,24 +509,24 @@ function VariantContent({ cardId, v, onChanged }: { cardId: string; v: Variant; 
 
   const linkLabel = (type: string) => t(`variants.links.types.${type}`, type);
   const sectionLabel = (type: string) => t(`variants.sections.types.${type}`, type);
-  const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors sm:h-8 sm:w-8';
+  const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] transition-colors sm:h-10 sm:w-10';
 
   return (
-    <div className="grid gap-5 rounded-lg bg-elevated/60 p-3.5 ring-1 ring-inset ring-line lg:grid-cols-2">
+    <div className="grid gap-5 rounded-[14px] bg-elevated/60 p-3.5 lg:grid-cols-2 bg-elevated">
       <div className="space-y-2">
-        <p className="text-xs font-medium text-ink">{t('variants.links.title')}</p>
-        {v.actions.length === 0 && <p className="text-xs text-faint">{t('variants.links.empty')}</p>}
+        <p className="text-base font-medium text-ink">{t('variants.links.title')}</p>
+        {v.actions.length === 0 && <p className="text-sm text-muted">{t('variants.links.empty')}</p>}
         {v.actions.map((a) => {
           const m = linkMeta(a.type);
           return (
             <div key={a.id} className="flex items-center gap-1.5">
               <span className="v-icon-tile !h-9 !w-9" title={linkLabel(a.type)}>
-                <Icon name={m.icon} size={14} />
+                <Icon name={m.icon} size={16} />
               </span>
               <input
                 dir="ltr"
                 aria-label={linkLabel(a.type)}
-                className="v-field min-w-0 flex-1 !text-xs rtl:text-right"
+                className="v-field min-w-0 flex-1 rtl:text-right"
                 defaultValue={(a.config[m.field] as string) ?? ''}
                 placeholder={m.placeholder}
                 onBlur={(e) => patchLink(a, { ...a.config, [m.field]: e.target.value })}
@@ -536,17 +536,17 @@ function VariantContent({ cardId, v, onChanged }: { cardId: string; v: Variant; 
                 aria-pressed={!a.isActive}
                 aria-label={a.isActive ? t('variants.links.active') : t('variants.links.hidden')}
                 title={a.isActive ? t('variants.links.active') : t('variants.links.hidden')}
-                className={`${iconBtn} ${a.isActive ? 'text-muted hover:bg-surface hover:text-ink' : 'text-faint hover:bg-surface'}`}
+                className={`${iconBtn} ${a.isActive ? 'text-muted hover:bg-surface hover:text-ink' : 'text-muted hover:bg-surface'}`}
               >
-                <Icon name={a.isActive ? 'eye' : 'eye-off'} size={14} />
+                <Icon name={a.isActive ? 'eye' : 'eye-off'} size={16} />
               </button>
               <button
                 onClick={() => delLink(a)}
                 aria-label={t('variants.links.delete')}
                 title={t('variants.links.delete')}
-                className={`${iconBtn} text-faint hover:bg-red-500/10 hover:text-red-600`}
+                className={`${iconBtn} text-muted hover:bg-red-500/10 hover:text-red-600`}
               >
-                <Icon name="trash" size={14} />
+                <Icon name="trash" size={16} />
               </button>
             </div>
           );
@@ -559,45 +559,45 @@ function VariantContent({ cardId, v, onChanged }: { cardId: string; v: Variant; 
               </option>
             ))}
           </select>
-          <button onClick={addLink} disabled={busy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-9">
-            <Icon name="plus" size={13} /> {t('variants.links.add')}
+          <button onClick={addLink} disabled={busy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-11">
+            <Icon name="plus" size={16} /> {t('variants.links.add')}
           </button>
         </div>
       </div>
 
       <div className="space-y-2 lg:border-s lg:border-line lg:ps-5">
-        <p className="text-xs font-medium text-ink">{t('variants.sections.title')}</p>
-        {v.sections.length === 0 && <p className="text-xs text-faint">{t('variants.sections.empty')}</p>}
+        <p className="text-base font-medium text-ink">{t('variants.sections.title')}</p>
+        {v.sections.length === 0 && <p className="text-sm text-muted">{t('variants.sections.empty')}</p>}
         {v.sections.map((s) => {
           const m = sectionMeta(s.type);
           const placeholder = t(`variants.sections.placeholders.${s.type}`, '');
           const url = m.field !== 'body';
           return (
-            <div key={s.id} className="rounded-lg bg-surface p-2.5 ring-1 ring-inset ring-line">
+            <div key={s.id} className="rounded-[14px] bg-surface p-2.5">
               <div className="mb-1.5 flex items-center gap-1">
-                <Icon name={m.icon} size={13} className="shrink-0 text-faint" />
-                <span className="flex-1 text-xs font-medium text-ink">{sectionLabel(s.type)}</span>
+                <Icon name={m.icon} size={16} className="shrink-0 text-muted" />
+                <span className="flex-1 text-base font-medium text-ink">{sectionLabel(s.type)}</span>
                 <button
                   onClick={() => toggleSection(s)}
                   aria-pressed={!s.isVisible}
                   aria-label={s.isVisible ? t('variants.sections.visible') : t('variants.sections.hidden')}
                   title={s.isVisible ? t('variants.sections.visible') : t('variants.sections.hidden')}
-                  className={`${iconBtn} !h-11 !w-11 sm:!h-7 sm:!w-7 ${s.isVisible ? 'text-muted hover:bg-elevated hover:text-ink' : 'text-faint hover:bg-elevated'}`}
+                  className={`${iconBtn} !h-11 !w-11 sm:!h-7 sm:!w-7 ${s.isVisible ? 'text-muted hover:bg-elevated hover:text-ink' : 'text-muted hover:bg-elevated'}`}
                 >
-                  <Icon name={s.isVisible ? 'eye' : 'eye-off'} size={13} />
+                  <Icon name={s.isVisible ? 'eye' : 'eye-off'} size={16} />
                 </button>
                 <button
                   onClick={() => delSection(s)}
                   aria-label={t('variants.sections.delete')}
                   title={t('variants.sections.delete')}
-                  className={`${iconBtn} !h-11 !w-11 text-faint hover:bg-red-500/10 hover:text-red-600 sm:!h-7 sm:!w-7`}
+                  className={`${iconBtn} !h-11 !w-11 text-muted hover:bg-red-500/10 hover:text-red-600 sm:!h-7 sm:!w-7`}
                 >
-                  <Icon name="trash" size={13} />
+                  <Icon name="trash" size={16} />
                 </button>
               </div>
               {m.multiline ? (
                 <textarea
-                  className="v-field !h-auto py-2 !text-xs"
+                  className="v-field !h-auto py-2"
                   rows={2}
                   aria-label={sectionLabel(s.type)}
                   defaultValue={(s.content[m.field] as string) ?? ''}
@@ -608,7 +608,7 @@ function VariantContent({ cardId, v, onChanged }: { cardId: string; v: Variant; 
                 <input
                   dir={url ? 'ltr' : undefined}
                   aria-label={sectionLabel(s.type)}
-                  className={`v-field !text-xs ${url ? 'rtl:text-right' : ''}`}
+                  className={`v-field ${url ? 'rtl:text-right' : ''}`}
                   defaultValue={(s.content[m.field] as string) ?? ''}
                   placeholder={placeholder}
                   onBlur={(e) => patchSection(s, { ...s.content, [m.field]: e.target.value })}
@@ -625,8 +625,8 @@ function VariantContent({ cardId, v, onChanged }: { cardId: string; v: Variant; 
               </option>
             ))}
           </select>
-          <button onClick={addSection} disabled={busy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-9">
-            <Icon name="plus" size={13} /> {t('variants.sections.add')}
+          <button onClick={addSection} disabled={busy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-11">
+            <Icon name="plus" size={16} /> {t('variants.sections.add')}
           </button>
         </div>
       </div>

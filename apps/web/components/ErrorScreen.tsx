@@ -45,7 +45,7 @@ export function ErrorScreen({ error, reset }: { error: Error & { digest?: string
           </svg>
         </span>
         <h1 className="mt-4 text-lg font-semibold text-ink">{stale ? t.updating : t.title}</h1>
-        {!stale && <p className="mt-2 text-sm leading-relaxed text-muted">{t.body}</p>}
+        {!stale && <p className="mt-2 text-md leading-relaxed text-muted">{t.body}</p>}
         {!stale && (
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             <button type="button" onClick={reset} className="v-btn v-btn-primary">
@@ -57,7 +57,7 @@ export function ErrorScreen({ error, reset }: { error: Error & { digest?: string
           </div>
         )}
         {error.digest && (
-          <p className="mt-6 font-mono text-2xs text-faint" dir="ltr">
+          <p className="mt-6 font-mono text-sm text-muted" dir="ltr">
             {error.digest}
           </p>
         )}

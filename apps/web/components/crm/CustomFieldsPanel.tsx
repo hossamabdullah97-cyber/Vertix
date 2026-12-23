@@ -31,10 +31,10 @@ export function CustomFieldsPanel({
   const { t } = useTranslation('crm');
   if (!fields.length) {
     return onManage ? (
-      <div className="mt-6 rounded-lg border border-dashed border-line px-3 py-4 text-center">
-        <p className="text-xs text-muted">{t('fields.emptyDrawer')}</p>
-        <button type="button" onClick={onManage} className="v-hit mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-          <Icon name="plus" size={12} /> {t('fields.add')}
+      <div className="mt-6 rounded-[14px] px-3 py-4 text-center bg-elevated">
+        <p className="text-base text-muted">{t('fields.emptyDrawer')}</p>
+        <button type="button" onClick={onManage} className="v-hit mt-2 inline-flex items-center gap-1 text-base font-medium text-accent hover:underline">
+          <Icon name="plus" size={16} /> {t('fields.add')}
         </button>
       </div>
     ) : null;
@@ -42,16 +42,16 @@ export function CustomFieldsPanel({
   return (
     <section className="mt-6" aria-labelledby="lead-fields">
       <div className="mb-2 flex items-center justify-between">
-        <h3 id="lead-fields" className="text-xs font-semibold uppercase tracking-wide text-faint rtl:normal-case rtl:tracking-normal">
+        <h3 id="lead-fields" className="text-sm font-semibold uppercase tracking-wide text-muted rtl:normal-case rtl:tracking-normal">
           {t('fields.title')}
         </h3>
         {onManage && (
-          <button type="button" onClick={onManage} className="text-xs font-medium text-accent hover:underline">
+          <button type="button" onClick={onManage} className="text-base font-medium text-accent hover:underline">
             {t('fields.manage')}
           </button>
         )}
       </div>
-      <dl className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-x-3 gap-y-3 text-sm">
+      <dl className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-x-3 gap-y-3 text-md">
         {fields.map((f) => (
           <FieldRow key={f.id} field={f} value={values?.[f.id]} busy={busy} onChange={(v) => onChange(f.id, v)} />
         ))}
@@ -81,11 +81,11 @@ function FieldRow({ field, value, busy, onChange }: { field: CustomFieldDef; val
 
   const id = `field-${field.id}`;
   const label = (
-    <dt className="truncate text-faint">
+    <dt className="truncate text-muted">
       <label htmlFor={id}>{field.label}</label>
     </dt>
   );
-  const textCls = `v-field !h-11 w-full !text-sm sm:!h-8 ${bad ? '!ring-red-500/60' : ''}`;
+  const textCls = `v-field w-full ${bad ? '!ring-red-500/60' : ''}`;
 
   if (field.type === 'CHECKBOX')
     return (
@@ -101,7 +101,7 @@ function FieldRow({ field, value, busy, onChange }: { field: CustomFieldDef; val
       <>
         {label}
         <dd>
-          <select id={id} value={shown} disabled={busy} onChange={(e) => onChange(e.target.value || null)} className="v-field !h-11 !w-auto max-w-full !pe-8 !text-sm sm:!h-8">
+          <select id={id} value={shown} disabled={busy} onChange={(e) => onChange(e.target.value || null)} className="v-field !w-auto max-w-full !pe-9">
             <option value="">{t('fields.none')}</option>
             {/* A value whose option was since taken away still shows. */}
             {shown && !field.options.includes(shown) && <option value={shown}>{shown}</option>}
@@ -119,7 +119,7 @@ function FieldRow({ field, value, busy, onChange }: { field: CustomFieldDef; val
       <>
         {label}
         <dd>
-          <input id={id} type="date" disabled={busy} value={shown} onChange={(e) => onChange(e.target.value || null)} className="v-field !h-11 !w-auto !text-sm sm:!h-8" />
+          <input id={id} type="date" disabled={busy} value={shown} onChange={(e) => onChange(e.target.value || null)} className="v-field !w-auto" />
         </dd>
       </>
     );
@@ -146,11 +146,11 @@ function FieldRow({ field, value, busy, onChange }: { field: CustomFieldDef; val
         />
         {field.type === 'URL' && shown && (
           <a href={shown} target="_blank" rel="noopener noreferrer" aria-label={t('fields.open')} className="v-hit shrink-0 text-muted hover:text-ink">
-            <Icon name="link" size={14} />
+            <Icon name="link" size={16} />
           </a>
         )}
       </dd>
-      {bad && <p className="col-span-2 -mt-2 text-xs text-red-600 dark:text-red-400">{t(`fields.invalid.${field.type}`)}</p>}
+      {bad && <p className="col-span-2 -mt-2 text-base text-red-600 dark:text-red-400">{t(`fields.invalid.${field.type}`)}</p>}
     </>
   );
 }

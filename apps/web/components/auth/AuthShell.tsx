@@ -33,11 +33,11 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           <main className="flex flex-1 items-start justify-center pb-10 pt-8 sm:items-center sm:py-10">
             <div className="w-full max-w-[380px]">
               <h1 className="text-4xl font-semibold leading-tight tracking-[-0.02em] text-ink rtl:tracking-normal">{title}</h1>
-              {subtitle && <p className="mt-2 text-base leading-relaxed text-muted">{subtitle}</p>}
+              {subtitle && <p className="mt-2 text-md leading-relaxed text-muted">{subtitle}</p>}
               <div className="mt-8">{children}</div>
             </div>
           </main>
-          <footer className="flex h-14 shrink-0 items-center text-xs text-faint">© {new Date().getFullYear()} Vertex Connect</footer>
+          <footer className="flex h-14 shrink-0 items-center text-sm text-muted">© {new Date().getFullYear()} Vertex Connect</footer>
         </div>
 
         <aside className="relative hidden flex-col items-center justify-center overflow-hidden border-s border-line px-10 py-12 lg:flex">

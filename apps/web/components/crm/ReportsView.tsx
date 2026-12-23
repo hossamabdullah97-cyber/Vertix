@@ -61,7 +61,7 @@ export function ReportsView({ leads, stages }: { leads: Lead[]; stages: Stage[] 
     <div className="space-y-6">
       <div className="border-b border-line pb-4">
         <h2 className="text-lg font-semibold text-ink">{t('reports.title')}</h2>
-        <p className="text-xs text-muted">{t('reports.subtitle')}</p>
+        <p className="text-base text-muted">{t('reports.subtitle')}</p>
       </div>
 
       {/* Real KPIs */}
@@ -75,8 +75,8 @@ export function ReportsView({ leads, stages }: { leads: Lead[]; stages: Stage[] 
       <div className="grid gap-5 md:grid-cols-2">
         {/* Real monthly growth */}
         <div className="v-card p-5">
-          <h3 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-ink">
-            <span className="v-icon-tile !h-8 !w-8"><Icon name="chart-bar" size={15} /></span> {t('reports.growth6m')}
+          <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold text-ink">
+            <span className="v-icon-tile !h-8 !w-8"><Icon name="chart-bar" size={17} /></span> {t('reports.growth6m')}
           </h3>
           <div className="flex h-44 items-end justify-between gap-4 pt-2">
             {a.growth.map((g, i) => (
@@ -88,7 +88,7 @@ export function ReportsView({ leads, stages }: { leads: Lead[]; stages: Stage[] 
                   className="w-full rounded-t-md"
                   style={{ minHeight: 4, background: g.count ? 'var(--v-gradient-brand)' : 'hsl(var(--v-border))' }}
                 />
-                <span className="text-3xs font-semibold text-faint">{g.label}</span>
+                <span className="text-3xs font-semibold text-muted">{g.label}</span>
               </div>
             ))}
           </div>
@@ -96,13 +96,13 @@ export function ReportsView({ leads, stages }: { leads: Lead[]; stages: Stage[] 
 
         {/* Real funnel */}
         <div className="v-card p-5">
-          <h3 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-ink">
-            <span className="v-icon-tile !h-8 !w-8"><Icon name="gauge" size={15} /></span> {t('reports.funnel')}
+          <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold text-ink">
+            <span className="v-icon-tile !h-8 !w-8"><Icon name="gauge" size={17} /></span> {t('reports.funnel')}
           </h3>
           <div className="space-y-3">
             {a.funnel.map((f, i) => (
               <div key={i} className="space-y-1">
-                <div className="flex items-center justify-between text-2xs font-semibold">
+                <div className="flex items-center justify-between text-sm font-semibold">
                   <span className="text-ink">{t(stageKey(f.stage), f.stage)}</span>
                   <span className="text-muted">{f.count} · {formatMoney(f.value, locale)}</span>
                 </div>
@@ -122,16 +122,16 @@ export function ReportsView({ leads, stages }: { leads: Lead[]; stages: Stage[] 
 
       {/* Real source performance */}
       <div className="v-card p-5">
-        <h3 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-ink">
-          <span className="v-icon-tile !h-8 !w-8"><Icon name="tag" size={15} /></span> {t('reports.sourcePerformance')}
+        <h3 className="mb-4 flex items-center gap-2.5 text-lg font-semibold text-ink">
+          <span className="v-icon-tile !h-8 !w-8"><Icon name="tag" size={17} /></span> {t('reports.sourcePerformance')}
         </h3>
         {a.sources.length === 0 ? (
-          <p className="py-6 text-center text-xs font-semibold text-muted">{t('reports.noSources')}</p>
+          <p className="py-6 text-center text-base font-semibold text-muted">{t('reports.noSources')}</p>
         ) : (
           <div className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
             {a.sources.map((s) => (
               <div key={s.source} className="space-y-1">
-                <div className="flex items-center justify-between text-2xs">
+                <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold capitalize text-ink">{s.source.replace(/_/g, ' ')}</span>
                   <span className="font-semibold text-muted">{s.count} · {s.percentage}%</span>
                 </div>

@@ -28,17 +28,17 @@ export function ExportMyData() {
   }
 
   return (
-    <section className="rounded-xl p-5 ring-1 ring-inset ring-line">
+    <section className="v-card p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-elevated text-muted">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-muted">
           <Icon name="download" size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-medium text-ink">{t('data.title')}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{t('data.body')}</p>
-          {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+          <h2 className="text-lg font-medium text-ink">{t('data.title')}</h2>
+          <p className="mt-1 text-md leading-relaxed text-muted">{t('data.body')}</p>
+          {error && <p role="alert" className="mt-3 text-md text-red-600 dark:text-red-400">{error}</p>}
           <button type="button" onClick={run} disabled={busy} className="v-btn v-btn-ghost mt-4 disabled:opacity-50">
-            <Icon name="download" size={14} /> {busy ? t('data.preparing') : t('data.download')}
+            <Icon name="download" size={16} /> {busy ? t('data.preparing') : t('data.download')}
           </button>
         </div>
       </div>
@@ -85,24 +85,24 @@ export function DeleteAccount({ me }: { me: Me | null }) {
   }
 
   return (
-    <section className="rounded-xl p-5 ring-1 ring-inset ring-red-500/25">
+    <section className="v-card p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600 dark:text-red-400">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-red-500/10 text-red-600 dark:text-red-400">
           <Icon name="trash" size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-medium text-ink">{t('delete.title')}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{t('delete.body')}</p>
+          <h2 className="text-lg font-medium text-ink">{t('delete.title')}</h2>
+          <p className="mt-1 text-md leading-relaxed text-muted">{t('delete.body')}</p>
           {!open ? (
             <button type="button" onClick={() => setOpen(true)} className="v-btn v-btn-ghost mt-4 text-red-600 dark:text-red-400">
               {t('delete.start')}
             </button>
           ) : !plan ? (
-            error ? <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p> : <div className="v-skeleton mt-4 h-24 w-full rounded-lg" />
+            error ? <p role="alert" className="mt-3 text-md text-red-600 dark:text-red-400">{error}</p> : <div className="v-skeleton mt-4 h-24 w-full rounded-[14px]" />
           ) : (
             <form onSubmit={submit} className="mt-4 space-y-4">
               {plan.blockers.length > 0 && (
-                <div className="rounded-lg bg-amber-500/[0.08] px-4 py-3 text-sm ring-1 ring-inset ring-amber-500/25">
+                <div className="rounded-[14px] bg-amber-500/[0.08] px-4 py-3 text-md">
                   <p className="font-medium text-ink">{t('delete.blockedTitle')}</p>
                   <ul className="mt-1.5 list-disc space-y-0.5 ps-5 text-muted">
                     {plan.blockers.map((b) => (
@@ -123,7 +123,7 @@ export function DeleteAccount({ me }: { me: Me | null }) {
               {!blocked && (
                 <>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium text-ink">{t('delete.typeEmail', { email: me?.email ?? '' })}</span>
+                    <span className="mb-1.5 block text-md font-medium text-ink">{t('delete.typeEmail', { email: me?.email ?? '' })}</span>
                     <input className="v-field" value={confirmEmail} onChange={(e) => setConfirmEmail(e.target.value)} autoComplete="off" dir="ltr" />
                   </label>
                   {plan.hasPassword && (
@@ -131,11 +131,11 @@ export function DeleteAccount({ me }: { me: Me | null }) {
                   )}
                   {plan.twoFactor && (
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-ink">{t('delete.code')}</span>
+                      <span className="mb-1.5 block text-md font-medium text-ink">{t('delete.code')}</span>
                       <input className="v-field w-44 font-mono tracking-[0.3em]" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" dir="ltr" />
                     </label>
                   )}
-                  {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+                  {error && <p role="alert" className="text-md text-red-600 dark:text-red-400">{error}</p>}
                   <div className="flex flex-wrap gap-2">
                     <button disabled={!ready || busy} className="v-btn v-btn-danger disabled:opacity-50">
                       {busy ? t('delete.deleting') : t('delete.confirm')}
@@ -156,8 +156,8 @@ export function DeleteAccount({ me }: { me: Me | null }) {
 
 function Consequence({ icon, text }: { icon: string; text: string }) {
   return (
-    <p className="flex items-start gap-2 text-sm leading-relaxed text-muted">
-      <Icon name={icon as never} size={14} className="mt-0.5 shrink-0" />
+    <p className="flex items-start gap-2 text-md leading-relaxed text-muted">
+      <Icon name={icon as never} size={16} className="mt-0.5 shrink-0" />
       <span>{text}</span>
     </p>
   );

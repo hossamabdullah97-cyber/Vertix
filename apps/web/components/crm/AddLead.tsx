@@ -193,7 +193,7 @@ export function AddLead({
 
   const field = (key: keyof Fields, opts: { type?: string; dir?: 'ltr'; wide?: boolean } = {}) => (
     <label className={`block ${opts.wide ? 'sm:col-span-2' : ''}`}>
-      <span className="mb-1.5 block text-xs font-medium text-ink">{t(`add.fields.${key}`)}</span>
+      <span className="mb-1.5 block text-base font-medium text-ink">{t(`add.fields.${key}`)}</span>
       <input
         type={opts.type ?? 'text'}
         dir={opts.dir}
@@ -222,12 +222,12 @@ export function AddLead({
       <div className={quick ? 'hidden' : 'mb-5'}>
         <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { void scan(e.target.files?.[0]); e.target.value = ''; }} />
         {photo ? (
-          <div className="relative overflow-hidden rounded-xl ring-1 ring-inset ring-line">
+          <div className="relative overflow-hidden rounded-[20px] bg-elevated">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo} alt={t('add.photoAlt')} className={`max-h-52 w-full object-contain bg-elevated ${reading ? 'opacity-60' : ''}`} />
             {reading && (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink shadow-sm ring-1 ring-line">
+                <span className="rounded-full bg-surface px-3 py-1.5 text-base font-medium text-ink shadow-sm ring-1 ring-line">
                   {progress?.phase === 'loading'
                     ? t('add.preparing')
                     : progress
@@ -237,31 +237,31 @@ export function AddLead({
               </div>
             )}
             {!reading && (
-              <button type="button" onClick={() => camera.current?.click()} className="absolute bottom-2 end-2 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink shadow-sm ring-1 ring-line hover:bg-elevated">
+              <button type="button" onClick={() => camera.current?.click()} className="absolute bottom-2 end-2 rounded-full bg-surface px-3 py-1.5 text-base font-medium text-ink shadow-sm ring-1 ring-line hover:bg-elevated">
                 {t('add.retake')}
               </button>
             )}
           </div>
         ) : (
-          <button type="button" onClick={() => camera.current?.click()} className="flex w-full items-center gap-3 rounded-xl p-4 text-start ring-1 ring-inset ring-line transition-colors hover:bg-elevated">
+          <button type="button" onClick={() => camera.current?.click()} className="flex w-full items-center gap-3 rounded-[20px] p-4 text-start transition-colors hover:bg-elevated bg-elevated">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
               <Icon name="camera" size={18} />
             </span>
             <span>
-              <span className="block text-sm font-medium text-ink">{t('add.scan')}</span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t('add.scanHint')}</span>
+              <span className="block text-md font-medium text-ink">{t('add.scan')}</span>
+              <span className="mt-0.5 block text-base leading-relaxed text-muted">{t('add.scanHint')}</span>
             </span>
           </button>
         )}
         {scanned && !reading && readBy && (
-          <p className={`mt-2 text-xs leading-relaxed ${readBy === 'deviceArabic' ? 'rounded-lg bg-amber-500/[0.08] px-3 py-2 text-amber-800 dark:text-amber-300' : 'text-muted'}`}>
+          <p className={`mt-2 text-base leading-relaxed ${readBy === 'deviceArabic' ? 'rounded-[14px] bg-amber-500/[0.08] px-3 py-2 text-amber-800 dark:text-amber-300' : 'text-muted'}`}>
             {t(`add.readBy.${readBy}`)}
           </p>
         )}
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-500/[0.07] px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:text-red-300">
+        <p role="alert" className="mb-4 rounded-[14px] bg-red-500/[0.07] px-3 py-2.5 text-base leading-relaxed text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
@@ -285,7 +285,7 @@ export function AddLead({
           </>
         )}
         <label className="block sm:col-span-2">
-          <span className="mb-1.5 block text-xs font-medium text-ink">{t('add.fields.note')}</span>
+          <span className="mb-1.5 block text-base font-medium text-ink">{t('add.fields.note')}</span>
           <textarea className="v-field min-h-20" value={fields.note} onChange={(e) => setFields((f) => ({ ...f, note: e.target.value }))} />
         </label>
       </div>

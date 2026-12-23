@@ -15,12 +15,12 @@ const JOIN_ROLES = ['EMPLOYEE', 'MANAGER', 'ADMIN'] as const;
 
 function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="grid grid-cols-[minmax(0,1fr)] gap-3 border-b border-line py-6 last:border-b-0 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-3 border-b border-line py-6 last:border-b-0 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
       <div className="flex gap-3">
-        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold tabular-nums text-muted ring-1 ring-inset ring-line">{n}</span>
+        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[9px] bg-accent text-base font-semibold tabular-nums text-white">{n}</span>
         <div>
-          <h2 className="text-base font-medium text-ink">{title}</h2>
-          {hint && <p className="mt-1 text-xs leading-relaxed text-faint">{hint}</p>}
+          <h2 className="text-lg font-semibold text-ink">{title}</h2>
+          {hint && <p className="mt-1 text-sm leading-relaxed text-muted">{hint}</p>}
         </div>
       </div>
       <div className="min-w-0">{children}</div>
@@ -32,14 +32,14 @@ function Copyable({ value, label }: { value: string; label: string }) {
   const { t } = useTranslation('organizations');
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-elevated px-3 py-2 ring-1 ring-inset ring-line">
-      <code dir="ltr" className="min-w-0 flex-1 truncate text-xs text-ink" title={value}>
+    <div className="flex items-center gap-2 rounded-[14px] bg-elevated px-4 py-3">
+      <code dir="ltr" className="min-w-0 flex-1 truncate text-base text-ink" title={value}>
         {value}
       </code>
       <button
         type="button"
         aria-label={label}
-        className="v-hit flex shrink-0 items-center gap-1 text-xs font-medium text-accent hover:underline"
+        className="v-hit flex shrink-0 items-center gap-1 text-base font-medium text-accent hover:underline"
         onClick={() => {
           void navigator.clipboard?.writeText(value).then(() => {
             setCopied(true);
@@ -47,7 +47,7 @@ function Copyable({ value, label }: { value: string; label: string }) {
           });
         }}
       >
-        <Icon name={copied ? 'check' : 'copy'} size={12} />
+        <Icon name={copied ? 'check' : 'copy'} size={16} />
         {copied ? t('sso.copied') : t('sso.copy')}
       </button>
     </div>
@@ -99,30 +99,31 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
     }
   }
 
-  if (!data) return <div className="v-skeleton h-40 w-full rounded-xl" />;
+  if (!data) return <div className="v-skeleton h-40 w-full rounded-[20px]" />;
   const c = data.connection;
   const verified = data.domains.filter((d) => d.verifiedAt);
 
   return (
     <div>
-      <p className="max-w-[640px] text-sm leading-relaxed text-muted">{t('sso.intro')}</p>
+      <p className="mb-4 max-w-[640px] text-md leading-relaxed text-muted">{t('sso.intro')}</p>
 
+      <div className="v-card px-5">
       <Step n={1} title={t('sso.domains')} hint={t('sso.domainsHint')}>
         {data.domains.length > 0 && (
           <ul className="mb-4 space-y-3">
             {data.domains.map((d) => (
-              <li key={d.id} className="rounded-lg p-3 ring-1 ring-inset ring-line" data-testid="sso-domain">
+              <li key={d.id} className="rounded-[18px] bg-elevated p-4" data-testid="sso-domain">
                 <div className="flex items-center gap-2">
-                  <span dir="ltr" className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+                  <span dir="ltr" className="min-w-0 flex-1 truncate text-md font-medium text-ink">
                     {d.domain}
                   </span>
                   {d.verifiedAt ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                      <Icon name="check" size={11} /> {t('sso.verified')}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-base font-medium text-emerald-700 dark:text-emerald-300">
+                      <Icon name="check" size={16} /> {t('sso.verified')}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-200">
-                      <Icon name="clock" size={11} /> {t('sso.waiting')}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-base font-medium text-amber-800 dark:text-amber-200">
+                      <Icon name="clock" size={16} /> {t('sso.waiting')}
                     </span>
                   )}
                   <button
@@ -130,17 +131,17 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
                     aria-label={t('sso.removeDomain', { domain: d.domain })}
                     disabled={!!busy}
                     onClick={() => run(`rm-${d.id}`, () => ssoSettings.removeDomain(d.id))}
-                    className="v-hit flex size-8 items-center justify-center rounded-md text-muted hover:bg-elevated hover:text-ink"
+                    className="v-hit flex size-8 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink"
                   >
-                    <Icon name="trash" size={14} />
+                    <Icon name="trash" size={16} />
                   </button>
                 </div>
                 {!d.verifiedAt && (
                   <div className="mt-3 space-y-2">
-                    <p className="text-xs leading-relaxed text-muted">{t('sso.recordHow', { domain: d.domain })}</p>
+                    <p className="text-base leading-relaxed text-muted">{t('sso.recordHow', { domain: d.domain })}</p>
                     <Copyable value={d.record} label={t('sso.copyRecord')} />
                     <button type="button" className="v-btn v-btn-ghost" disabled={!!busy} onClick={() => run(`verify-${d.id}`, () => ssoSettings.verifyDomain(d.id), t('sso.domainVerified'))}>
-                      {busy === `verify-${d.id}` && <Icon name="loader" size={14} className="animate-spin" />}
+                      {busy === `verify-${d.id}` && <Icon name="loader" size={16} className="animate-spin" />}
                       {t('sso.verify')}
                     </button>
                   </div>
@@ -187,40 +188,40 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
             );
           }}
         >
-          <div role="radiogroup" aria-label={t('sso.provider')} className="grid gap-2 sm:grid-cols-3">
+          <div role="radiogroup" aria-label={t('sso.provider')} className="grid gap-2 sm:grid-cols-3 md:max-lg:grid-cols-1">
             {PROVIDERS.map((p) => (
               <label
                 key={p}
-                className={`flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm ring-1 ring-inset transition-colors ${provider === p ? 'bg-accent/[0.06] font-medium text-ink ring-2 ring-accent' : 'text-muted ring-line hover:bg-elevated'}`}
+                className={`flex cursor-pointer items-center gap-2 rounded-[20px] px-3 py-2.5 text-md ring-1 ring-inset transition-colors ${provider === p ? 'bg-accent/[0.06] font-medium text-ink ring-2 ring-accent' : 'text-muted ring-line hover:bg-elevated'}`}
               >
                 <input type="radio" name="sso-provider" className="sr-only" checked={provider === p} onChange={() => setProvider(p)} />
                 {t(`sso.providers.${p}`)}
               </label>
             ))}
           </div>
-          <p className="text-xs leading-relaxed text-muted">{t(`sso.how.${provider}`)}</p>
+          <p className="text-base leading-relaxed text-muted">{t(`sso.how.${provider}`)}</p>
           <div className="space-y-1.5">
-            <span className="text-sm font-medium text-ink">{t('sso.redirect')}</span>
+            <span className="text-md font-medium text-ink">{t('sso.redirect')}</span>
             <Copyable value={data.redirectUri} label={t('sso.copyRedirect')} />
           </div>
           {provider === 'MICROSOFT' && (
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-ink">{t('sso.tenantId')}</span>
+              <span className="text-md font-medium text-ink">{t('sso.tenantId')}</span>
               <input className="v-field" dir="ltr" value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder="00000000-0000-0000-0000-000000000000" spellCheck={false} />
             </label>
           )}
           {provider === 'OIDC' && (
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-ink">{t('sso.issuer')}</span>
+              <span className="text-md font-medium text-ink">{t('sso.issuer')}</span>
               <input className="v-field" dir="ltr" value={issuer} onChange={(e) => setIssuer(e.target.value)} placeholder="https://login.company.com" spellCheck={false} />
             </label>
           )}
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-ink">{t('sso.clientId')}</span>
+            <span className="text-md font-medium text-ink">{t('sso.clientId')}</span>
             <input className="v-field" dir="ltr" value={clientId} onChange={(e) => setClientId(e.target.value)} spellCheck={false} autoComplete="off" />
           </label>
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-ink">{t('sso.clientSecret')}</span>
+            <span className="text-md font-medium text-ink">{t('sso.clientSecret')}</span>
             <input
               className="v-field"
               dir="ltr"
@@ -232,7 +233,7 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
             />
           </label>
           {provider !== 'OIDC' && (
-            <p className="text-xs text-faint">
+            <p className="text-sm text-muted">
               {t('sso.issuerIs')}{' '}
               <span dir="ltr" className="font-mono">
                 {ssoIssuer(provider, { tenantId: tenantId || '…' })}
@@ -240,7 +241,7 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
             </p>
           )}
           <button type="submit" className="v-btn" disabled={!!busy || !clientId.trim() || (!c && !clientSecret.trim())}>
-            {busy === 'save' && <Icon name="loader" size={14} className="animate-spin" />}
+            {busy === 'save' && <Icon name="loader" size={16} className="animate-spin" />}
             {c ? t('sso.update') : t('sso.connect')}
           </button>
         </form>
@@ -248,15 +249,15 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
 
       <Step n={3} title={t('sso.test')} hint={t('sso.testHint')}>
         {c?.testedAt ? (
-          <p className="flex items-center gap-2 text-sm text-ink" data-testid="sso-tested-at">
-            <Icon name="check" size={14} className="text-emerald-600" />
+          <p className="flex items-center gap-2 text-md text-ink" data-testid="sso-tested-at">
+            <Icon name="check" size={16} className="text-emerald-600" />
             {t('sso.testedOn', { date: formatDate(c.testedAt, locale) })}
           </p>
         ) : (
-          <p className="text-sm text-muted">{c ? t('sso.notTested') : t('sso.connectFirst')}</p>
+          <p className="text-md text-muted">{c ? t('sso.notTested') : t('sso.connectFirst')}</p>
         )}
         <button type="button" className="v-btn v-btn-ghost mt-3" disabled={!c || !!busy} onClick={() => run('test', () => ssoSettings.test())}>
-          {busy === 'test' && <Icon name="loader" size={14} className="animate-spin" />}
+          {busy === 'test' && <Icon name="loader" size={16} className="animate-spin" />}
           {t('sso.runTest')}
         </button>
       </Step>
@@ -266,10 +267,10 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
           <div className="flex items-start gap-3">
             <Toggle on={!!c?.autoJoin} disabled={!c || !!busy} label={t('sso.autoJoin')} onChange={() => run('join', () => ssoSettings.set({ autoJoin: !c!.autoJoin }))} />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-ink">{t('sso.autoJoin')}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted">{t('sso.autoJoinHint')}</p>
+              <p className="text-md font-medium text-ink">{t('sso.autoJoin')}</p>
+              <p className="mt-0.5 text-base leading-relaxed text-muted">{t('sso.autoJoinHint')}</p>
               {c?.autoJoin && (
-                <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+                <label className="mt-2 flex items-center gap-2 text-md text-muted">
                   {t('sso.joinAs')}
                   <select className="v-field !h-9 !w-auto" value={c.joinRole} disabled={!!busy} onChange={(e) => run('role', () => ssoSettings.set({ joinRole: e.target.value as (typeof JOIN_ROLES)[number] }))}>
                     {JOIN_ROLES.map((r) => (
@@ -290,9 +291,9 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
               onChange={() => run('enforce', () => ssoSettings.set({ enforced: !c!.enforced }), c!.enforced ? t('sso.enforceOff') : t('sso.enforceOn'))}
             />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-ink">{t('sso.enforce')}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted">{t('sso.enforceHint')}</p>
-              {c && !c.enforced && (!c.testedAt || verified.length === 0) && <p className="mt-1 text-xs text-faint">{t('sso.enforceNeeds')}</p>}
+              <p className="text-md font-medium text-ink">{t('sso.enforce')}</p>
+              <p className="mt-0.5 text-base leading-relaxed text-muted">{t('sso.enforceHint')}</p>
+              {c && !c.enforced && (!c.testedAt || verified.length === 0) && <p className="mt-1 text-sm text-muted">{t('sso.enforceNeeds')}</p>}
             </div>
           </div>
           {c && (
@@ -302,6 +303,7 @@ export function SsoSettings({ onDone, onError }: { onDone: (m: string) => void; 
           )}
         </div>
       </Step>
+      </div>
 
       <ConfirmDialog
         open={confirmRemove}

@@ -87,7 +87,7 @@ export function MergeDuplicates({
   return (
     <Sheet open={open} onClose={onClose} closeLabel={t('drawer.close')} title={t('duplicates.title')} subtitle={t('duplicates.subtitle')}>
       {ordered.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">{t('duplicates.none')}</p>
+        <p className="py-10 text-center text-md text-muted">{t('duplicates.none')}</p>
       ) : (
         <div className="space-y-4">
           {ordered.map((g) => (
@@ -134,14 +134,14 @@ function Group({
   }
 
   return (
-    <section className="rounded-xl ring-1 ring-inset ring-line">
+    <section className="rounded-[20px] bg-elevated">
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
         {group.by.map((b) => (
-          <span key={b} className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+          <span key={b} className="rounded-full bg-amber-500/10 px-2 py-0.5 text-base font-medium text-amber-800 dark:text-amber-300">
             {t(`duplicates.by.${b}`)}
           </span>
         ))}
-        <span className="ms-auto text-xs text-faint">{t('duplicates.pickKeep')}</span>
+        <span className="ms-auto text-sm text-muted">{t('duplicates.pickKeep')}</span>
       </header>
       <ul role="radiogroup" aria-label={t('duplicates.pickKeep')}>
         {group.leads.map((l) => {
@@ -152,14 +152,14 @@ function Group({
                 <input type="radio" name={`keep-${groupKey(group.leads)}`} checked={on} onChange={() => setKeep(l.id)} className="mt-1 accent-[hsl(var(--v-accent))]" />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="truncate text-sm font-medium text-ink">{l.name || l.email || l.phone || '—'}</span>
-                    {l.company && <span className="truncate text-xs text-muted">{l.company}</span>}
-                    {on && <span className="text-xs font-medium text-accent">{t('duplicates.kept')}</span>}
+                    <span className="truncate text-md font-medium text-ink">{l.name || l.email || l.phone || '—'}</span>
+                    {l.company && <span className="truncate text-base text-muted">{l.company}</span>}
+                    {on && <span className="text-base font-medium text-accent">{t('duplicates.kept')}</span>}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-muted" dir="ltr">
+                  <span className="mt-0.5 block truncate text-base text-muted" dir="ltr">
                     {[l.email, l.phone].filter(Boolean).join(' · ')}
                   </span>
-                  <span className="mt-0.5 block text-xs text-faint">
+                  <span className="mt-0.5 block text-sm text-muted">
                     {[t(`sources.${l.source}`, l.source), stageName(l.stageId), formatDate(l.createdAt, locale)].filter(Boolean).join(' · ')}
                   </span>
                 </span>
@@ -169,11 +169,11 @@ function Group({
         })}
       </ul>
       <footer className="border-t border-line px-4 py-3">
-        <p className="text-xs leading-relaxed text-muted">{t('duplicates.how')}</p>
-        {error && <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
+        <p className="text-base leading-relaxed text-muted">{t('duplicates.how')}</p>
+        {error && <p role="alert" className="mt-2 text-base text-red-600 dark:text-red-400">{error}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={merge} disabled={busy} className="v-btn disabled:opacity-50">
-            <Icon name="users" size={14} /> {busy ? t('duplicates.merging') : t('duplicates.merge', { count: group.leads.length })}
+            <Icon name="users" size={16} /> {busy ? t('duplicates.merging') : t('duplicates.merge', { count: group.leads.length })}
           </button>
           <button type="button" onClick={onDismiss} disabled={busy} className="v-btn v-btn-ghost">
             {t('duplicates.different')}

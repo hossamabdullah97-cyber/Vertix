@@ -198,7 +198,7 @@ export default function PaymentLinksManager({
       }}
       className="v-btn v-btn-ghost"
     >
-      <Icon name="plus" size={14} /> {t('addLink')}
+      <Icon name="plus" size={16} /> {t('addLink')}
     </button>
   );
 
@@ -206,26 +206,26 @@ export default function PaymentLinksManager({
     <div id={compact ? undefined : 'studio-payments'} className={compact ? 'space-y-3' : 'scroll-mt-16 space-y-4'}>
       <div className="flex items-start justify-between gap-3">
         {compact ? (
-          <p className="text-xs font-medium text-ink">{t('titleCompact')}</p>
+          <p className="text-base font-medium text-ink">{t('titleCompact')}</p>
         ) : (
           <div className="min-w-0">
             <h2 className="text-lg font-semibold tracking-[-0.012em] text-ink rtl:tracking-normal">{t('title')}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{t('subtitle')}</p>
+            <p className="mt-1 text-md leading-relaxed text-muted">{t('subtitle')}</p>
           </div>
         )}
         {links.length > 0 && (
-          <span className="tabular shrink-0 whitespace-nowrap pt-1 text-xs text-faint">
+          <span className="tabular shrink-0 whitespace-nowrap pt-1 text-sm text-muted">
             {t('activeCount', { active: activeCount, total: links.length })}
           </span>
         )}
       </div>
 
       {loading ? (
-        <div className="v-skeleton h-14 rounded-xl" aria-label={t('loading')} />
+        <div className="v-skeleton h-14 rounded-[20px]" aria-label={t('loading')} />
       ) : (
         <div className="space-y-3">
           {links.length > 0 && (
-            <div className="divide-y divide-line overflow-hidden rounded-xl bg-surface ring-1 ring-inset ring-line">
+            <div className="divide-y divide-line overflow-hidden rounded-[20px] bg-surface">
               {links.map((link) => {
                 const open = expanded === link.id;
                 return (
@@ -238,8 +238,8 @@ export default function PaymentLinksManager({
                     className={`group ${open ? 'bg-elevated' : ''}`}
                   >
                     <div className="flex min-h-14 items-center gap-3 px-3 py-2.5">
-                      <span className="hidden shrink-0 cursor-grab text-faint active:cursor-grabbing sm:inline" title={t('actions.reorder')} aria-hidden>
-                        <Icon name="dots" size={14} className="rotate-90" />
+                      <span className="hidden shrink-0 cursor-grab text-muted active:cursor-grabbing sm:inline" title={t('actions.reorder')} aria-hidden>
+                        <Icon name="dots" size={16} className="rotate-90" />
                       </span>
                       <PaymentBrandLogo platform={link.platform} size={32} />
                       <button
@@ -247,19 +247,19 @@ export default function PaymentLinksManager({
                         onClick={() => setExpanded(open ? null : link.id)}
                         aria-expanded={open}
                       >
-                        <span className={`block truncate text-sm font-medium ${link.isActive ? 'text-ink' : 'text-faint'}`}>{link.displayName}</span>
+                        <span className={`block truncate text-md font-medium ${link.isActive ? 'text-ink' : 'text-muted'}`}>{link.displayName}</span>
                         {(paymentAddress(link.platform, link.url) || paymentBrandLine(link.platform, link.displayName)) && (
-                          <span className="block truncate text-xs text-faint">{paymentAddress(link.platform, link.url) || paymentBrandLine(link.platform, link.displayName)}</span>
+                          <span className="block truncate text-sm text-muted">{paymentAddress(link.platform, link.url) || paymentBrandLine(link.platform, link.displayName)}</span>
                         )}
                       </button>
 
                       <button
                         onClick={() => remove(link.id)}
-                        className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 sm:flex"
+                        className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[14px] text-muted opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 sm:flex"
                         title={t('actions.delete')}
                         aria-label={t('actions.delete')}
                       >
-                        <Icon name="trash" size={14} />
+                        <Icon name="trash" size={16} />
                       </button>
 
                       <button
@@ -282,12 +282,12 @@ export default function PaymentLinksManager({
 
                       <button
                         onClick={() => setExpanded(open ? null : link.id)}
-                        className="flex h-11 w-8 shrink-0 items-center justify-center text-faint hover:text-ink sm:h-8"
+                        className="flex h-11 w-8 shrink-0 items-center justify-center text-muted hover:text-ink sm:h-10"
                         title={t('actions.edit')}
                         aria-label={t('actions.edit')}
                         aria-expanded={open}
                       >
-                        <Icon name="chevron-down" size={15} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                        <Icon name="chevron-down" size={17} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                       </button>
                     </div>
 
@@ -320,7 +320,7 @@ export default function PaymentLinksManager({
                         <Field label={t('fields.url')}>
                           <input
                             dir="ltr"
-                            className="v-field font-mono !text-xs rtl:text-right"
+                            className="v-field font-mono rtl:text-right"
                             defaultValue={link.url}
                             placeholder={t('placeholders.url')}
                             onBlur={(e) => {
@@ -350,7 +350,7 @@ export default function PaymentLinksManager({
                         </Field>
                         <div className="border-t border-line pt-3 sm:hidden">
                           <button onClick={() => remove(link.id)} className="v-btn v-btn-ghost !h-11 w-full !text-red-600">
-                            <Icon name="trash" size={14} /> {t('actions.delete')}
+                            <Icon name="trash" size={16} /> {t('actions.delete')}
                           </button>
                         </div>
                       </div>
@@ -361,10 +361,10 @@ export default function PaymentLinksManager({
             </div>
           )}
 
-          {error && !adding && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+          {error && !adding && <p className="text-base text-red-600 dark:text-red-400">{error}</p>}
 
           {adding ? (
-            <div className="grid gap-3 rounded-xl p-4 ring-1 ring-inset ring-line sm:grid-cols-2">
+            <div className="grid gap-3 rounded-[20px] p-4 sm:grid-cols-2 bg-elevated">
               <Field label={t('fields.method')}>
                 <select
                   className="v-field"
@@ -396,7 +396,7 @@ export default function PaymentLinksManager({
               <Field label={t('fields.url')}>
                 <input
                   dir="ltr"
-                  className="v-field font-mono !text-xs rtl:text-right"
+                  className="v-field font-mono rtl:text-right"
                   value={draft.url}
                   onChange={(e) => setDraft({ ...draft, url: e.target.value })}
                   placeholder={t('placeholders.url')}
@@ -411,7 +411,7 @@ export default function PaymentLinksManager({
                   placeholder={t('placeholders.description')}
                 />
               </Field>
-              {error && <p className="text-xs text-red-600 dark:text-red-400 sm:col-span-2">{error}</p>}
+              {error && <p className="text-base text-red-600 dark:text-red-400 sm:col-span-2">{error}</p>}
               <div className="flex items-center gap-2 sm:col-span-2">
                 <button onClick={addLink} disabled={busy} className="v-btn disabled:opacity-60">
                   {busy ? t('saving') : t('addLink')}
@@ -429,8 +429,8 @@ export default function PaymentLinksManager({
               </div>
             </div>
           ) : links.length === 0 ? (
-            <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted">{t('emptyState')}</p>
+            <div className="flex flex-col items-start gap-3 rounded-[20px] px-4 py-4 sm:flex-row sm:items-center sm:justify-between bg-elevated">
+              <p className="text-md text-muted">{t('emptyState')}</p>
               <div className="shrink-0">{addButton}</div>
             </div>
           ) : (
@@ -445,7 +445,7 @@ export default function PaymentLinksManager({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs text-muted">{label}</span>
+      <span className="mb-1.5 block text-base text-muted">{label}</span>
       {children}
     </label>
   );

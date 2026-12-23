@@ -14,11 +14,11 @@ export function NoAccess({ me, workspace }: { me: Pick<Me, 'role' | 'customRole'
   const role = me?.customRole?.name ?? (me?.role ? t(`roles.${me.role}`) : '');
   return (
     <div className="mx-auto max-w-[480px] py-14 text-center" data-testid="page-no-access">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted">
         <Icon name="lock" size={20} />
       </span>
       <h2 className="mt-4 text-xl font-semibold text-ink">{t('pageNoAccess.title')}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted">
+      <p className="mt-2 text-md leading-relaxed text-muted">
         {workspace ? t('pageNoAccess.body', { role, workspace }) : t('pageNoAccess.bodyNoName', { role })}
       </p>
       <Link href="/dashboard" className="v-btn mt-6">
@@ -52,8 +52,8 @@ export function gated<P extends object>(Page: ComponentType<P>, path: string, ti
       return (
         <AppShell title={title?.(t)}>
           <div className="space-y-4" aria-busy>
-            <div className="v-skeleton h-8 w-48 rounded-lg" />
-            <div className="v-skeleton h-40 w-full rounded-xl" />
+            <div className="v-skeleton h-8 w-48 rounded-[14px]" />
+            <div className="v-skeleton h-40 w-full rounded-[20px]" />
           </div>
         </AppShell>
       );

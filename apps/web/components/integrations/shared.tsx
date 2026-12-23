@@ -42,14 +42,14 @@ export { Toggle } from '@/components/ui/Toggle';
 export function Intro({ text, action, docs }: { text: string; action?: React.ReactNode; docs?: { href: string; label: string } }) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <p className="max-w-[620px] text-sm leading-relaxed text-muted">
+      <p className="max-w-[620px] text-md leading-relaxed text-muted">
         {text}
         {docs && (
           <>
             {' '}
             <a href={docs.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
               {docs.label}
-              <Icon name="external-link" size={12} />
+              <Icon name="external-link" size={16} />
             </a>
           </>
         )}
@@ -61,12 +61,12 @@ export function Intro({ text, action, docs }: { text: string; action?: React.Rea
 
 export function Empty({ icon, title, body, action }: { icon: string; title: string; body: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-xl px-6 py-12 text-center ring-1 ring-inset ring-line">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-muted">
+    <div className="v-card flex flex-col items-center px-6 py-12 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-elevated text-ink">
         <Icon name={icon} size={18} />
       </span>
-      <p className="mt-3 text-base font-medium text-ink">{title}</p>
-      <p className="mt-1 max-w-[380px] text-sm leading-relaxed text-muted">{body}</p>
+      <p className="mt-3.5 text-xl font-semibold text-ink">{title}</p>
+      <p className="mt-1 max-w-[380px] text-md leading-relaxed text-muted">{body}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -75,17 +75,17 @@ export function Empty({ icon, title, body, action }: { icon: string; title: stri
 export function Notice({ tone = 'neutral', icon, children, onDismiss }: { tone?: 'neutral' | 'success' | 'danger'; icon: string; children: React.ReactNode; onDismiss?: () => void }) {
   const { t } = useTranslation('integrations');
   const tones = {
-    neutral: 'bg-elevated text-muted ring-line',
-    success: 'bg-emerald-500/[0.07] text-emerald-800 ring-emerald-500/20 dark:text-emerald-300',
-    danger: 'bg-red-500/[0.06] text-red-700 ring-red-500/20 dark:text-red-300',
+    neutral: 'bg-surface text-muted max-md:bg-elevated',
+    success: 'bg-emerald-500/[0.07] text-emerald-800 dark:text-emerald-300',
+    danger: 'bg-red-500/[0.06] text-red-700 dark:text-red-300',
   };
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`mb-4 flex items-start gap-3 rounded-lg px-4 py-3 text-sm leading-relaxed ring-1 ring-inset ${tones[tone]}`}>
-      <Icon name={icon} size={15} className="mt-[3px] shrink-0" />
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={`mb-4 flex items-start gap-3 rounded-[16px] px-4 py-3 text-md leading-relaxed ${tones[tone]}`}>
+      <Icon name={icon} size={17} className="mt-[3px] shrink-0" />
       <span className="min-w-0 flex-1 break-words">{children}</span>
       {onDismiss && (
-        <button onClick={onDismiss} aria-label={t('dismiss')} className="-m-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-black/5 dark:hover:bg-white/5">
-          <Icon name="x" size={13} />
+        <button onClick={onDismiss} aria-label={t('dismiss')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] hover:bg-black/5 dark:hover:bg-white/5">
+          <Icon name="x" size={16} />
         </button>
       )}
     </div>
@@ -96,11 +96,11 @@ export function Notice({ tone = 'neutral', icon, children, onDismiss }: { tone?:
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: React.ReactNode; children: React.ReactNode; htmlFor?: string }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-ink">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-base font-medium text-ink">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-xs leading-relaxed text-faint">{hint}</p>}
+      {hint && <p className="mt-1.5 text-sm leading-relaxed text-muted">{hint}</p>}
     </div>
   );
 }
@@ -120,7 +120,7 @@ export function CopyButton({ value, className = '' }: { value: string; className
       }
       className={`v-btn v-btn-ghost shrink-0 ${className}`}
     >
-      <Icon name={copied ? 'check' : 'copy'} size={14} />
+      <Icon name={copied ? 'check' : 'copy'} size={16} />
       {copied ? t('copied') : t('copy')}
     </button>
   );
@@ -130,7 +130,7 @@ export function CopyButton({ value, className = '' }: { value: string; className
 export function CopyField({ value }: { value: string }) {
   return (
     <div className="flex items-stretch gap-2">
-      <code dir="ltr" className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg bg-elevated px-3 py-2.5 font-mono text-xs text-ink ring-1 ring-inset ring-line">
+      <code dir="ltr" className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-[14px] bg-elevated px-3 py-2.5 font-mono text-sm text-ink">
         {value}
       </code>
       <CopyButton value={value} />
@@ -160,17 +160,17 @@ export function SecretDialog({ open, title, value, children, onDone }: { open: b
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 8, opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="w-full max-w-[480px] rounded-xl border border-line bg-surface p-5 shadow-lg"
+            className="w-full max-w-[480px] rounded-[24px] bg-surface p-6 shadow-lg"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <Icon name="lock" size={15} />
+                <Icon name="lock" size={17} />
               </span>
               <h2 id="secret-title" className="text-md font-semibold text-ink">
                 {title}
               </h2>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted">{t('secretDialog.body')}</p>
+            <p className="mt-2.5 text-md leading-relaxed text-muted">{t('secretDialog.body')}</p>
             <div className="mt-4">
               <CopyField value={value} />
             </div>
@@ -191,8 +191,8 @@ export function SecretDialog({ open, title, value, children, onDone }: { open: b
 export function SheetSection({ title, children, hint }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="border-t border-line pt-5 first:border-t-0 first:pt-0">
-      <h3 className="text-sm font-semibold text-ink">{title}</h3>
-      {hint && <p className="mt-1 text-xs leading-relaxed text-faint">{hint}</p>}
+      <h3 className="text-md font-semibold text-ink">{title}</h3>
+      {hint && <p className="mt-1 text-sm leading-relaxed text-muted">{hint}</p>}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -203,7 +203,7 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
     <div className="v-card divide-y divide-line overflow-hidden">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-4">
-          <div className="v-skeleton h-9 w-9 rounded-lg" />
+          <div className="v-skeleton h-9 w-9 rounded-[14px]" />
           <div className="flex-1 space-y-2">
             <div className="v-skeleton h-3 w-1/3 rounded" />
             <div className="v-skeleton h-3 w-1/2 rounded" />

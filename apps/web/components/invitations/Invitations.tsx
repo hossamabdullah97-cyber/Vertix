@@ -67,18 +67,18 @@ export function InvitationList({ invites, compact = false }: { invites: Invitati
   }
 
   return (
-    <ul className={`divide-y divide-line rounded-xl text-start ring-1 ring-inset ring-line ${compact ? '' : 'bg-surface'}`}>
+    <ul className={`v-card divide-y divide-line text-start ${compact ? '' : 'bg-surface'}`}>
       {invites.map((inv) => (
         <li key={inv.org.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
           <OrgMark name={inv.org.name} branding={inv.org.branding} size={32} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-ink">{inv.org.name}</p>
-            <p className="text-xs text-muted">
+            <p className="truncate text-md font-medium text-ink">{inv.org.name}</p>
+            <p className="text-base text-muted">
               {t('invitations.as', { role: t(`teams:roles.${inv.role}.name`, { defaultValue: inv.role }) })}
               {' · '}
               {formatRelativeTime(inv.invitedAt, locale)}
             </p>
-            {error?.id === inv.org.id && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error.text}</p>}
+            {error?.id === inv.org.id && <p className="mt-1 text-base text-red-600 dark:text-red-400">{error.text}</p>}
           </div>
           <div className="flex shrink-0 gap-2">
             <button type="button" onClick={() => answer(inv, false)} disabled={!!busy} className="v-btn v-btn-ghost disabled:opacity-50">

@@ -9,14 +9,17 @@ import { useTranslation } from 'react-i18next';
 import { authFetch, createBlankCard, getToken, type Card, type Me, type Member, type NfcTag, peek } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
-import { readableOn } from '@/lib/color';
-import { coverOf } from '@/lib/profile';
-import { Icon, actionIcon } from '@/components/Icon';
+import { textOn } from '@/lib/color';
+import { lookOf } from '@/lib/look';
+import { Icon } from '@/components/Icon';
 import AppShell from '@/components/AppShell';
+import { ErrorBar, FirstOne, SearchField, Segments, Tabs } from '@/components/ui/Page';
+import { CardThumb } from '@/components/cards/CardThumb';
 import { ActionMenu, type ActionItem } from '@/components/ui/ActionMenu';
 import { offerUndo } from '@/lib/undo';
 import { useShortcut } from '@/lib/shortcuts';
 import { can } from '@/lib/permissions';
+import { useIsPhone } from '@/lib/useIsPhone';
 
 /** The list endpoint returns a little more than the shared Card type declares. */
 type ListCard = Card & { updatedAt?: string; _count?: { variants: number } };
@@ -87,6 +90,7 @@ export default function CardsPage() {
   const [status, setStatus] = useState<Status>('all');
   const [sort, setSort] = useState<Sort>('updated');
   const [layout, setLayout] = useState<Layout>('grid');
+  const phone = useIsPhone();
 
   function flash(msg: string) {
     setToast(msg);
@@ -285,20 +289,20 @@ export default function CardsPage() {
       fluid
       action={
         <button onClick={startNewCard} disabled={creating} className="v-btn">
-          <Icon name={creating ? 'loader' : 'plus'} size={14} className={creating ? 'animate-spin' : undefined} />
+          <Icon name={creating ? 'loader' : 'plus'} size={16} className={creating ? 'animate-spin' : undefined} />
           {t('newCard')}
         </button>
       }
     >
       {starting ? (
-        <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-muted">
+        <div role="status" className="flex items-center justify-center gap-2 py-24 text-md text-muted">
           <Icon name="loader" size={16} className="animate-spin text-accent" /> {t('starting')}
         </div>
       ) : (
       <>
       {cards && cards.length > 0 && (
-        <p className="text-base text-muted">
-          <span className="font-medium text-ink">{t('summary.cards', { count: counts.all })}</span>
+        <p className="text-md text-muted max-md:-mt-2">
+          <span className="font-semibold text-ink">{t('summary.cards', { count: counts.all })}</span>
           <span className="mx-2 text-faint" aria-hidden>
             ·
           </span>
@@ -314,106 +318,72 @@ export default function CardsPage() {
         </p>
       )}
 
-      {error && (
-        <div role="alert" className="mt-4 flex items-start gap-3 rounded-lg bg-red-500/[0.06] px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
-          <span className="flex-1">{error}</span>
-          <button onClick={() => setError('')} aria-label={t('actions.dismiss')} className="-m-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-red-500/10">
-            <Icon name="x" size={13} />
-          </button>
-        </div>
-      )}
+      {error && <ErrorBar onDismiss={() => setError('')}>{error}</ErrorBar>}
 
       {cards === null ? (
         <GridSkeleton />
       ) : cards.length === 0 ? (
-        <FirstCard onCreate={startNewCard} creating={creating} />
+        <FirstOne
+          title={t('first.title')}
+          body={t('first.body')}
+          steps={(['details', 'look', 'share'] as const).map((k) => t(`first.steps.${k}`))}
+          action={
+            <button onClick={startNewCard} disabled={creating} className="v-btn !h-12 px-6">
+              <Icon name={creating ? 'loader' : 'plus'} size={16} className={creating ? 'animate-spin' : undefined} />
+              {t('newCard')}
+            </button>
+          }
+        />
       ) : (
         <>
-          <nav role="tablist" aria-label={t('filters.status')} className="no-scrollbar -mx-5 mt-4 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
-            {(['all', 'live', 'draft'] as const).map((s) => {
-              const active = status === s;
-              return (
-                <button
-                  key={s}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setStatus(s)}
-                  className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${
-                    active ? 'text-ink' : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {t(`filters.${s}`)}
-                  <span className="tabular text-xs text-faint">{counts[s]}</span>
-                  {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-                </button>
-              );
-            })}
-          </nav>
+          <Tabs
+            className="mt-2"
+            label={t('filters.status')}
+            tabs={(['all', 'live', 'draft'] as const).map((id) => ({ id, label: t(`filters.${id}`), count: formatNumber(counts[id], locale) }))}
+            value={status}
+            onChange={setStatus}
+          />
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <label className="relative min-w-[220px] flex-1 sm:max-w-[320px]">
-              <span className="sr-only">{t('search')}</span>
-              <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-faint">
-                <Icon name="search" size={14} />
-              </span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('search')}
-                className="v-field !ps-8 !text-sm sm:!h-8"
-              />
-            </label>
-            <label className="flex items-center gap-2 text-xs text-faint">
-              <span className="hidden sm:inline">{t('sort.label')}</span>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as Sort)}
-                aria-label={t('sort.label')}
-                className="v-field !h-11 !w-auto !py-0 !pe-8 !text-sm sm:!h-8"
-              >
+          {/* Nothing to search or order among a card or two. */}
+          {(cards.length > 3 || filtersActive) && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <SearchField label={t('search')} value={query} onChange={setQuery} className="flex-1 max-sm:basis-full sm:max-w-[360px]" />
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('sort.label')} className="v-field !w-auto !pe-9 max-sm:flex-1 md:!bg-surface">
                 <option value="updated">{t('sort.updated')}</option>
                 <option value="created">{t('sort.created')}</option>
                 <option value="name">{t('sort.name')}</option>
                 <option value="views">{t('sort.views')}</option>
               </select>
-            </label>
-            {filtersActive && (
-              <>
-                <span className="text-xs text-faint">{t('results', { count: shown.length })}</span>
-                <button onClick={clearFilters} className="min-h-11 text-xs font-medium text-accent hover:underline sm:min-h-0">
-                  {t('clearFilters')}
-                </button>
-              </>
-            )}
-            <div role="radiogroup" aria-label={t('layout.label')} className="ms-auto inline-flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
-              {(['grid', 'table'] as const).map((l) => (
-                <button
-                  key={l}
-                  role="radio"
-                  aria-checked={layout === l}
-                  onClick={() => chooseLayout(l)}
-                  className={`flex h-11 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors sm:h-7 ${
-                    layout === l ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  <Icon name={l === 'grid' ? 'grid' : 'list'} size={13} />
-                  {t(`layout.${l}`)}
-                </button>
-              ))}
+              {filtersActive && (
+                <>
+                  <span className="text-sm text-muted">{t('results', { count: shown.length })}</span>
+                  <button onClick={clearFilters} className="min-h-11 text-base font-medium text-accent hover:underline">
+                    {t('clearFilters')}
+                  </button>
+                </>
+              )}
+              {/* On a phone the cards are a list either way. */}
+              <span className="ms-auto max-md:hidden [&>div]:bg-surface [&_[aria-checked=true]]:bg-elevated [&_[aria-checked=true]]:shadow-none">
+                <Segments
+                  label={t('layout.label')}
+                  options={(['grid', 'table'] as const).map((id) => ({ id, label: t(`layout.${id}`), icon: id === 'grid' ? 'grid' : 'list' }))}
+                  value={layout}
+                  onChange={chooseLayout}
+                />
+              </span>
             </div>
-          </div>
+          )}
 
           <div className="mt-4">
             {shown.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line px-6 py-14 text-center">
-                <p className="text-sm text-muted">{query.trim() ? t('empty.noMatchFor', { query: query.trim() }) : t('empty.noMatch')}</p>
+              <div className="v-card flex flex-col items-center gap-3 px-6 py-14 text-center">
+                <p className="text-md text-muted">{query.trim() ? t('empty.noMatchFor', { query: query.trim() }) : t('empty.noMatch')}</p>
                 <button onClick={clearFilters} className="v-btn v-btn-ghost">
                   {t('clearFilters')}
                 </button>
               </div>
-            ) : layout === 'grid' ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            ) : layout === 'grid' || phone ? (
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-md:gap-0 max-md:divide-y max-md:divide-line md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {shown.map((card) => (
                   <CardTile key={card.id} {...rowProps(card)} />
                 ))}
@@ -432,7 +402,7 @@ export default function CardsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             role="status"
-            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[60] mx-auto flex w-fit items-center gap-2 rounded-lg bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-sm font-medium text-white shadow-lg"
+            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[60] mx-auto flex w-fit items-center gap-2 rounded-[14px] bg-[#17171a] px-4 py-3 text-md font-medium ring-1 ring-white/10 text-white shadow-lg"
           >
             <Icon name="check" size={14} /> {toast}
           </motion.div>
@@ -458,76 +428,36 @@ interface RowProps {
   onDelete: () => void;
 }
 
-/* ---------------------------------------------------------------------------
- * The card's face, drawn small in its own colours: the thing people will
- * recognise faster than a name.
- * ------------------------------------------------------------------------- */
-function CardFace({ card, compact = false }: { card: ListCard; compact?: boolean }) {
+/**
+ * The card's cover, as its visitors first see it: the photo with the name on a
+ * dark panel, or the colour with the name written on it. Recognised faster
+ * than a name in a list.
+ */
+function CardFace({ card }: { card: ListCard }) {
   const { t } = useTranslation('cards');
-  const accent = /^#[0-9a-f]{6}$/i.test((card.theme?.accent as string) ?? '') ? (card.theme!.accent as string) : '#2563eb';
-  const dark = card.theme?.mode === 'dark';
-  const cover = coverOf(card.theme?.cover);
-  const coverImage = card.vcardData?.coverImage as string | undefined;
-  const avatar = card.vcardData?.avatar as string | undefined;
-  const name = nameOf(card);
+  const look = lookOf(card.theme, card.vcardData);
+  const photo = typeof card.vcardData?.coverImage === 'string' ? card.vcardData.coverImage : '';
+  const avatar = typeof card.vcardData?.avatar === 'string' ? card.vcardData.avatar : '';
+  const name = nameOf(card) || t('untitled');
   const role = roleOf(card);
-  const actions = (card.actions ?? []).filter((a) => a.isActive).sort((a, b) => a.order - b.order);
-  const face = dark ? { bg: '#0e0e12', fg: '#fafafa', muted: '#a1a1aa', edge: '#26262e' } : { bg: '#ffffff', fg: '#0a0a0a', muted: '#71717a', edge: '#e7e5e4' };
-
-  const coverStyle: React.CSSProperties = coverImage
-    ? { background: `url("${coverImage}") center/cover no-repeat` }
-    : cover === 'constellation'
-      ? { background: `radial-gradient(90% 140% at 80% 0%, ${accent}66, transparent 70%), #0b0b0e` }
-      : { background: accent };
-
-  if (compact) {
-    return (
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold" style={{ background: accent, color: readableOn(accent) }} aria-hidden>
-        {avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatar} alt="" className="h-full w-full object-cover" />
-        ) : (
-          (name || card.slug).charAt(0).toUpperCase()
-        )}
-      </span>
-    );
-  }
-
+  const ink = photo ? '#ffffff' : textOn(look.accent);
   return (
     // The face reads in the card's own language, whatever the dashboard's is.
     <div
       dir={card.theme?.lang === 'ar' ? 'rtl' : 'ltr'}
-      className="relative aspect-[1.7] overflow-hidden rounded-lg"
-      style={{ background: face.bg, boxShadow: `inset 0 0 0 1px ${face.edge}` }}
+      className="relative flex aspect-[1.62] flex-col justify-end overflow-hidden rounded-[18px] bg-cover bg-center p-3"
+      style={photo ? { backgroundColor: '#0f141c', backgroundImage: `url(${JSON.stringify(photo)})`, color: ink } : { backgroundColor: look.accent, color: ink }}
       aria-hidden
     >
-      <div className="h-[38%]" style={coverStyle} />
-      <div className="absolute inset-x-0 bottom-0 top-[38%] flex flex-col px-[7%] pb-[6%]">
-        <span
-          className="-mt-[22px] flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-md font-semibold"
-          style={{ background: accent, color: readableOn(accent), boxShadow: `0 0 0 2.5px ${face.bg}` }}
-        >
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt="" className="h-full w-full object-cover" />
-          ) : (
-            (name || card.slug).charAt(0).toUpperCase()
-          )}
+      <div className={`flex items-center gap-3 ${photo ? 'rounded-[15px] bg-[#0f141c]/70 px-3.5 py-3' : 'px-2 pb-1.5'}`}>
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate font-semibold leading-tight ${photo ? 'text-xl' : 'text-3xl'}`}>{name}</span>
+          {role && <span className="mt-0.5 block truncate text-base opacity-85">{role}</span>}
         </span>
-        <p className="mt-2 truncate text-base font-semibold leading-tight" style={{ color: face.fg }}>
-          {name || t('untitled')}
-        </p>
-        <p className="mt-0.5 truncate text-xs" style={{ color: face.muted }}>
-          {role || ' '}
-        </p>
-        <div className="mt-auto flex items-center gap-1.5" style={{ color: face.muted }}>
-          {actions.slice(0, 5).map((a) => (
-            <span key={a.id} className="flex h-6 w-6 items-center justify-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${face.edge}` }}>
-              <Icon name={actionIcon(a.type)} size={11} />
-            </span>
-          ))}
-          {actions.length > 5 && <span className="tabular text-2xs">+{actions.length - 5}</span>}
-        </div>
+        {avatar && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={avatar} alt="" className="h-12 w-12 shrink-0 rounded-[14px] object-cover" />
+        )}
       </div>
     </div>
   );
@@ -561,46 +491,60 @@ function CardTile({ card, stats, leads, chips, owner, onCopy, onPublish, onDelet
     { key: 'leads', value: leads },
   ];
 
-  return (
-    <article className="group relative flex flex-col rounded-xl bg-surface p-2 ring-1 ring-inset ring-line transition-shadow hover:ring-[hsl(var(--v-border-strong))]">
-      <Link href={`/cards/${card.id}`} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={t('actions.openNamed', { name: nameOf(card) || card.slug })}>
-        <CardFace card={card} />
-      </Link>
+  const who = owner ? owner.name || owner.email : '';
+  // Whose it is when that isn't the name on it, and the chips that open it.
+  const more = [...(who && who !== nameOf(card) ? [who] : []), ...(chips ? [t('chips', { count: chips })] : [])].join(' · ');
+  const menu = <RowMenu card={card} onCopy={onCopy} onPublish={onPublish} onDelete={onDelete} />;
+  const open = t('actions.openNamed', { name: nameOf(card) || card.slug });
 
-      <div className="flex items-center gap-2 px-1.5 pt-3">
-        <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-xs text-faint rtl:text-right">
-          /c/{card.slug}
-        </span>
-        <StatusBadge live={card.isPublished} />
-        <RowMenu card={card} onCopy={onCopy} onPublish={onPublish} onDelete={onDelete} />
+  return (
+    <article className="relative">
+      {/* On a phone, a line: the card in small, whose it is and how it does. */}
+      <div className="flex items-center gap-1 md:hidden">
+        <Link href={`/cards/${card.id}`} aria-label={open} className="flex min-w-0 flex-1 items-center gap-4 py-3.5">
+          <CardThumb card={card} tall />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <span className="truncate text-lg font-semibold leading-snug text-ink">{nameOf(card) || t('untitled')}</span>
+              {!card.isPublished && <StatusBadge live={false} />}
+            </span>
+            <span className="block truncate text-md text-muted">{who && who !== nameOf(card) ? who : roleOf(card) || `/c/${card.slug}`}</span>
+            <span className="mt-0.5 flex gap-3 text-sm text-muted">
+              {metrics.map((m) => (
+                <span key={m.key} className="whitespace-nowrap">
+                  <span className="tabular font-medium text-ink">
+                    <Num value={m.value} />
+                  </span>{' '}
+                  {t(`metrics.${m.key}`)}
+                </span>
+              ))}
+            </span>
+          </span>
+        </Link>
+        {menu}
       </div>
 
-      <dl className="mx-1.5 mt-3 grid grid-cols-3 border-t border-line pt-3">
-        {metrics.map((m) => (
-          <div key={m.key} className="min-w-0">
-            <dt className="text-2xs text-faint">{t(`metrics.${m.key}`)}</dt>
-            <dd className="tabular mt-0.5 text-md font-medium text-ink">
-              <Num value={m.value} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="mx-1.5 mb-1 mt-3 flex items-center gap-1.5 text-xs text-faint">
-        {owner && (
-          <>
-            <span className="truncate text-muted">{owner.name || owner.email}</span>
-            <span aria-hidden>·</span>
-          </>
-        )}
-        <span className="shrink-0">{t('edited', { when: formatRelativeTime(editedAt(card), locale) })}</span>
-        {chips !== null && chips > 0 && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="shrink-0">{t('chips', { count: chips })}</span>
-          </>
-        )}
-      </p>
+      <div className="v-card flex flex-col p-3 max-md:hidden">
+        <Link href={`/cards/${card.id}`} className="block rounded-[18px] outline-none focus-visible:shadow-[var(--v-ring)]" aria-label={open}>
+          <CardFace card={card} />
+        </Link>
+        <div className="flex items-center gap-2 px-2 pt-3">
+          <StatusBadge live={card.isPublished} />
+          <span className="min-w-0 flex-1 truncate text-sm text-muted">{t('edited', { when: formatRelativeTime(editedAt(card), locale, 'short') })}</span>
+          {menu}
+        </div>
+        <dl className="mt-2.5 grid grid-cols-3 gap-1 px-2 pb-1.5">
+          {metrics.map((m) => (
+            <div key={m.key} className="min-w-0">
+              <dd className="tabular text-2xl font-semibold leading-tight text-ink">
+                <Num value={m.value} />
+              </dd>
+              <dt className="text-sm text-muted">{t(`metrics.${m.key}`)}</dt>
+            </div>
+          ))}
+        </dl>
+        {more && <p className="truncate px-2 pb-1.5 pt-1 text-sm text-muted">{more}</p>}
+      </div>
     </article>
   );
 }
@@ -641,10 +585,10 @@ function CardsTable({ rows, showOwner }: { rows: RowProps[]; showOwner: boolean 
               >
                 <td className="w-full max-w-0">
                   <span className="flex items-center gap-3">
-                    <CardFace card={card} compact />
+                    <CardThumb card={card} />
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink">{nameOf(card) || t('untitled')}</span>
-                      <span dir="ltr" className="block truncate text-start font-mono text-xs text-faint rtl:text-right">
+                      <span className="block truncate text-md font-semibold text-ink">{nameOf(card) || t('untitled')}</span>
+                      <span dir="ltr" className="block truncate text-start text-sm text-muted rtl:text-right">
                         /c/{card.slug}
                       </span>
                     </span>
@@ -704,43 +648,15 @@ function RowMenu({
     },
     { key: 'delete', label: t('actions.delete'), icon: 'trash', onSelect: onDelete, danger: true, separated: true },
   ];
-  return <ActionMenu label={t('actions.more')} items={items} bordered />;
+  return <ActionMenu label={t('actions.more')} items={items} />;
 }
 
 function GridSkeleton() {
   return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="rounded-xl p-2 ring-1 ring-inset ring-line">
-          <div className="v-skeleton aspect-[1.7] w-full rounded-lg" />
-          <div className="v-skeleton mx-1.5 mt-3 h-4 w-2/3" />
-          <div className="v-skeleton mx-1.5 mb-1 mt-4 h-9" />
-        </div>
+        <div key={i} className="v-skeleton h-[88px] rounded-[18px] md:h-[330px] md:rounded-[24px]" />
       ))}
-    </div>
-  );
-}
-
-/** No cards yet: say what a card is for and make the first one a click away. */
-function FirstCard({ onCreate, creating }: { onCreate: () => void; creating: boolean }) {
-  const { t } = useTranslation('cards');
-  const steps = ['details', 'look', 'share'] as const;
-  return (
-    <div className="mx-auto mt-6 max-w-[560px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-      <h2 className="text-lg font-semibold text-ink">{t('first.title')}</h2>
-      <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{t('first.body')}</p>
-      <ol className="mx-auto mt-6 grid max-w-md gap-2 text-start sm:grid-cols-3">
-        {steps.map((s, i) => (
-          <li key={s} className="flex items-start gap-2.5 rounded-lg bg-elevated px-3 py-2.5 text-xs text-muted ring-1 ring-inset ring-line sm:flex-col sm:gap-1.5">
-            <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface text-2xs font-medium text-ink ring-1 ring-line">{i + 1}</span>
-            {t(`first.steps.${s}`)}
-          </li>
-        ))}
-      </ol>
-      <button onClick={onCreate} disabled={creating} className="v-btn mt-6">
-        <Icon name={creating ? 'loader' : 'plus'} size={14} className={creating ? 'animate-spin' : undefined} />
-        {t('newCard')}
-      </button>
     </div>
   );
 }

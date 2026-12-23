@@ -82,11 +82,11 @@ export function ContactSupport({
   return (
     <Sheet open={open} onClose={onClose} closeLabel={ui.close} title={sent ? ui.sentTitle : ui.formTitle} subtitle={sent ? undefined : ui.formSubtitle}>
       {sent ? (
-        <div role="status" className="rounded-xl bg-emerald-500/[0.07] p-5 ring-1 ring-inset ring-emerald-500/25">
+        <div role="status" className="rounded-[20px] bg-emerald-500/[0.07] p-5">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" aria-hidden>
             <Icon name="check" size={18} />
           </span>
-          <p className="mt-3 text-sm leading-relaxed text-ink">
+          <p className="mt-3 text-md leading-relaxed text-ink">
             {ui.sentBody.replace('{{ref}}', sent.ref).replace('{{email}}', email ?? '')}
           </p>
           <button type="button" onClick={onClose} className="v-btn mt-4">
@@ -96,12 +96,12 @@ export function ContactSupport({
       ) : (
         <form onSubmit={send} className="space-y-4">
           {error && (
-            <p role="alert" className="rounded-lg bg-red-500/[0.07] px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:text-red-300">
+            <p role="alert" className="rounded-[14px] bg-red-500/[0.07] px-3 py-2.5 text-base leading-relaxed text-red-700 dark:text-red-300">
               {error}
             </p>
           )}
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-ink">{ui.topic}</span>
+            <span className="mb-1.5 block text-base font-medium text-ink">{ui.topic}</span>
             <select className="v-field w-full" value={topic} onChange={(e) => setTopic(e.target.value as SupportTopic)}>
               {SUPPORT_TOPICS.map((id) => (
                 <option key={id} value={id}>
@@ -111,11 +111,11 @@ export function ContactSupport({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-ink">{ui.subject}</span>
+            <span className="mb-1.5 block text-base font-medium text-ink">{ui.subject}</span>
             <input className="v-field w-full" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={140} placeholder={ui.subjectPlaceholder} dir={subject ? 'auto' : undefined} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-ink">{ui.message}</span>
+            <span className="mb-1.5 block text-base font-medium text-ink">{ui.message}</span>
             <textarea
               className="v-field min-h-[160px] w-full"
               value={message}
@@ -124,12 +124,12 @@ export function ContactSupport({
               placeholder={ui.messagePlaceholder}
               dir={message ? 'auto' : undefined}
             />
-            <span className="mt-1 block text-xs text-faint">{ui.messageHint}</span>
+            <span className="mt-1 block text-sm text-muted">{ui.messageHint}</span>
           </label>
-          {email && <p className="text-xs text-muted">{ui.replyBy.replace('{{email}}', email)}</p>}
+          {email && <p className="text-base text-muted">{ui.replyBy.replace('{{email}}', email)}</p>}
           <div className="flex gap-2">
             <button className="v-btn v-btn-primary disabled:opacity-50" disabled={!ready || busy}>
-              <Icon name="send" size={14} /> {busy ? ui.sending : ui.send}
+              <Icon name="send" size={16} /> {busy ? ui.sending : ui.send}
             </button>
             <button type="button" onClick={onClose} className="v-btn v-btn-ghost">
               {ui.cancel}

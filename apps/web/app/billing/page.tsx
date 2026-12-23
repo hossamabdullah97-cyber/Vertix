@@ -165,8 +165,8 @@ function BillingPage() {
   if (personal) {
     return (
       <AppShell title={t('title')}>
-        <div className="mx-auto max-w-[520px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-          <p className="text-sm leading-relaxed text-muted">{t('personal')}</p>
+        <div className="v-card mx-auto max-w-[520px] px-6 py-10 text-center">
+          <p className="text-md leading-relaxed text-muted">{t('personal')}</p>
         </div>
       </AppShell>
     );
@@ -177,7 +177,7 @@ function BillingPage() {
 
   return (
     <AppShell title={t('title')}>
-      <div className="max-w-[1040px] space-y-3">
+      <div className="max-w-[1120px] space-y-3">
         {notice && (
           <Banner tone={notice === 'failed' ? 'danger' : notice === 'success' ? 'success' : 'neutral'} icon={notice === 'success' ? 'check' : 'info'} onDismiss={dismissNotice} dismiss={t('dismiss')}>
             {noticeText}
@@ -200,14 +200,14 @@ function BillingPage() {
         )}
       </div>
 
-      <div className="mt-3 max-w-[1040px] space-y-10">
+      <div className="mt-3 max-w-[1120px] space-y-10">
         {!sub || !plans[sub.plan] ? (
           // The page's own outline: the plan with its three meters, then the plans.
           <div role="status" aria-label={t('common:states.loading')} className="space-y-10">
             <div className="v-card overflow-hidden">
               <div className="space-y-2.5 p-6">
                 <span className="v-skeleton block h-3 w-12 rounded" />
-                <span className="v-skeleton block h-7 w-48 rounded-md" />
+                <span className="v-skeleton block h-7 w-48 rounded-[11px]" />
               </div>
               <div className="grid border-t border-line sm:grid-cols-3">
                 {[0, 1, 2].map((i) => (
@@ -225,12 +225,12 @@ function BillingPage() {
             <div>
               <span className="v-skeleton block h-4 w-16 rounded" />
               <span className="v-skeleton mt-2.5 block h-3 w-72 max-w-full rounded" />
-              <div className="v-card mt-4 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="space-y-3 border-line p-6 [&:not(:last-child)]:border-e">
+                  <div key={i} className="v-card space-y-3 p-6">
                     <span className="v-skeleton block h-4 w-24 rounded" />
                     <span className="v-skeleton block h-3 w-32 rounded" />
-                    <span className="v-skeleton mt-5 block h-7 w-20 rounded-md" />
+                    <span className="v-skeleton mt-5 block h-7 w-20 rounded-[11px]" />
                     <span className="v-skeleton mt-6 block h-3 w-28 rounded" />
                     <span className="v-skeleton block h-3 w-24 rounded" />
                   </div>
@@ -257,12 +257,12 @@ function BillingPage() {
 
             <section aria-labelledby="plans-title">
               <div className="mb-4">
-                <h2 id="plans-title" className="text-md font-semibold text-ink">
+                <h2 id="plans-title" className="text-xl font-semibold text-ink">
                   {t('plansTitle')}
                 </h2>
-                <p className="mt-1 text-sm text-muted">{t('plansHint')}</p>
+                <p className="mt-1 text-md text-muted">{t('plansHint')}</p>
               </div>
-              <div className={`grid gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line sm:grid-cols-2 ${offered.length > 2 ? 'xl:grid-cols-4' : 'max-w-[760px]'}`}>
+              <div className={`grid gap-4 max-md:gap-3 sm:grid-cols-2 ${offered.length > 2 ? 'xl:grid-cols-4' : 'max-w-[760px]'}`}>
                 {offered.filter((p) => plans[p]).map((p) => (
                   <PlanColumn
                     key={p}
@@ -278,8 +278,8 @@ function BillingPage() {
                 ))}
               </div>
               {enabled && (
-                <p className="mt-4 flex items-center gap-2 text-xs text-faint">
-                  <Icon name="lock" size={13} className="shrink-0" />
+                <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+                  <Icon name="lock" size={16} className="shrink-0" />
                   {t('secure')}
                 </p>
               )}
@@ -346,11 +346,11 @@ function PhoneDialog({ plan, price, onPay, onClose }: { plan: string; price: num
           if (valid) onPay(phone.trim());
         }}
       >
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-md leading-relaxed text-muted">
           {price !== null ? t('phone.hint', { price: formatCurrency(price, locale, 'EGP') }) : t('phone.hintNoPrice')}
         </p>
         <label className="mt-4 block">
-          <span className="mb-1.5 block text-xs font-medium text-ink">{t('phone.label')}</span>
+          <span className="mb-1.5 block text-base font-medium text-ink">{t('phone.label')}</span>
           <input
             type="tel"
             dir="ltr"
@@ -380,7 +380,7 @@ function ConfirmCancel({ plan, until, busy, onConfirm, onClose }: { plan: string
   const { t } = useTranslation('billing');
   return (
     <Dialog title={t('cancel.title')} onClose={onClose}>
-      <p className="text-sm leading-relaxed text-muted">{until ? t('cancel.body', { plan, date: until }) : t('cancel.bodyNoDate', { plan })}</p>
+      <p className="text-md leading-relaxed text-muted">{until ? t('cancel.body', { plan, date: until }) : t('cancel.bodyNoDate', { plan })}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={onClose} className="v-btn v-btn-ghost">
           {t('cancel.keep')}
@@ -401,7 +401,7 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-xl bg-surface p-5 shadow-xl ring-1 ring-line">
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-[24px] bg-surface p-6 shadow-xl">
         <h2 className="text-lg font-semibold text-ink">{title}</h2>
         <div className="mt-2">{children}</div>
       </div>
@@ -429,17 +429,17 @@ function Banner({
   dismiss?: string;
 }) {
   const tones = {
-    success: 'bg-emerald-500/[0.07] text-emerald-800 ring-emerald-500/20 dark:text-emerald-300',
-    neutral: 'bg-elevated text-muted ring-line',
-    danger: 'bg-red-500/[0.06] text-red-700 ring-red-500/20 dark:text-red-300',
+    success: 'bg-emerald-500/[0.07] text-emerald-800 dark:text-emerald-300',
+    neutral: 'bg-surface text-muted max-md:bg-elevated',
+    danger: 'bg-red-500/[0.06] text-red-700 dark:text-red-300',
   };
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex items-start gap-3 rounded-lg px-4 py-3 text-sm leading-relaxed ring-1 ring-inset ${tones[tone]}`}>
-      <Icon name={icon} size={15} className="mt-[3px] shrink-0" />
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex items-start gap-3 rounded-[16px] px-4 py-3 text-md leading-relaxed ${tones[tone]}`}>
+      <Icon name={icon} size={17} className="mt-[3px] shrink-0" />
       <span className="flex-1">{children}</span>
       {onDismiss && (
-        <button onClick={onDismiss} aria-label={dismiss} className="-m-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-black/5 dark:hover:bg-white/5">
-          <Icon name="x" size={13} />
+        <button onClick={onDismiss} aria-label={dismiss} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] hover:bg-black/5 dark:hover:bg-white/5">
+          <Icon name="x" size={16} />
         </button>
       )}
     </div>
@@ -513,17 +513,17 @@ function Current({
     <section aria-labelledby="current-title" className="v-card overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
         <div className="min-w-0">
-          <p className="text-xs text-muted">{t('current.label')}</p>
+          <p className="text-base text-muted">{t('current.label')}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2.5">
             <h2 id="current-title" className="text-3xl font-semibold leading-tight tracking-[-0.015em] text-ink rtl:tracking-normal">
               {name(plan)}
             </h2>
             {STATUS_BADGE[sub.status] && <span className={`v-badge ${STATUS_BADGE[sub.status]}`}>{t(`status.${sub.status}`)}</span>}
           </div>
-          <p className="mt-1.5 text-sm text-muted">
+          <p className="mt-1.5 text-md text-muted">
             {price}
             {period && (
-              <span className="text-faint">
+              <span className="text-muted">
                 {price ? ' · ' : ''}
                 {period}
               </span>
@@ -539,8 +539,8 @@ function Current({
 
       {sub.status === 'PAST_DUE' && (
         <div className="flex flex-wrap items-center gap-3 border-t border-line bg-amber-500/[0.06] px-5 py-3.5 sm:px-6">
-          <Icon name="alert" size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
-          <p className="min-w-0 flex-1 text-sm text-ink">{t('current.pastDue', { plan: name(plan) })}</p>
+          <Icon name="alert" size={17} className="shrink-0 text-amber-600 dark:text-amber-400" />
+          <p className="min-w-0 flex-1 text-md text-ink">{t('current.pastDue', { plan: name(plan) })}</p>
         </div>
       )}
 
@@ -552,7 +552,7 @@ function Current({
 
       {full && next && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line bg-elevated/60 px-5 py-3.5 sm:px-6">
-          <p className="min-w-0 flex-1 text-sm text-ink">
+          <p className="min-w-0 flex-1 text-md text-ink">
             {t(`nudge.${full.key}`)}{' '}
             <span className="text-muted">
               {plans[next][full.key] === null
@@ -561,12 +561,12 @@ function Current({
             </span>
           </p>
           {nextAction ? (
-            <button onClick={nextAction} disabled={!!busy} className="v-btn !h-9 shrink-0 disabled:opacity-60">
+            <button onClick={nextAction} disabled={!!busy} className="v-btn !h-11 shrink-0 disabled:opacity-60">
               {busy === next ? t('plan.redirecting') : t('plan.upgrade', { plan: name(next) })}
             </button>
           ) : (
             next === 'ENTERPRISE' && (
-              <a href={SALES_MAILTO} className="v-btn v-btn-ghost !h-9 shrink-0">
+              <a href={SALES_MAILTO} className="v-btn v-btn-ghost !h-11 shrink-0">
                 {t('plan.contactSales')}
               </a>
             )
@@ -588,11 +588,11 @@ function UsageCell({ resource, used, limit, first }: { resource: (typeof RESOURC
   return (
     <li className={`p-5 sm:p-6 ${first ? '' : 'border-t border-line sm:border-t-0 sm:border-s'}`}>
       <div className="flex items-center justify-between gap-3">
-        <Link href={resource.href} className="v-hit group flex items-center gap-2 text-sm font-medium text-ink" aria-label={t('usage.open', { page: t(resource.page) })}>
-          <Icon name={resource.icon} size={14} className="text-faint" />
+        <Link href={resource.href} className="v-hit group flex items-center gap-2 text-md font-medium text-ink" aria-label={t('usage.open', { page: t(resource.page) })}>
+          <Icon name={resource.icon} size={16} className="text-muted" />
           <span className="group-hover:underline">{t(`usage.${resource.key}`)}</span>
         </Link>
-        <span className="tabular text-sm text-muted">
+        <span className="tabular text-md text-muted">
           {limit === null ? t('usage.unlimited', { used: n(used) }) : t('usage.of', { used: n(used), limit: n(limit) })}
         </span>
       </div>
@@ -613,7 +613,7 @@ function UsageCell({ resource, used, limit, first }: { resource: (typeof RESOURC
         <span className="mt-3 block h-1.5 rounded-full bg-line" aria-hidden />
       )}
 
-      <p className={`mt-2.5 text-xs ${isFull ? 'font-medium text-amber-700 dark:text-amber-400' : 'text-faint'}`}>
+      <p className={`mt-2.5 text-base ${isFull ? 'font-medium text-amber-700 dark:text-amber-400' : 'text-muted'}`}>
         {limit === null ? ' ' : isFull ? t('usage.full') : t('usage.left', { count: limit - used })}
       </p>
     </li>
@@ -631,10 +631,9 @@ function PlanColumn({ plan, def, price, name, current, action, busy, own }: { pl
   if (paid) features.push(t('features.verified'));
 
   return (
-    <div className={`relative flex flex-col bg-surface p-5 sm:p-6 ${current ? 'bg-[linear-gradient(to_bottom,rgb(var(--v-accent-ch)/0.05),transparent_140px)]' : ''}`}>
-      {current && <span className="absolute inset-x-0 top-0 h-0.5 bg-accent" aria-hidden />}
-      <h3 className="text-md font-semibold text-ink">{name}</h3>
-      <p className="mt-1 min-h-[2.6em] text-xs leading-snug text-muted">{t(`taglines.${plan}`)}</p>
+    <div className={`v-card relative flex flex-col p-5 sm:p-6 ${current ? '!border-accent' : ''}`}>
+      <h3 className="text-lg font-semibold text-ink">{name}</h3>
+      <p className="mt-1 min-h-[2.6em] text-base leading-snug text-muted">{t(`taglines.${plan}`)}</p>
 
       <p className="mt-4 flex items-baseline gap-1.5">
         {plan === 'ENTERPRISE' ? (
@@ -642,7 +641,7 @@ function PlanColumn({ plan, def, price, name, current, action, busy, own }: { pl
         ) : plan === 'FREE' || price !== null ? (
           <>
             <span className="tabular text-4xl font-semibold leading-none tracking-[-0.02em] text-ink rtl:tracking-normal">{formatCurrency(plan === 'FREE' ? 0 : price!, locale, 'EGP')}</span>
-            <span className="text-sm text-muted">{t('plan.perMonth')}</span>
+            <span className="text-md text-muted">{t('plan.perMonth')}</span>
           </>
         ) : (
           <span className="text-md font-medium leading-[26px] text-muted">{t('plan.priceSoon')}</span>
@@ -652,26 +651,26 @@ function PlanColumn({ plan, def, price, name, current, action, busy, own }: { pl
       {/* An empty slot keeps side-by-side columns aligned; stacked, it is only a gap. */}
       <div className={`mt-5 ${action.kind === 'none' ? 'hidden sm:grid' : 'grid'}`}>
         {action.kind === 'current' ? (
-          <span className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-elevated text-sm font-medium text-muted ring-1 ring-inset ring-line sm:h-9">
-            <Icon name="check" size={14} /> {t('plan.currentPlan')}
+          <span className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[14px] bg-elevated text-md font-medium text-muted sm:h-10">
+            <Icon name="check" size={16} /> {t('plan.currentPlan')}
           </span>
         ) : action.kind === 'sales' ? (
-          <a href={SALES_MAILTO} className="v-btn v-btn-ghost !h-11 w-full sm:!h-9">
+          <a href={SALES_MAILTO} className="v-btn v-btn-ghost !h-11 w-full sm:!h-11">
             {t('plan.contactSales')}
           </a>
         ) : action.kind === 'button' ? (
-          <button onClick={action.run} disabled={busy} className={`v-btn !h-11 w-full sm:!h-9 disabled:opacity-60 ${action.primary ? '' : 'v-btn-ghost'}`}>
+          <button onClick={action.run} disabled={busy} className={`v-btn !h-11 w-full sm:!h-11 disabled:opacity-60 ${action.primary ? '' : 'v-btn-ghost'}`}>
             {busy ? t('plan.redirecting') : action.label}
           </button>
         ) : (
-          <span className="block h-10 sm:h-9" aria-hidden />
+          <span className="block h-10 sm:h-10" aria-hidden />
         )}
       </div>
 
-      <ul className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm text-ink">
+      <ul className="mt-5 space-y-2.5 text-md text-ink">
         {features.map((f) => (
           <li key={f} className="flex items-start gap-2.5">
-            <Icon name="check" size={14} className="mt-[3px] shrink-0 text-accent" />
+            <Icon name="check" size={16} className="mt-[3px] shrink-0 text-accent" />
             <span>{f}</span>
           </li>
         ))}

@@ -76,13 +76,13 @@ export function CalendarConnect({ cardId }: { cardId: string }) {
   const stale = !!g && !connected;
 
   return (
-    <div ref={box} className="flex items-start gap-3 rounded-xl px-3.5 py-3 ring-1 ring-inset ring-line" data-testid="calendar-connect">
-      <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${connected ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-elevated text-muted'}`}>
+    <div ref={box} className="flex items-start gap-3 rounded-[20px] px-3.5 py-3 bg-elevated" data-testid="calendar-connect">
+      <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[14px] ${connected ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-elevated text-muted'}`}>
         <Icon name="calendar" size={16} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink">{t('calendar.title')}</p>
-        <p className="mt-0.5 text-xs leading-snug text-faint">
+        <p className="text-md font-medium text-ink">{t('calendar.title')}</p>
+        <p className="mt-0.5 text-sm leading-snug text-muted">
           {!state.mine
             ? connected
               ? t('calendar.ownerConnected', { name: state.owner })
@@ -93,17 +93,17 @@ export function CalendarConnect({ cardId }: { cardId: string }) {
                 ? t('calendar.reconnectHint')
                 : t('calendar.hint')}
         </p>
-        {just && connected && <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">{t('calendar.justConnected')}</p>}
-        {failed && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{t('calendar.failed')}</p>}
+        {just && connected && <p className="mt-1 text-base font-medium text-emerald-700 dark:text-emerald-400">{t('calendar.justConnected')}</p>}
+        {failed && <p className="mt-1 text-base text-red-600 dark:text-red-400">{t('calendar.failed')}</p>}
       </div>
       {state.mine && (
         <div className="shrink-0">
           {connected ? (
-            <button type="button" onClick={disconnect} disabled={busy} className="v-btn v-btn-ghost !h-9 !text-xs">
+            <button type="button" onClick={disconnect} disabled={busy} className="v-btn v-btn-ghost !h-9 !text-base">
               {t('calendar.disconnect')}
             </button>
           ) : (
-            <button type="button" onClick={connect} disabled={busy} className="v-btn !h-9 !text-xs">
+            <button type="button" onClick={connect} disabled={busy} className="v-btn !h-9 !text-base">
               {stale ? t('calendar.reconnect') : t('calendar.connect')}
             </button>
           )}

@@ -121,7 +121,7 @@ export function AutomationsView({ canManage, handoff, onHandled }: { canManage: 
         action={
           canManage && items && items.length > 0 ? (
             <button onClick={() => setDraft(blank())} className="v-btn">
-              <Icon name="plus" size={14} /> {t('automations.new')}
+              <Icon name="plus" size={16} /> {t('automations.new')}
             </button>
           ) : undefined
         }
@@ -139,31 +139,29 @@ export function AutomationsView({ canManage, handoff, onHandled }: { canManage: 
             action={
               canManage ? (
                 <button onClick={() => setDraft(blank())} className="v-btn v-btn-ghost">
-                  <Icon name="plus" size={14} /> {t('automations.new')}
+                  <Icon name="plus" size={16} /> {t('automations.new')}
                 </button>
               ) : undefined
             }
           />
           {templates.length > 0 && (
             <div className="mt-6">
-              <h2 className="mb-3 text-sm font-semibold text-ink">{t('automations.templates')}</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <h2 className="mb-1 text-lg font-semibold text-ink md:mb-3">{t('automations.templates')}</h2>
+              <div className="grid grid-cols-[minmax(0,1fr)] max-md:divide-y max-md:divide-line md:grid-cols-2 md:gap-4 xl:grid-cols-3">
                 {templates.map((tpl) => (
                   <button
                     key={tpl.key}
                     disabled={!canManage}
                     onClick={() => setDraft(fromTemplate(tpl))}
-                    className="flex flex-col items-start rounded-xl bg-surface p-4 text-start ring-1 ring-inset ring-line transition-shadow enabled:hover:shadow-sm disabled:cursor-default"
+                    className="flex min-w-0 items-center gap-3.5 py-3 text-start disabled:cursor-default md:items-start md:rounded-[22px] md:bg-surface md:p-5"
                   >
-                    <span className="flex gap-1.5 text-faint">
-                      {tpl.actions.map((a, i) => (
-                        <span key={i} className="flex h-7 w-7 items-center justify-center rounded-md bg-elevated">
-                          <Icon name={ACTION_ICON[a.type] ?? 'sparkle'} size={14} />
-                        </span>
-                      ))}
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-ink">
+                      <Icon name={ACTION_ICON[tpl.actions[0]?.type ?? ''] ?? 'sparkle'} size={19} />
                     </span>
-                    <span className="mt-3 text-base font-medium text-ink">{t(`automations.templateNames.${tpl.key}`, { defaultValue: tpl.name })}</span>
-                    <span className="mt-1 text-xs leading-snug text-muted">{t(`automations.templateBodies.${tpl.key}`, { defaultValue: tpl.description })}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg font-semibold leading-snug text-ink">{t(`automations.templateNames.${tpl.key}`, { defaultValue: tpl.name })}</span>
+                      <span className="mt-0.5 block text-base leading-snug text-muted">{t(`automations.templateBodies.${tpl.key}`, { defaultValue: tpl.description })}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -180,15 +178,15 @@ export function AutomationsView({ canManage, handoff, onHandled }: { canManage: 
                 onClick={() => setDraft({ id: a.id, name: a.name, trigger: a.trigger, matchType: a.matchType, conditions: a.conditions, actions: a.actions })}
                 className="min-w-0 flex-1 text-start disabled:cursor-default"
               >
-                <span className={`block truncate text-base font-medium ${a.enabled ? 'text-ink' : 'text-muted'}`}>{a.name}</span>
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+                <span className={`block truncate text-md font-medium ${a.enabled ? 'text-ink' : 'text-muted'}`}>{a.name}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-base text-muted">
                   <span>{eventLabel(t, a.trigger)}</span>
-                  {a.conditions.length > 0 && <span className="text-faint">· {t('automations.conditions', { count: a.conditions.length })}</span>}
-                  <Icon name="arrow" size={12} className="text-faint rtl:-scale-x-100" />
+                  {a.conditions.length > 0 && <span className="text-muted">· {t('automations.conditions', { count: a.conditions.length })}</span>}
+                  <Icon name="arrow" size={16} className="text-muted rtl:-scale-x-100" />
                   <span>{a.actions.map((x) => t(`automations.actions.${x.type}`, { defaultValue: x.type })).join(locale === 'ar' ? '، ' : ', ')}</span>
                 </span>
               </button>
-              <span className="hidden shrink-0 text-end text-xs text-faint sm:block">
+              <span className="hidden shrink-0 text-end text-sm text-muted sm:block">
                 {a.runCount > 0 ? t('automations.runs', { count: a.runCount }) : t('automations.neverRan')}
                 {a.lastRunAt && <span className="block">{t('automations.lastRun', { time: formatRelativeTime(a.lastRunAt, locale) })}</span>}
               </span>
@@ -208,7 +206,7 @@ export function AutomationsView({ canManage, handoff, onHandled }: { canManage: 
 
       {runs.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3 text-sm font-semibold text-ink">{t('automations.recent')}</h2>
+          <h2 className="mb-3 text-md font-semibold text-ink">{t('automations.recent')}</h2>
           <div className="v-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="v-table">
@@ -235,13 +233,13 @@ export function AutomationsView({ canManage, handoff, onHandled }: { canManage: 
                           <span className="flex gap-1">
                             {(r.results ?? []).map((x, i) => (
                               <span key={i} title={x.detail} className={x.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
-                                <Icon name={ACTION_ICON[x.type] ?? 'sparkle'} size={13} />
+                                <Icon name={ACTION_ICON[x.type] ?? 'sparkle'} size={16} />
                               </span>
                             ))}
                           </span>
                         </span>
                       </td>
-                      <td className="whitespace-nowrap !text-end text-faint">{formatRelativeTime(r.createdAt, locale)}</td>
+                      <td className="whitespace-nowrap !text-end text-muted">{formatRelativeTime(r.createdAt, locale)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -342,7 +340,7 @@ function Builder({
       title={d.id ? t('automations.edit') : t('automations.new')}
       footer={
         <div className="flex items-center justify-end gap-2">
-          {err && <p className="me-auto text-xs text-red-600 dark:text-red-400">{err}</p>}
+          {err && <p className="me-auto text-base text-red-600 dark:text-red-400">{err}</p>}
           <button type="button" onClick={onClose} className="v-btn v-btn-ghost">
             {t('cancel')}
           </button>
@@ -395,7 +393,7 @@ function Builder({
 
         <Step n={2} title={t('automations.form.if')} hint={d.conditions.length === 0 ? t('automations.form.ifHint') : undefined}>
           {d.conditions.length > 1 && (
-            <div role="radiogroup" className="mb-3 inline-flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+            <div role="radiogroup" className="mb-3 inline-flex rounded-[14px] bg-elevated p-0.5">
               {(['ALL', 'ANY'] as const).map((m) => (
                 <button
                   key={m}
@@ -403,7 +401,7 @@ function Builder({
                   role="radio"
                   aria-checked={d.matchType === m}
                   onClick={() => set({ matchType: m })}
-                  className={`h-9 rounded-md px-3 text-xs font-medium sm:h-7 ${d.matchType === m ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'}`}
+                  className={`h-9 rounded-[11px] px-3 text-base font-medium sm:h-10 ${d.matchType === m ? 'bg-surface text-ink shadow-sm dark:bg-line' : 'text-muted hover:text-ink'}`}
                 >
                   {t(`automations.form.match.${m}`)}
                 </button>
@@ -416,7 +414,7 @@ function Builder({
               const custom = !fields.includes(short);
               const needsValue = !['exists', 'not_exists'].includes(c.operator);
               return (
-                <div key={i} className="rounded-lg p-3 ring-1 ring-inset ring-line">
+                <div key={i} className="v-card p-3">
                   <div className="flex items-center gap-2">
                     <select
                       value={custom ? '__other' : short}
@@ -431,12 +429,12 @@ function Builder({
                       ))}
                       <option value="__other">{t('automations.form.otherField')}</option>
                     </select>
-                    <button type="button" onClick={() => set({ conditions: d.conditions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-faint hover:bg-elevated hover:text-ink">
-                      <Icon name="x" size={14} />
+                    <button type="button" onClick={() => set({ conditions: d.conditions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink">
+                      <Icon name="x" size={16} />
                     </button>
                   </div>
                   {custom && (
-                    <input dir="ltr" value={c.field} onChange={(e) => setCond(i, { field: e.target.value })} placeholder={t('automations.form.fieldPath')} aria-label={t('automations.form.field')} className="v-field mt-2 w-full font-mono text-sm rtl:text-right" />
+                    <input dir="ltr" value={c.field} onChange={(e) => setCond(i, { field: e.target.value })} placeholder={t('automations.form.fieldPath')} aria-label={t('automations.form.field')} className="v-field mt-2 w-full font-mono text-md rtl:text-right" />
                   )}
                   <div className={`mt-2 grid gap-2 ${needsValue ? 'grid-cols-2' : 'grid-cols-1'}`}>
                     <select value={c.operator} onChange={(e) => setCond(i, { operator: e.target.value })} aria-label={t('automations.form.operator')} className="v-field min-w-0">
@@ -454,17 +452,17 @@ function Builder({
               );
             })}
           </div>
-          <button type="button" onClick={() => set({ conditions: [...d.conditions, { field: `data.${fields[0] ?? ''}`, operator: 'equals', value: '' }] })} className="v-hit mt-2 flex h-9 items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-            <Icon name="plus" size={14} /> {t('automations.form.addCondition')}
+          <button type="button" onClick={() => set({ conditions: [...d.conditions, { field: `data.${fields[0] ?? ''}`, operator: 'equals', value: '' }] })} className="v-hit mt-2 flex h-9 items-center gap-1.5 text-md font-medium text-accent hover:underline">
+            <Icon name="plus" size={16} /> {t('automations.form.addCondition')}
           </button>
         </Step>
 
         <Step n={3} title={t('automations.form.then')} last>
           <div className="space-y-2">
             {d.actions.map((a, i) => (
-              <div key={i} className="rounded-lg p-3 ring-1 ring-inset ring-line">
+              <div key={i} className="v-card p-3">
                 <div className="flex items-center gap-2">
-                  <div role="radiogroup" className="grid min-w-0 flex-1 grid-cols-3 rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+                  <div role="radiogroup" className="grid min-w-0 flex-1 grid-cols-3 rounded-[14px] bg-elevated p-0.5">
                     {ACTIONS.map((type) => (
                       <button
                         key={type}
@@ -473,24 +471,24 @@ function Builder({
                         aria-checked={a.type === type}
                         title={t(`automations.actions.${type}`)}
                         onClick={() => a.type !== type && setAct(i, { type, config: {} })}
-                        className={`flex h-9 items-center justify-center gap-1.5 rounded-md px-1 text-xs font-medium sm:h-8 ${a.type === type ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'}`}
+                        className={`flex h-9 items-center justify-center gap-1.5 rounded-[11px] px-1 text-base font-medium sm:h-10 ${a.type === type ? 'bg-surface text-ink shadow-sm dark:bg-line' : 'text-muted hover:text-ink'}`}
                       >
-                        <Icon name={ACTION_ICON[type]} size={13} className="shrink-0" />
+                        <Icon name={ACTION_ICON[type]} size={16} className="shrink-0" />
                         <span className="truncate">{t(`automations.actionsShort.${type}`)}</span>
                       </button>
                     ))}
                   </div>
                   {d.actions.length > 1 && (
-                    <button type="button" onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-faint hover:bg-elevated hover:text-ink">
-                      <Icon name="x" size={14} />
+                    <button type="button" onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink">
+                      <Icon name="x" size={16} />
                     </button>
                   )}
                 </div>
                 <div className="mt-3 space-y-2">
                   {a.type === 'webhook' ? (
                     <>
-                      <input dir="ltr" value={String(a.config.url ?? '')} onChange={(e) => setAct(i, { config: { url: e.target.value } })} placeholder="https://hooks.slack.com/services/…" aria-label={t('automations.form.url')} className="v-field w-full font-mono text-sm rtl:text-right" />
-                      <p className="text-xs leading-relaxed text-faint">{t('automations.form.urlHint')}</p>
+                      <input dir="ltr" value={String(a.config.url ?? '')} onChange={(e) => setAct(i, { config: { url: e.target.value } })} placeholder="https://hooks.slack.com/services/…" aria-label={t('automations.form.url')} className="v-field w-full font-mono text-md rtl:text-right" />
+                      <p className="text-sm leading-relaxed text-muted">{t('automations.form.urlHint')}</p>
                     </>
                   ) : (
                     <>
@@ -498,7 +496,7 @@ function Builder({
                       {a.type === 'notify' ? (
                         <input value={String(a.config.body ?? '')} onChange={(e) => setAct(i, { config: { ...a.config, body: e.target.value } })} placeholder={t('automations.form.message')} aria-label={t('automations.form.message')} className="v-field w-full" />
                       ) : (
-                        <label className="flex items-center gap-3 whitespace-nowrap text-sm text-muted">
+                        <label className="flex items-center gap-3 whitespace-nowrap text-md text-muted">
                           {t('automations.form.dueIn')}
                           <input
                             type="number"
@@ -516,8 +514,8 @@ function Builder({
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => set({ actions: [...d.actions, { type: 'notify', config: {} }] })} className="v-hit mt-2 flex h-9 items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-            <Icon name="plus" size={14} /> {t('automations.form.addAction')}
+          <button type="button" onClick={() => set({ actions: [...d.actions, { type: 'notify', config: {} }] })} className="v-hit mt-2 flex h-9 items-center gap-1.5 text-md font-medium text-accent hover:underline">
+            <Icon name="plus" size={16} /> {t('automations.form.addAction')}
           </button>
         </Step>
       </form>
@@ -530,10 +528,10 @@ function Step({ n, title, hint, last, children }: { n: number; title: string; hi
   return (
     <div className="relative flex gap-3">
       {!last && <span aria-hidden className="absolute bottom-[-18px] start-[11px] top-7 w-px bg-line" />}
-      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold text-muted ring-1 ring-inset ring-line">{n}</span>
+      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated text-base font-semibold text-muted">{n}</span>
       <div className="min-w-0 flex-1">
-        <p className="flex h-6 items-center text-sm font-semibold text-ink">{title}</p>
-        {hint && <p className="mb-1 text-xs text-faint">{hint}</p>}
+        <p className="flex h-6 items-center text-md font-semibold text-ink">{title}</p>
+        {hint && <p className="mb-1 text-sm text-muted">{hint}</p>}
         <div className="mt-2">{children}</div>
       </div>
     </div>

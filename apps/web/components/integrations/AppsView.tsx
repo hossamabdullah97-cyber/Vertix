@@ -8,6 +8,7 @@ import { formatRelativeTime } from '@/lib/format';
 import { readableOn } from '@/lib/color';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
+import { SearchField } from '@/components/ui/Page';
 import { Sheet } from '@/components/ui/Sheet';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { CopyField, Field, Notice, SheetSection, Toggle, iso, type Handoff } from './shared';
@@ -81,7 +82,7 @@ function AppLogo({ p, size = 36 }: { p: Provider; size?: number }) {
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-[10px] font-semibold ring-1 ring-inset ring-black/5 dark:ring-white/10"
+      className="flex shrink-0 items-center justify-center rounded-[13px] font-semibold ring-1 ring-inset ring-black/5 dark:ring-white/10"
       style={{ width: size, height: size, background: bg, color: readableOn(bg), fontSize: size * 0.42 }}
     >
       {p.name.charAt(0).toUpperCase()}
@@ -150,10 +151,7 @@ export function AppsView({
       {error && <Notice tone="danger" icon="x">{error}</Notice>}
 
       <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative lg:w-72">
-          <Icon name="search" size={15} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-faint" />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('apps.search')} aria-label={t('apps.search')} className="v-field w-full !ps-9" />
-        </div>
+        <SearchField label={t('apps.search')} value={q} onChange={setQ} className="lg:w-80" />
         <div role="tablist" aria-label={t('categories.all')} className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
           {['all', ...categories].map((c) => (
             <button
@@ -161,9 +159,7 @@ export function AppsView({
               role="tab"
               aria-selected={cat === c}
               onClick={() => setCat(c)}
-              className={`h-11 shrink-0 rounded-full px-3.5 text-sm font-medium transition-colors sm:h-8 ${
-                cat === c ? 'bg-ink text-canvas' : 'text-muted ring-1 ring-inset ring-line hover:text-ink'
-              }`}
+              className="v-pick v-pick-page shrink-0"
             >
               {t(`categories.${c}`, { defaultValue: c })}
             </button>
@@ -174,11 +170,11 @@ export function AppsView({
       {!items ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 9 }, (_, i) => (
-            <div key={i} className="v-skeleton h-[92px] rounded-xl" />
+            <div key={i} className="v-skeleton h-[92px] rounded-[20px]" />
           ))}
         </div>
       ) : shown.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted">{t('apps.noMatch', { q })}</p>
+        <p className="py-16 text-center text-md text-muted">{t('apps.noMatch', { q })}</p>
       ) : (
         <div className="space-y-8">
           {connected.length > 0 && <Group title={t('apps.connected')} items={connected} onOpen={setOpenKey} />}
@@ -206,11 +202,11 @@ export function AppsView({
 function Group({ title, items, onOpen }: { title: string; items: Provider[]; onOpen: (key: string) => void }) {
   return (
     <section>
-      <h2 className="mb-3 flex items-baseline gap-2 text-sm font-semibold text-ink">
+      <h2 className="mb-1 flex items-baseline gap-2 text-lg font-semibold text-ink md:mb-3">
         {title}
-        <span className="tabular text-xs font-normal text-faint">{items.length}</span>
+        <span className="tabular text-sm font-normal text-muted">{items.length}</span>
       </h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] max-md:divide-y max-md:divide-line md:grid-cols-2 md:gap-4 xl:grid-cols-3">
         {items.map((p) => (
           <Tile key={p.key} p={p} onOpen={() => onOpen(p.key)} />
         ))}
@@ -223,21 +219,21 @@ function Tile({ p, onOpen }: { p: Provider; onOpen: () => void }) {
   const { t } = useTranslation('integrations');
   const state = stateOf(p);
   return (
+    // On a phone a line of a list, so the many apps are gone through quickly; wider, a card with what it does.
     <button
       onClick={onOpen}
-      className="group flex items-start gap-3 rounded-xl bg-surface p-4 text-start ring-1 ring-inset ring-line transition-shadow hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="flex min-w-0 items-center gap-3.5 py-3 text-start outline-none focus-visible:shadow-[var(--v-ring)] max-md:rounded-[14px] md:items-start md:rounded-[22px] md:bg-surface md:p-5"
     >
-      <AppLogo p={p} />
+      <AppLogo p={p} size={44} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center justify-between gap-2">
-          <span className="truncate text-base font-medium text-ink">{p.name}</span>
-        </span>
-        <span className={`mt-0.5 flex items-center gap-1.5 text-xs ${state === 'soon' || state === 'ownApp' ? 'text-faint' : state === 'attention' ? 'text-amber-700 dark:text-amber-400' : 'text-muted'}`}>
-          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[state]}`} style={state === 'soon' || state === 'ownApp' ? { background: 'hsl(var(--v-border-strong))' } : undefined} />
+        <span className="block truncate text-lg font-semibold leading-snug text-ink">{p.name}</span>
+        <span className={`mt-0.5 flex items-center gap-1.5 text-base ${state === 'attention' ? 'text-amber-700 dark:text-amber-400' : 'text-muted'}`}>
+          {DOT[state] && <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[state]}`} />}
           {t(`apps.state.${state}`)}
         </span>
-        <span className="mt-2 line-clamp-2 block text-xs leading-snug text-muted">{describe(t, p)}</span>
+        <span className="mt-2 line-clamp-2 text-base leading-snug text-muted max-md:hidden">{describe(t, p)}</span>
       </span>
+      <Icon name="chevron-down" size={16} className="shrink-0 -rotate-90 text-muted rtl:rotate-90 md:hidden" />
     </button>
   );
 }
@@ -355,12 +351,12 @@ function AppSheet({
         footer={footer}
       >
         <div className="space-y-6">
-          <p className="text-sm leading-relaxed text-ink">{describe(t, app)}</p>
+          <p className="text-md leading-relaxed text-ink">{describe(t, app)}</p>
 
           {error && <Notice tone="danger" icon="x">{error}</Notice>}
 
           {(state === 'connected' || state === 'attention') && (
-            <div className="rounded-lg bg-elevated px-4 py-3 text-sm ring-1 ring-inset ring-line">
+            <div className="rounded-[14px] bg-elevated px-4 py-3 text-md">
               <p className="flex items-center gap-2 font-medium text-ink">
                 <span className={`h-2 w-2 rounded-full ${DOT[state]}`} />
                 {conn?.account ? t(channel ? 'apps.channel.postsTo' : 'apps.account', { account: iso(conn.account) }) : t(`apps.state.${state}`)}
@@ -374,14 +370,14 @@ function AppSheet({
           )}
 
           {(state === 'soon' || state === 'ownApp') && (
-            <div className="rounded-lg bg-elevated px-4 py-3 text-sm leading-relaxed text-muted ring-1 ring-inset ring-line">
+            <div className="rounded-[14px] bg-elevated px-4 py-3 text-md leading-relaxed text-muted">
               <p>{t('apps.soonBody', { name: app.name })}</p>
               {VIA_WEBHOOK.has(app.key) && (
                 <>
                   <p className="mt-1">{t('apps.viaWebhook', { name: app.name })}</p>
                   {canHandOff && (
                     <button onClick={() => onHandOff({ kind: 'webhook' })} className="v-btn v-btn-ghost mt-3">
-                      <Icon name="send" size={14} /> {t('apps.addWebhook')}
+                      <Icon name="send" size={16} /> {t('apps.addWebhook')}
                     </button>
                   )}
                 </>
@@ -391,7 +387,7 @@ function AppSheet({
                   <p className="mt-1">{t('apps.viaAutomation', { name: app.name })}</p>
                   {canHandOff && (
                     <button onClick={() => onHandOff({ kind: 'automation', template: VIA_AUTOMATION[app.key] })} className="v-btn v-btn-ghost mt-3">
-                      <Icon name="sparkle" size={14} /> {t('apps.createAutomation')}
+                      <Icon name="sparkle" size={16} /> {t('apps.createAutomation')}
                     </button>
                   )}
                 </>
@@ -402,8 +398,8 @@ function AppSheet({
           <SheetSection title={t('apps.access')}>
             <ul className="space-y-2">
               {app.scopes.map((s) => (
-                <li key={s} className="flex items-center gap-2.5 text-sm text-ink">
-                  <Icon name="check" size={14} className="shrink-0 text-accent" />
+                <li key={s} className="flex items-center gap-2.5 text-md text-ink">
+                  <Icon name="check" size={16} className="shrink-0 text-accent" />
                   {t(`apps.scopes.${s}`, { defaultValue: s })}
                 </li>
               ))}
@@ -428,7 +424,7 @@ function AppSheet({
                   value={environment}
                   onChange={(e) => setEnvironment(e.target.value)}
                   placeholder="https://yourorg.crm4.dynamics.com"
-                  className="v-field w-full font-mono text-sm"
+                  className="v-field w-full font-mono text-md"
                 />
               </Field>
             </SheetSection>
@@ -524,15 +520,15 @@ function OwnApp({ app, onSaved, onRemove }: { app: Provider; onSaved: () => void
           </Field>
         )}
         <Field label={t('apps.ownApp.clientId')} htmlFor="own-client-id">
-          <input id="own-client-id" dir="ltr" value={clientId} onChange={(e) => setClientId(e.target.value)} autoComplete="off" className="v-field w-full font-mono text-sm" />
+          <input id="own-client-id" dir="ltr" value={clientId} onChange={(e) => setClientId(e.target.value)} autoComplete="off" className="v-field w-full font-mono text-md" />
         </Field>
         <Field label={t('apps.ownApp.clientSecret')} htmlFor="own-client-secret" hint={info?.configured ? t('apps.ownApp.secretKept') : undefined}>
-          <input id="own-client-secret" dir="ltr" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="new-password" className="v-field w-full font-mono text-sm" />
+          <input id="own-client-secret" dir="ltr" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="new-password" className="v-field w-full font-mono text-md" />
         </Field>
-        {msg && <p className={`text-xs ${msg.tone === 'success' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{msg.text}</p>}
+        {msg && <p className={`text-base ${msg.tone === 'success' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{msg.text}</p>}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {info?.configured ? (
-            <button type="button" onClick={onRemove} className="text-sm font-medium text-red-600 hover:underline dark:text-red-400">
+            <button type="button" onClick={onRemove} className="text-md font-medium text-red-600 hover:underline dark:text-red-400">
               {t('apps.ownApp.remove')}
             </button>
           ) : (
@@ -600,19 +596,19 @@ function CrmSync({ app, canManage }: { app: Provider; canManage: boolean }) {
       {error && <Notice tone="danger" icon="x" onDismiss={() => setError('')}>{error}</Notice>}
       {audience && (
         <div className="mb-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-md">
             <span className={cfg.listName ? 'text-ink' : 'text-muted'}>{cfg.listName ? t('apps.audience.addsTo', { list: iso(cfg.listName) }) : t('apps.sync.chooseAudience')}</span>
             {canManage && lists === null && (
-              <button onClick={showLists} disabled={!!busy} className="text-sm font-medium text-accent hover:underline disabled:opacity-60">
+              <button onClick={showLists} disabled={!!busy} className="text-md font-medium text-accent hover:underline disabled:opacity-60">
                 {busy === 'lists' ? t('apps.audience.checking') : cfg.listName ? t('apps.audience.change') : t('apps.sync.choose')}
               </button>
             )}
           </div>
           {lists !== null && (
             <div className="mt-3 max-h-64 space-y-1.5 overflow-y-auto">
-              {lists.length === 0 && <p className="text-sm text-muted">{t('apps.audience.noLists')}</p>}
+              {lists.length === 0 && <p className="text-md text-muted">{t('apps.audience.noLists')}</p>}
               {lists.map((l) => (
-                <label key={l.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ring-1 ring-inset ${cfg.listId === l.id ? 'ring-accent' : 'ring-line'}`}>
+                <label key={l.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 ring-1 ring-inset ${cfg.listId === l.id ? 'ring-accent' : 'ring-line'}`}>
                   <input
                     type="radio"
                     name="sync-list"
@@ -623,26 +619,26 @@ function CrmSync({ app, canManage }: { app: Provider; canManage: boolean }) {
                     }}
                     className="accent-[hsl(var(--v-accent))]"
                   />
-                  <span className="min-w-0 flex-1 truncate text-sm text-ink">{l.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-md text-ink">{l.name}</span>
                 </label>
               ))}
             </div>
           )}
         </div>
       )}
-      <label className="flex items-center justify-between gap-3 text-sm text-ink">
+      <label className="flex items-center justify-between gap-3 text-md text-ink">
         {t('apps.sync.auto')}
         <Toggle on={cfg.syncEnabled} disabled={!canManage || (audience && !cfg.listId)} label={t('apps.sync.auto')} onChange={() => put({ syncEnabled: !cfg.syncEnabled })} />
       </label>
 
       <div className="mt-5">
-        <p className="text-xs font-medium text-ink">{t('apps.sync.mapping')}</p>
-        <p className="mt-1 text-xs leading-relaxed text-faint">{t('apps.sync.mappingHint', { name: app.name })}</p>
-        <div className="mt-3 divide-y divide-line rounded-lg ring-1 ring-inset ring-line">
+        <p className="text-base font-medium text-ink">{t('apps.sync.mapping')}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t('apps.sync.mappingHint', { name: app.name })}</p>
+        <div className="v-card mt-3 divide-y divide-line">
           {fields.map((f) => (
             <div key={f} className="flex items-center gap-3 px-3 py-2">
-              <span className="w-28 shrink-0 text-sm text-muted">{t(`apps.sync.fields.${f}`, { defaultValue: f })}</span>
-              <Icon name="arrow" size={13} className="shrink-0 text-faint rtl:-scale-x-100" />
+              <span className="w-28 shrink-0 text-md text-muted">{t(`apps.sync.fields.${f}`, { defaultValue: f })}</span>
+              <Icon name="arrow" size={16} className="shrink-0 text-muted rtl:-scale-x-100" />
               <input
                 key={`${f}:${cfg.fieldMapping[f] ?? ''}`}
                 dir="ltr"
@@ -658,7 +654,7 @@ function CrmSync({ app, canManage }: { app: Provider; canManage: boolean }) {
                   else delete fm[f];
                   put({ fieldMapping: fm });
                 }}
-                className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-2 font-mono text-xs text-ink outline-none placeholder:font-sans placeholder:text-faint hover:bg-elevated focus:bg-elevated rtl:text-right"
+                className="h-8 min-w-0 flex-1 rounded-[11px] bg-transparent px-2 font-mono text-sm text-ink outline-none placeholder:font-sans placeholder:text-faint hover:bg-elevated focus:bg-elevated rtl:text-right"
               />
             </div>
           ))}
@@ -684,20 +680,20 @@ function CrmSync({ app, canManage }: { app: Provider; canManage: boolean }) {
             disabled={!!busy || (audience && !cfg.listId)}
             className="v-btn v-btn-ghost disabled:opacity-60"
           >
-            <Icon name="refresh" size={14} />
+            <Icon name="refresh" size={16} />
             {busy === 'sync' ? t('apps.sync.running') : t('apps.sync.now')}
           </button>
-          {result && <span className="text-xs text-muted">{result}</span>}
+          {result && <span className="text-base text-muted">{result}</span>}
         </div>
       )}
 
-      <p className="mt-5 text-xs font-medium text-ink">{t('apps.sync.recent')}</p>
+      <p className="mt-5 text-base font-medium text-ink">{t('apps.sync.recent')}</p>
       {records.length === 0 ? (
-        <p className="mt-1.5 text-xs text-faint">{t('apps.sync.none')}</p>
+        <p className="mt-1.5 text-sm text-muted">{t('apps.sync.none')}</p>
       ) : (
         <ul className="mt-2 space-y-1.5">
           {records.slice(0, 8).map((r) => (
-            <li key={r.id} className="flex items-center gap-2 text-xs">
+            <li key={r.id} className="flex items-center gap-2 text-base">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${r.status === 'SYNCED' ? 'bg-emerald-500' : r.status === 'SKIPPED' ? 'bg-amber-500' : 'bg-red-500'}`} />
               {r.status === 'SKIPPED' ? (
                 <span className="min-w-0 flex-1 truncate text-muted">{t('apps.sync.noEmail')}</span>
@@ -706,7 +702,7 @@ function CrmSync({ app, canManage }: { app: Provider; canManage: boolean }) {
                   {r.externalId ?? r.error ?? '—'}
                 </span>
               )}
-              <span className="shrink-0 text-faint">{formatRelativeTime(r.syncedAt, locale)}</span>
+              <span className="shrink-0 text-muted">{formatRelativeTime(r.syncedAt, locale)}</span>
             </li>
           ))}
         </ul>

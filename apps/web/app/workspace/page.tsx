@@ -8,11 +8,12 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { authFetch, getActiveOrgId, getToken, orgSecurity, saveJson, uploadImage, type Me, type OrgSecurity } from '@/lib/client';
+import { CardThumb } from '@/components/cards/CardThumb';
 import { Toggle } from '@/components/ui/Toggle';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatDate, formatNumber } from '@/lib/format';
-import { readableOn, shade } from '@/lib/color';
 import AppShell from '@/components/AppShell';
+import { ErrorBar, Segments, Tabs } from '@/components/ui/Page';
 import { Icon } from '@/components/Icon';
 import { OrgMark, ORG_UPDATED } from '@/components/OrgMark';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -122,8 +123,8 @@ function WorkspaceSettingsPage() {
   if (personal) {
     return (
       <AppShell title={t('title')}>
-        <div className="mx-auto max-w-[520px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-          <p className="text-sm leading-relaxed text-muted">{t('personal')}</p>
+        <div className="v-card mx-auto max-w-[520px] px-6 py-10 text-center">
+          <p className="text-md leading-relaxed text-muted">{t('personal')}</p>
         </div>
       </AppShell>
     );
@@ -135,46 +136,30 @@ function WorkspaceSettingsPage() {
 
   return (
     <AppShell title={title}>
-      <nav role="tablist" aria-label={title} className="no-scrollbar -mx-5 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
-        {SECTIONS.filter((s) => (s === 'security' ? canEdit && !own : s === 'sso' ? canChangeRoles(me) && !own : true)).map((s) => {
-          const active = section === s;
-          return (
-            <button
-              key={s}
-              role="tab"
-              aria-selected={active}
-              onClick={() => choose(s)}
-              className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm font-medium transition-colors sm:min-h-10 ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
-            >
-              {t(`sections.${s}`)}
-              {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-            </button>
-          );
-        })}
-      </nav>
+      <Tabs
+        label={title}
+        tabs={SECTIONS.filter((s) => (s === 'security' ? canEdit && !own : s === 'sso' ? canChangeRoles(me) && !own : true)).map((id) => ({ id, label: t(`sections.${id}`) }))}
+        value={section}
+        onChange={choose}
+      />
 
-      {!canEdit && me && section !== 'files' && section !== 'security' && section !== 'sso' && <p className="mt-4 rounded-lg bg-elevated px-4 py-3 text-sm text-muted ring-1 ring-inset ring-line">{t('readOnly')}</p>}
+      {!canEdit && me && section !== 'files' && section !== 'security' && section !== 'sso' && <p className="mt-4 rounded-[14px] bg-elevated px-4 py-3 text-md text-muted">{t('readOnly')}</p>}
 
-      {error && (
-        <div role="alert" className="mt-4 flex items-start gap-3 rounded-lg bg-red-500/[0.06] px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
-          <span className="flex-1">{error}</span>
-          <button onClick={() => setError('')} aria-label={t('dismiss')} className="-m-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-red-500/10">
-            <Icon name="x" size={13} />
-          </button>
-        </div>
-      )}
+      {error && <ErrorBar onDismiss={() => setError('')}>{error}</ErrorBar>}
 
-      <div className="mt-6 max-w-[880px]">
+      <div className="mt-4 max-w-[960px] md:mt-5">
         {!org ? (
           <div className="space-y-4">
-            <div className="v-skeleton h-40 w-full rounded-xl" />
-            <div className="v-skeleton h-32 w-full rounded-xl" />
+            <div className="v-skeleton h-40 w-full rounded-[20px]" />
+            <div className="v-skeleton h-32 w-full rounded-[20px]" />
           </div>
         ) : section === 'general' ? (
           <>
             <General org={org} canEdit={canEdit} onSave={save} />
-            {me?.role === 'OWNER' && <ExportWorkspace org={org} onError={setError} />}
-            {own && me?.role === 'OWNER' && (
+            {me?.role === 'OWNER' && (
+              <div className="v-card mt-4 px-5">
+                <ExportWorkspace org={org} onError={setError} />
+                {own && (
               <ConvertToTeam
                 onDone={(updated) => {
                   setOrg(updated);
@@ -183,6 +168,8 @@ function WorkspaceSettingsPage() {
                 }}
                 onError={setError}
               />
+                )}
+              </div>
             )}
           </>
         ) : section === 'brand' ? (
@@ -203,9 +190,9 @@ function WorkspaceSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             role="status"
-            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[110] mx-auto flex w-fit items-center gap-2 rounded-lg bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-sm font-medium text-white shadow-lg"
+            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[110] mx-auto flex w-fit items-center gap-2 rounded-[14px] bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-md font-medium text-white shadow-lg"
           >
-            <Icon name="check" size={14} /> {toast}
+            <Icon name="check" size={16} /> {toast}
           </motion.div>
         )}
       </AnimatePresence>
@@ -218,10 +205,10 @@ type SaveFn = (patch: { name?: string; settings?: Record<string, unknown>; brand
 /** A settings block: a heading and hint on one side, the controls on the other. */
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 border-b border-line py-5 last:border-b-0 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 border-b border-line py-5 last:border-b-0 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
       <div>
-        <h2 className="text-base font-medium text-ink">{title}</h2>
-        {hint && <p className="mt-1 text-xs leading-relaxed text-faint">{hint}</p>}
+        <h2 className="text-lg font-semibold text-ink">{title}</h2>
+        {hint && <p className="mt-1 text-sm leading-relaxed text-muted">{hint}</p>}
       </div>
       <div className="min-w-0">{children}</div>
     </div>
@@ -254,7 +241,7 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
         >
           <input aria-label={t('general.name')} className="v-field min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} disabled={!canEdit} maxLength={120} required />
           {canEdit && (
-            <button disabled={!dirty || busy} className="v-btn shrink-0 disabled:opacity-50">
+            <button disabled={!dirty || busy} className="v-btn !h-[52px] shrink-0 disabled:opacity-50 sm:!h-12">
               {busy ? t('saving') : t('save')}
             </button>
           )}
@@ -262,22 +249,16 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
       </Row>
 
       <Row title={t('general.language')} hint={t('general.languageHint')}>
-        <div role="radiogroup" aria-label={t('general.language')} className="inline-flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
-          {(['en', 'ar'] as const).map((l) => (
-            <button
-              key={l}
-              role="radio"
-              aria-checked={language === l}
-              disabled={!canEdit}
-              onClick={() => language !== l && onSave({ settings: { language: l } }, t('toasts.saved')).catch(() => {})}
-              className={`h-11 rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed sm:h-8 ${
-                language === l ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {l === 'en' ? 'English' : 'العربية'}
-            </button>
-          ))}
-        </div>
+        <Segments
+          label={t('general.language')}
+          options={[
+            { id: 'en', label: 'English' },
+            { id: 'ar', label: 'العربية' },
+          ]}
+          value={language}
+          onChange={(l) => void (language !== l && onSave({ settings: { language: l } }, t('toasts.saved')).catch(() => {}))}
+          disabled={!canEdit}
+        />
       </Row>
 
       <Row title={t('general.privacy')} hint={t('general.privacyHint')}>
@@ -287,7 +268,7 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
       <Row title={t('general.plan')} hint={t('general.planHint')}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="v-badge v-badge-neutral">{t(`plans.${org.plan}`, org.plan)}</span>
-          <Link href="/billing" className="v-hit text-sm font-medium text-accent hover:underline">
+          <Link href="/billing" className="v-hit text-md font-medium text-accent hover:underline">
             {t('general.billing')}
           </Link>
         </div>
@@ -295,7 +276,7 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
 
       <Row title={t('general.id')} hint={t('general.idHint')}>
         <div className="flex items-center gap-2">
-          <span dir="ltr" className="flex h-9 min-w-0 flex-1 items-center truncate rounded-lg bg-elevated px-3 font-mono text-xs text-muted ring-1 ring-inset ring-line rtl:text-right">
+          <span dir="ltr" className="flex h-11 min-w-0 flex-1 items-center truncate rounded-[14px] bg-elevated px-4 font-mono text-sm text-muted rtl:text-right">
             {org.id}
           </span>
           <button
@@ -308,9 +289,9 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
                 })
                 .catch(() => {})
             }
-            className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-9"
+            className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-11"
           >
-            <Icon name={copied ? 'check' : 'copy'} size={13} /> {copied ? t('copied') : t('copy')}
+            <Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? t('copied') : t('copy')}
           </button>
         </div>
       </Row>
@@ -336,7 +317,7 @@ function ExportWorkspace({ org, onError }: { org: Org; onError: (m: string) => v
   return (
     <Row title={t('export.title')} hint={t('export.hint')}>
       <button type="button" onClick={run} disabled={busy} className="v-btn v-btn-ghost disabled:opacity-50">
-        <Icon name="download" size={14} /> {busy ? t('export.preparing') : t('export.download')}
+        <Icon name="download" size={16} /> {busy ? t('export.preparing') : t('export.download')}
       </button>
     </Row>
   );
@@ -380,7 +361,7 @@ function ConvertToTeam({ onDone, onError }: { onDone: (org: Org) => void; onErro
         </form>
       ) : (
         <button type="button" onClick={() => setOpen(true)} className="v-btn v-btn-ghost">
-          <Icon name="users" size={14} /> {t('convert.start')}
+          <Icon name="users" size={16} /> {t('convert.start')}
         </button>
       )}
     </Row>
@@ -411,17 +392,17 @@ function Security({ me, onDone, onError }: { me: Me | null; onDone: (m: string) 
     }
   }
 
-  if (!data) return <div className="v-skeleton h-32 w-full rounded-xl" />;
+  if (!data) return <div className="v-skeleton h-32 w-full rounded-[20px]" />;
   const mineOff = !me?.twoFactorEnabled;
   return (
-    <div>
+    <div className="v-card px-5">
       <Row title={t('security.require')} hint={t('security.requireHint')}>
         <div className="flex items-start gap-3">
           <Toggle on={data.require2fa} onChange={flip} label={t('security.require')} disabled={busy || (!data.require2fa && mineOff)} />
-          <p className="text-sm leading-relaxed text-muted">{data.require2fa ? t('security.isOn') : t('security.isOff')}</p>
+          <p className="text-md leading-relaxed text-muted">{data.require2fa ? t('security.isOn') : t('security.isOff')}</p>
         </div>
         {!data.require2fa && mineOff && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-3 text-md text-muted">
             {t('security.yoursFirst')}{' '}
             <Link href="/account" className="font-medium text-accent hover:underline">
               {t('security.yoursLink')}
@@ -431,13 +412,13 @@ function Security({ me, onDone, onError }: { me: Me | null; onDone: (m: string) 
       </Row>
       <Row title={t('security.without', { count: data.membersWithout.length })} hint={data.require2fa ? t('security.withoutHintOn') : t('security.withoutHintOff')}>
         {data.membersWithout.length === 0 ? (
-          <p className="text-sm text-muted">{t('security.everyone')}</p>
+          <p className="text-md text-muted">{t('security.everyone')}</p>
         ) : (
-          <ul className="divide-y divide-line rounded-lg ring-1 ring-inset ring-line">
+          <ul className="divide-y divide-line rounded-[18px] bg-elevated">
             {data.membersWithout.slice(0, 50).map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-md">
                 <span className="min-w-0 truncate text-ink">{m.name || m.email}</span>
-                {m.name && <span className="hidden min-w-0 truncate text-xs text-faint sm:block">{m.email}</span>}
+                {m.name && <span className="hidden min-w-0 truncate text-sm text-muted sm:block">{m.email}</span>}
               </li>
             ))}
           </ul>
@@ -480,12 +461,12 @@ function PrivacyLink({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onS
           aria-label={t('general.privacy')}
         />
         {canEdit && (
-          <button disabled={!valid || value === stored || busy} className="v-btn shrink-0 disabled:opacity-50">
+          <button disabled={!valid || value === stored || busy} className="v-btn !h-[52px] shrink-0 disabled:opacity-50 sm:!h-12">
             {busy ? t('saving') : t('save')}
           </button>
         )}
       </div>
-      {!valid && <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{t('general.privacyInvalid')}</p>}
+      {!valid && <p className="mt-1.5 text-base text-red-600 dark:text-red-400">{t('general.privacyInvalid')}</p>}
     </form>
   );
 }
@@ -530,26 +511,26 @@ function Brand({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave: S
                   onClick={() => setAccent(c)}
                   aria-label={c}
                   aria-pressed={selected}
-                  className="flex h-11 w-11 items-center justify-center rounded-full disabled:cursor-not-allowed sm:h-8 sm:w-8"
+                  className="flex h-11 w-11 items-center justify-center rounded-full disabled:cursor-not-allowed sm:h-10 sm:w-10"
                   style={{ boxShadow: selected ? `0 0 0 2px hsl(var(--v-surface)), 0 0 0 4px ${c}` : undefined }}
                 >
-                  <span className="h-8 w-8 rounded-full ring-1 ring-inset ring-black/10 sm:h-7 sm:w-7" style={{ background: c }} />
+                  <span className="h-8 w-8 rounded-full ring-1 ring-inset ring-black/10 sm:h-10 sm:w-10" style={{ background: c }} />
                 </button>
               );
             })}
-            <label className="flex h-11 items-center gap-2 rounded-full px-2.5 ring-1 ring-inset ring-line sm:h-8">
+            <label className="flex h-11 items-center gap-2 rounded-full px-2.5 sm:h-10 bg-elevated">
               <input type="color" value={valid ? accent : '#2563eb'} onChange={(e) => setAccent(e.target.value)} disabled={!canEdit} className="h-5 w-5 cursor-pointer rounded-full border-0 bg-transparent p-0" aria-label={t('brand.custom')} />
               <input
                 dir="ltr"
                 value={accent}
                 onChange={(e) => setAccent(e.target.value.trim())}
                 disabled={!canEdit}
-                className="w-[72px] bg-transparent font-mono text-xs text-ink outline-none"
+                className="w-[72px] bg-transparent font-mono text-sm text-ink outline-none"
                 aria-label={t('brand.hex')}
               />
             </label>
           </div>
-          {!valid && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{t('brand.invalid')}</p>}
+          {!valid && <p className="mt-2 text-base text-red-600 dark:text-red-400">{t('brand.invalid')}</p>}
         </Row>
 
         {canEdit && (
@@ -582,30 +563,19 @@ function Brand({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave: S
 
       {/* Where the brand shows up, drawn from what is being edited. */}
       <div className="v-card p-5">
-        <h2 className="text-base font-medium text-ink">{t('brand.previewTitle')}</h2>
+        <h2 className="text-lg font-medium text-ink">{t('brand.previewTitle')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="mb-2 text-xs text-faint">{t('brand.inSwitcher')}</p>
-            <div className="flex items-center gap-2.5 rounded-lg bg-surface px-2 py-1.5 shadow-sm ring-1 ring-line">
+            <p className="mb-2 text-sm text-muted">{t('brand.inSwitcher')}</p>
+            <div className="flex items-center gap-2.5 rounded-[14px] bg-elevated px-3 py-2.5">
               <OrgMark name={org.name} branding={preview} size={22} />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{org.name}</span>
-              <Icon name="chevron-down" size={14} className="text-faint" />
+              <span className="min-w-0 flex-1 truncate text-md font-medium text-ink">{org.name}</span>
+              <Icon name="chevron-down" size={16} className="text-muted" />
             </div>
           </div>
           <div>
-            <p className="mb-2 text-xs text-faint">{t('brand.inNewCards')}</p>
-            <div className="overflow-hidden rounded-lg ring-1 ring-inset ring-line" aria-hidden>
-              <div className="h-10" style={{ background: `linear-gradient(135deg, ${preview.accent}, ${shade(preview.accent as string, -46)})` }} />
-              <div className="flex items-center gap-3 bg-surface px-3 pb-3">
-                <span
-                  className="-mt-4 flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ring-2 ring-surface"
-                  style={{ background: preview.accent as string, color: readableOn(preview.accent as string) }}
-                >
-                  A
-                </span>
-                <span className="mt-1 h-2 w-24 rounded bg-line" />
-              </div>
-            </div>
+            <p className="mb-2 text-sm text-muted">{t('brand.inNewCards')}</p>
+            <CardThumb tall card={{ theme: { accent: preview.accent } }} />
           </div>
         </div>
       </div>
@@ -665,11 +635,11 @@ function Files({ canManage, onDone, onError }: { canManage: boolean; onDone: (m:
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-lg text-sm leading-relaxed text-muted">{t('files.intro')}</p>
+        <p className="max-w-lg text-md leading-relaxed text-muted">{t('files.intro')}</p>
         {canManage && (
           <>
             <button onClick={() => fileRef.current?.click()} disabled={uploading} className="v-btn shrink-0 disabled:opacity-60">
-              <Icon name={uploading ? 'loader' : 'upload'} size={14} className={uploading ? 'animate-spin' : undefined} />
+              <Icon name={uploading ? 'loader' : 'upload'} size={16} className={uploading ? 'animate-spin' : undefined} />
               {uploading ? t('files.uploading') : t('files.upload')}
             </button>
             <input
@@ -689,34 +659,34 @@ function Files({ canManage, onDone, onError }: { canManage: boolean; onDone: (m:
       {assets === null ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="v-skeleton aspect-[4/3] rounded-xl" />
+            <div key={i} className="v-skeleton aspect-[4/3] rounded-[20px]" />
           ))}
         </div>
       ) : assets.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line px-6 py-12 text-center">
-          <p className="text-base font-medium text-ink">{t('files.emptyTitle')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">{t('files.emptyBody')}</p>
+        <div className="v-card px-6 py-12 text-center">
+          <p className="text-lg font-medium text-ink">{t('files.emptyTitle')}</p>
+          <p className="mx-auto mt-1 max-w-sm text-md leading-relaxed text-muted">{t('files.emptyBody')}</p>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {assets.map((a) => (
-            <li key={a.id} className="overflow-hidden rounded-xl bg-surface ring-1 ring-inset ring-line">
+            <li key={a.id} className="v-card overflow-hidden">
               <a href={a.url} target="_blank" rel="noreferrer" className="block aspect-[4/3] overflow-hidden bg-elevated">
                 {(a.mimeType ?? '').startsWith('image/') ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.url} alt={a.name} className="h-full w-full object-cover" />
                 ) : (
-                  <span className="flex h-full items-center justify-center text-faint">
+                  <span className="flex h-full items-center justify-center text-muted">
                     <Icon name="file-text" size={24} />
                   </span>
                 )}
               </a>
               <div className="flex items-start gap-1 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink" title={a.name}>
+                  <p className="truncate text-md font-medium text-ink" title={a.name}>
                     {a.name}
                   </p>
-                  <p className="truncate text-xs text-faint">
+                  <p className="truncate text-sm text-muted">
                     {formatSize(a.size, locale)} · {formatDate(a.createdAt, locale, { day: 'numeric', month: 'short' })}
                   </p>
                 </div>
