@@ -179,7 +179,7 @@ export default async function CardPage(
       {/* A phone gets the card edge to edge; a wider screen sees it as a card,
           and a computer also gets the code to carry it to a phone. */}
       <div dir={profile.lang === 'ar' ? 'rtl' : 'ltr'} className="mx-auto flex w-full max-w-[440px] items-start justify-center gap-8 lg:max-w-[740px]">
-        <div className="w-full max-w-[440px] overflow-hidden sm:rounded-[20px] sm:shadow-[0_0_0_1px_var(--p-line),0_24px_48px_-24px_rgba(0,0,0,0.25)]">
+        <div className="w-full max-w-[440px] overflow-hidden overflow-clip sm:rounded-[30px] sm:shadow-[0_0_0_1px_var(--p-line),0_24px_48px_-24px_rgba(0,0,0,0.25)]">
           <PublicProfile profile={profile} query={{ p: searchParams.p, code: searchParams.code, t: searchParams.t }} />
         </div>
         <CardCompanion slug={card.slug} lang={profile.lang} variant={searchParams.p} />

@@ -7,10 +7,12 @@ export type Lang = 'en' | 'ar';
 const EN = {
   yourName: 'Your name',
   save: 'Save contact',
+  /** On a card with a phone number. */
+  saveNumber: 'Save contact',
   saving: 'Preparing…',
   saved: 'Saved',
   exchange: 'Exchange',
-  exchangeCta: 'Exchange contacts',
+  exchangeCta: 'Exchange',
   share: 'Share',
   close: 'Close',
   verified: 'Verified',
@@ -26,7 +28,7 @@ const EN = {
   credentials: 'Certifications',
   clients: 'Clients',
   open: 'Open',
-  poweredBy: 'Made with',
+  makeOwn: 'Make a card like this, free',
   profileTag: 'Profile',
 
   // Share sheet
@@ -75,7 +77,7 @@ const EN = {
   privacy: 'Only {{name}} receives what you send here, to get back to you.',
   privacyLink: 'Privacy policy',
 
-  // Link labels for the generic kinds; brand names stay as they are (Arabic spells the common ones in its own script).
+  // Link labels for the generic kinds; Arabic spells the networks' names in its own script.
   labels: {
     Call: 'Call',
     Email: 'Email',
@@ -110,10 +112,11 @@ export type ProfileStrings = typeof EN;
 const AR: ProfileStrings = {
   yourName: 'اسمك',
   save: 'حفظ جهة الاتصال',
+  saveNumber: 'احفظ الرقم',
   saving: 'جارٍ التحضير…',
   saved: 'تم الحفظ',
   exchange: 'تبادل البيانات',
-  exchangeCta: 'تبادل البيانات',
+  exchangeCta: 'أرسل رقمك',
   share: 'مشاركة',
   close: 'إغلاق',
   verified: 'موثّق',
@@ -128,7 +131,7 @@ const AR: ProfileStrings = {
   credentials: 'الشهادات',
   clients: 'العملاء',
   open: 'فتح',
-  poweredBy: 'صُنعت باستخدام',
+  makeOwn: 'أنشئ بطاقة مثلها مجاناً',
   profileTag: 'ملف',
 
   shareTitle: 'شارك هذه البطاقة',
@@ -181,12 +184,21 @@ const AR: ProfileStrings = {
     Website: 'الموقع',
     'Book a meeting': 'احجز موعداً',
     'Request a quote': 'اطلب عرض سعر',
-    Directions: 'الاتجاهات',
+    Directions: 'الخريطة',
     Location: 'الخريطة',
     Download: 'تحميل',
     'Save contact': 'حفظ جهة الاتصال',
     WhatsApp: 'واتساب',
     LinkedIn: 'لينكد إن',
+    Facebook: 'فيسبوك',
+    Instagram: 'إنستجرام',
+    YouTube: 'يوتيوب',
+    TikTok: 'تيك توك',
+    Snapchat: 'سناب شات',
+    Telegram: 'تليجرام',
+    Threads: 'ثريدز',
+    Behance: 'بيهانس',
+    Pinterest: 'بنترست',
   },
 
   lockedTitle: 'ملف خاص',

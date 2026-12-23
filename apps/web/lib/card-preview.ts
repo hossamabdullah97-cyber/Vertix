@@ -1,7 +1,7 @@
 import type { ProfileData } from '@/lib/profile';
 
 /** Bumped when the picture's design changes, so every card's preview is fetched afresh. */
-const DESIGN = 2;
+const DESIGN = 3;
 
 /**
  * A short fingerprint of everything the link preview picture shows. It goes in

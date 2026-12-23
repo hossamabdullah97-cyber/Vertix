@@ -45,7 +45,7 @@ export function InstallInvite({ className = '' }: { className?: string }) {
     <section aria-label={t('install.title')} className={`rounded-2xl bg-surface p-4 ring-1 ring-inset ring-line ${className}`} data-testid="install-invite">
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] bg-[#2563eb] text-white shadow-sm" aria-hidden>
-          <VMark size={20} strokeWidth={3} />
+          <VMark size={20} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-base font-semibold text-ink">{t(done ? 'install.doneTitle' : 'install.title')}</p>

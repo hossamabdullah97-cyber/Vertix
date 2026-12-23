@@ -1,5 +1,6 @@
 import { iconPath } from '@/components/Icon';
 import { readableOn } from '@/lib/color';
+import { SOCIAL_LOGOS } from '@/components/brand/SocialLogos';
 
 /**
  * Marks drawn solid, as the networks draw them, rather than as outlines; the
@@ -18,9 +19,6 @@ const SOLID: Record<string, 'nonzero' | 'evenodd'> = {
   youtube: 'evenodd',
   'map-pin': 'evenodd',
 };
-
-/** Instagram's own gradient; every other network is one colour. */
-const INSTAGRAM = 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)';
 
 export function BrandGlyph({ icon, size }: { icon: string; size: number }) {
   const rule = SOLID[icon];
@@ -43,26 +41,27 @@ export function BrandGlyph({ icon, size }: { icon: string; size: number }) {
 }
 
 /**
- * A link's network as an app icon: the brand's colour with its mark in white
- * (or near-black on a light brand such as Snapchat's yellow). A hairline keeps
- * a black mark (X, TikTok) apart from a dark card.
+ * A link's network as an app icon: its real logo on its own tile; for a phone,
+ * an email or a website, the brand colour with a plain mark. A hairline keeps
+ * a white tile apart from a white card, and a black one from a dark card.
  */
 export function BrandTile({ icon, color, size, radius }: { icon: string; color: string; size: number; radius: number }) {
-  const instagram = icon === 'instagram';
+  const logo = SOCIAL_LOGOS[icon];
+  const tile = logo?.tile ?? color;
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center"
+      className="flex shrink-0 items-center justify-center overflow-hidden"
       style={{
         width: size,
         height: size,
         borderRadius: radius,
-        background: instagram ? INSTAGRAM : color,
-        color: instagram ? '#ffffff' : readableOn(color),
-        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14), 0 1px 2px rgba(16,24,40,0.10)',
+        background: tile,
+        color: readableOn(color),
+        boxShadow: `inset 0 0 0 1px ${tile === '#FFFFFF' ? 'rgba(16,24,40,0.12)' : 'rgba(255,255,255,0.2)'}`,
       }}
     >
-      <BrandGlyph icon={icon} size={Math.round(size * 0.5)} />
+      {logo ? logo.mark(size) : <BrandGlyph icon={icon} size={Math.round(size * 0.6)} />}
     </span>
   );
 }

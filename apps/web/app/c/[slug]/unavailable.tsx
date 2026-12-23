@@ -17,17 +17,17 @@ export async function CardUnavailable() {
   const t = (resources[locale].cards as { unavailable: Record<'title' | 'body' | 'retry', string> }).unavailable;
 
   return (
-    <main dir={dirOf(locale)} data-testid="card-unavailable" className="flex min-h-[100dvh] items-center justify-center bg-[#f5f4f1] px-6 text-[#17171a]">
+    <main dir={dirOf(locale)} data-testid="card-unavailable" className="flex min-h-[100dvh] items-center justify-center bg-[#e9ecf0] px-6 text-[#14171c]">
       <meta httpEquiv="refresh" content={String(AGAIN_IN)} />
       <meta name="robots" content="noindex" />
       <div className="w-full max-w-[360px] rounded-[20px] bg-white p-7 text-center shadow-[0_0_0_1px_#ecebe7,0_24px_48px_-24px_rgba(0,0,0,0.2)]">
-        <span className="mx-auto flex h-12 w-12 animate-pulse items-center justify-center rounded-full bg-[#f5f4f1] text-[#5e5d63]">
-          <VMark size={20} strokeWidth={3} />
+        <span className="mx-auto flex h-12 w-12 animate-pulse items-center justify-center rounded-full bg-[#e9ecf0] text-[#4b525c]">
+          <VMark size={20} />
         </span>
         <h1 className="mt-4 text-2xl font-semibold">{t.title}</h1>
-        <p className="mt-1.5 text-base leading-relaxed text-[#5e5d63]">{t.body}</p>
+        <p className="mt-1.5 text-base leading-relaxed text-[#4b525c]">{t.body}</p>
         {/* A plain link, so it works before any script has loaded. */}
-        <a href="" className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-[#17171a] px-6 text-base font-medium text-white">
+        <a href="" className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-[#14171c] px-6 text-base font-medium text-white">
           {t.retry}
         </a>
       </div>

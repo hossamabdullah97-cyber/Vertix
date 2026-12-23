@@ -70,7 +70,7 @@ export default async function TapPage(
       </div>
       <a href="/" className="mt-6 flex min-h-11 items-center gap-2 text-xs font-medium text-faint">
         <span className="flex h-5 w-5 items-center justify-center rounded-[6px] bg-accent text-white">
-          <VMark size={10} strokeWidth={3} />
+          <VMark size={10} />
         </span>
         Vertex Connect
       </a>

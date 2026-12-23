@@ -6,7 +6,7 @@ export interface Template {
   name: string;
   mode: 'light' | 'dark';
   accent: string;
-  cover?: 'gradient' | 'constellation' | 'solid';
+  cover?: 'constellation';
   avatar?: 'circle' | 'square';
 }
 

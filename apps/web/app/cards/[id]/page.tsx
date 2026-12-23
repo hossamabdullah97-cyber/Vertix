@@ -29,7 +29,7 @@ const LivePreview = nextDynamic(() => import('@/components/preview/LivePreview')
 });
 import ShareCard from '@/components/ShareCard';
 import { PublishedSheet } from '@/components/cards/PublishedSheet';
-import { CARD_FONTS, COVER_STYLES, FONT_STACKS, LAYOUTS, LINK_STYLES, fontOf, layoutOf, linkStyleOf, modeOf, type CardFont, type CoverStyle, type Layout, type LinkStyle, type ThemeMode } from '@/lib/profile';
+import { CARD_FONTS, COVER_STYLES, FONT_STACKS, LAYOUTS, LINK_STYLES, coverOf, fontOf, layoutOf, linkStyleOf, modeOf, type CardFont, type CoverStyle, type Layout, type LinkStyle, type ThemeMode } from '@/lib/profile';
 import { Toggle } from '@/components/ui/Toggle';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -167,7 +167,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [vcard, setVcard] = useState<Record<string, string>>({});
   const [accent, setAccent] = useState('#2563eb');
   const [mode, setMode] = useState<ThemeMode>('light');
-  const [cover, setCover] = useState<CoverStyle>('gradient');
+  const [cover, setCover] = useState<CoverStyle>('solid');
   const [layout, setLayout] = useState<Layout>('classic');
   // The workspace's name and logo on the card.
   const [showBrand, setShowBrand] = useState(true);
@@ -179,7 +179,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       .catch(() => undefined);
   }, []);
   const [lang, setLang] = useState<'en' | 'ar'>('en');
-  const [linkStyle, setLinkStyle] = useState<LinkStyle>('list');
+  const [linkStyle, setLinkStyle] = useState<LinkStyle>('icons');
   // Teammates with this card open right now.
   const others = useCardPresence(id);
   const [openInApp, setOpenInApp] = useState(false);
@@ -242,7 +242,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     const th = (c.theme ?? {}) as Record<string, string>;
     const accentV = th.accent ?? '#2563eb';
     const modeV = modeOf(th.mode);
-    const coverV: CoverStyle = COVER_STYLES.includes(th.cover as CoverStyle) ? (th.cover as CoverStyle) : modeV === 'dark' ? 'constellation' : 'gradient';
+    const coverV: CoverStyle = coverOf(th.cover);
     const layoutV = layoutOf(th.layout);
     const brandV = (th as Record<string, unknown>).brand !== false;
     const langV = (th.lang as 'en' | 'ar') === 'ar' ? 'ar' : 'en';
@@ -524,7 +524,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   // Apply a marketplace template — reuses the existing theme + save pipeline so
   // the live preview updates instantly and the change auto-persists.
   const applyTemplate = async (t: Template) => {
-    const cov = t.cover ?? (t.mode === 'dark' ? 'constellation' : 'gradient');
+    const cov = coverOf(t.cover);
     setApplyingId(t.id);
     setTemplateId(t.id);
     setAccent(t.accent);
@@ -2376,9 +2376,7 @@ function CoverSwatch({ type, accent, className = 'h-12 rounded-md ring-1 ring-in
   const background =
     type === 'solid'
       ? accent
-      : type === 'gradient'
-        ? `linear-gradient(160deg, ${shade(accent, 18)}, ${accent} 45%, ${shade(accent, -40)})`
-        : type === 'mesh'
+      : type === 'mesh'
           ? `radial-gradient(60% 90% at 12% 10%, ${shade(accent, 45)}, transparent 70%), radial-gradient(70% 100% at 95% 100%, ${shade(accent, -45)}, transparent 70%), ${accent}`
           : type === 'lines'
             ? `repeating-linear-gradient(135deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 7px), linear-gradient(160deg, ${shade(accent, 10)}, ${shade(accent, -30)})`
@@ -2402,10 +2400,19 @@ function LayoutSketch({ layout, accent }: { layout: Layout; accent: string }) {
     <span className="block h-[104px] overflow-hidden rounded-lg bg-surface ring-1 ring-inset ring-line" aria-hidden>
       {layout === 'classic' && (
         <>
-          <span className="block h-7" style={{ background: accent }} />
+          <span className="flex h-[52px] flex-col justify-between rounded-b-lg p-2" style={{ background: accent }}>
+            <span className="block h-3.5 w-3.5 rounded-[4px] bg-white/90" />
+            <span className="block space-y-1">
+              <span className="block h-1.5 w-[60%] rounded-full bg-white/90" />
+              <span className="block h-1 w-[40%] rounded-full bg-white/60" />
+            </span>
+          </span>
           <span className="block px-2">
-            {photo(20, '-mt-2.5')}
-            <span className="mt-1.5 block space-y-1">{bar('60%', true)}{bar('40%')}</span>
+            <span className="mt-2 grid grid-cols-4 gap-1">
+              {SKETCH_COLORS.map((c) => (
+                <span key={c} className="mx-auto h-3.5 w-3.5 rounded-[4px]" style={{ background: c }} />
+              ))}
+            </span>
             {buttons}
           </span>
         </>
@@ -2478,7 +2485,7 @@ function OptionCard({
 /** A ready-made design in small: its cover, colour and light or dark, as the card wears it. */
 function TemplateTile({ tpl, selected, busy, onClick }: { tpl: Template; selected: boolean; busy: boolean; onClick: () => void }) {
   const dark = tpl.mode === 'dark';
-  const cover: CoverStyle = tpl.cover ?? (dark ? 'constellation' : 'gradient');
+  const cover = coverOf(tpl.cover);
   const line = dark ? 'rgba(255,255,255,' : 'rgba(0,0,0,';
   return (
     <button type="button" role="radio" aria-checked={selected} aria-label={tpl.name} onClick={onClick} className="group min-w-0 text-start" data-testid={`template-${tpl.id}`}>

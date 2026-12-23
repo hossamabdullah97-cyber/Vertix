@@ -410,7 +410,6 @@
     "modeAutoHint": "Light or dark, as the visitor’s phone is set.",
     "coverStyle": "Cover",
     "covers": {
-      "gradient": "Gradient",
       "constellation": "Night sky",
       "solid": "Solid",
       "mesh": "Mesh",
@@ -426,9 +425,9 @@
     },
     "linkStyle": "Show the links as",
     "linkStyles": {
-      "list": "A list",
       "icons": "Icons",
-      "buttons": "Buttons"
+      "buttons": "Buttons",
+      "rows": "A list"
     },
     "cardLanguage": "Card language",
     "brand": "The workspace’s name and logo",

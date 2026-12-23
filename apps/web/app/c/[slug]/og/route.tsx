@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { SERVER_API_URL, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
 import { buildProfile, initials } from '@/lib/profile';
-import { textOn, shade } from '@/lib/color';
+import { textOn } from '@/lib/color';
 import { PREVIEW_CTA } from '@/lib/card-preview';
 
 export const runtime = 'edge';
@@ -120,7 +120,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   // A missing or private card still gets a tidy picture, with nothing about it.
   if (!result || ('locked' in result && result.locked)) {
     return picture(
-      <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', background: '#f5f4f1', fontFamily: 'Plex', fontSize: 56, fontWeight: 600, color: '#17171a' }}>
+      <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', background: '#e9ecf0', fontFamily: 'Plex', fontSize: 56, fontWeight: 600, color: '#17171a' }}>
         Vertex Connect
       </div>,
       300,
@@ -158,7 +158,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
           height: '100%',
           alignItems: 'center',
           justifyContent: 'center',
-          background: `linear-gradient(160deg, ${shade(p.accent, 24)}, ${p.accent} 50%, ${shade(p.accent, -44)})`,
+          background: p.accent,
         }}
       >
         {cover && (
@@ -168,14 +168,14 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
         {cover && <div style={{ display: 'flex', position: 'absolute', top: 0, left: 0, width: 460, height: 630, background: 'rgba(0,0,0,0.28)' }} />}
         {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatar} width={280} height={280} style={{ borderRadius: p.circle ? 140 : 52, objectFit: 'cover', border: '8px solid rgba(255,255,255,0.95)', boxShadow: '0 24px 60px rgba(0,0,0,0.28)' }} alt="" />
+          <img src={avatar} width={280} height={280} style={{ borderRadius: 76, objectFit: 'cover', border: '8px solid rgba(255,255,255,0.95)' }} alt="" />
         ) : (
           <div
             style={{
               display: 'flex',
               width: 280,
               height: 280,
-              borderRadius: p.circle ? 140 : 52,
+              borderRadius: 76,
               alignItems: 'center',
               justifyContent: 'center',
               background: 'rgba(255,255,255,0.16)',
@@ -213,7 +213,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
         )}
         <div style={{ display: 'flex', flex: 1 }} />
         {/* What a tap does, and where it goes. */}
-        <div style={{ display: 'flex', flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', height: 64, padding: rtl ? '0 40px' : '0 30px', borderRadius: 32, background: p.accent, color: textOn(p.accent), fontSize: 28, fontWeight: 600 }}>
+        <div style={{ display: 'flex', flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', height: 64, padding: rtl ? '0 40px' : '0 30px', borderRadius: 20, background: p.accent, color: textOn(p.accent), fontSize: 28, fontWeight: 600 }}>
           {/* Not beside Arabic: the slack after an Arabic line (see Line) would open a gap by the icon. */}
           {!rtl && (
             <svg width="28" height="28" viewBox="0 0 24 24" style={{ marginRight: 12 }}>

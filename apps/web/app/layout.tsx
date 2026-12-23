@@ -44,9 +44,10 @@ export default async function RootLayout(
       <head>
         {/* The saved light/dark theme, applied before the first paint so a dark page never flashes white. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        {/* The text font every page needs first, fetched with the page. */}
-        <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {locale === 'ar' && <link rel="preload" href="/fonts/plex-arabic-arabic-400.woff2" as="font" type="font/woff2" crossOrigin="" />}
+        {/* The text font every page needs first, fetched with the page. A public card has its own. */}
+        {(publicCard ? ['readex-arabic', 'readex-latin'] : ['Geist-Variable', ...(locale === 'ar' ? ['plex-arabic-arabic-400'] : [])]).map((font) => (
+          <link key={font} rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossOrigin="" />
+        ))}
         {/* The installable app (public/manifest.webmanifest, sw.js). Not on a
             public card: a visitor adding a card to their home screen should
             get the card, not the Vertex app. */}

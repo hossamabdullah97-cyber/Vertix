@@ -76,11 +76,8 @@ export function PasscodeGate({
           {submitting ? t.unlocking : t.unlock}
         </button>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[var(--p-faint)]">
-          {t.poweredBy}
-          <span className="flex items-center gap-1 font-medium text-[var(--p-muted)]">
-            <VMark size={12} strokeWidth={3} /> Vertex Connect
-          </span>
+        <p className="mt-6 flex items-center justify-center gap-1.5 text-sm text-[var(--p-faint)]">
+          <VMark size={12} /> Vertex Connect
         </p>
       </form>
     </main>

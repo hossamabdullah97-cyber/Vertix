@@ -45,15 +45,15 @@ describe('look', () => {
       templateId: 'swiss-blue',
       accent: '#2563eb',
       mode: 'light',
-      cover: 'gradient',
+      cover: 'solid',
       layout: 'classic',
-      links: 'list',
+      links: 'icons',
       lang: 'en',
       brand: true,
       openInApp: false,
     });
     const dark = lookOf({ templateId: 'onyx', theme: { mode: 'dark', accent: 'red', lang: 'ar', brand: false } });
-    expect(dark.cover).toBe('constellation');
+    expect(dark.cover).toBe('solid');
     expect(dark.accent).toBe('#2563eb');
     expect(dark.lang).toBe('ar');
     expect(dark.brand).toBe(false);

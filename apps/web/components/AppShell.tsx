@@ -960,7 +960,7 @@ export default function AppShell({
       <aside className="hidden w-[244px] shrink-0 flex-col gap-0.5 overflow-y-auto px-3 pb-3 pt-3.5 md:flex">
         <Link href="/dashboard" className="mb-2 flex items-center gap-2.5 px-2 py-1">
           <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-accent text-white">
-            <VMark size={14} strokeWidth={3} />
+            <VMark size={14} />
           </span>
           <span className="text-base font-semibold tracking-tight text-ink">Vertex</span>
         </Link>
@@ -1283,7 +1283,7 @@ export default function AppShell({
         <div className={`items-center justify-between gap-2 px-3 py-1.5 ${screen ? 'hidden' : 'flex'}`}>
           <Link href="/dashboard" className="flex min-h-11 items-center gap-2 px-1">
             <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-accent text-white">
-              <VMark size={14} strokeWidth={3} />
+              <VMark size={14} />
             </span>
             <span className="text-md font-semibold tracking-tight">Vertex</span>
           </Link>

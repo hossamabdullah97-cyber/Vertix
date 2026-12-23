@@ -21,7 +21,7 @@ describe('buildProfile', () => {
     const p = buildProfile({ ...base, theme: { accent: 'red', mode: 'dark', lang: 'fr' }, vcardData: null, fallbackName: 'Your name' });
     expect(p.accent).toBe('#2563eb');
     expect(p.mode).toBe('dark');
-    expect(p.coverStyle).toBe('constellation');
+    expect(p.coverStyle).toBe('solid');
     expect(p.lang).toBe('en');
     expect(p.name).toBe('Your name');
   });
@@ -62,15 +62,17 @@ describe('externalUrl and pick', () => {
 });
 
 describe('link layout', () => {
-  it('reads the layout the owner chose, and lists links by default', () => {
+  it('reads the layout the owner chose, and shows the logos by default', () => {
     expect(buildProfile({ ...base, theme: { links: 'icons' }, vcardData: null }).linkStyle).toBe('icons');
     expect(buildProfile({ ...base, theme: { links: 'buttons' }, vcardData: null }).linkStyle).toBe('buttons');
-    expect(buildProfile({ ...base, theme: null, vcardData: null }).linkStyle).toBe('list');
+    expect(buildProfile({ ...base, theme: null, vcardData: null }).linkStyle).toBe('icons');
   });
 
-  it('treats anything unknown as a list', () => {
-    expect(linkStyleOf('grid')).toBe('list');
-    expect(linkStyleOf(3)).toBe('list');
+  it('treats anything unknown, and the old default, as the logos', () => {
+    expect(linkStyleOf('grid')).toBe('icons');
+    expect(linkStyleOf('list')).toBe('icons');
+    expect(linkStyleOf('rows')).toBe('rows');
+    expect(linkStyleOf(3)).toBe('icons');
   });
 });
 
@@ -103,7 +105,9 @@ describe('layout, mode and cover', () => {
     expect(modeOf('auto')).toBe('auto');
     expect(modeOf('sepia')).toBe('light');
     expect(buildProfile({ ...base, theme: { cover: 'mesh' }, vcardData: null }).coverStyle).toBe('mesh');
-    expect(buildProfile({ ...base, theme: { cover: 'stripes' }, vcardData: null }).coverStyle).toBe('gradient');
+    expect(buildProfile({ ...base, theme: { cover: 'stripes' }, vcardData: null }).coverStyle).toBe('solid');
+    // Every card's cover before the plain colour.
+    expect(buildProfile({ ...base, theme: { cover: 'gradient' }, vcardData: null }).coverStyle).toBe('solid');
   });
 
   it('marks an auto card for the stylesheet', () => {

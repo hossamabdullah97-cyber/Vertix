@@ -140,7 +140,7 @@ export function NfcProduct({
             <div className="relative flex h-full flex-col justify-between p-5" style={{ color: s.foreground }}>
               <div className="flex items-start justify-between">
                 <span className="flex items-center gap-1.5 text-sm font-black uppercase tracking-wide">
-                  <VMark size={16} strokeWidth={2.6} /> Vertex
+                  <VMark size={16} /> Vertex
                 </span>
                 {qrUrl && variant !== 'sticker' && (
                   // eslint-disable-next-line @next/next/no-img-element

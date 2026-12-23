@@ -54,7 +54,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
       greeting: '',
       avatar: '',
       coverImage: '',
-      coverStyle: 'gradient',
+      coverStyle: 'solid',
       layout: 'classic',
       accent,
       mode,
@@ -66,7 +66,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
       brand: null,
       wallet: { apple: false, google: false },
       privacyUrl: null,
-      linkStyle: 'list',
+      linkStyle: 'icons',
       font: 'modern',
       openInApp: false,
       meta: { available: 'now', location: mine ? '' : t('sample.location'), languages: '', responseTime: '' },
@@ -155,7 +155,7 @@ export function ChipCard({ name, title }: { name: string; title: string }) {
       <div className="relative flex h-full flex-col justify-between">
         <div className="flex items-center gap-2.5">
           <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-accent">
-            <VMark size={12} strokeWidth={3} />
+            <VMark size={12} />
           </span>
           <Contactless size={18} className="text-white/60" />
         </div>
