@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import type { LinkChipResult } from '@vertex/shared';
+import type { ChipCard, LinkChipResult } from '@vertex/shared';
 import { Icon } from '@/components/Icon';
 import { QRCode } from '@/components/QRCode';
 import { ChipStage, ChipSteps } from '@/components/nfc/ChipStage';
 import { useChipReader, type ReadChip } from '@/components/nfc/useChipReader';
-import { authFetch } from '@/lib/client';
-import { buzz, sameUrl, type ChipDevice } from '@/lib/nfc';
+import { useLocale } from '@/components/i18n/LanguageProvider';
+import { authFetch, openPost, type NfcTag } from '@/lib/client';
+import { buzz, inChrome, isSamsungBrowser, sameUrl, type ChipDevice } from '@/lib/nfc';
 import { tapUrl } from '@/lib/tap';
 
 /** Written this many times without taking, the chip itself is the problem. */
@@ -56,6 +57,7 @@ export function LinkChip({
   cardId,
   tapped,
   typed,
+  ticket,
   details,
   ready = true,
   onLinked,
@@ -67,6 +69,8 @@ export function LinkChip({
   tapped?: string;
   /** A serial typed in: linked straight away, and still to be tried on a phone. */
   typed?: string;
+  /** Stands in for being signed in, on the browser this was carried to. */
+  ticket?: string;
   details?: ChipDetails;
   /** Off while a card is still to be chosen. */
   ready?: boolean;
@@ -121,10 +125,12 @@ export function LinkChip({
       setStep({ at: 'work', stage: 'link', serial: chip.serial });
       let result: LinkChipResult | null = null;
       if (to) {
-        result = await authFetch<LinkChipResult>('/nfc/tags/link', {
-          method: 'POST',
-          body: JSON.stringify({ uid: chip.serial, cardId: to, hardwareType: d?.hardwareType, batchId: d?.batchId, replace: opts.replace }),
-        });
+        result = ticket
+          ? await openPost<LinkChipResult>('/nfc/tickets/link', { ticket, uid: chip.serial, replace: opts.replace })
+          : await authFetch<LinkChipResult>('/nfc/tags/link', {
+              method: 'POST',
+              body: JSON.stringify({ uid: chip.serial, cardId: to, hardwareType: d?.hardwareType, batchId: d?.batchId, replace: opts.replace }),
+            });
         if (result.state === 'other') {
           buzz('bad');
           setStep({ at: 'other', chip, result });
@@ -228,7 +234,7 @@ export function LinkChip({
     return (
       <ChipStage mood={opens === 'no' || !live ? 'bad' : 'good'} title={title} body={body}>
         <Actions>
-          {result && !live && (
+          {result && !live && !ticket && (
             <button type="button" onClick={() => void publish(result)} disabled={publishing} className={main}>
               {publishing ? t('link.publishing') : t('link.publish')}
             </button>
@@ -317,7 +323,18 @@ export function LinkChip({
       </ChipStage>
     );
 
-  if (reader.device && reader.device !== 'ready') return <Elsewhere device={reader.device} />;
+  if (reader.device && reader.device !== 'ready') return (
+      <Elsewhere
+        device={reader.device}
+        cardId={ready ? cardId : null}
+        ready={ready}
+        carried={!!ticket}
+        onLinked={(serial, card) => {
+          onLinked?.();
+          arrive({ result: { state: 'linked', tagId: '', card }, serial, opens: 'yes' });
+        }}
+      />
+    );
 
   if (reader.problem)
     return (
@@ -376,23 +393,133 @@ export function LinkChip({
   );
 }
 
-/** Where the page itself can't read a chip: what works there instead. */
-function Elsewhere({ device }: { device: Exclude<ChipDevice, 'ready'> }) {
+/**
+ * Where the page itself can't read a chip: what works there instead. Another
+ * Android browser, and a computer, hand the job to Chrome on a phone with a
+ * ticket for this one card, so nobody signs in again; this page then notices
+ * the chip was linked and says so.
+ */
+function Elsewhere({
+  device,
+  cardId,
+  ready,
+  carried,
+  onLinked,
+}: {
+  device: Exclude<ChipDevice, 'ready'>;
+  cardId: string | null;
+  ready: boolean;
+  /** Already carried here, and still no browser that reads chips. */
+  carried: boolean;
+  onLinked: (serial: string, card: ChipCard) => void;
+}) {
   const { t } = useTranslation('nfc');
+  const { locale } = useLocale();
+  const hands = device === 'android' || device === 'computer';
+  const [ticket, setTicket] = useState<{ cardId: string; value: string } | null>(null);
+  const [failed, setFailed] = useState('');
+  const [copied, setCopied] = useState(false);
+  const told = useRef(onLinked);
+  told.current = onLinked;
+
+  useEffect(() => {
+    if (!hands || carried || !cardId) return;
+    let on = true;
+    const ask = () =>
+      authFetch<{ ticket: string; expiresIn: number }>('/nfc/tickets', { method: 'POST', body: JSON.stringify({ cardId }) }).then(
+        (r) => {
+          if (!on) return;
+          setFailed('');
+          setTicket({ cardId, value: r.ticket });
+        },
+        (e: Error) => on && setFailed(e.message),
+      );
+    void ask();
+    // A page left open keeps a link that works.
+    const again = setInterval(() => void ask(), 20 * 60_000);
+    return () => {
+      on = false;
+      clearInterval(again);
+    };
+  }, [hands, carried, cardId]);
+
+  // Watches for the chip linked over there, while this page is the one looked at.
+  useEffect(() => {
+    if (!hands || carried || !cardId) return;
+    let before: Set<string> | null = null;
+    let on = true;
+    const look = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const linked = (await authFetch<NfcTag[]>('/nfc/tags').catch(() => null))?.filter((x) => x.cardId === cardId && x.status === 'ACTIVE');
+      if (!on || !linked) return;
+      const fresh = before && linked.find((x) => !before!.has(x.uid));
+      // What was there a moment ago, so one taken off and linked again counts too.
+      before = new Set(linked.map((x) => x.uid));
+      if (!fresh) return;
+      on = false;
+      const card = await authFetch<{ id: string; slug: string; isPublished: boolean; vcardData: Record<string, unknown> | null }>(`/cards/${cardId}`).catch(() => null);
+      if (card) told.current(fresh.uid, { id: card.id, slug: card.slug, isPublished: card.isPublished, name: typeof card.vcardData?.fullName === 'string' ? card.vcardData.fullName : '' });
+    };
+    void look();
+    const timer = setInterval(() => void look(), 4000);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      on = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, [hands, carried, cardId]);
+
+  const { origin } = window.location;
+  // Without a card (a pile for later), or carried here already, it is this very page that goes on there.
+  const url = carried ? window.location.href : cardId ? (ticket?.cardId === cardId ? `${origin}/link-chip?k=${ticket.value}&l=${locale}` : null) : ready ? `${origin}/tags?add=1` : null;
+
+  async function copy() {
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // not allowed here
+    }
+  }
+  const waiting = failed ? (
+    <p role="alert" className="mt-5 text-md text-red-700 dark:text-red-300">
+      {failed}
+    </p>
+  ) : !ready ? (
+    <p className="mt-5 text-md font-medium text-ink">{t('link.chooseFirst')}</p>
+  ) : null;
+
   if (device === 'computer')
     return (
       <ChipStage mood="rest" title={t('link.computerTitle')} body={t('link.computerBody')}>
-        <div className="mx-auto mt-5 w-fit rounded-[18px] bg-white p-3">
-          <QRCode value={`${window.location.origin}/tags?add=1`} size={168} />
-        </div>
+        {waiting ?? (
+          <div className="mx-auto mt-5 w-fit rounded-[18px] bg-white p-3">{url ? <QRCode value={url} size={184} /> : <div className="v-skeleton h-[184px] w-[184px] rounded-[10px]" />}</div>
+        )}
       </ChipStage>
     );
   if (device === 'iphone')
     return (
       <ChipStage mood="wait" title={t('link.iphoneTitle')} body={t('link.iphoneBody')}>
-        <p className="mx-auto mt-4 max-w-[340px] text-md leading-relaxed text-muted">{t('link.iphoneElse')}</p>
+        <p className="mx-auto mt-4 max-w-[340px] text-md leading-relaxed text-muted">{t(carried ? 'link.iphoneCarried' : 'link.iphoneElse')}</p>
       </ChipStage>
     );
-  return <ChipStage mood="rest" title={t(`link.${device}Title`)} body={t(`link.${device}Body`)} />;
+  if (device === 'insecure') return <ChipStage mood="rest" title={t('link.insecureTitle')} body={t('link.insecureBody')} />;
+  return (
+    <ChipStage mood="rest" title={t(isSamsungBrowser(navigator.userAgent) ? 'link.samsungTitle' : 'link.androidTitle')} body={t('link.androidBody')}>
+      {waiting ?? (
+        <Actions>
+          <a href={url ? inChrome(url) : undefined} aria-disabled={!url} className={`${main} ${url ? '' : 'pointer-events-none opacity-60'}`}>
+            {t('link.inChrome')}
+          </a>
+          <button type="button" onClick={() => void copy()} disabled={!url} className={second}>
+            <Icon name={copied ? 'check' : 'copy'} size={16} /> {t(copied ? 'link.copied' : 'link.copyLink')}
+          </button>
+          {!carried && <p className="pt-3 text-md leading-relaxed text-muted">{t('link.orHold')}</p>}
+        </Actions>
+      )}
+    </ChipStage>
+  );
 }
-

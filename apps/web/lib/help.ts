@@ -363,6 +363,7 @@ const en: HelpStrings = {
       body: [
         { steps: ['Open your card’s menu and choose “Link an NFC card”, in Chrome.', 'Press “Start” and allow NFC if the browser asks.', 'Hold the card to the upper back of the phone, by the camera, and keep it still until you see “Your card works”.', 'Hold it once more to check it.'] },
         { p: 'If it can’t be read: check that NFC is on in the phone’s settings, move the card slowly, and take off a thick or metal case. If it moved away too early, the screen asks for it again and carries on.' },
+        { p: 'Samsung’s own browser can’t read NFC. Press “Carry on in Chrome” there; you won’t need to sign in again. From a computer, scan the code on the screen with an Android phone.' },
         { tip: 'iPhone doesn’t let websites read NFC cards. There, hold the card to the top of the phone and press the notification, or type its serial.' },
       ],
       action: 'Open NFC chips',
@@ -811,6 +812,7 @@ const ar: HelpStrings = {
       body: [
         { steps: ['من قائمة بطاقتك اختر «ربط بطاقة NFC»، في متصفح كروم.', 'اضغط «ابدأ»، واسمح باستخدام NFC إن طلب المتصفح ذلك.', 'قرّبها من الجزء العلوي لظهر الهاتف بجانب الكاميرا، وثبّتها حتى ترى «بطاقتك تعمل الآن».', 'قرّبها مرة أخرى للتأكد.'] },
         { p: 'إن فشلت القراءة: تأكد أن NFC مفعّل من إعدادات الهاتف، وحرّك البطاقة ببطء، وانزع الغطاء إن كان سميكًا أو معدنيًا. وإن ابتعدت قبل الانتهاء تطلبها الشاشة مرة أخرى وتكمل.' },
+        { p: 'متصفح سامسونج لا يقرأ NFC. اضغط فيه «أكمل في كروم»، ولن تحتاج إلى تسجيل الدخول من جديد. ومن الكمبيوتر، امسح الرمز الظاهر على الشاشة بهاتف أندرويد.' },
         { tip: 'لا يسمح آيفون للمواقع بقراءة بطاقات NFC. هناك قرّبها من أعلى الهاتف واضغط الإشعار، أو اكتب رقمها التسلسلي.' },
       ],
       action: 'افتح شرائح NFC',

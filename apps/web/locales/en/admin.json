@@ -333,7 +333,8 @@
       "duplicate": "Already registered",
       "written": "Its link is written: the customer links it with one tap.",
       "unwritten": "The link was not written. Hold it again.",
-      "refused": "It couldn’t be registered"
+      "refused": "It couldn’t be registered",
+      "needsChrome": "Reading chips works in Chrome on an Android phone. You can paste a list here instead."
     },
     "write": "Write the link on the chip",
     "writeHint": "So a customer with any phone, iPhone included, taps it and is shown how to link it."

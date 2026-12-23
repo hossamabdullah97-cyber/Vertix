@@ -224,17 +224,25 @@
       }
     },
     "computerTitle": "Open this on your phone",
-    "computerBody": "A computer can’t read the card. Scan this code with your phone and carry on there.",
+    "computerBody": "A computer can’t read the card. Scan this code with an Android phone and carry on there, without signing in.",
     "iphoneTitle": "Hold the card to the top of your iPhone",
     "iphoneBody": "Unlock it and hold the card there. Press the notification that appears, then “Link it”.",
     "iphoneElse": "No notification? Type the serial instead, below.",
-    "androidTitle": "Open this page in Chrome",
-    "androidBody": "This browser can’t read NFC. Open the same page in Chrome on this phone.",
+    "androidTitle": "This browser can’t read NFC",
+    "androidBody": "Carry on in Chrome with one press. You won’t need to sign in again.",
     "insecureTitle": "This address isn’t secure",
     "insecureBody": "NFC needs a page that starts with https.",
     "noCardTitle": "Make your card first",
     "noCardBody": "The NFC card opens your digital card, so make that one first.",
     "noCardTapped": "It takes a minute. Then hold the NFC card to your phone again and link it.",
-    "makeCard": "Make my card"
+    "makeCard": "Make my card",
+    "samsungTitle": "Samsung’s browser can’t read NFC",
+    "inChrome": "Carry on in Chrome",
+    "copyLink": "Copy the link",
+    "copied": "Copied. Paste it in Chrome",
+    "orHold": "Or hold the card to the back of your phone now: a new one from us opens its own page to link it.",
+    "iphoneCarried": "iPhone lets no website read NFC cards. If nothing appears, scan the code with an Android phone.",
+    "carriedFor": "For {{name}}’s card",
+    "carriedOver": "This link no longer works"
   }
 }

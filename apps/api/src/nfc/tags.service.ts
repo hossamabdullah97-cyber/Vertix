@@ -21,6 +21,14 @@ import { LimitsService } from '../billing/limits.service';
  * NFC tag inventory management (org-scoped, manager+).
  * orgId is auto-injected on every query via the tenant context.
  */
+const LINK_CARD = { id: true, slug: true, ownerId: true, isPublished: true, vcardData: true } as const;
+
+/** A card as the linking page names it. */
+function shown(c: { id: string; slug: string; isPublished: boolean; vcardData: unknown }): ChipCard {
+  const name = (c.vcardData as Record<string, unknown> | null)?.fullName;
+  return { id: c.id, slug: c.slug, isPublished: c.isPublished, name: typeof name === 'string' ? name.trim() : '' };
+}
+
 /** What `status` may filter by. */
 const TAG_STATUSES = ['UNASSIGNED', 'ACTIVE', 'DISABLED'] as const;
 
@@ -271,6 +279,21 @@ export class TagsService {
     });
   }
 
+  /** The card a chip is about to open, refused before the chip is taken so it is left as it was. */
+  private async linkable(tenant: TenantContext, cardId: string) {
+    const card = await this.db.card.findFirst({ where: { id: cardId, orgId: tenant.orgId, deletedAt: null }, select: LINK_CARD });
+    if (!card) throw new NotFoundException('Card not found');
+    if (tenant.role === 'EMPLOYEE' && card.ownerId !== tenant.userId) {
+      throw new ConflictException('You can only link your own cards to a chip.');
+    }
+    return card;
+  }
+
+  /** The same, as it is shown to whoever links the chip. */
+  async cardToLink(tenant: TenantContext, cardId: string): Promise<ChipCard> {
+    return shown(await this.linkable(tenant, cardId));
+  }
+
   /**
    * One step for a chip held to a phone: adds it when it is new here, and
    * points it at the card. A chip that opens another card is left as it is
@@ -278,17 +301,7 @@ export class TagsService {
    * holder becomes the card's owner, so its taps are credited to them.
    */
   async link(tenant: TenantContext, input: LinkChipInput): Promise<LinkChipResult> {
-    const select = { id: true, slug: true, ownerId: true, isPublished: true, vcardData: true } as const;
-    const card = await this.db.card.findFirst({ where: { id: input.cardId, orgId: tenant.orgId, deletedAt: null }, select });
-    if (!card) throw new NotFoundException('Card not found');
-    // Before the chip is taken, so a refusal leaves it as it was.
-    if (tenant.role === 'EMPLOYEE' && card.ownerId !== tenant.userId) {
-      throw new ConflictException('You can only link your own cards to a chip.');
-    }
-    const shown = (c: { id: string; slug: string; isPublished: boolean; vcardData: unknown }): ChipCard => {
-      const name = (c.vcardData as Record<string, unknown> | null)?.fullName;
-      return { id: c.id, slug: c.slug, isPublished: c.isPublished, name: typeof name === 'string' ? name.trim() : '' };
-    };
+    const card = await this.linkable(tenant, input.cardId);
 
     let tag: { id: string; cardId: string | null; status: string; assignedUserId: string | null } | null = await this.db.nfcTag.findFirst({
       where: { uid: input.uid, orgId: tenant.orgId },
@@ -298,7 +311,7 @@ export class TagsService {
     }
     if (tag?.cardId === card.id && tag.status === 'ACTIVE') return { state: 'already', tagId: tag.id, card: shown(card) };
     if (tag?.cardId && tag.cardId !== card.id && !input.replace) {
-      const other = await this.db.card.findFirst({ where: { id: tag.cardId, orgId: tenant.orgId, deletedAt: null }, select });
+      const other = await this.db.card.findFirst({ where: { id: tag.cardId, orgId: tenant.orgId, deletedAt: null }, select: LINK_CARD });
       if (other) return { state: 'other', tagId: tag.id, card: shown(card), other: shown(other) };
     }
 

@@ -263,7 +263,8 @@ const seenAt = new Map<string, number>();
 // What the app tells the API on its own, which nobody typed and no page reads
 // back: a card studio's "I am here" beat, the language in use. Told again by
 // itself, so it never waits in the outbox nor is reported as a change not saved.
-const TOLD = [/^\/cards\/[^/]+\/presence$/, /^\/account\/language$/];
+// So is a chip being linked: whoever holds it is waiting to be told how it went.
+const TOLD = [/^\/cards\/[^/]+\/presence$/, /^\/account\/language$/, /^\/nfc\/(tags(\/link)?|tickets)$/];
 const seenKey = (path: string) => `${getActiveOrgId() ?? ''} ${path}`;
 const rootOf = (path: string) => path.split(/[/?]/)[1] ?? '';
 
@@ -513,6 +514,19 @@ async function authPost<T>(path: string, body: unknown): Promise<T> {
         : data?.message || `Request failed (${res.status})`;
     throw new AuthError(message, res.status, typeof data?.retryAfter === 'number' ? data.retryAfter : undefined);
   }
+  return data as T;
+}
+
+/** A request that carries what it is allowed to do in itself (a ticket), with nobody signed in. */
+export async function openPost<T>(path: string, body: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiError('Could not reach the server', 0, []);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw refused(data, res.status, 'Request');
   return data as T;
 }
 
