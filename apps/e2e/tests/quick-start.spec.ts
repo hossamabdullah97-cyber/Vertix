@@ -6,7 +6,7 @@ import { call, closeAccount, expect, PASSWORD, signIn, test, type Account } from
 /** An app picked by its logo, with what it opens. */
 async function pickApp(page: Page, key: string, field: string, value: string) {
   await page.getByTestId(`quickstart-app-${key}`).click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByTestId('composer');
   await dialog.getByLabel(field, { exact: true }).fill(value);
   await page.getByTestId('composer-submit').click();
   await expect(dialog).toBeHidden();

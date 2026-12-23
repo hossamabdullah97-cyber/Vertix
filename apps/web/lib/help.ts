@@ -267,7 +267,7 @@ const en: HelpStrings = {
       summary: 'Phone, email, WhatsApp, LinkedIn and any other way to reach you.',
       body: [
         { p: 'Links are the apps on your card. In the card’s Apps tab, tap an app’s logo (WhatsApp, Phone, Email, Instagram…) or “More” for every one, type your number, address or username, and choose “Add to card”. You can also paste any link in the box at the top.' },
-        { p: '“Arrange” changes their order and hides one without deleting it. For WhatsApp you can write a message that is ready when the visitor opens the chat.' },
+        { p: 'Hold an app and drag it to change its place; tap it to change it, or to hide it without deleting it. For WhatsApp you can write a message that is ready when the visitor opens the chat.' },
         { p: 'On a phone, WhatsApp and LinkedIn links open in their apps when the visitor has them.' },
       ],
       action: 'Open your cards',
@@ -714,7 +714,7 @@ const ar: HelpStrings = {
       summary: 'الهاتف والبريد وواتساب ولينكدإن وأي طريقة أخرى للتواصل.',
       body: [
         { p: 'الروابط هي تطبيقات بطاقتك. من تبويب «التطبيقات» في البطاقة اضغط على شعار التطبيق (واتساب، الاتصال، البريد، إنستجرام…) أو «المزيد» لكل التطبيقات، ثم اكتب رقمك أو بريدك أو اسم المستخدم واختر «أضف إلى البطاقة». ويمكنك لصق أي رابط في الخانة أعلى التبويب.' },
-        { p: 'من «ترتيب» تغيّر ترتيبها أو تخفي أيًّا منها دون حذفه. ولواتساب يمكنك كتابة رسالة تظهر جاهزة حين يفتح الزائر المحادثة.' },
+        { p: 'اضغط مطوّلًا على أي تطبيق واسحبه لتغيير مكانه، واضغطه لتعديله أو لإخفائه دون حذفه. ولواتساب يمكنك كتابة رسالة تظهر جاهزة حين يفتح الزائر المحادثة.' },
         { p: 'على الهاتف تفتح روابط واتساب ولينكدإن في تطبيقاتها إن كانت لدى الزائر.' },
       ],
       action: 'افتح بطاقاتك',

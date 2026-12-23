@@ -36,6 +36,39 @@ function useRoom() {
 }
 
 /**
+ * Something opened that the phone's Back should close: a step is added to the
+ * history as it opens, and taken off when it is closed another way. Steps lie
+ * over each other by level, so one press closes only the top one. What the
+ * page opened with adds none: Back leaves it as it came.
+ */
+function useBackStep(level: number, open: boolean, onBack?: () => void) {
+  const close = useRef(onBack);
+  close.current = onBack;
+  const start = useRef(open);
+  useEffect(() => {
+    if (!open || start.current) {
+      start.current = false;
+      return;
+    }
+    const depth = (state: unknown) => Number((state as { studio?: number } | null)?.studio ?? 0);
+    const before = depth(window.history.state);
+    window.history.pushState({ ...window.history.state, studio: level }, '');
+    let there = true;
+    const back = (e: PopStateEvent) => {
+      if (depth(e.state) > before) return;
+      there = false;
+      close.current?.();
+    };
+    window.addEventListener('popstate', back);
+    return () => {
+      window.removeEventListener('popstate', back);
+      // Closed by its own button: its step goes too, unless the page itself is being left.
+      if (there && depth(window.history.state) === level) window.history.back();
+    };
+  }, [open, level]);
+}
+
+/**
  * The studio on a phone. The card fills the screen, as visitors see it, and
  * its four tools wait in a bar under it. A tool, or the part of the card that
  * was tapped, opens a panel over the bottom half; the card steps back above
@@ -50,6 +83,7 @@ export function PhoneStudio({
   open,
   onOpen,
   onClose,
+  onBack,
   alone,
   typing,
   stage,
@@ -63,6 +97,8 @@ export function PhoneStudio({
   open: string | null;
   onOpen: (id: string) => void;
   onClose: () => void;
+  /** A step back within the open tool, while there is one to take. */
+  onBack?: () => void;
   /** A page of its own, without the card (its settings): what stands in the tools' place. */
   alone?: ReactNode;
   /** A field is being written in: the keyboard is up, or about to be. */
@@ -100,31 +136,9 @@ export function PhoneStudio({
     if (!open) setTall(false);
     if (pane.current) pane.current.scrollTop = 0;
   }, [open]);
-  // The phone's own Back puts the tool away before it leaves the card.
-  const isOpen = !!open;
-  const close = useRef(onClose);
-  close.current = onClose;
-  const pushed = useRef(false);
-  const start = useRef(isOpen);
-  useEffect(() => {
-    if (!isOpen || start.current) {
-      start.current = false;
-      return;
-    }
-    window.history.pushState(window.history.state, '');
-    pushed.current = true;
-    const back = () => {
-      pushed.current = false;
-      close.current();
-    };
-    window.addEventListener('popstate', back);
-    return () => {
-      window.removeEventListener('popstate', back);
-      // Put away by its own button: the step it added goes too, unless the page itself is being left.
-      if (pushed.current && window.location.pathname.startsWith('/cards/')) window.history.back();
-      pushed.current = false;
-    };
-  }, [isOpen]);
+  // The phone's own Back takes one step here before it leaves the card: out of what is open in the tool, then the tool away.
+  useBackStep(1, !!open, onClose);
+  useBackStep(2, !!onBack, onBack);
   // The field being written stays in sight, in the middle of what the keyboard leaves: once the panel has its new height.
   useEffect(() => {
     if (!typing) return;

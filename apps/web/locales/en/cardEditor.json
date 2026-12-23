@@ -57,7 +57,6 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "delete": "Delete link",
-    "toggleVisibility": "Show or hide on the card",
     "display": {
       "title": "How links look",
       "icons": {
@@ -478,7 +477,6 @@
     "disconnect": "Disconnect"
   },
   "linksPanel": {
-    "doneArranging": "Done",
     "editNamed": "Change {{name}}",
     "phoneAs": "Add this number as:",
     "many": {
@@ -620,12 +618,16 @@
     "find": "Find an app, or paste any link",
     "unknown": "Nothing by that name. Try another, or paste the whole link.",
     "on": "On your card",
-    "arrange": "Arrange",
-    "arrangeTitle": "Arrange your apps",
     "add": "Tap to add",
     "addFirst": "Tap the ones you use",
     "more": "More",
-    "payments": "InstaPay and wallets"
+    "payments": "InstaPay and wallets",
+    "back": "Back to your apps",
+    "drag": "Drag to reorder",
+    "hold": "Hold and drag to reorder",
+    "place": "Its place on the card",
+    "earlier": "Move earlier",
+    "later": "Move later"
   },
   "contentPart": {
     "empty": "Nothing in it yet",

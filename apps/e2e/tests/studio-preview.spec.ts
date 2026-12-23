@@ -38,7 +38,7 @@ test('a tap on the card opens the part it is changed in', async ({ page, account
   await expect(stage).toContainText('Managing Director');
 
   await stage.locator('[data-edit^="action:"]').click();
-  await expect(page.getByRole('dialog').getByLabel('Phone number')).toHaveValue('01001112223');
+  await expect(page.getByTestId('composer').getByLabel('Phone number')).toHaveValue('01001112223');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tab', { name: 'Apps' })).toHaveAttribute('aria-selected', 'true');
 });

@@ -27,7 +27,7 @@ test('a button is added in one step, with its value asked for first', async ({ p
 
   // Nothing is added until the value is there and makes sense.
   await page.getByTestId('quick-add-WHATSAPP').click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByTestId('composer');
   await dialog.getByRole('button', { name: 'Add to card' }).click();
   await expect(dialog).toContainText('Fill this in to add the button.');
   await dialog.getByLabel('Phone number').fill('123');

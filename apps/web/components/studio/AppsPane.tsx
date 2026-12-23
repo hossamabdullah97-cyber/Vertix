@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { BrandTile } from '@/components/brand/BrandTile';
-import { Toggle } from '@/components/ui/Toggle';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import type { CardAction } from '@/lib/client';
 import {
@@ -17,12 +16,11 @@ import {
   LINK_CATEGORIES,
   LINK_KINDS,
   shortName,
-  summaryOf,
   valueOf,
   type Found,
   type LinkKind,
 } from '@/lib/link-kinds';
-import { RowButton } from './parts';
+import { SortableApps } from './SortableApps';
 
 /** The card's own "Save the number" is always there, so it is not offered as one more app. */
 const OFFERED = LINK_KINDS.filter((k) => k.key !== 'SAVE_CONTACT');
@@ -37,7 +35,6 @@ export function AppsPane({
   onAdd,
   onAddMany,
   onEdit,
-  onToggle,
   onReorder,
   onPayments,
 }: {
@@ -46,8 +43,7 @@ export function AppsPane({
   onAdd: (kind: LinkKind, initial?: string) => void;
   onAddMany: (items: Found[]) => Promise<void>;
   onEdit: (a: CardAction) => void;
-  onToggle: (a: CardAction) => void;
-  /** The whole order, as ids. */
+  /** The whole order, as ids, after one was dragged. */
   onReorder: (ids: string[]) => void;
   /** Where payment addresses are kept, which are not links like these. */
   onPayments: () => void;
@@ -58,7 +54,6 @@ export function AppsPane({
   const [phone, setPhone] = useState<string | null>(null);
   const [unknown, setUnknown] = useState(false);
   const [everything, setEverything] = useState(false);
-  const [arranging, setArranging] = useState(false);
   // A paste of several: what was found, each ticked unless the card has it already.
   const [many, setMany] = useState<(Found & { on: boolean; had: boolean })[] | null>(null);
   const [addingMany, setAddingMany] = useState(false);
@@ -114,12 +109,6 @@ export function AppsPane({
       setAddingMany(false);
     }
   };
-  const move = (i: number, dir: -1 | 1) => {
-    const ids = actions.map((a) => a.id);
-    [ids[i], ids[i + dir]] = [ids[i + dir], ids[i]];
-    onReorder(ids);
-  };
-
   if (many) {
     const chosen = many.filter((f) => f.on).length;
     return (
@@ -161,45 +150,6 @@ export function AppsPane({
             {t('linksPanel.many.cancel')}
           </button>
         </div>
-      </section>
-    );
-  }
-
-  if (arranging) {
-    return (
-      <section aria-labelledby="apps-arrange">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <h3 id="apps-arrange" className="text-md font-semibold text-ink">
-            {t('appsPart.arrangeTitle')}
-          </h3>
-          <button type="button" onClick={() => setArranging(false)} className="v-btn text-sm">
-            {t('linksPanel.doneArranging')}
-          </button>
-        </div>
-        <ul data-testid="links-list">
-          {actions.map((a, i) => (
-            <li key={a.id} className="flex min-h-16 items-center gap-3 py-1.5">
-              <span className={`flex min-w-0 flex-1 items-center gap-3 ${a.isActive ? '' : 'opacity-45'}`}>
-                <BrandTile icon={kindOf(a).icon} color={kindOf(a).color} size={42} radius={11} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-md font-medium text-ink">{name(a)}</span>
-                  <span dir="ltr" className="block truncate text-start text-sm text-muted rtl:text-right">
-                    {summaryOf(a)}
-                  </span>
-                </span>
-              </span>
-              <Toggle on={a.isActive} onChange={() => onToggle(a)} label={t('links.toggleVisibility')} />
-              <span className="flex shrink-0">
-                <RowButton label={t('links.moveUp')} disabled={i === 0} onClick={() => move(i, -1)}>
-                  <Icon name="chevron-down" size={16} className="rotate-180" />
-                </RowButton>
-                <RowButton label={t('links.moveDown')} disabled={i === actions.length - 1} onClick={() => move(i, 1)}>
-                  <Icon name="chevron-down" size={16} />
-                </RowButton>
-              </span>
-            </li>
-          ))}
-        </ul>
       </section>
     );
   }
@@ -277,28 +227,28 @@ export function AppsPane({
         <>
           {actions.length > 0 && (
             <section aria-labelledby="apps-on">
-              <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
+              <div className="mb-3 flex min-h-6 items-baseline justify-between gap-3">
                 <h3 id="apps-on" className="text-md font-semibold text-ink">
                   {t('appsPart.on')}
                 </h3>
                 {actions.length > 1 && (
-                  <button type="button" onClick={() => setArranging(true)} className="v-hit text-sm font-medium text-accent" data-testid="apps-arrange">
-                    {t('appsPart.arrange')}
-                  </button>
+                  <span className="text-sm text-muted">
+                    <span className="[@media(pointer:coarse)]:hidden">{t('appsPart.drag')}</span>
+                    <span className="hidden [@media(pointer:coarse)]:inline">{t('appsPart.hold')}</span>
+                  </span>
                 )}
               </div>
-              <Grid testId="apps-on-card">
-                {actions.map((a) => (
+              <SortableApps testId="apps-on-card" items={actions} onReorder={onReorder}>
+                {(a) => (
                   <AppTile
-                    key={a.id}
                     kind={kindOf(a)}
                     label={shortName(kindOf(a), locale)}
                     title={t('linksPanel.editNamed', { name: name(a) })}
                     state={!a.isActive ? 'hidden' : isUnfinished(a) ? 'unfinished' : 'on'}
                     onClick={() => onEdit(a)}
                   />
-                ))}
-              </Grid>
+                )}
+              </SortableApps>
             </section>
           )}
 

@@ -510,6 +510,14 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       .catch(() => {});
 
   const openComposer = (kind: LinkKind, action?: CardAction, initial?: string) => setComposer({ kind, action, initial });
+  /** What "Done" does while an app is open in the panel. */
+  const finishApp = useRef<(() => void) | null>(null);
+  /** The new order shows at once; the card's own comes back if it is refused. */
+  const reorderApps = (ids: string[]) => {
+    const before = actions;
+    setActions(ids.flatMap((x) => before.find((a) => a.id === x) ?? []).map((a, order) => ({ ...a, order })));
+    void reorder('actions', ids).catch(() => setActions(before));
+  };
 
   /**
    * A button from the composer, made or changed in one go. The number and
@@ -717,6 +725,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const switchTab = (next: TabId, focus?: string) => {
     setActiveTab(next);
     setToolOpen(true);
+    if (next !== 'apps') setComposer(null);
     const url = new URL(window.location.href);
     if (next === 'cover') url.searchParams.delete('tab');
     else url.searchParams.set('tab', next);
@@ -733,6 +742,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   };
   /** Puts the tool away, on a phone: the card alone again. */
   const closeTool = () => {
+    // An app open in the panel first: what was changed is saved, and its place is the list again.
+    if (composer && finishApp.current) return finishApp.current();
     (document.activeElement as HTMLElement | null)?.blur?.();
     setToolOpen(false);
     if (activeTab === 'settings') setActiveTab('cover');
@@ -792,6 +803,17 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     } catch {
       // The error banner says why; the text stays in the field to try again.
     }
+  };
+  /** One place earlier or later among the apps, for whoever does not drag them. */
+  const placesOf = (appId: string) => {
+    const ids = actions.map((a) => a.id);
+    const i = ids.indexOf(appId);
+    const to = (j: number) => () => {
+      const next = ids.filter((x) => x !== appId);
+      next.splice(j, 0, appId);
+      reorderApps(next);
+    };
+    return { back: i > 0 ? to(i - 1) : undefined, forward: i < ids.length - 1 ? to(i + 1) : undefined };
   };
   const extras = sections.filter((s) => s.id !== bio?.id);
   const moveSection = (i: number, dir: -1 | 1) => {
@@ -908,15 +930,46 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       )}
 
       {activeTab === 'apps' && (
-        <AppsPane
-          actions={actions}
-          onAdd={addApp}
-          onAddMany={addMany}
-          onEdit={(a) => openComposer(kindOf(a), a)}
-          onToggle={(a) => void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {})}
-          onReorder={(ids) => void reorder('actions', ids).catch(() => {})}
-          onPayments={() => openContent('payments')}
-        />
+        <>
+          {/* An app opens in the list's place, and the list comes back as it was. */}
+          <div className={composer ? 'hidden' : undefined}>
+            <AppsPane
+              actions={actions}
+              onAdd={addApp}
+              onAddMany={addMany}
+              onEdit={(a) => openComposer(kindOf(a), a)}
+              onReorder={reorderApps}
+              onPayments={() => openContent('payments')}
+            />
+          </div>
+          <LinkComposer
+            inline
+            finish={finishApp}
+            kind={composer?.kind ?? null}
+            // As it is now: it may have been hidden or changed since it was picked.
+            action={composer?.action && (actions.find((a) => a.id === composer.action!.id) ?? composer.action)}
+            initial={composer?.initial}
+            onClose={() => setComposer(null)}
+            onSubmit={saveLink}
+            onDelete={
+              composer?.action &&
+              (() => {
+                const a = composer.action!;
+                setComposer(null);
+                void removeWithUndo('actions', a.id, t('links.removed'));
+              })
+            }
+            onHide={
+              composer?.action &&
+              (() => {
+                const a = composer.action!;
+                setComposer(null);
+                void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {});
+              })
+            }
+            onMove={composer?.action && placesOf(composer.action.id)}
+          />
+        </>
       )}
 
       {activeTab === 'content' && (
@@ -1085,6 +1138,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           open={toolOpen ? activeTab : null}
           onOpen={(part) => switchTab(part as TabId)}
           onClose={closeTool}
+          onBack={composer ? () => setComposer(null) : undefined}
           alone={toolOpen && settingsOpen ? settingsBar : undefined}
           typing={typing}
           stage={{ ...stage, part: PART_SHOWN[activeTab], onEdit: editPart }}
@@ -1092,32 +1146,6 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           {pane}
         </PhoneStudio>
       )}
-
-      <LinkComposer
-        kind={composer?.kind ?? null}
-        action={composer?.action}
-        initial={composer?.initial}
-        onClose={() => setComposer(null)}
-        onSubmit={saveLink}
-        onDelete={
-          composer?.action
-            ? () => {
-                const a = composer.action!;
-                setComposer(null);
-                void removeWithUndo('actions', a.id, t('links.removed'));
-              }
-            : undefined
-        }
-        onHide={
-          composer?.action
-            ? () => {
-                const a = composer.action!;
-                setComposer(null);
-                void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {});
-              }
-            : undefined
-        }
-      />
 
       <ConfirmDialog
         open={showDeleteConfirm}

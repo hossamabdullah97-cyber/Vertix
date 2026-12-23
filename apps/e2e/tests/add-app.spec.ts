@@ -13,7 +13,7 @@ test('an app is added by typing, by pasting, or from the app itself', async ({ p
   await page.setViewportSize({ width: 412, height: 915 });
   await signIn(page, account);
   await page.goto(`/cards/${id}?tab=apps`);
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByTestId('composer');
   const field = dialog.getByLabel('Username');
 
   // Typed, with Check opening exactly what the button will hold.

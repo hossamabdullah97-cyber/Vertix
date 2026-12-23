@@ -92,7 +92,7 @@ test('on a phone, the card stays in sight while its four parts are changed', asy
   // Apps: a logo, a username, and it is on the card with a tick.
   await page.getByTestId('tab-apps').click();
   await page.getByTestId('quick-add-INSTAGRAM').click();
-  const composer = page.getByRole('dialog');
+  const composer = page.getByTestId('composer');
   await composer.getByLabel('Username').fill('@phone.studio');
   await composer.getByRole('button', { name: 'Add to card' }).click();
   await expect(composer).toBeHidden();
