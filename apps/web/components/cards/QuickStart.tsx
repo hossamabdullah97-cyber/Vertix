@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { authFetch, peek, type Card as CardType, type CardAction, type Me, type Section } from '@/lib/client';
 import { ONBOARDING_CHANGED } from '@/lib/onboarding';
@@ -65,6 +65,8 @@ export default function QuickStart({
   const { locale } = useLocale();
   const uid = useId();
   const [stage, setStage] = useState<Stage>('identity');
+  /** Whether a step has been left yet: the first one is simply there. */
+  const [moved, setMoved] = useState(false);
   const step = (STEPS as readonly string[]).indexOf(stage);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -340,6 +342,7 @@ export default function QuickStart({
 
   const canContinue = stage === 'identity' ? fullName.trim().length > 0 : true;
   const go = (next: Stage) => {
+    setMoved(true);
     setStage(next);
     window.scrollTo(0, 0);
   };
@@ -364,209 +367,209 @@ export default function QuickStart({
   const askingValue = asking ? apps[asking.key] : undefined;
 
   const steps = (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div key={stage} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
-        {stage === 'identity' && (
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-3xl font-semibold text-ink">{t(readBy ? 'quickStart.identity.readTitle' : 'quickStart.identity.title')}</h2>
-              {readBy && <p className="mt-1 text-md text-muted">{t('quickStart.identity.readSubtitle')}</p>}
-            </div>
+    // Each step only fades in. Waiting for the one before to fade out left it on
+    // screen for good when "Continue" was tapped twice in a row.
+    <motion.div key={stage} initial={moved ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16 }}>
+      {stage === 'identity' && (
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-3xl font-semibold text-ink">{t(readBy ? 'quickStart.identity.readTitle' : 'quickStart.identity.title')}</h2>
+            {readBy && <p className="mt-1 text-md text-muted">{t('quickStart.identity.readSubtitle')}</p>}
+          </div>
 
-            <input
-              ref={cameraRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="sr-only"
-              data-testid="quickstart-photo"
-              onChange={(e) => {
-                void readPhoto(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-            {reading ? (
-              <div className="flex items-center gap-4 rounded-[18px] bg-elevated p-4" role="status">
-                {photo && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="" className="h-16 w-24 shrink-0 rounded-[12px] object-cover" />
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            data-testid="quickstart-photo"
+            onChange={(e) => {
+              void readPhoto(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          {reading ? (
+            <div className="flex items-center gap-4 rounded-[18px] bg-elevated p-4" role="status">
+              {photo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} alt="" className="h-16 w-24 shrink-0 rounded-[12px] object-cover" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 text-md font-medium text-ink">
+                  <Icon name="loader" size={16} className="animate-spin text-accent" /> {t('quickStart.start.reading')}
+                </p>
+                <p className="mt-1 text-sm text-muted">{progress?.phase === 'loading' ? t('quickStart.start.loadingReader') : t('quickStart.start.readingHint')}</p>
+                {progress && (
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+                    <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.round(progress.progress * 100)}%` }} />
+                  </div>
                 )}
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-md font-medium text-ink">
-                    <Icon name="loader" size={16} className="animate-spin text-accent" /> {t('quickStart.start.reading')}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">{progress?.phase === 'loading' ? t('quickStart.start.loadingReader') : t('quickStart.start.readingHint')}</p>
-                  {progress && (
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-                      <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.round(progress.progress * 100)}%` }} />
-                    </div>
-                  )}
-                </div>
               </div>
-            ) : null}
-            {readError && (
-              <p role="alert" className="rounded-[15px] bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
-                {t(readError === 'notCard' ? 'quickStart.start.notCard' : 'quickStart.start.readFailed')}
-              </p>
-            )}
-            {readBy === 'deviceArabic' && (
-              <p className="rounded-[15px] bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">{t('quickStart.identity.checkArabic')}</p>
-            )}
+            </div>
+          ) : null}
+          {readError && (
+            <p role="alert" className="rounded-[15px] bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+              {t(readError === 'notCard' ? 'quickStart.start.notCard' : 'quickStart.start.readFailed')}
+            </p>
+          )}
+          {readBy === 'deviceArabic' && (
+            <p className="rounded-[15px] bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">{t('quickStart.identity.checkArabic')}</p>
+          )}
 
-            <Field label={t('profile.fullName')}>
+          <Field label={t('profile.fullName')}>
+            <input
+              ref={nameRef}
+              autoFocus={wide && !fullName}
+              className="v-field"
+              value={fullName}
+              onChange={(e) => {
+                nameTyped.current = true;
+                setFullName(e.target.value);
+              }}
+              placeholder={t('profile.fullNamePlaceholder')}
+              autoComplete="name"
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Field label={t('profile.jobTitle')}>
+              <input ref={titleRef} autoFocus={wide && !!fullName && !title} className="v-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('profile.jobTitlePlaceholder')} autoComplete="organization-title" />
+            </Field>
+            <Field label={t('profile.company')}>
+              <input className="v-field" value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
+            </Field>
+          </div>
+          {nameAlt && (
+            <Field label={t('quickStart.identity.nameAlt')}>
+              <input dir="auto" className="v-field" value={nameAlt} onChange={(e) => setNameAlt(e.target.value)} />
+            </Field>
+          )}
+
+          {/* Two ways to say more with less typing: a face or logo, and the paper card read for them. */}
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <ImageUpload
+              label={t('profile.avatarLabel')}
+              shape="circle"
+              crop
+              value={avatar}
+              onChange={setAvatar}
+              onColors={(c) => setPhotoColors((had) => [...new Set([...c, ...had])].slice(0, 5))}
+              trigger={({ open, busy }) => (
+                <button type="button" onClick={open} className={EXTRA} data-testid="quickstart-avatar">
+                  {avatar && !busy ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatar} alt="" className="h-9 w-9 shrink-0 rounded-[10px] object-cover" />
+                  ) : (
+                    <Icon name={busy ? 'loader' : 'image'} size={20} className={`shrink-0 text-muted ${busy ? 'animate-spin' : ''}`} />
+                  )}
+                  <span className="min-w-0 leading-snug">{t('infoPart.photo')}</span>
+                </button>
+              )}
+            />
+            <button type="button" onClick={() => cameraRef.current?.click()} disabled={reading} className={EXTRA} data-testid="quickstart-scan">
+              <Icon name="camera" size={20} className="shrink-0 text-muted" />
+              <span className="min-w-0 leading-snug">{t('quickStart.identity.scan')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'cover' && (
+        <div className="space-y-4">
+          <h2 className="text-3xl font-semibold text-ink">{t('quickStart.cover.title')}</h2>
+          <CoverPicker
+            photo={cover.coverImage ?? ''}
+            kept={keptCover(cover)}
+            own={cover.coverOwn ?? ''}
+            onPhoto={(url) => setCover((c) => withCover(c, url))}
+            accent={accent}
+            onAccent={(hex) => setPicked({ accent: hex, mode })}
+            offered={offered}
+            onColors={(c) => setPhotoColors((had) => [...new Set([...c, ...had])].slice(0, 5))}
+          />
+        </div>
+      )}
+
+      {stage === 'channels' && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-3xl font-semibold text-ink">{t('quickStart.channels.title')}</h2>
+            <p className="mt-1 text-md text-muted">{t('quickStart.channels.subtitle')}</p>
+          </div>
+          <div className="space-y-1.5">
+            <Field label={t('quickStart.channels.mobile')} error={numberLeft ? numberProblem(mobile) : null} errorId={`${uid}-call-err`}>
               <input
-                ref={nameRef}
-                autoFocus={wide && !fullName}
-                className="v-field"
-                value={fullName}
-                onChange={(e) => {
-                  nameTyped.current = true;
-                  setFullName(e.target.value);
-                }}
-                placeholder={t('profile.fullNamePlaceholder')}
-                autoComplete="name"
+                id={`${uid}-call`}
+                dir="ltr"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                autoFocus={wide}
+                className="v-field tabular rtl:text-right"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                onBlur={() => setNumberLeft(true)}
+                aria-invalid={(numberLeft && !!numberProblem(mobile)) || undefined}
+                placeholder={t('infoPart.mobilePlaceholder')}
               />
             </Field>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field label={t('profile.jobTitle')}>
-                <input ref={titleRef} autoFocus={wide && !!fullName && !title} className="v-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('profile.jobTitlePlaceholder')} autoComplete="organization-title" />
-              </Field>
-              <Field label={t('profile.company')}>
-                <input className="v-field" value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
-              </Field>
-            </div>
-            {nameAlt && (
-              <Field label={t('quickStart.identity.nameAlt')}>
-                <input dir="auto" className="v-field" value={nameAlt} onChange={(e) => setNameAlt(e.target.value)} />
+            <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5 text-sm text-ink">
+              <input type="checkbox" checked={waSame} onChange={(e) => setWaSame(e.target.checked)} className="h-5 w-5 rounded accent-[var(--v-accent)]" data-testid="quickstart-wa-same" />
+              {t('quickStart.channels.waSame')}
+            </label>
+            {!waSame && (
+              <Field label={t('quickStart.channels.whatsappOther')} error={numberLeft ? numberProblem(whatsapp) : null} errorId={`${uid}-wa-err`}>
+                <input id={`${uid}-wa`} dir="ltr" type="tel" inputMode="tel" className="v-field tabular rtl:text-right" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder={t('quickStart.channels.whatsappOtherPlaceholder')} />
               </Field>
             )}
-
-            {/* Two ways to say more with less typing: a face or logo, and the paper card read for them. */}
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <ImageUpload
-                label={t('profile.avatarLabel')}
-                shape="circle"
-                crop
-                value={avatar}
-                onChange={setAvatar}
-                onColors={(c) => setPhotoColors((had) => [...new Set([...c, ...had])].slice(0, 5))}
-                trigger={({ open, busy }) => (
-                  <button type="button" onClick={open} className={EXTRA} data-testid="quickstart-avatar">
-                    {avatar && !busy ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatar} alt="" className="h-9 w-9 shrink-0 rounded-[10px] object-cover" />
-                    ) : (
-                      <Icon name={busy ? 'loader' : 'image'} size={20} className={`shrink-0 text-muted ${busy ? 'animate-spin' : ''}`} />
-                    )}
-                    <span className="min-w-0 leading-snug">{t('infoPart.photo')}</span>
-                  </button>
-                )}
-              />
-              <button type="button" onClick={() => cameraRef.current?.click()} disabled={reading} className={EXTRA} data-testid="quickstart-scan">
-                <Icon name="camera" size={20} className="shrink-0 text-muted" />
-                <span className="min-w-0 leading-snug">{t('quickStart.identity.scan')}</span>
-              </button>
-            </div>
           </div>
-        )}
-
-        {stage === 'cover' && (
-          <div className="space-y-4">
-            <h2 className="text-3xl font-semibold text-ink">{t('quickStart.cover.title')}</h2>
-            <CoverPicker
-              photo={cover.coverImage ?? ''}
-              kept={keptCover(cover)}
-              own={cover.coverOwn ?? ''}
-              onPhoto={(url) => setCover((c) => withCover(c, url))}
-              accent={accent}
-              onAccent={(hex) => setPicked({ accent: hex, mode })}
-              offered={offered}
-              onColors={(c) => setPhotoColors((had) => [...new Set([...c, ...had])].slice(0, 5))}
-            />
-          </div>
-        )}
-
-        {stage === 'channels' && (
-          <div className="space-y-5">
-            <div>
-              <h2 className="text-3xl font-semibold text-ink">{t('quickStart.channels.title')}</h2>
-              <p className="mt-1 text-md text-muted">{t('quickStart.channels.subtitle')}</p>
-            </div>
-            <div className="space-y-1.5">
-              <Field label={t('quickStart.channels.mobile')} error={numberLeft ? numberProblem(mobile) : null} errorId={`${uid}-call-err`}>
-                <input
-                  id={`${uid}-call`}
-                  dir="ltr"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  autoFocus={wide}
-                  className="v-field tabular rtl:text-right"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  onBlur={() => setNumberLeft(true)}
-                  aria-invalid={(numberLeft && !!numberProblem(mobile)) || undefined}
-                  placeholder={t('infoPart.mobilePlaceholder')}
+          <Grid testId="quickstart-apps">
+            {APPS.map((key) => {
+              const kind = kindByKey(key)!;
+              return (
+                <AppTile
+                  key={key}
+                  kind={kind}
+                  label={shortName(kind, locale)}
+                  state={apps[key]?.trim() ? 'on' : undefined}
+                  pressed={!!apps[key]?.trim()}
+                  onClick={() => setAsking(kind)}
+                  testId={`quickstart-app-${key}`}
                 />
-              </Field>
-              <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5 text-sm text-ink">
-                <input type="checkbox" checked={waSame} onChange={(e) => setWaSame(e.target.checked)} className="h-5 w-5 rounded accent-[var(--v-accent)]" data-testid="quickstart-wa-same" />
-                {t('quickStart.channels.waSame')}
-              </label>
-              {!waSame && (
-                <Field label={t('quickStart.channels.whatsappOther')} error={numberLeft ? numberProblem(whatsapp) : null} errorId={`${uid}-wa-err`}>
-                  <input id={`${uid}-wa`} dir="ltr" type="tel" inputMode="tel" className="v-field tabular rtl:text-right" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder={t('quickStart.channels.whatsappOtherPlaceholder')} />
-                </Field>
-              )}
-            </div>
-            <Grid testId="quickstart-apps">
-              {APPS.map((key) => {
-                const kind = kindByKey(key)!;
-                return (
-                  <AppTile
-                    key={key}
-                    kind={kind}
-                    label={shortName(kind, locale)}
-                    state={apps[key]?.trim() ? 'on' : undefined}
-                    pressed={!!apps[key]?.trim()}
-                    onClick={() => setAsking(kind)}
-                    testId={`quickstart-app-${key}`}
-                  />
-                );
-              })}
-            </Grid>
-          </div>
-        )}
+              );
+            })}
+          </Grid>
+        </div>
+      )}
 
-        {stage === 'done' && (
-          <div className="mx-auto max-w-[420px] space-y-5 text-center">
-            <div>
-              <h2 className="text-4xl font-semibold text-ink">{t(published ? 'quickStart.done.liveTitle' : 'quickStart.done.title')}</h2>
-              <p className="mt-1.5 text-md text-muted">{t(published ? 'quickStart.done.liveSubtitle' : 'quickStart.done.subtitle')}</p>
-            </div>
-            {published ? (
-              <>
-                <ShareCard slug={slug} />
-                <ShareButtons slug={slug} name={fullName.trim()} />
-                <InstallInvite />
-              </>
-            ) : (
-              <button onClick={() => void publish()} disabled={saving} className="v-btn !h-[52px] w-full text-md" data-testid="quickstart-publish">
-                {saving ? t('quickStart.saving') : t('quickStart.done.publish')}
-              </button>
-            )}
-            <div className="grid grid-cols-2 gap-2">
-              <a href={published ? `/c/${slug}` : `/preview/${cardId}`} target="_blank" rel="noreferrer" className="v-btn v-btn-ghost !h-[52px] text-md">
-                {t('quickStart.done.see')}
-              </a>
-              <button onClick={onDone} className="v-btn v-btn-ghost !h-[52px] text-md" data-testid="quickstart-edit">
-                {t('quickStart.done.edit')}
-              </button>
-            </div>
+      {stage === 'done' && (
+        <div className="mx-auto max-w-[420px] space-y-5 text-center">
+          <div>
+            <h2 className="text-4xl font-semibold text-ink">{t(published ? 'quickStart.done.liveTitle' : 'quickStart.done.title')}</h2>
+            <p className="mt-1.5 text-md text-muted">{t(published ? 'quickStart.done.liveSubtitle' : 'quickStart.done.subtitle')}</p>
           </div>
-        )}
-      </motion.div>
-    </AnimatePresence>
+          {published ? (
+            <>
+              <ShareCard slug={slug} />
+              <ShareButtons slug={slug} name={fullName.trim()} />
+              <InstallInvite />
+            </>
+          ) : (
+            <button onClick={() => void publish()} disabled={saving} className="v-btn !h-[52px] w-full text-md" data-testid="quickstart-publish">
+              {saving ? t('quickStart.saving') : t('quickStart.done.publish')}
+            </button>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <a href={published ? `/c/${slug}` : `/preview/${cardId}`} target="_blank" rel="noreferrer" className="v-btn v-btn-ghost !h-[52px] text-md">
+              {t('quickStart.done.see')}
+            </a>
+            <button onClick={onDone} className="v-btn v-btn-ghost !h-[52px] text-md" data-testid="quickstart-edit">
+              {t('quickStart.done.edit')}
+            </button>
+          </div>
+        </div>
+      )}
+    </motion.div>
   );
 
   const problem = error && <p role="alert" className="mt-4 text-sm font-medium text-red-600 dark:text-red-400">{error}</p>;
