@@ -56,9 +56,9 @@ export function Usage() {
   const top = v?.funnel[0]?.users ?? 0;
 
   return (
-    <div className="max-w-[1180px] space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[720px] text-sm text-muted">
+        <p className="max-w-[720px] text-md text-muted">
           {t('usage.intro')} {v?.since && t('usage.since', { date: formatDate(`${v.since}T12:00:00Z`, locale) })}
         </p>
         <Pills
@@ -78,15 +78,15 @@ export function Usage() {
       )}
 
       {!v ? (
-        <div className="v-skeleton h-96 rounded-xl" />
+        <div className="v-skeleton h-96 rounded-[20px]" />
       ) : (
         <>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="usage-tiles">
+          <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5 max-lg:[&>:last-child]:col-span-2" data-testid="usage-tiles">
             {tiles.map((x) => (
-              <li key={x.key} className="v-card p-4">
-                <p className="text-xs text-muted">{t(`usage.tiles.${x.key}`)}</p>
-                <p className="tabular mt-1 text-2xl font-semibold text-ink">{x.value}</p>
-                <p className="mt-1 truncate text-xs text-faint">{x.hint}</p>
+              <li key={x.key} className="v-panel min-w-0">
+                <p className="text-base text-muted">{t(`usage.tiles.${x.key}`)}</p>
+                <p className="tabular mt-1 text-3xl font-semibold text-ink">{x.value}</p>
+                <p className="mt-1 truncate text-sm text-muted">{x.hint}</p>
               </li>
             ))}
           </ul>
@@ -125,9 +125,9 @@ export function Usage() {
           <section className="v-card overflow-hidden">
             <PanelHeader title={t('usage.retentionTitle')} meta={t('usage.retentionMeta')} />
             <div className="overflow-x-auto px-4 pb-4">
-              <table className="w-full min-w-[640px] border-separate border-spacing-[3px] text-xs" data-testid="usage-retention">
+              <table className="w-full min-w-[640px] border-separate border-spacing-[3px] text-base" data-testid="usage-retention">
                 <thead>
-                  <tr className="text-faint">
+                  <tr className="text-muted">
                     <th className="px-2 py-1 text-start font-medium">{t('usage.cohort')}</th>
                     <th className="px-2 py-1 text-end font-medium">{t('usage.people')}</th>
                     {v.retention[0]?.weeks.map((_, k) => (
@@ -146,7 +146,7 @@ export function Usage() {
                         <td
                           key={k}
                           title={w === null ? undefined : t('usage.cellTitle', { week: k, share: pct(w), cohort: day(c.week) })}
-                          className={`tabular rounded px-2 py-1.5 text-center ${w === null ? 'text-faint' : w >= 0.5 ? 'font-medium text-white' : 'text-ink'}`}
+                          className={`tabular rounded px-2 py-1.5 text-center ${w === null ? 'text-muted' : w >= 0.5 ? 'font-medium text-white' : 'text-ink'}`}
                           style={w === null ? undefined : { background: `rgb(var(--v-accent-ch) / ${0.08 + w * 0.82})` }}
                         >
                           {w === null ? '' : pct(w)}

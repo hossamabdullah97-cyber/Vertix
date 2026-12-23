@@ -842,6 +842,10 @@ textarea.v-field {
   border-color: transparent;
   border-radius: 15px;
 }
+/* In a grey box a field is white, or it would not be seen. */
+.v-calm .bg-elevated .v-field {
+  background: hsl(var(--v-surface));
+}
 .v-calm .v-field:hover {
   border-color: hsl(var(--v-border-strong));
 }

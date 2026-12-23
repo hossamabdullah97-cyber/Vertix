@@ -58,8 +58,8 @@ export function Errors() {
   const n = (v: number) => formatNumber(v, locale);
 
   return (
-    <div className="max-w-[1180px]">
-      <p className="mb-5 text-sm text-muted">{t('errors.intro')}</p>
+    <div>
+      <p className="mb-5 text-md text-muted">{t('errors.intro')}</p>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Pills
           label={t('errors.sourceLabel')}
@@ -88,9 +88,9 @@ export function Errors() {
         </Notice>
       )}
       {!list ? (
-        <div className="v-skeleton h-72 rounded-xl" />
+        <div className="v-skeleton h-72 rounded-[20px]" />
       ) : list.length === 0 ? (
-        <p className="rounded-xl py-14 text-center text-sm text-muted ring-1 ring-inset ring-line">{status === 'open' ? t('errors.emptyOpen') : t('errors.emptyResolved')}</p>
+        <p className="v-card px-6 py-14 text-center text-md text-muted">{status === 'open' ? t('errors.emptyOpen') : t('errors.emptyResolved')}</p>
       ) : (
         <div className="v-card overflow-hidden">
           <div className="overflow-x-auto">
@@ -117,7 +117,7 @@ export function Errors() {
                         </button>
                       </span>
                     </td>
-                    <td className="max-w-[220px] truncate font-mono text-xs text-muted">
+                    <td className="max-w-[220px] truncate font-mono text-sm text-muted">
                       <bdi>{g.path ?? '—'}</bdi>
                     </td>
                     <td className="tabular text-end text-ink">{n(g.count)}</td>
@@ -140,17 +140,17 @@ export function Errors() {
         footer={
           open && (
             <button type="button" onClick={() => toggle(open)} disabled={busy === open.id} className={`v-btn w-full ${open.resolvedAt ? 'v-btn-ghost' : 'v-btn-primary'} disabled:opacity-50`}>
-              <Icon name={open.resolvedAt ? 'undo' : 'check'} size={14} /> {open.resolvedAt ? t('errors.reopen') : t('errors.resolve')}
+              <Icon name={open.resolvedAt ? 'undo' : 'check'} size={16} /> {open.resolvedAt ? t('errors.reopen') : t('errors.resolve')}
             </button>
           )
         }
       >
         {open && (
           <>
-            <p className="text-sm font-medium leading-relaxed text-ink" dir="ltr" style={{ textAlign: 'start' }}>
+            <p className="text-md font-medium leading-relaxed text-ink" dir="ltr" style={{ textAlign: 'start' }}>
               {open.message}
             </p>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-md">
               <dt className="text-muted">{t('errors.cols.count')}</dt>
               <dd className="tabular text-ink">{n(open.count)}</dd>
               <dt className="text-muted">{t('errors.cols.people')}</dt>
@@ -162,7 +162,7 @@ export function Errors() {
               {open.path && (
                 <>
                   <dt className="text-muted">{t('errors.cols.where')}</dt>
-                  <dd className="break-all font-mono text-xs text-ink">
+                  <dd className="break-all font-mono text-sm text-ink">
                     <bdi>{open.path}</bdi>
                   </dd>
                 </>
@@ -170,7 +170,7 @@ export function Errors() {
               {open.release && (
                 <>
                   <dt className="text-muted">{t('errors.release')}</dt>
-                  <dd className="font-mono text-xs text-ink">
+                  <dd className="font-mono text-sm text-ink">
                     <bdi>{open.release}</bdi>
                   </dd>
                 </>
@@ -178,7 +178,7 @@ export function Errors() {
               {open.userAgent && (
                 <>
                   <dt className="text-muted">{t('errors.browser')}</dt>
-                  <dd className="break-all text-xs text-muted" dir="ltr" style={{ textAlign: 'start' }}>
+                  <dd className="break-all text-base text-muted" dir="ltr" style={{ textAlign: 'start' }}>
                     {open.userAgent}
                   </dd>
                 </>
@@ -186,8 +186,8 @@ export function Errors() {
             </dl>
             {open.stack && (
               <>
-                <h3 className="mt-5 text-sm font-semibold text-ink">{t('errors.stack')}</h3>
-                <pre className="mt-2 max-h-[360px] overflow-auto rounded-lg bg-elevated p-3 font-mono text-2xs leading-relaxed text-ink ring-1 ring-inset ring-line" dir="ltr">
+                <h3 className="mt-5 text-md font-semibold text-ink">{t('errors.stack')}</h3>
+                <pre className="mt-2 max-h-[360px] overflow-auto rounded-[14px] bg-elevated p-3 font-mono text-sm leading-relaxed text-ink" dir="ltr">
                   {open.stack}
                 </pre>
               </>

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 
@@ -15,8 +15,18 @@ export interface TabItem<T extends string> {
 
 /** The parts of a page, in a line under its title; swiped on a phone when they don't fit. */
 export function Tabs<T extends string>({ label, tabs, value, onChange, className = '' }: { label: string; tabs: TabItem<T>[]; value: T; onChange: (id: T) => void; className?: string }) {
+  const bar = useRef<HTMLElement>(null);
+  // Opened on a tab past the edge of a phone: the row moves to show it, and nothing else does.
+  useEffect(() => {
+    const nav = bar.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-selected=true]');
+    if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
+    const a = nav.getBoundingClientRect();
+    const b = tab.getBoundingClientRect();
+    if (b.left < a.left + 20 || b.right > a.right - 20) nav.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2) });
+  }, [value]);
   return (
-    <nav role="tablist" aria-label={label} className={`no-scrollbar -mx-5 flex gap-6 overflow-x-auto border-b border-line px-5 md:mx-0 md:px-0 ${className}`}>
+    <nav ref={bar} role="tablist" aria-label={label} className={`no-scrollbar -mx-5 flex gap-6 overflow-x-auto border-b border-line px-5 md:mx-0 md:px-0 ${className}`}>
       {tabs.map((tab) => {
         const active = value === tab.id;
         return (
