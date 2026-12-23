@@ -287,12 +287,12 @@ export function PublicProfile({
   );
 
   return (
-    <div dir={dir} lang={profile.lang} style={profileStyle(profile)} {...profileAttrs(profile)} className={`relative bg-[var(--p-surface)] text-[var(--p-fg)] ${
+    <div dir={dir} data-card-dir={dir} lang={profile.lang} style={profileStyle(profile)} {...profileAttrs(profile)} className={`relative bg-[var(--p-surface)] text-[var(--p-fg)] ${
         // A phone's screen is filled, whatever the card holds; from sm up it is a card, as tall as it is.
         preview && !inline ? 'h-full overflow-hidden' : `flex flex-col ${preview ? '' : 'min-h-[100dvh] sm:min-h-0'}`
       }`}>
       {preview && !inline ? (
-        <div className="no-scrollbar h-full overflow-y-auto overscroll-contain">
+        <div data-card-scroll className="no-scrollbar h-full overflow-y-auto">
           <div className="flex min-h-full flex-col">{body}</div>
         </div>
       ) : (
@@ -353,7 +353,7 @@ function PaymentRow({ link, t, onOpen }: { link: ProfileData['paymentLinks'][num
       <span className="min-w-0 flex-1">
         <span className="block truncate text-md font-semibold">{link.displayName}</span>
         {sub && (
-          <span dir={address ? 'ltr' : undefined} className={`block truncate text-sm text-[var(--p-faint)] ${address ? 'text-start rtl:text-right' : ''}`}>
+          <span dir={address ? 'ltr' : undefined} className={`block truncate text-sm text-[var(--p-faint)] ${address ? 'text-start card-rtl:text-right' : ''}`}>
             {sub}
           </span>
         )}
@@ -381,7 +381,7 @@ function PaymentRow({ link, t, onOpen }: { link: ProfileData['paymentLinks'][num
         aria-label={link.displayName}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--p-elevated)] text-[var(--p-muted)]"
       >
-        <Icon name="external-link" size={14} className="rtl:-scale-x-100" />
+        <Icon name="external-link" size={14} className="card-rtl:-scale-x-100" />
       </a>
     </li>
   );
@@ -635,7 +635,7 @@ function Identity({ profile, t, meta, center = false, large = false }: { profile
 
 function Name({ profile, t, className = '', badge = false }: { profile: ProfileData; t: ProfileStrings; className?: string; badge?: boolean }) {
   return (
-    <h1 data-edit="identity" className={`break-words font-semibold leading-tight tracking-[-0.02em] rtl:tracking-normal ${className}`}>
+    <h1 data-edit="identity" className={`break-words font-semibold leading-tight tracking-[-0.02em] card-rtl:tracking-normal ${className}`}>
       {profile.name}
       {/* Inline, so a name that wraps keeps the badge beside its last word. */}
       {badge && profile.verified && (
@@ -799,6 +799,7 @@ function LangSwitch({ lang, className }: { lang: LangLink; className: string }) 
       href={lang.href}
       onClick={lang.onClick}
       hrefLang={lang.lang}
+      data-lang-switch
       lang={lang.lang}
       dir={lang.lang === 'ar' ? 'rtl' : 'ltr'}
       className={`flex h-11 items-center rounded-[15px] px-3.5 text-sm font-medium transition-colors ${className}`}
@@ -901,12 +902,12 @@ function Row({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-md font-semibold">{label}</span>
           {sub && (
-            <span dir={plainSub ? undefined : 'ltr'} className={`block truncate text-sm text-[var(--p-faint)] ${plainSub ? '' : 'text-start rtl:text-right'}`}>
+            <span dir={plainSub ? undefined : 'ltr'} className={`block truncate text-sm text-[var(--p-faint)] ${plainSub ? '' : 'text-start card-rtl:text-right'}`}>
               {sub}
             </span>
           )}
         </span>
-        <Icon name="chevron-down" size={18} className="shrink-0 -rotate-90 text-[var(--p-faint)] rtl:rotate-90" />
+        <Icon name="chevron-down" size={18} className="shrink-0 -rotate-90 text-[var(--p-faint)] card-rtl:rotate-90" />
       </a>
     </li>
   );

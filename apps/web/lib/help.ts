@@ -255,7 +255,7 @@ const en: HelpStrings = {
       title: 'Make your card',
       summary: 'From a new card to one that is ready to share, in a few minutes.',
       body: [
-        { steps: ['Open Cards and choose “New card”.', 'Pick a template, then fill in your name, job title and company.', 'Add your photo: people remember a face more than a name.', 'Add your phone or email, and the links people should use, like WhatsApp or LinkedIn.', 'Switch the card to Published so its link, QR code and chips work.'] },
+        { steps: ['Open Cards and choose “New card”.', 'Fill in your name, job title and company.', 'Add your photo: people remember a face more than a name.', 'Add your phone or email, and the links people should use, like WhatsApp or LinkedIn.', 'Switch the card to Published so its link, QR code and chips work.'] },
         { p: 'The preview beside the editor shows the card as a phone will. Changes are saved as you type.' },
         { tip: 'A card in Draft can only be seen by you and your team, so you can get it right before anyone opens it.' },
       ],
@@ -266,9 +266,8 @@ const en: HelpStrings = {
       title: 'Links and buttons on your card',
       summary: 'Phone, email, WhatsApp, LinkedIn and any other way to reach you.',
       body: [
-        { p: 'The quickest way is “Edit my details and links”: your name, number, email, accounts and About in one form, saved together. Paste a link in any row and it goes to its own place.' },
-        { p: 'Links are the buttons on your card. In the card’s Links tab, tap one of the tiles (WhatsApp, Phone, Email, Instagram…) or “More…” for every platform, type your number, address or username, and choose “Add to card”.' },
-        { p: 'Drag links to change their order. Switch one off to hide it without deleting it. For WhatsApp you can write a message that is ready when the visitor opens the chat.' },
+        { p: 'Links are the apps on your card. In the card’s Apps tab, tap an app’s logo (WhatsApp, Phone, Email, Instagram…) or “More” for every one, type your number, address or username, and choose “Add to card”. You can also paste any link in the box at the top.' },
+        { p: '“Arrange” changes their order and hides one without deleting it. For WhatsApp you can write a message that is ready when the visitor opens the chat.' },
         { p: 'On a phone, WhatsApp and LinkedIn links open in their apps when the visitor has them.' },
       ],
       action: 'Open your cards',
@@ -278,17 +277,17 @@ const en: HelpStrings = {
       title: 'Sections: about, gallery, video and more',
       summary: 'Longer content below the buttons.',
       body: [
-        { p: 'Sections add more to your card below its buttons: About (a few lines about you), Social profiles, a Gallery of your work, a Video from YouTube or Vimeo, a Booking button, your Certifications, and the logos of Clients you have worked with.' },
-        { p: 'Add them from the card’s Extras tab, under Sections. Each can be hidden without deleting it, and moved up or down.' },
+        { p: 'Sections add more to your card below its buttons: a Gallery of your work, a Video from YouTube or Vimeo, a Booking button, your Certifications, and the logos of Clients you have worked with.' },
+        { p: 'Add them from the card’s Content tab, with a switch for each. Switch one off to hide it without deleting it; open it to move it up or down.' },
       ],
       action: 'Open your cards',
       keywords: 'bio about gallery portfolio video booking certifications clients logos',
     },
     'card-design': {
       title: 'Your card’s look',
-      summary: 'Templates, colours, the cover and your company’s brand.',
+      summary: 'The cover, colours and your company’s brand.',
       body: [
-        { p: 'In the card’s Design tab, a ready-made design changes the whole look at once; your details stay as they are. Below it you choose the colour, light or dark, and the cover; layout, how links look and the card’s language are under More options.' },
+        { p: 'In the card’s Cover tab, choose a photo (your own or a ready one) or a plain colour. Your details stay as they are. Light or dark, the font, the layout, how links look and the card’s language are under More options.' },
         { p: 'In a team workspace, the logo and colours set in Settings → Brand appear on everyone’s cards, so the company looks the same on every one.' },
       ],
       action: 'Open your cards',
@@ -308,7 +307,7 @@ const en: HelpStrings = {
       title: 'Several profiles on one link',
       summary: 'Show different details at an event, to some people, or at certain times.',
       body: [
-        { p: 'A card keeps one public link, but can have several profiles, set up in the card’s Settings tab, under profiles. Each profile can change the details, look, links and sections.' },
+        { p: 'A card keeps one public link, but can have several profiles, set up in the card’s settings (the menu at the top, then Card settings). Each profile can change the details, look, links and sections.' },
         { p: 'A profile shows to people with its private link or passcode, on a schedule (for example during an exhibition), or when you switch it on. When none applies, the default profile shows.' },
       ],
       action: 'Open your cards',
@@ -318,7 +317,7 @@ const en: HelpStrings = {
       title: 'The card’s address, publishing and deleting',
       summary: 'Its link, who can see it, and removing it.',
       body: [
-        { p: 'In the card’s Settings tab you can change the address in its link (letters, numbers and hyphens). Changing it breaks the old link, so do it before you share the card.' },
+        { p: 'In the card’s settings (the menu at the top, then Card settings) you can change the address in its link (letters, numbers and hyphens). Changing it breaks the old link, so do it before you share the card.' },
         { p: 'Published means anyone with the link or a chip can open it. Draft means only you and your team can.' },
         { p: 'Deleting a card removes it with its links and sections; chips linked to it become free to link to another card.' },
       ],
@@ -329,7 +328,7 @@ const en: HelpStrings = {
       title: 'Move a card to another workspace',
       summary: 'For example from your own workspace to your company’s.',
       body: [
-        { p: 'From the card’s Settings tab, choose “Move to another workspace” and pick one you are in. The card keeps its link and QR code, and its leads, views and taps go with it.' },
+        { p: 'From the card’s settings (the menu at the top, then Card settings), choose “Move to another workspace” and pick one you are in. The card keeps its link and QR code, and its leads, views and taps go with it.' },
         { p: 'Its NFC chips stay in the old workspace and are unlinked, so link them again (or new ones) in the new workspace.' },
       ],
       action: 'Open your cards',
@@ -361,7 +360,7 @@ const en: HelpStrings = {
       title: 'Write a blank NFC tag from your phone',
       summary: 'Use any blank tag with your card.',
       body: [
-        { p: 'On an Android phone with Chrome, open the card, go to its Settings tab and choose “Program tag” under NFC chips. Hold a blank tag to the back of the phone: the link is written to it and it is linked to the card.' },
+        { p: 'On an Android phone with Chrome, open the card, then its settings from the menu at the top, and choose “Program tag” under NFC chips. Hold a blank tag to the back of the phone: the link is written to it and it is linked to the card.' },
         { p: 'Then tap it once more so the link on it can be checked. You can also lock the tag so nobody can change or wipe it, you included; this can’t be undone.' },
         { tip: 'iPhone doesn’t let websites write NFC tags. Use an Android phone, or chips from us.' },
       ],
@@ -703,7 +702,7 @@ const ar: HelpStrings = {
       title: 'أنشئ بطاقتك',
       summary: 'من بطاقة جديدة إلى بطاقة جاهزة للمشاركة في دقائق.',
       body: [
-        { steps: ['افتح البطاقات واختر «بطاقة جديدة».', 'اختر قالبًا، ثم اكتب اسمك ومسمّاك الوظيفي وشركتك.', 'أضف صورتك: يتذكر الناس الوجه أكثر من الاسم.', 'أضف هاتفك أو بريدك، والروابط التي يتواصل بها الناس معك مثل واتساب أو لينكدإن.', 'غيّر حالة البطاقة إلى «منشورة» ليعمل رابطها ورمز QR والشرائح.'] },
+        { steps: ['افتح البطاقات واختر «بطاقة جديدة».', 'اكتب اسمك ومسمّاك الوظيفي وشركتك.', 'أضف صورتك: يتذكر الناس الوجه أكثر من الاسم.', 'أضف هاتفك أو بريدك، والروابط التي يتواصل بها الناس معك مثل واتساب أو لينكدإن.', 'غيّر حالة البطاقة إلى «منشورة» ليعمل رابطها ورمز QR والشرائح.'] },
         { p: 'تعرض المعاينة بجانب المحرّر البطاقة كما ستظهر على الهاتف. تُحفظ التغييرات أثناء الكتابة.' },
         { tip: 'البطاقة في حالة «مسودة» لا يراها إلا أنت وفريقك، فتستطيع ضبطها قبل أن يفتحها أحد.' },
       ],
@@ -714,29 +713,28 @@ const ar: HelpStrings = {
       title: 'الروابط والأزرار في بطاقتك',
       summary: 'الهاتف والبريد وواتساب ولينكدإن وأي طريقة أخرى للتواصل.',
       body: [
-        { p: 'أسرع طريقة هي «عدّل بياناتي وروابطي»: اسمك ورقمك وبريدك وحساباتك والنبذة في نموذج واحد يُحفظ مرة واحدة. الصق أي رابط في أي خانة وسيذهب إلى مكانه.' },
-        { p: 'الروابط هي أزرار بطاقتك. من تبويب «الروابط» في البطاقة اضغط على أحد المربعات (واتساب، الهاتف، البريد، انستجرام…) أو «المزيد…» لكل المنصات، ثم اكتب رقمك أو بريدك أو اسم المستخدم واختر «أضف إلى البطاقة».' },
-        { p: 'اسحب الروابط لتغيير ترتيبها. أوقف أي رابط لإخفائه دون حذفه. ولواتساب يمكنك كتابة رسالة تظهر جاهزة حين يفتح الزائر المحادثة.' },
+        { p: 'الروابط هي تطبيقات بطاقتك. من تبويب «التطبيقات» في البطاقة اضغط على شعار التطبيق (واتساب، الاتصال، البريد، إنستجرام…) أو «المزيد» لكل التطبيقات، ثم اكتب رقمك أو بريدك أو اسم المستخدم واختر «أضف إلى البطاقة». ويمكنك لصق أي رابط في الخانة أعلى التبويب.' },
+        { p: 'من «ترتيب» تغيّر ترتيبها أو تخفي أيًّا منها دون حذفه. ولواتساب يمكنك كتابة رسالة تظهر جاهزة حين يفتح الزائر المحادثة.' },
         { p: 'على الهاتف تفتح روابط واتساب ولينكدإن في تطبيقاتها إن كانت لدى الزائر.' },
       ],
       action: 'افتح بطاقاتك',
-      keywords: 'أزرار روابط واتساب لينكدإن انستجرام موقع سوشيال',
+      keywords: 'أزرار روابط واتساب لينكدإن انستجرام إنستجرام موقع سوشيال',
     },
     'card-sections': {
       title: 'الأقسام: نبذة ومعرض وفيديو والمزيد',
       summary: 'محتوى أطول أسفل الأزرار.',
       body: [
-        { p: 'تضيف الأقسام المزيد إلى بطاقتك أسفل أزرارها: نبذة (سطور عنك)، وحسابات التواصل الاجتماعي، ومعرض لأعمالك، وفيديو من يوتيوب أو فيميو، وزر حجز، وشهاداتك، وشعارات العملاء الذين عملت معهم.' },
-        { p: 'أضفها من تبويب «إضافات» في البطاقة تحت «الأقسام». يمكن إخفاء أي قسم دون حذفه، وتحريكه لأعلى أو لأسفل.' },
+        { p: 'تضيف الأقسام المزيد إلى بطاقتك أسفل أزرارها: معرض لأعمالك، وفيديو من يوتيوب أو فيميو، وزر حجز، وشهاداتك، وشعارات العملاء الذين عملت معهم.' },
+        { p: 'أضفها من تبويب «المحتوى» في البطاقة، ولكل قسم مفتاح. أغلق المفتاح لإخفاء القسم دون حذفه، وافتح القسم لتحريكه لأعلى أو لأسفل.' },
       ],
       action: 'افتح بطاقاتك',
       keywords: 'نبذة معرض أعمال فيديو حجز شهادات عملاء شعارات أقسام',
     },
     'card-design': {
       title: 'شكل بطاقتك',
-      summary: 'القوالب والألوان والغلاف وهوية شركتك.',
+      summary: 'الغلاف والألوان وهوية شركتك.',
       body: [
-        { p: 'في تبويب «التصميم» يغيّر التصميم الجاهز شكل البطاقة كله مرة واحدة وتبقى بياناتك كما هي. وتحته تختار اللون، والفاتح أو الداكن، والغلاف؛ أما التخطيط وشكل الروابط ولغة البطاقة ففي «خيارات أكثر».' },
+        { p: 'في تبويب «الغلاف» اختر صورة (صورتك أو صورة جاهزة) أو لونًا واحدًا، وتبقى بياناتك كما هي. أما الفاتح أو الداكن والخط والتخطيط وشكل الروابط ولغة البطاقة ففي «خيارات أكثر».' },
         { p: 'في مساحة الفريق، يظهر الشعار والألوان المحددة في الإعدادات ← الهوية على بطاقات الجميع، فتبدو الشركة واحدة في كل بطاقة.' },
       ],
       action: 'افتح بطاقاتك',
@@ -756,7 +754,7 @@ const ar: HelpStrings = {
       title: 'عدة ملفات على رابط واحد',
       summary: 'اعرض بيانات مختلفة في معرض، أو لأشخاص معيّنين، أو في أوقات محددة.',
       body: [
-        { p: 'تحتفظ البطاقة برابط عام واحد، لكن يمكن أن يكون لها عدة ملفات تُعدّها من تبويب «الإعدادات» في البطاقة. كل ملف يمكنه تغيير البيانات والشكل والروابط والأقسام.' },
+        { p: 'تحتفظ البطاقة برابط عام واحد، لكن يمكن أن يكون لها عدة ملفات تُعدّها من إعدادات البطاقة (القائمة في الأعلى ثم «إعدادات البطاقة»). كل ملف يمكنه تغيير البيانات والشكل والروابط والأقسام.' },
         { p: 'يظهر الملف لمن معه رابطه الخاص أو رمز المرور، أو حسب جدول زمني (مثلًا أثناء معرض)، أو حين تشغّله أنت. وإن لم ينطبق أيّها يظهر الملف الافتراضي.' },
       ],
       action: 'افتح بطاقاتك',
@@ -766,7 +764,7 @@ const ar: HelpStrings = {
       title: 'عنوان البطاقة ونشرها وحذفها',
       summary: 'رابطها، ومن يستطيع رؤيتها، وإزالتها.',
       body: [
-        { p: 'من تبويب «الإعدادات» في البطاقة يمكنك تغيير العنوان في رابطها (حروف وأرقام وشرطات). تغييره يوقف الرابط القديم، فغيّره قبل مشاركة البطاقة.' },
+        { p: 'من إعدادات البطاقة (القائمة في الأعلى ثم «إعدادات البطاقة») يمكنك تغيير العنوان في رابطها (حروف وأرقام وشرطات). تغييره يوقف الرابط القديم، فغيّره قبل مشاركة البطاقة.' },
         { p: '«منشورة» تعني أن أي أحد معه الرابط أو شريحة يستطيع فتحها. «مسودة» تعني أنك وفريقك فقط تستطيعون ذلك.' },
         { p: 'حذف البطاقة يزيلها مع روابطها وأقسامها؛ والشرائح المرتبطة بها تصبح متاحة لربطها ببطاقة أخرى.' },
       ],
@@ -777,7 +775,7 @@ const ar: HelpStrings = {
       title: 'انقل بطاقة إلى مساحة عمل أخرى',
       summary: 'مثلًا من مساحتك الشخصية إلى مساحة شركتك.',
       body: [
-        { p: 'من تبويب «الإعدادات» في البطاقة اختر «انقل إلى مساحة عمل أخرى» ثم اختر مساحة أنت فيها. تحتفظ البطاقة برابطها ورمز QR، وينتقل معها عملاؤها ومشاهداتها ولمساتها.' },
+        { p: 'من إعدادات البطاقة (القائمة في الأعلى ثم «إعدادات البطاقة») اختر «انقل إلى مساحة عمل أخرى» ثم اختر مساحة أنت فيها. تحتفظ البطاقة برابطها ورمز QR، وينتقل معها عملاؤها ومشاهداتها ولمساتها.' },
         { p: 'تبقى شرائح NFC الخاصة بها في المساحة القديمة وتُفصل عنها، فاربطها من جديد (أو شرائح أخرى) في المساحة الجديدة.' },
       ],
       action: 'افتح بطاقاتك',
@@ -809,7 +807,7 @@ const ar: HelpStrings = {
       title: 'اكتب على شريحة NFC فارغة من هاتفك',
       summary: 'استخدم أي شريحة فارغة مع بطاقتك.',
       body: [
-        { p: 'على هاتف أندرويد في كروم، افتح البطاقة ثم تبويب «الإعدادات» واختر «برمجة الشريحة» تحت شرائح NFC. ضع شريحة فارغة على ظهر الهاتف: يُكتب الرابط عليها وتُربط بالبطاقة.' },
+        { p: 'على هاتف أندرويد في كروم، افتح البطاقة ثم إعداداتها من القائمة في الأعلى، واختر «برمجة الشريحة» تحت شرائح NFC. ضع شريحة فارغة على ظهر الهاتف: يُكتب الرابط عليها وتُربط بالبطاقة.' },
         { p: 'ثم المسها مرة أخرى للتحقق من الرابط المكتوب عليها. ويمكنك أيضًا قفل الشريحة فلا يستطيع أحد تغييرها أو مسحها، ولا أنت؛ ولا يمكن التراجع عن ذلك.' },
         { tip: 'لا يسمح آيفون للمواقع بالكتابة على شرائح NFC. استخدم هاتف أندرويد، أو شرائح من عندنا.' },
       ],

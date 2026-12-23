@@ -15,6 +15,9 @@ export interface LinkKind {
   key: string;
   label: string;
   arLabel: string;
+  /** The name as it fits under a logo, where it is shorter. */
+  short?: string;
+  arShort?: string;
   color: string;
   icon: string;
   type: string;
@@ -24,30 +27,30 @@ export interface LinkKind {
 }
 
 export const LINK_KINDS: LinkKind[] = [
-  { key: 'CALL', label: 'Phone', arLabel: 'رقم الهاتف', color: '#10b981', icon: 'phone', type: 'CALL', category: 'quickActions' },
+  { key: 'CALL', label: 'Phone', arLabel: 'رقم الهاتف', arShort: 'اتصال', color: '#16a34a', icon: 'phone', type: 'CALL', category: 'quickActions' },
   { key: 'WHATSAPP', label: 'WhatsApp', arLabel: 'واتساب', color: '#25d366', icon: 'whatsapp', type: 'WHATSAPP', category: 'quickActions' },
-  { key: 'EMAIL', label: 'Email', arLabel: 'البريد الإلكتروني', color: '#ef4444', icon: 'mail', type: 'EMAIL', category: 'quickActions' },
+  { key: 'EMAIL', label: 'Email', arLabel: 'البريد الإلكتروني', arShort: 'البريد', color: '#ea4335', icon: 'mail', type: 'EMAIL', category: 'quickActions' },
   { key: 'SMS', label: 'SMS', arLabel: 'رسالة قصيرة', color: '#0ea5e9', icon: 'message', type: 'WEBSITE', initialUrl: 'sms:', category: 'quickActions' },
-  { key: 'MAPS', label: 'Location', arLabel: 'الموقع على الخريطة', color: '#f43f5e', icon: 'map-pin', type: 'MAPS', category: 'quickActions' },
+  { key: 'MAPS', label: 'Location', arLabel: 'الموقع على الخريطة', arShort: 'الخريطة', color: '#ea4335', icon: 'map-pin', type: 'MAPS', category: 'quickActions' },
   { key: 'SAVE_CONTACT', label: 'Save contact', arLabel: 'حفظ جهة الاتصال', color: '#1d4ed8', icon: 'user-plus', type: 'SAVE_CONTACT', category: 'quickActions' },
 
   { key: 'LINKEDIN', label: 'LinkedIn', arLabel: 'لينكد إن', color: '#0a66c2', icon: 'linkedin', type: 'LINKEDIN', initialUrl: 'https://linkedin.com/in/', category: 'socialMedia' },
-  { key: 'INSTAGRAM', label: 'Instagram', arLabel: 'انستجرام', color: '#e1306c', icon: 'instagram', type: 'WEBSITE', initialUrl: 'https://instagram.com/', category: 'socialMedia' },
+  { key: 'INSTAGRAM', label: 'Instagram', arLabel: 'إنستجرام', color: '#e1306c', icon: 'instagram', type: 'WEBSITE', initialUrl: 'https://instagram.com/', category: 'socialMedia' },
   { key: 'FACEBOOK', label: 'Facebook', arLabel: 'فيسبوك', color: '#1877f2', icon: 'facebook', type: 'WEBSITE', initialUrl: 'https://facebook.com/', category: 'socialMedia' },
   { key: 'TIKTOK', label: 'TikTok', arLabel: 'تيك توك', color: '#ff0050', icon: 'tiktok', type: 'WEBSITE', initialUrl: 'https://tiktok.com/@', category: 'socialMedia' },
-  { key: 'TWITTER', label: 'X / Twitter', arLabel: 'إكس / تويتر', color: '#000000', icon: 'twitter', type: 'WEBSITE', initialUrl: 'https://x.com/', category: 'socialMedia' },
+  { key: 'TWITTER', label: 'X / Twitter', arLabel: 'إكس / تويتر', short: 'X', arShort: 'إكس', color: '#000000', icon: 'twitter', type: 'WEBSITE', initialUrl: 'https://x.com/', category: 'socialMedia' },
   { key: 'YOUTUBE', label: 'YouTube', arLabel: 'يوتيوب', color: '#ff0000', icon: 'youtube', type: 'WEBSITE', initialUrl: 'https://youtube.com/@', category: 'socialMedia' },
   { key: 'SNAPCHAT', label: 'Snapchat', arLabel: 'سناب شات', color: '#fffc00', icon: 'snapchat', type: 'WEBSITE', initialUrl: 'https://snapchat.com/add/', category: 'socialMedia' },
   { key: 'TELEGRAM', label: 'Telegram', arLabel: 'تليجرام', color: '#24a1de', icon: 'telegram', type: 'WEBSITE', initialUrl: 'https://t.me/', category: 'socialMedia' },
-  { key: 'THREADS', label: 'Threads', arLabel: 'ثريدز', color: '#000000', icon: 'link', type: 'WEBSITE', initialUrl: 'https://threads.net/@', category: 'socialMedia' },
-  { key: 'PINTEREST', label: 'Pinterest', arLabel: 'بينتريست', color: '#bd081c', icon: 'tag', type: 'WEBSITE', initialUrl: 'https://pinterest.com/', category: 'socialMedia' },
-  { key: 'BEHANCE', label: 'Behance', arLabel: 'بيهانس', color: '#1769ff', icon: 'layers', type: 'WEBSITE', initialUrl: 'https://behance.net/', category: 'socialMedia' },
+  { key: 'THREADS', label: 'Threads', arLabel: 'ثريدز', color: '#000000', icon: 'threads', type: 'WEBSITE', initialUrl: 'https://threads.net/@', category: 'socialMedia' },
+  { key: 'PINTEREST', label: 'Pinterest', arLabel: 'بينتريست', color: '#bd081c', icon: 'pinterest', type: 'WEBSITE', initialUrl: 'https://pinterest.com/', category: 'socialMedia' },
+  { key: 'BEHANCE', label: 'Behance', arLabel: 'بيهانس', color: '#1769ff', icon: 'behance', type: 'WEBSITE', initialUrl: 'https://behance.net/', category: 'socialMedia' },
   { key: 'DRIBBBLE', label: 'Dribbble', arLabel: 'دريبل', color: '#ea4c89', icon: 'globe', type: 'WEBSITE', initialUrl: 'https://dribbble.com/', category: 'socialMedia' },
   { key: 'GITHUB', label: 'GitHub', arLabel: 'جيتهاب', color: '#24292e', icon: 'github', type: 'WEBSITE', initialUrl: 'https://github.com/', category: 'socialMedia' },
   { key: 'REDDIT', label: 'Reddit', arLabel: 'ريديت', color: '#ff4500', icon: 'users', type: 'WEBSITE', initialUrl: 'https://reddit.com/u/', category: 'socialMedia' },
   { key: 'DISCORD', label: 'Discord', arLabel: 'ديسكورد', color: '#5865f2', icon: 'message', type: 'WEBSITE', initialUrl: 'https://discord.gg/', category: 'socialMedia' },
 
-  { key: 'WEBSITE', label: 'Website', arLabel: 'موقع إلكتروني', color: '#2563eb', icon: 'globe', type: 'WEBSITE', category: 'business' },
+  { key: 'WEBSITE', label: 'Website', arLabel: 'موقع إلكتروني', arShort: 'الموقع', color: '#4f46e5', icon: 'globe', type: 'WEBSITE', category: 'business' },
   { key: 'PORTFOLIO', label: 'Portfolio', arLabel: 'معرض الأعمال', color: '#3b82f6', icon: 'briefcase', type: 'WEBSITE', category: 'business' },
   { key: 'STORE', label: 'Online store', arLabel: 'المتجر الإلكتروني', color: '#10b981', icon: 'globe', type: 'WEBSITE', category: 'business' },
   { key: 'PRODUCT', label: 'Product link', arLabel: 'رابط المنتج', color: '#0ea5e9', icon: 'tag', type: 'WEBSITE', category: 'business' },
@@ -70,8 +73,10 @@ export const LINK_KINDS: LinkKind[] = [
   { key: 'CUSTOM', label: 'Custom link', arLabel: 'رابط مخصص', color: '#3b82f6', icon: 'link', type: 'WEBSITE', category: 'custom' },
 ];
 
-/** The kinds offered first, as tiles: what most cards have. */
-export const QUICK_ADD = ['WHATSAPP', 'CALL', 'EMAIL', 'WEBSITE', 'INSTAGRAM', 'LINKEDIN', 'FACEBOOK', 'TIKTOK', 'MAPS'];
+/** The apps offered first, by their logos: what most cards here have. */
+export const FIRST_APPS = ['WHATSAPP', 'CALL', 'INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'LINKEDIN', 'EMAIL', 'MAPS', 'WEBSITE', 'YOUTUBE', 'SNAPCHAT', 'TELEGRAM', 'TWITTER', 'THREADS', 'BEHANCE'];
+/** A kind's name as it is written under its logo. */
+export const shortName = (kind: LinkKind, locale: string) => (locale === 'ar' ? (kind.arShort ?? kind.arLabel) : (kind.short ?? kind.label));
 
 export const kindByKey = (key: string): LinkKind | undefined => LINK_KINDS.find((k) => k.key === key);
 
@@ -84,7 +89,7 @@ const URL_KINDS: [RegExp, string][] = [
   [/t\.me\/|telegram\.(me|org)/i, 'TELEGRAM'],
   [/github\.com/i, 'GITHUB'],
   [/snapchat\.com/i, 'SNAPCHAT'],
-  [/threads\.net/i, 'THREADS'],
+  [/threads\.(net|com)/i, 'THREADS'],
   [/tiktok\.com/i, 'TIKTOK'],
   [/pinterest\.com/i, 'PINTEREST'],
   [/behance\.net/i, 'BEHANCE'],

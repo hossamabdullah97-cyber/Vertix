@@ -779,92 +779,129 @@ textarea.v-field {
   }
 }
 
-/* The Studio's edit-on-the-card view (OnCardEditor). Every part that can
-   be changed says so all the time, not only on a hover a phone does not
-   have: a light dashed outline, and a small blue badge (a pencil, or a
-   camera for the photo and the cover). The badges pulse on the first visit;
-   a tapped part lights up as it opens. The visitor's own buttons (Exchange,
-   Save) are not parts, so they carry neither. */
-:where(.v-oncard [data-edit]) {
-  position: relative;
+/* --- The calm look ------------------------------------------------------
+   The studio, the first steps and the sign-in pages: Readex Pro, quiet grey
+   fills instead of outlines, rounder corners and one clear blue. */
+.v-calm {
+  --v-canvas: 220 14% 96%;
+  --v-bg: 220 14% 96%;
+  --v-elevated: 220 14% 96%;
+  --v-fg: 218 17% 9%;
+  --v-muted: 215 10% 33%;
+  --v-faint: 215 8% 40%;
+  --v-accent: #1557e6;
+  --v-accent-hover: #114bc9;
+  --v-accent-rgb: 21, 87, 230;
+  --v-accent-ch: 21 87 230;
+  --v-accent-text-ch: 21 87 230;
+  --v-accent-soft: rgba(21, 87, 230, 0.09);
+  font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
 }
-.v-oncard [data-edit] {
-  cursor: pointer;
-  border-radius: 10px;
-  outline: 1.5px dashed rgb(37 99 235 / 0.3);
-  outline-offset: 3px;
-  transition: outline-color 0.2s ease, background-color 0.2s ease;
+[data-theme='dark'].v-calm,
+[data-theme='dark'] .v-calm {
+  --v-canvas: 220 9% 7%;
+  --v-bg: 220 9% 7%;
+  --v-elevated: 220 8% 16%;
+  --v-fg: 220 14% 95%;
+  --v-muted: 218 9% 72%;
+  --v-faint: 218 7% 62%;
+  --v-accent: #2f6bf2;
+  --v-accent-hover: #3f78f5;
+  --v-accent-ch: 47 107 242;
+  --v-accent-rgb: 47, 107, 242;
+  --v-accent-text-ch: 128 166 252;
+  --v-accent-soft: rgba(58, 108, 242, 0.18);
 }
-.v-oncard [data-edit='main'] {
-  outline-color: transparent;
+.v-calm .v-field {
+  height: 3.25rem;
+  padding-inline: 0.95rem;
+  font-size: calc(0.9375rem * var(--v-script-scale));
+  background: hsl(var(--v-elevated));
+  border-color: transparent;
+  border-radius: 15px;
 }
-.v-oncard [data-edit='cover'] {
-  border-radius: 0;
-  outline-offset: -6px;
+.v-calm .v-field:hover {
+  border-color: hsl(var(--v-border-strong));
 }
-.v-oncard [data-edit]:active,
-.v-oncard [data-edit][data-picked] {
-  outline-color: rgb(37 99 235 / 0.9);
-  background-color: rgb(37 99 235 / 0.06);
+.v-calm .v-field:focus {
+  border-color: var(--v-accent);
 }
-/* :where keeps this general rule below the particular ones that follow. */
-.v-oncard [data-edit]:where(:not([data-edit='main']))::after {
-  content: '';
-  position: absolute;
-  top: -9px;
-  inset-inline-end: -9px;
-  z-index: 3;
+.v-calm .v-field[aria-invalid='true'] {
+  border-color: rgb(220 38 38 / 0.7);
+}
+.v-calm textarea.v-field {
+  height: auto;
+  padding-block: 0.8rem;
+  line-height: 1.6;
+}
+.v-calm .v-btn {
+  border-radius: 13px;
+  box-shadow: none;
+}
+.v-calm .v-btn:focus-visible {
+  box-shadow: var(--v-ring);
+}
+.v-calm .v-btn-ghost {
+  background: hsl(var(--v-elevated));
+}
+.v-calm .v-btn-ghost:hover {
+  background: hsl(var(--v-border));
+}
+@media (min-width: 640px) {
+  .v-calm .v-field {
+    height: 3rem;
+  }
+  .v-calm .v-btn {
+    height: 2.5rem;
+  }
+}
+
+/* Behind a sheet: dark, so what opened is what is looked at. */
+.v-calm .v-scrim {
+  background: rgb(11 14 19 / 0.5);
+}
+/* A switch as large as a phone's own. */
+.v-calm .v-toggle {
+  width: 46px;
+  height: 28px;
+}
+.v-calm .v-toggle-knob {
+  top: 3px;
   width: 22px;
   height: 22px;
-  border-radius: 999px;
-  background: #2563eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / 12px no-repeat;
-  box-shadow: 0 0 0 2px #fff, 0 1px 3px rgb(0 0 0 / 0.25);
-  pointer-events: none;
+  inset-inline-start: 3px;
 }
-/* One badge for the name, job and company; one for the photo and cover, a camera. */
-.v-oncard [data-edit='identity']:not(h1)::after {
+.v-calm .v-toggle[aria-checked='true'] .v-toggle-knob {
+  inset-inline-start: 21px;
+}
+
+/* The live card beside its tools (CardStage): a tap on a part opens where it
+   is changed. A mouse sees which part it is over; a tapped one lights up. */
+.v-stage [data-edit] {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .v-stage [data-edit]:not([data-edit='cover']):hover {
+    outline: 2px solid var(--v-accent);
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+}
+.v-stage [data-edit][data-picked] {
+  outline: 2.5px solid var(--v-accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.v-stage [data-edit='cover'][data-picked] {
+  outline-offset: -8px;
+}
+/* On a phone the card is looked at here, not scrolled: the page is what moves. */
+.v-stage-still [data-card-scroll] {
+  overflow: hidden;
+}
+/* Shrunk while typing: only the part being written. */
+.v-stage-short [data-edit='main'] {
   display: none;
-}
-.v-oncard [data-edit='photo']::after,
-.v-oncard [data-edit='cover']::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E");
-}
-.v-oncard [data-edit='photo']::after {
-  top: 0;
-  inset-inline-end: 0;
-  width: 26px;
-  height: 26px;
-  background-size: 14px;
-}
-/* Halfway up, clear of the name on its panel. */
-.v-oncard [data-edit='cover']::after {
-  top: auto;
-  bottom: 46%;
-  inset-inline-end: 12px;
-}
-/* The round buttons are small: a smaller badge, closer in. */
-.v-oncard a[data-edit^='action:']::after {
-  top: -5px;
-  inset-inline-end: -5px;
-  width: 18px;
-  height: 18px;
-  background-size: 10px;
-}
-.v-oncard-hint [data-edit]:not([data-edit='main'])::after {
-  animation: v-badge-pulse 0.9s ease-in-out 3;
-}
-.v-oncard-hint [data-edit]:not([data-edit='main']) {
-  outline-color: rgb(37 99 235 / 0.7);
-}
-@keyframes v-badge-pulse {
-  50% {
-    transform: scale(1.3);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .v-oncard-hint [data-edit]::after {
-    animation: none;
-  }
 }
 
 /* A page coming in on a phone (lib/page-motion.ts): deeper from the end,

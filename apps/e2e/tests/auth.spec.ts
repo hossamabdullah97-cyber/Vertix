@@ -12,7 +12,7 @@ test.describe('signing up and signing in', () => {
     await page.locator('input[type=password]').fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
     await page.waitForURL(/\/cards\/[^/?]+/);
-    await expect(page.getByRole('heading', { name: 'Let\'s make your card' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tell us who you are' })).toBeVisible();
     await expect(page.getByText('Nour Studio').first()).toBeVisible();
 
     const login = await call<{ accessToken: string }>('/auth/login', { body: { email, password: PASSWORD } });

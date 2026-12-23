@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 // Every color maps to the CSS tokens in globals.css, so pages pick up the
 // palette and dark mode from one place. The accent is declared as an RGB
@@ -84,7 +85,8 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  // `card-rtl:` follows the card's own direction, not the page's: the studio draws an English card on an Arabic page.
+  plugins: [plugin(({ addVariant }) => addVariant('card-rtl', ':where([data-card-dir="rtl"]) &'))],
 };
 
 export default config;

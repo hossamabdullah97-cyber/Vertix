@@ -21,7 +21,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   useEffect(() => setTried(triedCard() ?? undefined), []);
 
   return (
-    <div data-theme={theme} className="min-h-screen bg-canvas text-ink antialiased">
+    <div data-theme={theme} className="v-calm min-h-screen bg-canvas text-ink antialiased">
       <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="flex min-h-screen flex-col bg-surface px-4 sm:px-8">
           <header className="flex h-16 shrink-0 items-center justify-between gap-3">

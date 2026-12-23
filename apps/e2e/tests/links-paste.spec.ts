@@ -19,7 +19,7 @@ test('a bio pasted at once becomes all its buttons, after a look at what was fou
   await account.api(`/cards/${id}/actions`, { body: { type: 'WEBSITE', config: { url: 'https://instagram.com/paste.person' } } });
 
   await signIn(page, account);
-  await page.goto(`/cards/${id}?tab=links`);
+  await page.goto(`/cards/${id}?tab=apps`);
   await paste(
     page,
     'link-paste',
@@ -47,18 +47,17 @@ www.paste-person.com`,
   expect((await card()).vcardData).toMatchObject({ phone: '+20 100 111 2223', email: 'paste@person.example' });
 });
 
-test('on a phone, the paste in the add sheet works the same way', async ({ page, account }) => {
+test('on a phone, the paste works the same way', async ({ page, account }) => {
   const created = await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-blue', fullName: 'Phone Paste' } });
   const id = created.data.id;
   await page.setViewportSize({ width: 412, height: 915 });
   await signIn(page, account);
-  await page.goto(`/cards/${id}?tab=links`);
-  await page.getByTestId('links-add').click();
+  await page.goto(`/cards/${id}?tab=apps`);
   // Typed or pasted with spaces between: the same.
   await page.getByTestId('link-paste').fill('tiktok.com/@phone.paste facebook.com/phone.paste');
   await page.getByTestId('link-paste').press('Enter');
   await expect(page.getByTestId('links-many')).toContainText('What we found (2)');
   await page.getByTestId('links-many-add').click();
-  await expect(page.getByTestId('links-list')).toContainText('TikTok');
-  await expect(page.getByTestId('links-list')).toContainText('Facebook');
+  await expect(page.getByTestId('apps-on-card')).toContainText('TikTok');
+  await expect(page.getByTestId('apps-on-card')).toContainText('Facebook');
 });

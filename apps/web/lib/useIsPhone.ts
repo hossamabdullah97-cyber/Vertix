@@ -10,14 +10,24 @@ export const PHONE_QUERY = '(max-width: 767px)';
  * False until the page is in the browser, so the first paint is the wide one.
  */
 export function useIsPhone(): boolean {
-  const [phone, setPhone] = useState(false);
+  return useMediaQuery(PHONE_QUERY);
+}
+
+/**
+ * Whether a media query matches, following it as the window changes. False
+ * until the page is in the browser; or, with `atOnce`, right from the first
+ * render, for what is only ever drawn in the browser and would otherwise be
+ * laid out twice.
+ */
+export function useMediaQuery(query: string, atOnce = false): boolean {
+  const [on, setOn] = useState(() => atOnce && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(PHONE_QUERY);
-    const update = () => setPhone(media.matches);
+    const media = window.matchMedia(query);
+    const update = () => setOn(media.matches);
     update();
     media.addEventListener?.('change', update);
     return () => media.removeEventListener?.('change', update);
-  }, []);
-  return phone;
+  }, [query]);
+  return on;
 }

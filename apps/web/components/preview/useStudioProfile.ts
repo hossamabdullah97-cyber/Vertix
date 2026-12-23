@@ -5,7 +5,17 @@ import { authFetch, getActiveOrgId, type Card, type Section, type CardAction } f
 import { buildProfile, type CardBrand, type ProfileData } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
 import { isPaidPlan, type Plan } from '@vertex/shared';
-import type { PreviewPaymentLink } from './LivePreview';
+
+/** The payment links the Studio holds; only what the card shows is needed. */
+export interface PreviewPaymentLink {
+  id: string;
+  platform: string;
+  displayName: string;
+  url?: string;
+  description?: string | null;
+  isActive?: boolean;
+  order?: number;
+}
 
 /**
  * The card as the Studio is editing it, drawn the way the published page

@@ -118,8 +118,8 @@ export class OnboardingService {
 
     const steps: OnboardingStep[] = [
       { id: 'createCard', done: !!card, href: '/cards?new=1' },
-      { id: 'addPhoto', done: filled(v.avatar), href: edit },
-      { id: 'addContact', done: !!card && (filled(v.phone) || filled(v.email)) && hasLinks(card), href: edit },
+      { id: 'addPhoto', done: filled(v.avatar), href: card ? `${edit}?tab=info` : edit },
+      { id: 'addContact', done: !!card && (filled(v.phone) || filled(v.email)) && hasLinks(card), href: card ? `${edit}?tab=apps` : edit },
       { id: 'publishCard', done: !!card?.isPublished, href: edit },
       { id: 'shareCard', done: views > 0, href: card ? `${edit}?share=1` : '/cards?new=1' },
       { id: 'firstLead', done: leads > 0, href: '/leads' },

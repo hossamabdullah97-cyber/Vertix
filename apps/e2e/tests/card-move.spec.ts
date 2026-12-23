@@ -15,7 +15,8 @@ test('a card moves from one’s own workspace into the company, with its leads',
 
   await signIn(page, account);
   await page.goto(`/cards/${card.id}?w=${personal.slug}`);
-  await page.getByRole('tab', { name: 'Settings' }).or(page.getByRole('button', { name: 'Settings', exact: true })).first().click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Card settings' }).click();
   await page.getByRole('heading', { name: 'Move to another workspace' }).scrollIntoViewIfNeeded();
   await page.locator('label', { hasText: 'Nile Trading' }).click();
   await page.getByRole('button', { name: 'Move to Nile Trading…' }).click();
