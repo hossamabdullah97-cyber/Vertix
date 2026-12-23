@@ -6,7 +6,20 @@ import { WEB_BASE } from '@/lib/config';
 import { useColors } from '@/lib/theme';
 import { sessionScript } from '@/lib/web-session';
 
-export type FromSite = { type: 'edit'; part: string } | { type: 'pick'; key: string } | { type: 'height'; height: number };
+/** What the website's reader found on a photo of a paper card (apps/web/lib/read-card.ts). */
+export type CardReading =
+  | {
+      ok: true;
+      contact: { name: string | null; nameAlt: string | null; title: string | null; company: string | null; emails: string[]; phones: string[]; website: string | null; address: string | null };
+    }
+  | { ok: false; error: 'notCard' | 'read' };
+
+export type FromSite =
+  | { type: 'edit'; part: string }
+  | { type: 'pick'; key: string }
+  | { type: 'height'; height: number }
+  | { type: 'reading'; phase: 'loading' | 'reading'; progress: number }
+  | { type: 'read'; result: CardReading };
 
 export interface SitePartProps {
   /** Under /preview: the only pages shown this way. */

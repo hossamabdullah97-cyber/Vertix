@@ -12,8 +12,8 @@ import ts from 'typescript';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const web = join(app, '../web');
-const RULES = ['accounts', 'actions', 'brandIcons', 'card-preview', 'color', 'contact-sync', 'covers', 'link-kinds', 'look', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'signature', 'templates', 'work'];
-const WORDS = ['cardEditor', 'common', 'paymentLinks'];
+const RULES = ['accounts', 'actions', 'analytics', 'brandIcons', 'card-preview', 'color', 'contact-sync', 'covers', 'link-kinds', 'look', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'signature', 'templates', 'work'];
+const WORDS = ['analytics', 'cardEditor', 'common', 'paymentLinks'];
 
 /** The same file, reading its neighbours here and the website's address from the app's settings. */
 const adapt = (from, text) =>

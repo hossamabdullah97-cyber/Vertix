@@ -18,6 +18,14 @@ export interface Lead {
   card: { slug: string } | null;
 }
 
+/** How interested a lead looks, and the last sign of it (GET /leads/interest; the rule is in apps/api/src/leads/interest.ts). */
+export interface Interest {
+  id: string;
+  score: number;
+  warmth: Lead['temperature'];
+  sign: { kind: 'visits' | 'click' | 'save' | 'left' | 'met' | 'added'; at: string; count?: number; action?: string };
+}
+
 export interface Stage {
   id: string;
   name: string;
@@ -84,17 +92,37 @@ export function search<T extends Pick<Lead, 'name' | 'company' | 'email' | 'phon
   );
 }
 
-export type LeadFilter = 'all' | 'waiting' | 'hot' | 'back';
+export type LeadFilter = 'all' | 'waiting' | 'back' | 'hot' | 'warm' | 'cold';
 
-export function filterLeads<T extends Lead>(leads: T[], f: LeadFilter, now = Date.now()): T[] {
+/** `warmth` says how each looks, where that is known; what the owner wrote down, where it is not. */
+export function filterLeads<T extends Lead>(leads: T[], f: LeadFilter, now = Date.now(), warmth: (l: T) => Lead['temperature'] = (l) => l.temperature): T[] {
   switch (f) {
     case 'all':
       return leads;
     case 'waiting':
       return leads.filter((l) => awaitsReply(l, now));
     case 'hot':
-      return leads.filter((l) => l.temperature === 'HOT');
+      return leads.filter((l) => warmth(l) === 'HOT');
+    case 'warm':
+      return leads.filter((l) => warmth(l) === 'WARM');
+    case 'cold':
+      return leads.filter((l) => warmth(l) === 'COLD');
     case 'back':
       return leads.filter((l) => returnedAt(l, now));
   }
+}
+
+/**
+ * Who to talk to today, the most interested first: those nobody has answered
+ * yet, those who came back, and anyone who looks hot and was not reached today.
+ */
+export function today<T extends Lead>(leads: T[], interest: Map<string, Interest>, now = Date.now()): T[] {
+  const reached = (l: T) => !!l.lastContactedAt && now - new Date(l.lastContactedAt).getTime() < 24 * HOUR;
+  const due = leads.filter((l) => {
+    const h = waitingHours(l, now);
+    if (h !== null && h <= WAITING_GIVE_UP_HOURS) return true;
+    return !reached(l) && (!!returnedAt(l, now) || interest.get(l.id)?.warmth === 'HOT');
+  });
+  const score = (l: T) => interest.get(l.id)?.score ?? 0;
+  return due.sort((a, b) => score(b) - score(a));
 }

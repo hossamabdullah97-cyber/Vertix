@@ -1,7 +1,7 @@
 import { FlatList, RefreshControl, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, Divider, Empty, Icon, ListItem, Loading, Notice } from '@/components/ui';
+import { Button, Card, Empty, Icon, ListItem, Loading, Notice } from '@/components/ui';
 import { api } from '@/lib/api';
 import { relative } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -77,24 +77,25 @@ export default function Notifications() {
           data={data ?? []}
           keyExtractor={(n) => n.id}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} />}
-          ItemSeparatorComponent={Divider}
-          contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 36 }}
+          contentContainerStyle={{ padding: 18, paddingBottom: 36, gap: 10 }}
           ListEmptyComponent={<Empty icon="bell" title={t('notifications.empty')} body={t('notifications.emptyBody')} />}
           renderItem={({ item: n }) => {
             const d = describe(n, t);
             return (
+              <Card padded={false}>
               <ListItem
                 testID="notification"
                 title={d.title}
                 subtitle={[d.body, relative(n.createdAt)].filter(Boolean).join(' · ')}
                 leading={
-                  <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: n.readAt ? c.surface : c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: n.readAt ? c.canvas : c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={ICON[n.type] ?? 'bell'} size={17} color={n.readAt ? c.muted : c.accentText} />
                   </View>
                 }
                 trailing={!n.readAt ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent }} /> : undefined}
                 onPress={() => void open(n)}
               />
+              </Card>
             );
           }}
         />

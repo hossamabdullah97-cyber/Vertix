@@ -59,6 +59,7 @@ const NOT_DOCUMENTED = [
   'GET /leads/duplicates/dismissed',
   'POST /leads/duplicates/dismiss',
   'POST /leads/{id}/merge',
+  'GET /leads/interest',
   'GET /leads/scan',
   'POST /leads/scan',
   'POST /leads/import',

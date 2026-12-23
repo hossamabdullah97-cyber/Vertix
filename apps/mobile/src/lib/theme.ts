@@ -1,16 +1,16 @@
 import { useColorScheme } from 'react-native';
 
 /**
- * The website's phone look (apps/web/app/globals.css) as colours React Native
- * takes: a white page, soft grey tiles on it with no outline, ink and one blue.
+ * The app's look: white cards standing on a grey page, ink, and one strong
+ * blue; warmth has its own three colours, the same wherever a person is shown.
  */
 const light = {
-  canvas: '#FFFFFF',
-  /** A tile, a field, a quiet button on the page. */
-  surface: '#F3F4F6',
-  /** Pressed, or a mark on a tile. */
+  canvas: '#F0F1F3',
+  /** A card standing on the page; a field or a quiet button there too. */
+  surface: '#FFFFFF',
+  /** Pressed, or a mark on a card. */
   elevated: '#E6E8EC',
-  ink: '#14171C',
+  ink: '#10141C',
   muted: '#4B525C',
   faint: '#626973',
   line: '#E6E8EC',
@@ -25,13 +25,21 @@ const light = {
   warningSoft: '#FDEBDD',
   danger: '#C2261B',
   dangerSoft: '#FDECEA',
-  whatsapp: '#14803F',
+  whatsapp: '#12813E',
+  hot: '#C4281C',
+  hotSoft: '#FDE8E5',
+  warm: '#9A5200',
+  warmSoft: '#FFF0D9',
+  cold: '#48566E',
+  coldSoft: '#E9EDF3',
+  /** The blue a screen opens with, the same by day and by night. */
+  brand: '#1557E6',
 };
 
 const dark: typeof light = {
-  canvas: '#0D0E12',
-  surface: '#1B1C22',
-  elevated: '#272931',
+  canvas: '#0B0D12',
+  surface: '#171A21',
+  elevated: '#262B36',
   ink: '#EDEEF3',
   muted: '#A3A7B0',
   faint: '#8B909B',
@@ -48,6 +56,13 @@ const dark: typeof light = {
   danger: '#F07A6E',
   dangerSoft: '#2E1716',
   whatsapp: '#1C8A49',
+  hot: '#FF9184',
+  hotSoft: '#3D1C19',
+  warm: '#FFBE6B',
+  warmSoft: '#38280F',
+  cold: '#A9B7CF',
+  coldSoft: '#232B38',
+  brand: '#1557E6',
 };
 
 export type Colors = typeof light;
@@ -64,6 +79,11 @@ export const fonts = {
   semibold: 'ReadexPro_600SemiBold',
   bold: 'ReadexPro_600SemiBold',
 };
+
+/** How a card stands on the page; at night a hairline does it. */
+export function useShadow(): string {
+  return useColorScheme() === 'dark' ? '0 0 0 1px rgba(255, 255, 255, 0.05)' : '0 1px 2px rgba(16, 20, 28, 0.05), 0 8px 22px -10px rgba(16, 20, 28, 0.16)';
+}
 
 export const radius = { sm: 10, md: 15, lg: 22, xl: 28, pill: 999 };
 export const space = (n: number) => n * 4;

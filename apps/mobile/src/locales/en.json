@@ -8,9 +8,9 @@
   "tabs": {
     "home": "Home",
     "leads": "Leads",
-    "add": "Share",
-    "cards": "Cards",
-    "more": "More"
+    "cards": "My card",
+    "share": "Share your card",
+    "stats": "Stats"
   },
   "login": {
     "title": "Sign in",
@@ -39,53 +39,46 @@
     "otherWays": "Google or company sign-in"
   },
   "home": {
-    "backTitle": "Came back to your card",
-    "backOn": "On your card {{when}}",
-    "waitingTitle": "Waiting for your reply ({{count}})",
     "dueTitle": "Due today",
-    "late": "Late",
     "allTasks": "All tasks",
-    "opened": "opened it",
-    "saved": "saved it",
-    "share": "Share",
     "finish": "Finish it",
-    "draft": "Your card isn’t published yet",
     "makeBody": "Your name, photo and how to reach you, in one link.",
-    "meet": "Add someone",
+    "meet": "Add lead",
     "chip": "NFC card",
     "allLeads": "All leads",
     "calmTitle": "Nothing is waiting for you",
-    "calmBody": "People who leave their details on your card, or come back to it, show here."
+    "calmBody": "People who leave their details on your card, or come back to it, show here.",
+    "morning": "Good morning",
+    "evening": "Good evening",
+    "scan": "Paper card",
+    "code": "QR code",
+    "todayTitle": "Talk to them today",
+    "weekTitle": "This week",
+    "details": "Details",
+    "moreToday_one": "And one more",
+    "moreToday_other": "And {{count}} more"
   },
   "leads": {
     "title": "Leads",
-    "search": "Search leads",
+    "search": "Search by name or company",
     "filters": {
       "all": "All",
-      "waiting": "Waiting",
+      "waiting": "Waiting for you",
       "back": "Came back",
-      "hot": "Hot"
+      "hot": "Hot",
+      "warm": "Warm",
+      "cold": "Cold"
     },
     "empty": "No leads yet",
     "emptyBody": "People who leave their details on your card appear here.",
     "noMatch": "No leads match",
-    "unknown": "No name",
-    "waitingFor_one": "Waiting a day",
-    "waitingFor_other": "Waiting {{count}} days",
-    "waitingFor_zero": "Waiting since today",
-    "backBadge": "Back {{when}}",
-    "hot": "Hot",
-    "add": "Add",
-    "new": "New",
-    "whatsapp": "WhatsApp {{name}}"
+    "unknown": "No name"
   },
   "lead": {
-    "title": "Lead",
     "notFound": "This lead is not here any more.",
     "call": "Call",
     "email": "Email",
     "cannotOpen": "This phone cannot open that.",
-    "backOnCard": "Back on your card {{when}}: a good moment to reach out.",
     "waiting_one": "Nobody has reached out for a day.",
     "waiting_other": "Nobody has reached out for {{count}} days.",
     "stage": "Stage",
@@ -104,6 +97,33 @@
       "week": "Next week",
       "task": "Get back to {{name}}",
       "done": "We’ll remind you {{when}}."
+    },
+    "back": "Back",
+    "ready": "Send the message",
+    "addNumber": "Add their number",
+    "now": {
+      "waiting": "Waiting for your reply",
+      "hot": "Talk to them now",
+      "fresh": "New lead",
+      "keep": "Keep in touch"
+    },
+    "say": {
+      "hello": "Hi {{name}},",
+      "helloOnly": "Hi,",
+      "me": "this is {{me}}.",
+      "meFrom": "this is {{me}} from {{company}}.",
+      "interest": "Thank you for your interest in my card. When would suit you for a talk?",
+      "left": "I got your details from my card, thank you. How can I help?",
+      "met": "It was good to meet you. When would suit you to carry on our talk?",
+      "added": "I wanted to get in touch. When would suit you for a talk?"
+    },
+    "meet": {
+      "title": "Meeting",
+      "heading": "Meeting with {{name}}",
+      "body": "We remind you on your phone when it comes, and it shows in your tasks.",
+      "when": "Day and time",
+      "save": "Save the meeting",
+      "task": "Meeting with {{name}}"
     }
   },
   "history": {
@@ -139,10 +159,7 @@
     }
   },
   "add": {
-    "title": "Met someone",
-    "subtitle": "Their details in a few taps, while you remember.",
-    "scanned": "Read from the card: check the details, then save.",
-    "choosePhoto": "Read their card from a saved photo",
+    "title": "Add a lead",
     "noPermission": "Allow the camera in Settings to read cards.",
     "name": "Name",
     "phone": "Phone",
@@ -152,24 +169,66 @@
     "note": "Note",
     "noteHint": "Where you met, what they need.",
     "save": "Save lead",
-    "modes": {
-      "qr": "My code",
-      "card": "Their card",
-      "number": "Their details"
-    },
-    "qrHint": "Let them scan it with their phone’s camera, and your card opens.",
-    "reading": "Reading the card…",
-    "noCardTitle": "No published card yet",
-    "noCardBody": "Publish your card and its code shows here."
+    "scanTitle": "Do they have a paper card?",
+    "scanBody": "Take its photo and we write their details."
   },
   "cards": {
-    "title": "Cards",
     "empty": "No cards yet",
     "emptyBody": "Your photo, how to reach you and your links, on a card you share with a QR code, a link or a chip.",
     "draft": "Draft",
     "new": "New card",
     "newFirst": "Make your first card",
-    "newFailed": "Could not make a card"
+    "newFailed": "Could not make a card",
+    "others": "Other cards",
+    "progress": "Your card so far",
+    "steps": {
+      "photo": {
+        "title": "Add your photo",
+        "body": "A face is remembered sooner than a name."
+      },
+      "title": {
+        "title": "Write your job title",
+        "body": "So people know what you do at a glance."
+      },
+      "ways": {
+        "title": "Add ways to reach you",
+        "body": "WhatsApp and a call, at least."
+      },
+      "about": {
+        "title": "Say something about you",
+        "body": "Two lines on what you offer."
+      },
+      "cover": {
+        "title": "Add a cover photo",
+        "body": "It fills the top of your card and gives it character."
+      },
+      "publish": {
+        "title": "Publish your card",
+        "body": "Its link doesn’t open for others until you do."
+      }
+    },
+    "do": {
+      "edit": {
+        "title": "Edit details and sections",
+        "body": "Links, photos, menu, hours, files"
+      },
+      "look": {
+        "title": "Change the look",
+        "body": "Ready designs on your own card"
+      },
+      "chip": {
+        "title": "Link an NFC card",
+        "body": "One tap opens your card"
+      },
+      "signature": {
+        "title": "Email signature",
+        "body": "Under every email you send"
+      },
+      "view": {
+        "title": "See it as people do",
+        "body": "The whole card on your phone"
+      }
+    }
   },
   "card": {
     "title": "Card",
@@ -190,7 +249,6 @@
     "shareText": "Here’s the card of {{name}}:"
   },
   "chip": {
-    "title": "NFC card",
     "program": "Link an NFC card",
     "read": "Which card does a chip open?",
     "programTitle": "Link an NFC card",
@@ -304,7 +362,8 @@
       "unavailable": "Not available on this device",
       "turnOn": "Turn on",
       "openSettings": "Settings"
-    }
+    },
+    "title": "Account and workspace"
   },
   "sources": {
     "card_form": "Card form",
@@ -445,5 +504,54 @@
     "sentTitle": "Check your email",
     "sent": "If an account exists for {{email}}, the link is on its way. It works for one hour.",
     "back": "Back to sign in"
+  },
+  "signs": {
+    "visits_one": "Opened your card once",
+    "visits_other": "Opened your card {{count}}×",
+    "save": "Saved your number",
+    "left": "Left their details on your card",
+    "met": "You met in person",
+    "added": "You added them",
+    "click": {
+      "link": "Opened a link on your card",
+      "WHATSAPP": "Tapped WhatsApp",
+      "CALL": "Tapped to call",
+      "EMAIL": "Tapped email",
+      "MAPS": "Opened your place on the map",
+      "WEBSITE": "Opened a link on your card",
+      "LINKEDIN": "Opened LinkedIn",
+      "FILE": "Opened a file on your card",
+      "BOOK_MEETING": "Opened booking",
+      "REQUEST_QUOTE": "Opened the quote form",
+      "payment": "Opened a way to pay"
+    }
+  },
+  "scan": {
+    "title": "Scan a paper card",
+    "library": "Choose a photo from your phone",
+    "hint": "Photograph the card up close",
+    "langs": "Arabic or English, best in good light.",
+    "loading": "Getting ready…",
+    "reading": "Reading the card…",
+    "take": "Open the camera",
+    "again": "Retake",
+    "type": "Type the details yourself",
+    "done": "Read",
+    "check": "Check the details before you save",
+    "website": "Website",
+    "save": "Save to leads",
+    "failed": "We couldn’t read it",
+    "failedBody": "Hold the phone closer, away from glare, and take it again.",
+    "notCard": "This doesn’t look like a business card",
+    "offline": "Reading a card needs the internet. Check the connection, or type the details yourself."
+  },
+  "share": {
+    "title": "Share your card",
+    "qr": "QR code",
+    "nfc": "NFC card",
+    "qrHint": "Let them scan it with their camera",
+    "draftTitle": "Your card isn’t published yet",
+    "noneTitle": "No card yet",
+    "noneBody": "Publish your card and its code shows here."
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { awaitsReply, filterLeads, returnedAt, search, waitingHours, whatsappHref, type Lead } from './crm';
+import { awaitsReply, filterLeads, returnedAt, search, today, waitingHours, whatsappHref, type Interest, type Lead } from './crm';
 
 const NOW = Date.parse('2026-10-07T12:00:00Z');
 const H = 3_600_000;
@@ -65,5 +65,21 @@ describe('search and filters', () => {
     expect(filterLeads(leads, 'hot', NOW).map((l) => l.id)).toEqual(['a']);
     expect(filterLeads(leads, 'waiting', NOW).map((l) => l.id)).toEqual(['b']);
     expect(filterLeads(leads, 'all', NOW)).toHaveLength(2);
+  });
+});
+
+describe('who to talk to today', () => {
+  const look = (id: string, score: number, warmth: Lead['temperature']): [string, Interest] => [id, { id, score, warmth, sign: { kind: 'added', at: '' } }];
+  const talked = { firstContactedAt: new Date(NOW - 90 * H).toISOString(), createdAt: new Date(NOW - 100 * H).toISOString() };
+  it('is those nobody answered and the hot ones, the most interested first', () => {
+    const leads = [
+      lead({ id: 'new' }),
+      lead({ id: 'hot', ...talked }),
+      lead({ id: 'cold', ...talked }),
+      lead({ id: 'reached', ...talked, lastContactedAt: new Date(NOW - H).toISOString() }),
+      lead({ id: 'given up', createdAt: new Date(NOW - 20 * 24 * H).toISOString() }),
+    ];
+    const interest = new Map([look('new', 45, 'WARM'), look('hot', 80, 'HOT'), look('cold', 10, 'COLD'), look('reached', 90, 'HOT')]);
+    expect(today(leads, interest, NOW).map((l) => l.id)).toEqual(['hot', 'new']);
   });
 });

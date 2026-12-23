@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { CardReading } from './read-card';
 
 /**
  * Talking with the phone app, which shows a few of these pages inside its own
@@ -37,7 +38,12 @@ export function useFromApp<T>(): T | null {
   return sent;
 }
 
-export type ToApp = { type: 'edit'; part: string } | { type: 'pick'; key: string } | { type: 'height'; height: number };
+export type ToApp =
+  | { type: 'edit'; part: string }
+  | { type: 'pick'; key: string }
+  | { type: 'height'; height: number }
+  | { type: 'reading'; phase: 'loading' | 'reading'; progress: number }
+  | { type: 'read'; result: CardReading };
 
 export function toApp(message: ToApp) {
   if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(message));

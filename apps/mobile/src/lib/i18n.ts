@@ -5,6 +5,8 @@ import * as Localization from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import en from '../locales/en.json';
 import ar from '../locales/ar.json';
+import analyticsEn from '../locales/web/en/analytics.json';
+import analyticsAr from '../locales/web/ar/analytics.json';
 import cardEditorEn from '../locales/web/en/cardEditor.json';
 import cardEditorAr from '../locales/web/ar/cardEditor.json';
 import webCommonEn from '../locales/web/en/common.json';
@@ -28,8 +30,8 @@ export async function startI18n(): Promise<Lang> {
   await i18n.use(initReactI18next).init({
     // The app's own words, and the website's (scripts/sync-web.mjs) under the names they have there.
     resources: {
-      en: { translation: en, cardEditor: cardEditorEn, common: webCommonEn, paymentLinks: paymentLinksEn },
-      ar: { translation: ar, cardEditor: cardEditorAr, common: webCommonAr, paymentLinks: paymentLinksAr },
+      en: { translation: en, analytics: analyticsEn, cardEditor: cardEditorEn, common: webCommonEn, paymentLinks: paymentLinksEn },
+      ar: { translation: ar, analytics: analyticsAr, cardEditor: cardEditorAr, common: webCommonAr, paymentLinks: paymentLinksAr },
     },
     lng: lang,
     fallbackLng: 'en',

@@ -51,6 +51,7 @@ import {
 } from '@vertex/shared';
 import { LeadTimelineService } from './lead-timeline.service';
 import { FEED_KINDS, LeadFeedService, type FeedKind } from './lead-feed.service';
+import { InterestService } from './interest.service';
 import { LeadPagesService } from './lead-pages.service';
 import { LeadNotesService } from './lead-notes.service';
 import { CustomFieldsService } from './custom-fields.service';
@@ -58,7 +59,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { LeadImportService } from './lead-import.service';
 import { LeadMergeService } from './lead-merge.service';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Tenant } from '../auth/decorators/tenant.decorator';
+import { OrgId, Tenant } from '../auth/decorators/tenant.decorator';
 import type { TenantContext } from '@vertex/db';
 import { LeadsService } from './leads.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
@@ -79,6 +80,7 @@ export class LeadsController {
     private readonly timelines: LeadTimelineService,
     private readonly feeds: LeadFeedService,
     private readonly pages: LeadPagesService,
+    private readonly interest: InterestService,
   ) {}
 
   /** Public: capture a lead from a card's engagement workflow. */
@@ -104,6 +106,14 @@ export class LeadsController {
   @Get('page')
   page(@Tenant() tenant: TenantContext, @Query(new ZodValidationPipe(leadPageSchema)) query: LeadPageQuery) {
     return this.pages.page(tenant, query);
+  }
+
+  /** How interested each lead looks, from 0 to 100, and the last sign of it; of one lead with `id`. */
+  @RequireScopes('crm:read')
+  @UseGuards(RequireTenantGuard)
+  @Get('interest')
+  interests(@Tenant() tenant: TenantContext, @OrgId() orgId: string, @Query('id') id?: string) {
+    return this.interest.list(tenant, orgId, id || undefined);
   }
 
   /** The list in numbers (all of it, or what came in since `from`): by stage, source, card and warmth, how many wait for an answer, and the next meetings. */

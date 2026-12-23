@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { WEB_BASE } from '@/lib/config';
 import type { FromSite, SitePartProps } from './SitePart';
 
+export type { CardReading } from './SitePart';
+
 /** The browser build (previews and tests): the same page in a frame, sent each change by message. */
 export function SitePart({ path, live, onMessage, touch = true, style }: SitePartProps) {
   const frame = useRef<HTMLIFrameElement>(null);

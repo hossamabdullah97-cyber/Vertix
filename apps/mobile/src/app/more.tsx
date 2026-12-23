@@ -3,8 +3,8 @@ import { Alert, Linking, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { Face } from '@/components/TopBar';
-import { Button, Card, Divider, Icon, ListItem, Notice, PageTitle, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Face } from '@/components/Face';
+import { Button, Card, Divider, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
@@ -22,7 +22,6 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
-  { key: 'analytics', icon: 'chart-bar', path: '/analytics' },
   { key: 'tasks', icon: 'check', path: '/leads?view=tasks' },
   { key: 'tags', icon: 'tag', path: '/tags' },
   { key: 'team', icon: 'users', path: '/team', roles: ['OWNER', 'ADMIN', 'MANAGER'] },
@@ -75,8 +74,7 @@ export default function More() {
   }
 
   return (
-    <Screen>
-      <PageTitle title={t('tabs.more')} />
+    <Screen edges={[]}>
       <Card>
         <Row gap={14}>
           <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />

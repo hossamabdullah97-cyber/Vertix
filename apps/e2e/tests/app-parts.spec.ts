@@ -1,4 +1,6 @@
 import { expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from './support';
 
 // The phone app draws a few pieces of the site inside its own editor and talks
@@ -50,4 +52,10 @@ test('the app’s editor shows a section as the card will', async ({ page }) => 
   const said = await openInApp(page, '/preview/x/work', { profile, type: 'MENU', content: { items: [{ id: 'a', name: 'Tea', price: '25' }] } });
   await expect(page.getByTestId('work-in-app')).toContainText('Tea');
   expect((await said()).some((m) => m.type === 'height' && m.height! > 40)).toBe(true);
+});
+
+test('the app’s scan has a paper card read out of sight, and is given who is on it', async ({ page }) => {
+  const photo = `data:image/png;base64,${readFileSync(join(__dirname, '../fixtures/paper-card-qr.png')).toString('base64')}`;
+  const said = await openInApp(page, '/preview/reader', { photo });
+  await expect.poll(async () => (await said()).find((m) => m.type === 'read'), { timeout: 20_000 }).toMatchObject({ type: 'read', result: { ok: true, by: 'qr', contact: { name: expect.any(String) } } });
 });
