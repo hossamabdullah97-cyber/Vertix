@@ -7,8 +7,11 @@ import {
 } from '@nestjs/common';
 import { Prisma, type TenantContext } from '@vertex/db';
 import type {
+  ChipCard,
   CreateTagInput,
   CreateTagsBatchInput,
+  LinkChipInput,
+  LinkChipResult,
   UpdateTagInput,
 } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
@@ -266,6 +269,42 @@ export class TagsService {
         ...(tag.assignedUserId ? {} : { assignedUserId: card.ownerId }),
       },
     });
+  }
+
+  /**
+   * One step for a chip held to a phone: adds it when it is new here, and
+   * points it at the card. A chip that opens another card is left as it is
+   * until the person says to change it. The chip goes with the card: its
+   * holder becomes the card's owner, so its taps are credited to them.
+   */
+  async link(tenant: TenantContext, input: LinkChipInput): Promise<LinkChipResult> {
+    const select = { id: true, slug: true, ownerId: true, isPublished: true, vcardData: true } as const;
+    const card = await this.db.card.findFirst({ where: { id: input.cardId, orgId: tenant.orgId, deletedAt: null }, select });
+    if (!card) throw new NotFoundException('Card not found');
+    // Before the chip is taken, so a refusal leaves it as it was.
+    if (tenant.role === 'EMPLOYEE' && card.ownerId !== tenant.userId) {
+      throw new ConflictException('You can only link your own cards to a chip.');
+    }
+    const shown = (c: { id: string; slug: string; isPublished: boolean; vcardData: unknown }): ChipCard => {
+      const name = (c.vcardData as Record<string, unknown> | null)?.fullName;
+      return { id: c.id, slug: c.slug, isPublished: c.isPublished, name: typeof name === 'string' ? name.trim() : '' };
+    };
+
+    let tag: { id: string; cardId: string | null; status: string; assignedUserId: string | null } | null = await this.db.nfcTag.findFirst({
+      where: { uid: input.uid, orgId: tenant.orgId },
+    });
+    if (tag && tenant.role === 'EMPLOYEE' && tag.assignedUserId && tag.assignedUserId !== tenant.userId) {
+      throw new ConflictException('This chip belongs to someone else in your workspace.');
+    }
+    if (tag?.cardId === card.id && tag.status === 'ACTIVE') return { state: 'already', tagId: tag.id, card: shown(card) };
+    if (tag?.cardId && tag.cardId !== card.id && !input.replace) {
+      const other = await this.db.card.findFirst({ where: { id: tag.cardId, orgId: tenant.orgId, deletedAt: null }, select });
+      if (other) return { state: 'other', tagId: tag.id, card: shown(card), other: shown(other) };
+    }
+
+    tag ??= await this.create(tenant, { uid: input.uid, hardwareType: input.hardwareType, batchId: input.batchId });
+    await this.db.nfcTag.update({ where: { id: tag.id }, data: { cardId: card.id, status: 'ACTIVE', assignedUserId: card.ownerId } });
+    return { state: 'linked', tagId: tag.id, card: shown(card) };
   }
 
   async unassign(tenant: TenantContext, id: string) {

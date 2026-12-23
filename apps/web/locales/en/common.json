@@ -88,7 +88,7 @@
   },
   "tap": {
     "home": "Go to Vertex Connect",
-    "link": "Link this chip to a card",
+    "link": "Link it to my card",
     "unassigned": {
       "title": "This chip isn't linked yet",
       "body": "It's a genuine Vertex Connect chip, but no card is linked to it yet, or its card isn't published. If it's yours, sign in and link it, and the next tap will open your card."
@@ -100,6 +100,10 @@
     "unknown": {
       "title": "This chip isn't active",
       "body": "It isn't a chip issued by Vertex Connect, or it has been removed from its workspace."
+    },
+    "new": {
+      "title": "Your NFC card is ready",
+      "body": "One step is left: link it to your digital card, and it opens from the next tap. New here? Make your card first, it takes a minute."
     }
   },
   "verifyEmail": {

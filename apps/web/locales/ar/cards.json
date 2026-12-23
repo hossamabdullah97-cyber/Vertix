@@ -79,6 +79,7 @@
     "view": "عرض البطاقة المنشورة",
     "copyLink": "نسخ الرابط",
     "signature": "توقيع البريد",
+    "linkChip": "ربط بطاقة NFC",
     "publish": "نشر",
     "unpublish": "إلغاء النشر",
     "delete": "حذف",

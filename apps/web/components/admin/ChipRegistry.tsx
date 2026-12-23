@@ -10,7 +10,11 @@ import { Sheet } from '@/components/ui/Sheet';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Segments } from '@/components/ui/Page';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { useNfcScanner } from '@/components/nfc/useNfcScanner';
+import { ChipStage } from '@/components/nfc/ChipStage';
+import { useChipReader } from '@/components/nfc/useChipReader';
+import { Toggle } from '@/components/ui/Toggle';
+import { buzz, sameUrl } from '@/lib/nfc';
+import { tapUrl } from '@/lib/tap';
 import { Field, Notice, Pills, SearchField, type AdminOrg } from './shared';
 
 export interface Chip {
@@ -312,7 +316,7 @@ function StockFields({
 }
 
 function AddChips({ open, orgs, onClose, onAdded }: { open: boolean; orgs: AdminOrg[]; onClose: () => void; onAdded: () => void }) {
-  const { t } = useTranslation('admin');
+  const { t } = useTranslation(['admin', 'nfc']);
   const [how, setHow] = useState<'tap' | 'list'>('tap');
   const [type, setType] = useState('CARD');
   const [batch, setBatch] = useState('');
@@ -327,38 +331,85 @@ function AddChips({ open, orgs, onClose, onAdded }: { open: boolean; orgs: Admin
   const settings = useRef({ type, batch, buyer });
   settings.current = { type, batch, buyer };
 
-  const registerTapped = useCallback(
-    async (uid: string) => {
-      try {
-        const res = await authFetch<{ alreadyRegistered: boolean }>('/admin/nfc-chips', {
-          method: 'POST',
-          body: JSON.stringify({ uid, hardwareType: settings.current.type, batchId: settings.current.batch.trim() || undefined, allocatedToOrgId: settings.current.buyer || null }),
-        });
-        setResults((prev) => [{ uid, state: res.alreadyRegistered ? 'duplicate' : 'registered' }, ...prev]);
-        if (!res.alreadyRegistered) onAdded();
-      } catch (e) {
-        setResults((prev) => [{ uid, state: 'error', message: (e as Error).message }, ...prev]);
-      }
-    },
-    [onAdded],
-  );
-
-  const scanner = useNfcScanner((serial) => void registerTapped(serial));
+  const [write, setWrite] = useState(true);
+  /** The chip at the phone now, and how it went. */
+  const [last, setLast] = useState<{ uid: string; state: 'working' | ScanResult['state']; written?: boolean; message?: string } | null>(null);
+  const taking = useRef(false);
+  const before = useRef(new Map<string, 'registered' | 'duplicate'>());
+  const reader = useChipReader(async ({ serial: uid, url }) => {
+    if (taking.current) return;
+    taking.current = true;
+    buzz('read');
+    setLast({ uid, state: 'working' });
+    try {
+      const res = await authFetch<{ alreadyRegistered: boolean }>('/admin/nfc-chips', {
+        method: 'POST',
+        body: JSON.stringify({ uid, hardwareType: settings.current.type, batchId: settings.current.batch.trim() || undefined, allocatedToOrgId: settings.current.buyer || null }),
+      });
+      const state = res.alreadyRegistered ? 'duplicate' : 'registered';
+      // Written once registered, so whoever gets it is shown how to link it.
+      const written = write ? sameUrl(url, tapUrl(uid)) || (await reader.write(tapUrl(uid))) : undefined;
+      buzz(written === false ? 'bad' : 'done');
+      // Held again to finish writing, it is still the one chip, and as new as it was.
+      setLast({ uid, state: before.current.get(uid) ?? state, written });
+      if (!before.current.has(uid)) before.current.set(uid, state);
+      setResults((prev) => (prev.some((r) => r.uid === uid) ? prev : [{ uid, state }, ...prev]));
+      if (!res.alreadyRegistered) onAdded();
+    } catch (e) {
+      buzz('bad');
+      setLast({ uid, state: 'error', message: (e as Error).message });
+      setResults((prev) => [{ uid, state: 'error', message: (e as Error).message }, ...prev]);
+    } finally {
+      taking.current = false;
+    }
+  });
 
   useEffect(() => {
     if (!open) {
-      scanner.stop();
+      reader.stop();
       return;
     }
     setMsg(null);
     setResults([]);
+    setLast(null);
+    before.current.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  useEffect(() => {
-    if (scanner.error === 'read') setMsg({ tone: 'danger', text: t('chips.readError') });
-    else if (scanner.error) setMsg({ tone: 'danger', text: scanner.error });
-  }, [scanner.error, t]);
+  const registered = results.filter((r) => r.state !== 'error').length;
+  const stage = () => {
+    const { device, problem, state, badRead } = reader;
+    if (device && device !== 'ready') return <ChipStage mood="rest" title={t(`nfc:link.${device === 'insecure' ? 'insecure' : 'android'}Title`)} body={t(`nfc:link.${device === 'insecure' ? 'insecure' : 'android'}Body`)} />;
+    const press = (label: string, onClick: () => void, quiet = false) => (
+      <button type="button" onClick={onClick} className={`v-btn mx-auto mt-6 !h-[52px] w-full max-w-[340px] text-md ${quiet ? 'v-btn-ghost !bg-surface' : ''}`}>
+        {label}
+      </button>
+    );
+    if (problem) return <ChipStage mood="bad" title={t(`nfc:link.problems.${problem}.title`)} body={t(`nfc:link.problems.${problem}.body`)}>{press(t('chips.start'), () => void reader.start())}</ChipStage>;
+    if (state === 'off') return <ChipStage mood="rest" title={t('chips.stage.rest')} body={t('chips.stage.restBody')}>{press(t('chips.start'), () => void reader.start())}</ChipStage>;
+    if (state === 'asking') return <ChipStage mood="wait" title={t('nfc:link.askingTitle')} body={t('nfc:link.askingBody')} />;
+    const stopping = press(t('chips.stop'), reader.stop, true);
+    if (badRead) return <ChipStage mood="bad" title={t('nfc:link.badTitle')} body={t('nfc:link.badBody')}>{stopping}</ChipStage>;
+    if (!last) return <ChipStage mood="wait" title={t('nfc:link.holdTitle')} body={t('nfc:link.holdBody')}>{stopping}</ChipStage>;
+    if (last.state === 'working') return <ChipStage mood="busy" title={t('chips.stage.working')} body={t('nfc:link.keepHolding')} />;
+    const failed = last.state === 'error' || last.written === false;
+    return (
+      <ChipStage
+        mood={failed ? 'bad' : 'good'}
+        title={last.state === 'error' ? t('chips.stage.refused') : t(`chips.stage.${last.state as 'registered' | 'duplicate'}`)}
+        body={
+          <>
+            {last.state === 'error' ? last.message : last.written === false ? t('chips.stage.unwritten') : last.written ? t('chips.stage.written') : null}
+            <span className="mt-2 block font-medium text-ink">
+              {t('chips.stage.held', { count: registered })} {!failed && t('chips.stage.hold')}
+            </span>
+          </>
+        }
+      >
+        {stopping}
+      </ChipStage>
+    );
+  };
 
   async function registerList() {
     const uids = list.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -395,25 +446,14 @@ function AddChips({ open, orgs, onClose, onAdded }: { open: boolean; orgs: Admin
 
         {how === 'tap' ? (
           <div className="space-y-4">
-            <p className="text-md leading-relaxed text-muted">{t('chips.tapHint')}</p>
-            {scanner.blocker !== 'none' ? (
-              <p className="rounded-[14px] bg-amber-500/[0.07] px-4 py-3 text-md leading-relaxed text-amber-800 dark:text-amber-300">
-                {scanner.blocker === 'insecure' ? t('chips.insecure') : t('chips.unsupported')}
-              </p>
-            ) : scanner.scanning ? (
-              <div className="flex items-center justify-between gap-3 rounded-[18px] bg-accent/[0.08] px-4 py-3">
-                <span className="flex items-center gap-2 text-md font-medium text-accent">
-                  <Icon name="loader" size={17} className="animate-spin" /> {t('chips.holdChip')}
-                </span>
-                <button onClick={scanner.stop} className="v-btn v-btn-ghost">
-                  {t('chips.stop')}
-                </button>
-              </div>
-            ) : (
-              <button onClick={scanner.start} className="v-btn w-full">
-                {t('chips.start')}
-              </button>
-            )}
+            {stage()}
+            <label className="flex items-center gap-4 rounded-[18px] bg-elevated px-4 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="block text-md font-medium text-ink">{t('chips.write')}</span>
+                <span className="block text-sm leading-relaxed text-muted">{t('chips.writeHint')}</span>
+              </span>
+              <Toggle on={write} onChange={() => setWrite((w) => !w)} label={t('chips.write')} />
+            </label>
             {results.length > 0 && (
               <ul className="max-h-64 divide-y divide-line overflow-y-auto rounded-[18px] bg-elevated">
                 {results.map((r, i) => (

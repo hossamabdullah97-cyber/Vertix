@@ -1105,3 +1105,97 @@ textarea.v-field {
     transform: translateY(100%);
   }
 }
+
+/* Linking a chip: a phone seen from the back and a card brought to its top,
+   where the reader is. Still, with only the rings fading, for reduced motion. */
+.v-tapart {
+  position: relative;
+  width: 190px;
+  height: 150px;
+}
+.v-tapart-phone {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 78px;
+  margin-left: -39px;
+  border-radius: 18px;
+  background: hsl(var(--v-fg));
+}
+.v-tapart-lens {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  background: hsl(var(--v-surface) / 0.28);
+}
+.v-tapart-card {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  display: flex;
+  width: 92px;
+  height: 58px;
+  margin-left: -46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--v-accent);
+  box-shadow: 0 0 0 3px hsl(var(--v-surface));
+}
+.v-tapart-ring {
+  position: absolute;
+  top: 55px;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  background: rgb(var(--v-accent-ch) / 0.2);
+  opacity: 0;
+}
+.v-tapart-wait .v-tapart-ring,
+.v-tapart-busy .v-tapart-ring {
+  animation: v-tapart-ring 2.2s ease-out infinite;
+}
+.v-tapart-wait .v-tapart-ring-2,
+.v-tapart-busy .v-tapart-ring-2 {
+  animation-delay: 1.1s;
+}
+.v-tapart-wait .v-tapart-card {
+  animation: v-tapart-near 2.2s var(--v-ease-out) infinite;
+}
+@keyframes v-tapart-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes v-tapart-near {
+  0% {
+    transform: translate(64px, 34px) rotate(10deg);
+  }
+  45%,
+  80% {
+    transform: none;
+  }
+  100% {
+    transform: translate(64px, 34px) rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-tapart-wait .v-tapart-card {
+    animation: none;
+  }
+  .v-tapart .v-tapart-ring {
+    animation: none;
+    opacity: 0.5;
+  }
+}

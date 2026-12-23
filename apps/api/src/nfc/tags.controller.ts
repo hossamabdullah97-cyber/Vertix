@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -14,11 +15,13 @@ import {
   createTagsBatchSchema,
   updateTagSchema,
   assignTagSchema,
+  linkChipSchema,
   setTagHolderSchema,
   type CreateTagInput,
   type CreateTagsBatchInput,
   type UpdateTagInput,
   type AssignTagInput,
+  type LinkChipInput,
   type SetTagHolderInput,
 } from '@vertex/shared';
 import type { TenantContext } from '@vertex/db';
@@ -53,6 +56,17 @@ export class TagsController {
     @Body(new ZodValidationPipe(createTagSchema)) body: CreateTagInput,
   ) {
     return this.tags.create(tenant, body);
+  }
+
+  /** A chip held to a phone: added if it is new, and pointed at the card. */
+  @Roles('OWNER', 'ADMIN', 'MANAGER', 'EMPLOYEE')
+  @Post('link')
+  @HttpCode(200)
+  link(
+    @Tenant() tenant: TenantContext,
+    @Body(new ZodValidationPipe(linkChipSchema)) body: LinkChipInput,
+  ) {
+    return this.tags.link(tenant, body);
   }
 
   @Post('batch')

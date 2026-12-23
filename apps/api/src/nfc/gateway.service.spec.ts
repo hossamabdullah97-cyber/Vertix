@@ -2,12 +2,13 @@ import { GatewayService } from './gateway.service';
 
 /** A gateway over an in-memory stand-in for the few queries it makes. */
 function setup(
-  opts: { tag?: Record<string, unknown> | null; card?: Record<string, unknown> | null; recent?: boolean; before?: boolean; userId?: string; insider?: boolean } = {},
+  opts: { tag?: Record<string, unknown> | null; card?: Record<string, unknown> | null; recent?: boolean; before?: boolean; userId?: string; insider?: boolean; issued?: string } = {},
 ) {
   const tag = opts.tag === undefined ? { id: 'tag1', orgId: 'org1', uid: '04:A1:B2:C3', status: 'ACTIVE', cardId: 'card1' } : opts.tag;
   const card = opts.card === undefined ? { id: 'card1', slug: 'jane', actions: [] } : opts.card;
   const db = {
     nfcTag: { findFirst: jest.fn().mockResolvedValue(tag), update: jest.fn().mockReturnValue('tagUpdate') },
+    nfcChip: { findUnique: jest.fn().mockResolvedValue(opts.issued ? { status: opts.issued } : null) },
     card: { findFirst: jest.fn().mockResolvedValue(card) },
     visitor: { upsert: jest.fn().mockResolvedValue({}), findFirst: jest.fn().mockResolvedValue({ id: 'vis1', userId: opts.userId ?? null }) },
     membership: { findFirst: jest.fn().mockResolvedValue(opts.insider ? { id: 'm1' } : null) },
@@ -42,6 +43,14 @@ describe('GatewayService', () => {
     expect(r.state).toBe('unknown');
     expect(r.redirectUrl).toBe('https://web.test/tap/04%3AA1%3AB2%3AC3?s=unknown');
     expect(db.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('tells whoever holds a chip nobody added yet how to link it, and calls a blocked one unknown', async () => {
+    const fresh = setup({ tag: null, issued: 'AVAILABLE' });
+    const r = await fresh.gateway.resolve('04A1B2C3', ctx);
+    expect(r).toMatchObject({ state: 'new', redirectUrl: 'https://web.test/tap/04%3AA1%3AB2%3AC3?s=new' });
+    expect(fresh.db.$transaction).not.toHaveBeenCalled();
+    expect((await setup({ tag: null, issued: 'BLOCKED' }).gateway.resolve('04A1B2C3', ctx)).state).toBe('unknown');
   });
 
   it('sends a turned-off chip to that page, uncounted', async () => {
