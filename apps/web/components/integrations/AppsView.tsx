@@ -222,7 +222,7 @@ function Tile({ p, onOpen }: { p: Provider; onOpen: () => void }) {
     // On a phone a line of a list, so the many apps are gone through quickly; wider, a card with what it does.
     <button
       onClick={onOpen}
-      className="flex min-w-0 items-center gap-3.5 py-3 text-start outline-none focus-visible:shadow-[var(--v-ring)] max-md:rounded-[14px] md:items-start md:rounded-[22px] md:bg-surface md:p-5"
+      className="flex min-w-0 items-center gap-3.5 py-3 text-start outline-none focus-visible:shadow-[var(--v-ring)] md:items-start md:rounded-[22px] md:bg-surface md:p-5"
     >
       <AppLogo p={p} size={44} />
       <span className="min-w-0 flex-1">
