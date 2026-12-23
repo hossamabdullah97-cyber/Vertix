@@ -143,24 +143,24 @@ export function LeadAlerts({ open }: { open: boolean }) {
 
   return (
     <section className="mt-6" aria-labelledby="lead-alerts-title">
-      <h3 id="lead-alerts-title" className="text-sm font-semibold text-ink">
+      <h3 id="lead-alerts-title" className="text-md font-semibold text-ink">
         {t('alerts.title')}
       </h3>
-      <p className="mt-1 text-xs leading-relaxed text-muted">{t('alerts.intro')}</p>
+      <p className="mt-1 text-base leading-relaxed text-muted">{t('alerts.intro')}</p>
 
       <ul className="-mx-5 mt-3 divide-y divide-line border-y border-line">
         <li className="flex items-start gap-3 px-5 py-4">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
-            <Icon name="mail" size={15} />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted">
+            <Icon name="mail" size={17} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-ink">{t('alerts.email')}</span>
-            <span className="mt-0.5 block truncate text-xs text-muted">
+            <span className="block text-md font-medium text-ink">{t('alerts.email')}</span>
+            <span className="mt-0.5 block truncate text-base text-muted">
               <bdi dir="ltr">{s?.address ?? '…'}</bdi>
             </span>
             {/* See exactly what arrives before a real visitor does. */}
             {s?.email && s.address && (
-              <button type="button" className="v-hit mt-1.5 text-xs font-medium text-accent hover:underline disabled:opacity-60" disabled={busy !== null} onClick={() => test('email')}>
+              <button type="button" className="v-hit mt-1.5 text-base font-medium text-accent hover:underline disabled:opacity-60" disabled={busy !== null} onClick={() => test('email')}>
                 {busy === 'test-email' ? t('loading') : t('alerts.testEmail')}
               </button>
             )}
@@ -170,13 +170,13 @@ export function LeadAlerts({ open }: { open: boolean }) {
 
         {runsWorkspace && (
           <li className="flex items-start gap-3 px-5 py-4">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
-              <Icon name="chart-bar" size={15} />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted">
+              <Icon name="chart-bar" size={17} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-ink">{t('alerts.weekly')}</span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t('alerts.weeklyHint')}</span>
-              <button type="button" className="v-hit mt-1.5 text-xs font-medium text-accent hover:underline disabled:opacity-60" disabled={busy !== null || !s} onClick={sendReport}>
+              <span className="block text-md font-medium text-ink">{t('alerts.weekly')}</span>
+              <span className="mt-0.5 block text-base leading-relaxed text-muted">{t('alerts.weeklyHint')}</span>
+              <button type="button" className="v-hit mt-1.5 text-base font-medium text-accent hover:underline disabled:opacity-60" disabled={busy !== null || !s} onClick={sendReport}>
                 {busy === 'report' ? t('loading') : t('alerts.weeklyNow')}
               </button>
             </span>
@@ -185,24 +185,24 @@ export function LeadAlerts({ open }: { open: boolean }) {
         )}
 
         <li className="flex items-start gap-3 px-5 py-4">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
-            <Icon name="sparkle" size={15} />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted">
+            <Icon name="sparkle" size={17} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-ink">{t('alerts.tips')}</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t('alerts.tipsHint')}</span>
+            <span className="block text-md font-medium text-ink">{t('alerts.tips')}</span>
+            <span className="mt-0.5 block text-base leading-relaxed text-muted">{t('alerts.tipsHint')}</span>
           </span>
           <Switch on={s?.tips ?? true} disabled={!s} label={t('alerts.tips')} onClick={() => s && save({ tips: !s.tips })} />
         </li>
 
         <li className="px-5 py-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
-              <Icon name="whatsapp" size={15} />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated text-muted">
+              <Icon name="whatsapp" size={17} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-ink">{t('alerts.whatsapp')}</span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-muted">
+              <span className="block text-md font-medium text-ink">{t('alerts.whatsapp')}</span>
+              <span className="mt-0.5 block text-base leading-relaxed text-muted">
                 {s && !s.whatsappReady ? t('alerts.notReady') : t('alerts.whatsappHint')}
               </span>
             </span>
@@ -216,7 +216,7 @@ export function LeadAlerts({ open }: { open: boolean }) {
 
           {s?.whatsappReady && (
             <div className="mt-3 ps-11">
-              <label className="block text-xs font-medium text-ink" htmlFor="wa-number">
+              <label className="block text-base font-medium text-ink" htmlFor="wa-number">
                 {t('alerts.number')}
               </label>
               <div className="mt-1.5 flex gap-2">
@@ -254,7 +254,7 @@ export function LeadAlerts({ open }: { open: boolean }) {
         </li>
       </ul>
 
-      <p role="status" aria-live="polite" className={`mt-2 min-h-[18px] text-xs ${status?.kind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted'}`}>
+      <p role="status" aria-live="polite" className={`mt-2 min-h-[18px] text-base ${status?.kind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted'}`}>
         {status?.text}
       </p>
     </section>

@@ -37,7 +37,7 @@ export function ResetForm({ token }: { token: string }) {
   }
 
   const requestNew = (
-    <Link href="/forgot-password" className="v-btn mt-6 w-full !h-11 text-base sm:!h-10">
+    <Link href="/forgot-password" className="v-btn mt-6 w-full !h-11 text-md sm:!h-10">
       {t('reset.requestNew')}
     </Link>
   );
@@ -53,13 +53,13 @@ export function ResetForm({ token }: { token: string }) {
   if (done) {
     return (
       <AuthShell title={t('reset.doneTitle')}>
-        <div className="flex items-start gap-3 rounded-lg bg-elevated p-4 ring-1 ring-inset ring-line">
+        <div className="flex items-start gap-3 rounded-[14px] bg-elevated p-4">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <Icon name="check" size={15} />
+            <Icon name="check" size={17} />
           </span>
-          <p className="text-base leading-relaxed text-ink">{t('reset.done')}</p>
+          <p className="text-md leading-relaxed text-ink">{t('reset.done')}</p>
         </div>
-        <Link href="/login" className="v-btn mt-6 w-full !h-11 text-base sm:!h-10">
+        <Link href="/login" className="v-btn mt-6 w-full !h-11 text-md sm:!h-10">
           {t('reset.signIn')}
         </Link>
       </AuthShell>

@@ -19,7 +19,7 @@ export function LanguageSwitcher({ variant = 'toggle' }: { variant?: 'toggle' | 
       <div
         role="radiogroup"
         aria-label={t('language')}
-        className="inline-flex rounded-xl border border-line bg-canvas/40 p-1"
+        className="inline-flex rounded-[20px] border border-line bg-canvas/40 p-1"
       >
         {LOCALES.map((code) => (
           <button
@@ -27,7 +27,7 @@ export function LanguageSwitcher({ variant = 'toggle' }: { variant?: 'toggle' | 
             role="radio"
             aria-checked={locale === code}
             onClick={() => setLocale(code)}
-            className={`rounded-lg px-4 py-1.5 text-sm font-bold transition-colors ${
+            className={`rounded-[14px] px-4 py-1.5 text-md font-bold transition-colors ${
               locale === code ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
             }`}
           >
@@ -43,9 +43,9 @@ export function LanguageSwitcher({ variant = 'toggle' }: { variant?: 'toggle' | 
       onClick={toggleLocale}
       title={t('toggleLanguage')}
       aria-label={t('toggleLanguage')}
-      className="flex h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-bold text-muted transition-colors hover:text-ink md:h-9"
+      className="flex h-11 items-center gap-1.5 rounded-[14px] border border-line bg-surface px-2.5 text-base font-bold text-muted transition-colors hover:text-ink md:h-9"
     >
-      <Icon name="globe" size={15} />
+      <Icon name="globe" size={17} />
       {LOCALE_LABELS[locale === 'ar' ? 'en' : 'ar']}
     </button>
   );

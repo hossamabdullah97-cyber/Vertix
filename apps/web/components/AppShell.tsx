@@ -781,7 +781,7 @@ export default function AppShell({
   const unreadBadge = (id: string) => {
     const n = unreadIn(id);
     return n > 0 ? (
-      <span className="min-w-[18px] shrink-0 rounded-full bg-accent px-1.5 text-center text-2xs font-semibold leading-[18px] text-white" aria-label={t('switcher.unread', { count: n })}>
+      <span className="min-w-[18px] shrink-0 rounded-full bg-accent px-1.5 text-center text-sm font-semibold leading-[18px] text-white" aria-label={t('switcher.unread', { count: n })}>
         {n > 99 ? '99+' : n}
       </span>
     ) : null;
@@ -885,25 +885,25 @@ export default function AppShell({
     <div
       role="menu"
       aria-label={t('account.menu')}
-      className={`absolute z-50 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-lg ${
+      className={`absolute z-50 overflow-hidden rounded-[20px] border border-line bg-surface p-1.5 shadow-lg ${
         // Upwards it spans the sidebar (which clips anything wider); on the phone bar it hangs from the avatar.
         placement === 'up' ? 'v-pop-up inset-x-0 bottom-full mb-2' : 'v-pop end-0 top-full mt-2 w-[248px]'
       }`}
     >
       <div className="px-2.5 pb-2 pt-1.5">
-        <p className="truncate text-sm font-medium text-ink">{me?.name || me?.email || '—'}</p>
-        {me?.name && <p className="truncate text-xs text-faint">{me.email}</p>}
+        <p className="truncate text-md font-medium text-ink">{me?.name || me?.email || '—'}</p>
+        {me?.name && <p className="truncate text-sm text-muted">{me.email}</p>}
       </div>
       <div className="border-t border-line px-2.5 py-2">
-        <p className="mb-1.5 text-xs text-faint">{t('account.language')}</p>
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+        <p className="mb-1.5 text-sm text-muted">{t('account.language')}</p>
+        <div className="grid grid-cols-2 gap-1 rounded-[14px] bg-elevated p-0.5">
           {(['en', 'ar'] as const).map((code) => (
             <button
               key={code}
               role="menuitemradio"
               aria-checked={locale === code}
               onClick={() => setLocale(code)}
-              className={`h-9 rounded-md text-xs font-medium transition-colors md:h-7 ${
+              className={`h-9 rounded-[11px] text-base font-medium transition-colors md:h-9 ${
                 locale === code ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
               }`}
             >
@@ -911,19 +911,19 @@ export default function AppShell({
             </button>
           ))}
         </div>
-        <p className="mb-1.5 mt-3 text-xs text-faint">{t('account.theme')}</p>
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+        <p className="mb-1.5 mt-3 text-sm text-muted">{t('account.theme')}</p>
+        <div className="grid grid-cols-3 gap-1 rounded-[14px] bg-elevated p-0.5">
           {(['light', 'dark', 'system'] as const).map((mode) => (
             <button
               key={mode}
               role="menuitemradio"
               aria-checked={themePref === mode}
               onClick={() => chooseTheme(mode)}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors md:h-7 ${
+              className={`flex h-9 items-center justify-center gap-1 rounded-[11px] text-sm font-medium transition-colors md:h-9 ${
                 themePref === mode ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
               }`}
             >
-              <Icon name={mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'monitor'} size={13} />
+              <Icon name={mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'monitor'} size={16} />
               {t(`account.${mode}`)}
             </button>
           ))}
@@ -935,9 +935,9 @@ export default function AppShell({
           role="menuitem"
           href="/account"
           onClick={() => setMenuOpen(false)}
-          className="flex h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-ink md:h-8"
+          className="flex h-11 w-full items-center gap-2.5 rounded-[14px] px-2.5 text-md text-muted transition-colors hover:bg-elevated hover:text-ink md:h-10"
         >
-          <Icon name="shield" size={15} />
+          <Icon name="shield" size={17} />
           {t('account.security')}
         </Link>
         <button
@@ -946,18 +946,18 @@ export default function AppShell({
             setMenuOpen(false);
             window.dispatchEvent(new Event(SHOW_SHORTCUTS));
           }}
-          className="hidden h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-ink md:flex"
+          className="hidden h-10 w-full items-center gap-2.5 rounded-[14px] px-2.5 text-md text-muted transition-colors hover:bg-elevated hover:text-ink md:flex"
         >
-          <Icon name="keyboard" size={15} />
-          <span className="flex-1 text-start">{t('shortcuts.title')}</span>
+          <Icon name="keyboard" size={17} />
+          <span className="min-w-0 flex-1 truncate text-start">{t('shortcuts.title')}</span>
           <kbd className="v-kbd">?</kbd>
         </button>
         <button
           role="menuitem"
           onClick={signOut}
-          className="flex h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-ink md:h-8"
+          className="flex h-11 w-full items-center gap-2.5 rounded-[14px] px-2.5 text-md text-muted transition-colors hover:bg-elevated hover:text-ink md:h-10"
         >
-          <Icon name="logout" size={15} />
+          <Icon name="logout" size={17} />
           {t('signOut')}
         </button>
       </div>
@@ -992,12 +992,12 @@ export default function AppShell({
             className={`flex min-h-12 w-full items-center gap-2.5 rounded-[14px] bg-elevated px-2.5 py-1.5 text-start transition-colors ${switcherNeeded ? 'hover:bg-line' : 'cursor-default'}`}
           >
             {orgPending ? (
-              <span aria-hidden className="v-skeleton h-[22px] w-[22px] shrink-0 rounded-md" />
+              <span aria-hidden className="v-skeleton h-[22px] w-[22px] shrink-0 rounded-[11px]" />
             ) : selectedOrgId ? (
               <OrgMark name={activeOrgName} branding={orgs.find((o) => o.org.id === selectedOrgId)?.org.branding} size={22} />
             ) : (
-              <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md bg-elevated text-muted ring-1 ring-inset ring-line">
-                <Icon name="user" size={12} />
+              <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[11px] bg-elevated text-muted">
+                <Icon name="user" size={16} />
               </span>
             )}
             {orgPending ? (
@@ -1006,8 +1006,8 @@ export default function AppShell({
               </span>
             ) : (
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">{activeOrgName}</span>
-                {activeOrg && <span className="block truncate text-2xs text-faint">{t(personalWorkspace ? 'switcher.kindPersonal' : 'switcher.kindTeam')}</span>}
+                <span className="block truncate text-md font-medium text-ink">{activeOrgName}</span>
+                {activeOrg && <span className="block truncate text-sm text-muted">{t(personalWorkspace ? 'switcher.kindPersonal' : 'switcher.kindTeam')}</span>}
               </span>
             )}
             {(invites.length > 0 || unreadElsewhere > 0) && (
@@ -1017,21 +1017,21 @@ export default function AppShell({
               />
             )}
             {switcherNeeded && (
-              <span className="text-faint">
-                <Icon name="chevron-down" size={14} />
+              <span className="text-muted">
+                <Icon name="chevron-down" size={16} />
               </span>
             )}
           </button>
 
           {switcherOpen && (
-            <div className="v-pop absolute inset-x-0 top-full z-50 mt-1.5 space-y-1.5 rounded-xl border border-line bg-surface p-1.5 text-start shadow-lg">
+            <div className="v-pop absolute inset-x-0 top-full z-50 mt-1.5 space-y-1.5 rounded-[20px] border border-line bg-surface p-1.5 text-start shadow-lg">
               {totalWorkspacesCount <= 1 ? (
-                <p className="px-2.5 pb-1 pt-2 text-xs text-muted">{t('switcher.onlyOne')}</p>
+                <p className="px-2.5 pb-1 pt-2 text-base text-muted">{t('switcher.onlyOne')}</p>
               ) : (
                 <>
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-faint">
-                      <Icon name="search" size={13} />
+                    <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-muted">
+                      <Icon name="search" size={16} />
                     </span>
                     <input
                       type="text"
@@ -1042,7 +1042,7 @@ export default function AppShell({
                         setSwitcherIndex(0);
                       }}
                       onKeyDown={handleSwitcherKeyDown}
-                      className="h-8 w-full rounded-md border border-line bg-surface pe-2 ps-8 text-xs text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+                      className="h-8 w-full rounded-[11px] border border-line bg-surface pe-2 ps-8 text-base text-ink placeholder:text-faint focus:border-accent focus:outline-none"
                       autoFocus
                     />
                   </div>
@@ -1050,7 +1050,7 @@ export default function AppShell({
                   <div className="no-scrollbar max-h-[240px] space-y-1 overflow-y-auto">
                     {favorites.length > 0 && switcherSearch === '' && (
                       <div className="border-b border-line pb-1">
-                        <p className="px-2.5 pb-1 pt-1 text-2xs text-faint">{t('switcher.favorites')}</p>
+                        <p className="px-2.5 pb-1 pt-1 text-sm text-muted">{t('switcher.favorites')}</p>
                         {allWorkspaceItems
                           .filter((item) => favorites.includes(item.id))
                           .map((item) => {
@@ -1059,7 +1059,7 @@ export default function AppShell({
                               <button
                                 key={`fav-${item.id}`}
                                 onClick={() => handleSwitchOrg(item.isOrg ? item.id : null)}
-                                className={`flex h-8 w-full items-center justify-between gap-2 rounded-md px-2.5 text-start text-xs text-ink transition-colors hover:bg-elevated ${
+                                className={`flex h-8 w-full items-center justify-between gap-2 rounded-[11px] px-2.5 text-start text-base text-ink transition-colors hover:bg-elevated ${
                                   isHighlighted ? 'bg-elevated' : ''
                                 }`}
                               >
@@ -1079,7 +1079,7 @@ export default function AppShell({
 
                     {recents.length > 0 && switcherSearch === '' && (
                       <div className="border-b border-line pb-1">
-                        <p className="px-2.5 pb-1 pt-1 text-2xs text-faint">{t('switcher.recents')}</p>
+                        <p className="px-2.5 pb-1 pt-1 text-sm text-muted">{t('switcher.recents')}</p>
                         {allWorkspaceItems
                           .filter((item) => recents.includes(item.id))
                           .map((item) => {
@@ -1088,7 +1088,7 @@ export default function AppShell({
                               <button
                                 key={`rec-${item.id}`}
                                 onClick={() => handleSwitchOrg(item.isOrg ? item.id : null)}
-                                className={`flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-start text-xs text-ink transition-colors hover:bg-elevated ${
+                                className={`flex h-10 w-full items-center gap-2 rounded-[11px] px-2.5 text-start text-base text-ink transition-colors hover:bg-elevated ${
                                   isHighlighted ? 'bg-elevated' : ''
                                 }`}
                               >
@@ -1101,7 +1101,7 @@ export default function AppShell({
                     )}
 
                     <div>
-                      <p className="px-2.5 pb-1 pt-1 text-2xs text-faint">{t('switcher.workspaces')}</p>
+                      <p className="px-2.5 pb-1 pt-1 text-sm text-muted">{t('switcher.workspaces')}</p>
                       {filteredItems.map((item) => {
                         const active = selectedOrgId === (item.isOrg ? item.id : null);
                         // W then this number opens it (see components/ui/Shortcuts.tsx).
@@ -1114,7 +1114,7 @@ export default function AppShell({
                             key={item.id}
                             role="button"
                             tabIndex={0}
-                            className={`group flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 text-xs transition-colors ${
+                            className={`group flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[11px] px-2.5 text-base transition-colors ${
                               active ? 'text-ink' : isHighlighted ? 'bg-elevated text-ink' : 'text-muted hover:bg-elevated hover:text-ink'
                             }`}
                             onClick={() => handleSwitchOrg(item.isOrg ? item.id : null)}
@@ -1123,18 +1123,18 @@ export default function AppShell({
                               {item.isOrg ? (
                                 <OrgMark name={item.name} branding={item.branding} size={18} />
                               ) : (
-                                <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded bg-elevated text-muted ring-1 ring-inset ring-line">
+                                <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded bg-elevated text-muted">
                                   <Icon name="user" size={10} />
                                 </span>
                               )}
                               <span className="truncate">{item.name}</span>
-                              {item.personal && <span className="shrink-0 rounded bg-elevated px-1 text-2xs text-faint ring-1 ring-inset ring-line">{t('switcher.kindPersonalShort')}</span>}
+                              {item.personal && <span className="shrink-0 rounded bg-elevated px-1 text-sm text-muted">{t('switcher.kindPersonalShort')}</span>}
                             </span>
                             <span className="flex items-center gap-1.5">
                               {unreadBadge(item.id)}
                               {active ? (
                                 <span className="text-accent">
-                                  <Icon name="check" size={13} />
+                                  <Icon name="check" size={16} />
                                 </span>
                               ) : (
                                 number > 0 && number < 10 && <kbd className="v-kbd hidden opacity-0 group-hover:opacity-100 md:inline">{number}</kbd>
@@ -1142,7 +1142,7 @@ export default function AppShell({
                               <span
                                 onClick={(e) => toggleFavorite(item.id, e)}
                                 title={isFav ? t('switcher.unfavorite') : t('switcher.favorite')}
-                                className={isFav ? 'text-amber-500' : 'text-faint opacity-0 hover:text-amber-500 group-hover:opacity-100'}
+                                className={isFav ? 'text-amber-500' : 'text-muted opacity-0 hover:text-amber-500 group-hover:opacity-100'}
                               >
                                 {isFav ? '★' : '☆'}
                               </span>
@@ -1151,7 +1151,7 @@ export default function AppShell({
                         );
                       })}
                       {filteredItems.length === 0 && (
-                        <p className="py-4 text-center text-xs text-faint">{t('switcher.noResults')}</p>
+                        <p className="py-4 text-center text-sm text-muted">{t('switcher.noResults')}</p>
                       )}
                     </div>
                   </div>
@@ -1159,17 +1159,17 @@ export default function AppShell({
               )}
               {invites.length > 0 && (
                 <div className="border-t border-line pt-1">
-                  <p className="px-2.5 pb-1 pt-1.5 text-2xs font-medium text-faint">{t('invitations.menuTitle')}</p>
+                  <p className="px-2.5 pb-1 pt-1.5 text-sm font-medium text-muted">{t('invitations.menuTitle')}</p>
                   {invites.map((inv) => (
                     <Link
                       key={inv.org.id}
                       href="/invitations"
                       onClick={() => setSwitcherOpen(false)}
-                      className="flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-ink transition-colors hover:bg-elevated"
+                      className="flex h-9 items-center gap-2 rounded-[11px] px-2.5 text-md text-ink transition-colors hover:bg-elevated"
                     >
                       <OrgMark name={inv.org.name} branding={inv.org.branding} size={20} />
                       <span className="min-w-0 flex-1 truncate">{inv.org.name}</span>
-                      <span className="shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-2xs font-medium text-accent">{t('invitations.badge')}</span>
+                      <span className="shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-sm font-medium text-accent">{t('invitations.badge')}</span>
                     </Link>
                   ))}
                 </div>
@@ -1178,9 +1178,9 @@ export default function AppShell({
                 <button
                   onClick={createPersonal}
                   disabled={creatingPersonal}
-                  className="flex h-8 w-full items-center gap-2 rounded-md border-t border-line px-2.5 pt-1 text-start text-xs text-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-[11px] px-2.5 py-1.5 text-start text-base text-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
                 >
-                  <Icon name="plus" size={13} />
+                  <Icon name="plus" size={16} />
                   {creatingPersonal ? t('switcher.creatingPersonal') : t('switcher.createPersonal')}
                 </button>
               )}
@@ -1192,13 +1192,13 @@ export default function AppShell({
           {groups.map((group) => (
             <div key={group.labelKey} className="flex flex-col gap-0.5">
               {group.showLabel && (
-                <p className="px-2 pb-1 pt-4 text-2xs font-medium text-faint">{t(group.labelKey)}</p>
+                <p className="px-2 pb-1 pt-4 text-sm font-medium text-muted">{t(group.labelKey)}</p>
               )}
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <Link key={item.href} href={item.href} prefetch className="v-nav-item" data-active={active}>
-                    <span className={active ? 'text-accent' : 'text-faint'}>
+                    <span className={active ? 'text-accent' : 'text-muted'}>
                       <Icon name={item.icon} size={16} />
                     </span>
                     {t(item.labelKey)}
@@ -1211,9 +1211,9 @@ export default function AppShell({
 
           {menuWho?.isSuperAdmin && (
             <div className="flex flex-col gap-0.5">
-              <p className="px-2 pb-1 pt-4 text-2xs font-medium text-faint">{t('groups.administration')}</p>
+              <p className="px-2 pb-1 pt-4 text-sm font-medium text-muted">{t('groups.administration')}</p>
               <Link href="/admin" prefetch className="v-nav-item" data-active={pathname.startsWith('/admin')}>
-                <span className={pathname.startsWith('/admin') ? 'text-accent' : 'text-faint'}>
+                <span className={pathname.startsWith('/admin') ? 'text-accent' : 'text-muted'}>
                   <Icon name="shield" size={16} />
                 </span>
                 {t('items.adminConsole')}
@@ -1224,7 +1224,7 @@ export default function AppShell({
 
           <div className="flex flex-col gap-0.5 pt-4">
             <Link href="/help" prefetch className="v-nav-item" data-active={pathname.startsWith('/help')}>
-              <span className={pathname.startsWith('/help') ? 'text-accent' : 'text-faint'}>
+              <span className={pathname.startsWith('/help') ? 'text-accent' : 'text-muted'}>
                 <Icon name="help" size={16} />
               </span>
               {t('items.help')}
@@ -1236,7 +1236,7 @@ export default function AppShell({
         <div className="mt-auto flex flex-col gap-2 pt-4">
           {/* The guide and the plan as one quiet block: two rows, not two cards. Not clipped:
               the guide's list opens above it. */}
-          <div className="rounded-[16px] bg-elevated empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-xl [&>:first-child]:rounded-t-xl [&>:last-child>button]:rounded-b-xl [&>:last-child]:rounded-b-xl">
+          <div className="rounded-[16px] bg-elevated empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-[16px] [&>:first-child]:rounded-t-[16px] [&>:last-child>button]:rounded-b-[16px] [&>:last-child]:rounded-b-[16px]">
             <GettingStarted view={onboarding.view} onHide={() => void onboarding.update({ dismissed: true })} />
             {usage && (
               // The plan for everyone to see; a link to billing for those who handle it.
@@ -1245,9 +1245,9 @@ export default function AppShell({
                 title={t('plan.compare')}
                 className="block px-3 py-2.5 transition-colors hover:bg-elevated"
               >
-                <span className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="font-medium text-ink">{t(`billing:plans.${usage.plan}`)}</span>
-                  <span className="tabular text-faint">
+                  <span className="tabular text-muted">
                     {cardLimit === null
                       ? t('plan.cardsUnlimited', { used: usage.usage.cards })
                       : t('plan.cards', { used: usage.usage.cards, limit: cardLimit })}
@@ -1262,7 +1262,7 @@ export default function AppShell({
                     />
                   </span>
                 )}
-                <span className="mt-1.5 block text-xs font-medium text-accent">{t('plan.compare')}</span>
+                <span className="mt-1.5 block text-sm font-medium text-accent">{t('plan.compare')}</span>
               </Link>
             )}
           </div>
@@ -1272,13 +1272,13 @@ export default function AppShell({
               onClick={() => setMenuOpen((o) => !o)}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-ink/[0.045]"
+              className="flex w-full items-center gap-2.5 rounded-[14px] px-2 py-1.5 text-start transition-colors hover:bg-ink/[0.045]"
             >
               {me ? <Avatar user={me} size={28} verified={me.verified} /> : <span aria-hidden className="v-skeleton h-7 w-7 shrink-0 rounded-full" />}
               {me ? (
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{me.name || me.email}</span>
-                  {roleLabel && <span className="block truncate text-2xs text-faint">{roleLabel}</span>}
+                  <span className="block truncate text-md font-medium text-ink">{me.name || me.email}</span>
+                  {roleLabel && <span className="block truncate text-sm text-muted">{roleLabel}</span>}
                 </span>
               ) : (
                 <span aria-hidden className="flex-1 space-y-1.5">
@@ -1286,7 +1286,7 @@ export default function AppShell({
                   <span className="v-skeleton block h-2.5 w-12 rounded" />
                 </span>
               )}
-              <span className="text-faint">
+              <span className="text-muted">
                 <Icon name="dots" size={16} />
               </span>
             </button>
@@ -1307,7 +1307,7 @@ export default function AppShell({
           <div className="flex items-center">
             <button
               onClick={() => setPaletteOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-ink/5"
+              className="flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-ink/5"
               aria-label={t('search')}
             >
               <Icon name="search" size={18} />
@@ -1318,7 +1318,7 @@ export default function AppShell({
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-label={t('account.menu')}
                 aria-expanded={menuOpen}
-                className="flex h-11 w-11 items-center justify-center rounded-lg"
+                className="flex h-11 w-11 items-center justify-center rounded-[14px]"
               >
                 {me ? <Avatar user={me} size={28} verified={me.verified} /> : <Icon name="user" size={18} />}
               </button>
@@ -1370,11 +1370,11 @@ export default function AppShell({
               // The workspace requires its single sign-on and this device came
               // in another way: the API refuses everything else here.
               <div className="mx-auto max-w-[520px] py-12 text-center" data-testid="sso-gate">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted">
                   <Icon name="briefcase" size={20} />
                 </span>
                 <h2 className="mt-4 text-xl font-semibold text-ink">{t('auth:sso.required')}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{t('auth:sso.requiredBody', { workspace: activeOrgName })}</p>
+                <p className="mt-2 text-md leading-relaxed text-muted">{t('auth:sso.requiredBody', { workspace: activeOrgName })}</p>
                 <button
                   type="button"
                   className="v-btn mt-6"
@@ -1389,7 +1389,7 @@ export default function AppShell({
               // page is the setup until it is on (or they switch workspace).
               <div className={`mx-auto max-w-[680px] ${bleed ? 'px-5 py-8' : ''}`}>
                 <h2 className="text-xl font-semibold text-ink">{t('twoStepGate.title', { org: activeOrgName })}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{t('twoStepGate.body')}</p>
+                <p className="mt-2 text-md leading-relaxed text-muted">{t('twoStepGate.body')}</p>
                 <div className="mt-6">
                   <TwoStepPanel onChange={(on) => on && setMe((m) => (m ? { ...m, twoFactorEnabled: true } : m))} />
                 </div>
@@ -1398,7 +1398,7 @@ export default function AppShell({
               // A link to a workspace this person is not in: say so, with an
               // invitation to answer if that is why the link was sent.
               <div className="mx-auto max-w-[520px] py-12 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted">
                   <Icon name="lock" size={20} />
                 </span>
                 <h2 className="mt-4 text-xl font-semibold text-ink">{t('noAccess.title')}</h2>
@@ -1406,13 +1406,13 @@ export default function AppShell({
                   const invited = invites.find((i) => i.org.id === noAccess || i.org.slug === noAccess);
                   return invited ? (
                     <>
-                      <p className="mt-2 text-sm leading-relaxed text-muted">{t('noAccess.invited', { name: invited.org.name })}</p>
+                      <p className="mt-2 text-md leading-relaxed text-muted">{t('noAccess.invited', { name: invited.org.name })}</p>
                       <div className="mt-6">
                         <InvitationList invites={[invited]} />
                       </div>
                     </>
                   ) : (
-                    <p className="mt-2 text-sm leading-relaxed text-muted">{t('noAccess.body')}</p>
+                    <p className="mt-2 text-md leading-relaxed text-muted">{t('noAccess.body')}</p>
                   );
                 })()}
                 {orgs.length > 0 && (
@@ -1429,14 +1429,14 @@ export default function AppShell({
               // In no workspace at all (left or removed from the only one):
               // nothing here would work, so the way on is said instead.
               <div className="mx-auto max-w-[480px] py-12 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted">
                   <Icon name="user" size={20} />
                 </span>
                 <h2 className="mt-4 text-xl font-semibold text-ink">{t('noWorkspace.title')}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{t('noWorkspace.body')}</p>
+                <p className="mt-2 text-md leading-relaxed text-muted">{t('noWorkspace.body')}</p>
                 {invites.length > 0 && (
                   <div className="mt-6">
-                    <p className="mb-2 text-start text-xs font-medium text-faint">{t('invitations.menuTitle')}</p>
+                    <p className="mb-2 text-start text-sm font-medium text-muted">{t('invitations.menuTitle')}</p>
                     <InvitationList invites={invites} />
                   </div>
                 )}
@@ -1471,7 +1471,7 @@ export default function AppShell({
                   prefetch
                   onClick={() => setTapped(href)}
                   aria-current={active ? 'page' : undefined}
-                  className={`v-press relative flex h-full flex-col items-center justify-center gap-1 text-xs font-medium ${active ? 'text-accent' : 'text-muted'}`}
+                  className={`v-press relative flex h-full flex-col items-center justify-center gap-1 text-sm font-medium ${active ? 'text-accent' : 'text-muted'}`}
                 >
                   <NavPending className="absolute end-3 top-2" />
                   <Icon name={item.icon} size={21} />
@@ -1486,7 +1486,7 @@ export default function AppShell({
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
-              className={`v-press flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-medium ${moreActive && !tapped ? 'text-accent' : 'text-muted'}`}
+              className={`v-press flex h-full w-full flex-col items-center justify-center gap-1 text-sm font-medium ${moreActive && !tapped ? 'text-accent' : 'text-muted'}`}
             >
               <Icon name="menu" size={21} />
               <span>{t('mobile.more')}</span>
@@ -1513,7 +1513,7 @@ export default function AppShell({
                       prefetch
                       onClick={() => setMoreOpen(false)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl text-center text-xs font-medium ring-1 ring-inset transition-colors ${
+                      className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-[20px] text-center text-base font-medium transition-colors ${
                         active ? 'bg-accent/10 text-accent ring-accent/30' : 'bg-elevated text-ink ring-line'
                       }`}
                     >
@@ -1527,7 +1527,7 @@ export default function AppShell({
 
             {totalWorkspacesCount > 1 && (
               <div className="border-t border-line px-4 pb-2 pt-3">
-                <p className="px-1 pb-1.5 text-xs font-medium text-faint">{t('switcher.workspaces')}</p>
+                <p className="px-1 pb-1.5 text-sm font-medium text-muted">{t('switcher.workspaces')}</p>
                 <ul>
                   {allWorkspaceItems.map((item) => {
                     const active = selectedOrgId === (item.isOrg ? item.id : null);
@@ -1539,17 +1539,17 @@ export default function AppShell({
                             setMoreOpen(false);
                             if (!active) handleSwitchOrg(item.isOrg ? item.id : null);
                           }}
-                          className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-start text-base text-ink hover:bg-elevated"
+                          className="flex min-h-12 w-full items-center gap-3 rounded-[14px] px-2 text-start text-md text-ink hover:bg-elevated"
                         >
                           {item.isOrg ? (
                             <OrgMark name={item.name} branding={item.branding} size={26} />
                           ) : (
-                            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-md bg-elevated text-muted ring-1 ring-inset ring-line">
-                              <Icon name="user" size={14} />
+                            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[11px] bg-elevated text-muted">
+                              <Icon name="user" size={16} />
                             </span>
                           )}
                           <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                          {item.personal && <span className="shrink-0 text-xs text-faint">{t('switcher.kindPersonalShort')}</span>}
+                          {item.personal && <span className="shrink-0 text-sm text-muted">{t('switcher.kindPersonalShort')}</span>}
                           {unreadBadge(item.id)}
                           {active && (
                             <span className="text-accent">
@@ -1565,17 +1565,17 @@ export default function AppShell({
             )}
             {invites.length > 0 && (
               <div className="border-t border-line px-4 pt-2">
-                <p className="px-2 pb-1 text-xs font-medium text-faint">{t('invitations.menuTitle')}</p>
+                <p className="px-2 pb-1 text-sm font-medium text-muted">{t('invitations.menuTitle')}</p>
                 {invites.map((inv) => (
                   <Link
                     key={inv.org.id}
                     href="/invitations"
                     onClick={() => setMoreOpen(false)}
-                    className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-start text-base text-ink hover:bg-elevated"
+                    className="flex min-h-12 w-full items-center gap-3 rounded-[14px] px-2 text-start text-md text-ink hover:bg-elevated"
                   >
                     <OrgMark name={inv.org.name} branding={inv.org.branding} size={26} />
                     <span className="min-w-0 flex-1 truncate">{inv.org.name}</span>
-                    <span className="shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">{t('invitations.badge')}</span>
+                    <span className="shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-base font-medium text-accent">{t('invitations.badge')}</span>
                   </Link>
                 ))}
               </div>
@@ -1586,7 +1586,7 @@ export default function AppShell({
                   type="button"
                   onClick={createPersonal}
                   disabled={creatingPersonal}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-start text-base text-muted hover:bg-elevated hover:text-ink disabled:opacity-60"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-[14px] px-2 text-start text-md text-muted hover:bg-elevated hover:text-ink disabled:opacity-60"
                 >
                   <Icon name="plus" size={18} />
                   {creatingPersonal ? t('switcher.creatingPersonal') : t('switcher.createPersonal')}
@@ -1608,7 +1608,7 @@ export default function AppShell({
             className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
-              <span className="text-faint">
+              <span className="text-muted">
                 <Icon name="search" size={17} />
               </span>
               <input
@@ -1630,35 +1630,35 @@ export default function AppShell({
 
             <div className="max-h-[min(420px,60vh)] overflow-y-auto p-1.5">
               {searchQuery && searchLoading && !searchLoaded ? (
-                <p className="px-3 py-6 text-center text-sm text-muted">{t('searchLoading')}</p>
+                <p className="px-3 py-6 text-center text-md text-muted">{t('searchLoading')}</p>
               ) : paletteItems.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-muted">{t('searchEmpty', { query: searchQuery })}</p>
+                <p className="px-3 py-6 text-center text-md text-muted">{t('searchEmpty', { query: searchQuery })}</p>
               ) : (
                 paletteGroups.map((group) => (
                   <div key={group.name} className="pb-1">
-                    <p className="px-2.5 pb-1 pt-2 text-2xs font-medium text-faint">{group.name}</p>
+                    <p className="px-2.5 pb-1 pt-2 text-sm font-medium text-muted">{group.name}</p>
                     {group.rows.map(({ item, index }) => (
                       <button
                         key={item.key}
                         id={item.key}
                         onMouseEnter={() => setPaletteIndex(index)}
                         onClick={() => openPaletteItem(item)}
-                        className={`flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-start text-sm text-ink sm:h-10 ${
+                        className={`flex h-11 w-full items-center gap-3 rounded-[14px] px-2.5 text-start text-md text-ink sm:h-10 ${
                           index === paletteIndex ? 'bg-elevated' : ''
                         }`}
                       >
-                        <span className="text-faint">
-                          <Icon name={item.icon} size={15} />
+                        <span className="text-muted">
+                          <Icon name={item.icon} size={17} />
                         </span>
                         <span className="min-w-0 truncate">{item.label}</span>
                         {item.meta && (
-                          <span className={`min-w-0 truncate text-xs text-faint ${item.metaMono ? 'font-mono' : ''}`}>
+                          <span className={`min-w-0 truncate text-sm text-muted ${item.metaMono ? 'font-mono' : ''}`}>
                             {item.meta}
                           </span>
                         )}
                         {index === paletteIndex && (
-                          <span className="ms-auto text-faint">
-                            {item.external ? <Icon name="external-link" size={14} /> : <DirectionalIcon name="arrow" size={14} />}
+                          <span className="ms-auto text-muted">
+                            {item.external ? <Icon name="external-link" size={16} /> : <DirectionalIcon name="arrow" size={14} />}
                           </span>
                         )}
                       </button>
@@ -1668,7 +1668,7 @@ export default function AppShell({
               )}
             </div>
 
-            <div className="hidden items-center gap-4 border-t border-line bg-elevated px-4 py-2.5 text-xs text-faint sm:flex">
+            <div className="hidden items-center gap-4 border-t border-line bg-elevated px-4 py-2.5 text-sm text-muted sm:flex">
               <span className="flex items-center gap-1.5">
                 <span className="v-kbd">↑</span>
                 <span className="v-kbd">↓</span>

@@ -45,13 +45,13 @@ function WhatToSend({
   return (
     <div className="space-y-5">
       <div>
-        <p className="mb-2 text-xs font-medium text-ink">{t('apps.channel.events')}</p>
-        <ul className="divide-y divide-line rounded-lg ring-1 ring-inset ring-line">
+        <p className="mb-2 text-base font-medium text-ink">{t('apps.channel.events')}</p>
+        <ul className="divide-y divide-line rounded-[14px] bg-elevated">
           {available.map((e) => {
             const on = events.includes(e);
             return (
               <li key={e} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                <span className="text-sm text-ink">{eventLabel(t, e)}</span>
+                <span className="text-md text-ink">{eventLabel(t, e)}</span>
                 <Toggle on={on} disabled={disabled} label={eventLabel(t, e)} onChange={() => onEvents(on ? events.filter((x) => x !== e) : [...events, e])} />
               </li>
             );
@@ -59,10 +59,10 @@ function WhatToSend({
         </ul>
       </div>
       <fieldset>
-        <legend className="mb-2 text-xs font-medium text-ink">{t('apps.channel.lang')}</legend>
+        <legend className="mb-2 text-base font-medium text-ink">{t('apps.channel.lang')}</legend>
         <div className="flex gap-2">
           {(['ar', 'en'] as const).map((l) => (
-            <label key={l} className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-lg text-sm ring-1 ring-inset sm:h-9 ${lang === l ? 'bg-accent/10 font-medium text-ink ring-accent' : 'text-muted ring-line'}`}>
+            <label key={l} className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-[14px] text-md ring-1 ring-inset sm:h-10 ${lang === l ? 'bg-accent/10 font-medium text-ink ring-accent' : 'text-muted ring-line'}`}>
               <input type="radio" name="channel-lang" value={l} checked={lang === l} disabled={disabled} onChange={() => onLang(l)} className="sr-only" />
               {t(`apps.channel.langs.${l}`)}
             </label>
@@ -129,7 +129,7 @@ export function ChannelSetup({ appKey, appName, onConnected }: { appKey: string;
   }
 
   const steps = (keys: string[], values: Record<string, string> = {}) => (
-    <ol className="list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-ink marker:text-faint">
+    <ol className="list-decimal space-y-1.5 ps-5 text-md leading-relaxed text-ink marker:text-faint">
       {keys.map((k) => (
         <li key={k}>{t(k, values)}</li>
       ))}
@@ -142,12 +142,12 @@ export function ChannelSetup({ appKey, appName, onConnected }: { appKey: string;
         <div className="space-y-5">
           {error && <Notice tone="danger" icon="x">{error}</Notice>}
           {steps(['apps.channel.telegram.step1', 'apps.channel.telegram.step2'])}
-          <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-            {t('apps.channel.telegram.openBotFather')} <Icon name="external-link" size={13} />
+          <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-md font-medium text-accent hover:underline">
+            {t('apps.channel.telegram.openBotFather')} <Icon name="external-link" size={16} />
           </a>
           <form onSubmit={findChats} className="space-y-3">
             <Field label={t('apps.channel.telegram.token')} htmlFor="tg-token" hint={t('apps.channel.telegram.tokenHint')}>
-              <input id="tg-token" dir="ltr" autoComplete="off" spellCheck={false} value={token} onChange={(e) => setToken(e.target.value)} placeholder="123456789:AA…" className="v-field w-full font-mono text-sm" />
+              <input id="tg-token" dir="ltr" autoComplete="off" spellCheck={false} value={token} onChange={(e) => setToken(e.target.value)} placeholder="123456789:AA…" className="v-field w-full font-mono text-md" />
             </Field>
             <button type="submit" disabled={!token.trim() || !!busy} className="v-btn v-btn-ghost disabled:opacity-60">
               {busy === 'chats' ? t('apps.channel.telegram.checking') : bot ? t('apps.channel.telegram.refresh') : t('apps.channel.telegram.check')}
@@ -157,16 +157,16 @@ export function ChannelSetup({ appKey, appName, onConnected }: { appKey: string;
           {bot !== null && (
             <form onSubmit={connect} className="space-y-5">
               <div className="space-y-3">
-                <p className="text-sm text-ink">{t('apps.channel.telegram.addBot', { bot: iso(`@${bot}`) })}</p>
+                <p className="text-md text-ink">{t('apps.channel.telegram.addBot', { bot: iso(`@${bot}`) })}</p>
                 {chats && chats.length > 0 ? (
                   <fieldset>
-                    <legend className="mb-2 text-xs font-medium text-ink">{t('apps.channel.telegram.chat')}</legend>
+                    <legend className="mb-2 text-base font-medium text-ink">{t('apps.channel.telegram.chat')}</legend>
                     <div className="space-y-1.5">
                       {chats.map((c) => (
-                        <label key={c.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ring-1 ring-inset ${chatId === c.id ? 'ring-accent' : 'ring-line'}`}>
+                        <label key={c.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 ring-1 ring-inset ${chatId === c.id ? 'ring-accent' : 'ring-line'}`}>
                           <input type="radio" name="tg-chat" value={c.id} checked={chatId === c.id} onChange={() => setChatId(c.id)} className="accent-[hsl(var(--v-accent))]" />
-                          <span className="min-w-0 flex-1 truncate text-sm text-ink">{c.title}</span>
-                          <span className="shrink-0 text-xs text-faint">{t(`apps.channel.telegram.types.${c.type}`, { defaultValue: c.type })}</span>
+                          <span className="min-w-0 flex-1 truncate text-md text-ink">{c.title}</span>
+                          <span className="shrink-0 text-sm text-muted">{t(`apps.channel.telegram.types.${c.type}`, { defaultValue: c.type })}</span>
                         </label>
                       ))}
                     </div>
@@ -196,7 +196,7 @@ export function ChannelSetup({ appKey, appName, onConnected }: { appKey: string;
         {error && <Notice tone="danger" icon="x">{error}</Notice>}
         {steps(['apps.channel.teams.step1', 'apps.channel.teams.step2', 'apps.channel.teams.step3'])}
         <Field label={t('apps.channel.teams.url')} htmlFor="teams-url" hint={t('apps.channel.teams.urlHint')}>
-          <input id="teams-url" dir="ltr" type="url" autoComplete="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…logic.azure.com/workflows/…" className="v-field w-full font-mono text-sm" />
+          <input id="teams-url" dir="ltr" type="url" autoComplete="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…logic.azure.com/workflows/…" className="v-field w-full font-mono text-md" />
         </Field>
         <WhatToSend available={available} events={events} lang={lang} onEvents={setEvents} onLang={setLang} />
         <button type="submit" disabled={!url.trim() || !events.length || !!busy} className="v-btn w-full disabled:opacity-60 sm:w-auto">
@@ -245,7 +245,7 @@ export function ChannelSettings({ appKey, canManage, onChanged }: { appKey: stri
     }
   }
 
-  if (!s) return <div className="v-skeleton h-40 rounded-lg" />;
+  if (!s) return <div className="v-skeleton h-40 rounded-[14px]" />;
   return (
     <SheetSection title={t('apps.channel.settings')}>
       <div className="space-y-5">
@@ -264,7 +264,7 @@ export function ChannelSettings({ appKey, canManage, onChanged }: { appKey: stri
         />
         {canManage && (
           <button onClick={test} disabled={!!busy} className="v-btn v-btn-ghost disabled:opacity-60">
-            <Icon name="send" size={14} /> {busy === 'test' ? t('apps.channel.testing') : t('apps.channel.test')}
+            <Icon name="send" size={16} /> {busy === 'test' ? t('apps.channel.testing') : t('apps.channel.test')}
           </button>
         )}
       </div>

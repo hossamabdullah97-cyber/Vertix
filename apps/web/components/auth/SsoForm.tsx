@@ -50,7 +50,7 @@ export function SsoForm({ next, initialEmail = '' }: { next: string | null; init
         </Field>
         <SubmitButton busy={busy} label={t('sso.submit')} busyLabel={t('sso.submitting')} />
       </form>
-      <p className="mt-8 border-t border-line pt-6 text-center text-sm">
+      <p className="mt-8 border-t border-line pt-6 text-center text-md">
         <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="v-hit font-medium text-accent hover:underline">
           {t('sso.back')}
         </Link>

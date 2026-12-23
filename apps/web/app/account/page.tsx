@@ -26,8 +26,8 @@ export default function AccountPage() {
 
   return (
     <AppShell title={t('title')}>
-      <p className="max-w-[640px] text-sm leading-relaxed text-muted">{t('subtitle')}</p>
-      <div className="mt-6 max-w-[760px] space-y-4">
+      <p className="max-w-[640px] text-md leading-relaxed text-muted max-md:-mt-2">{t('subtitle')}</p>
+      <div className="mt-4 max-w-[860px] space-y-4">
         {/* The photo goes with the person, whatever workspace they are in. */}
         {me && <ProfilePhotoCard me={me} onChange={setMe} />}
         <TwoStepPanel />

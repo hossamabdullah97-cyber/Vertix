@@ -11,6 +11,8 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatDate, formatNumber, formatRelativeTime } from '@/lib/format';
 import { useNfcScanner } from '@/components/nfc/useNfcScanner';
 import AppShell from '@/components/AppShell';
+import { useIsPhone } from '@/lib/useIsPhone';
+import { ErrorBar, FirstOne, SearchField, Segments, Tabs } from '@/components/ui/Page';
 import { Icon } from '@/components/Icon';
 import { CardThumb } from '@/components/cards/CardThumb';
 import { ActionMenu, type ActionItem } from '@/components/ui/ActionMenu';
@@ -40,6 +42,7 @@ export default function TagsPage() {
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
 
+  const phone = useIsPhone();
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [batch, setBatch] = useState('');
@@ -189,74 +192,51 @@ export default function TagsPage() {
       fluid
       action={
         <button onClick={() => setAdding(true)} aria-keyshortcuts="n" className="v-btn">
-          <Icon name="plus" size={14} /> {t('add')}
+          <Icon name="plus" size={16} /> {t('add')}
         </button>
       }
     >
       {tags && tags.length > 0 && (
-        <p className="text-base text-muted">
+        <p className="text-md text-muted">
           <span className="font-medium text-ink">{t('summary.chips', { count: counts.all, value: fmt(counts.all) })}</span>
-          <span className="mx-2 text-faint" aria-hidden>
+          <span className="mx-2 text-muted" aria-hidden>
             ·
           </span>
           {t('summary.linked', { count: counts.ACTIVE, value: fmt(counts.ACTIVE) })}
-          <span className="mx-2 text-faint" aria-hidden>
+          <span className="mx-2 text-muted" aria-hidden>
             ·
           </span>
           {t('summary.taps', { count: totalTaps, value: fmt(totalTaps) })}
         </p>
       )}
 
-      {error && !selected && !adding && (
-        <div role="alert" className="mt-4 flex items-start gap-3 rounded-lg bg-red-500/[0.06] px-4 py-3 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
-          <span className="flex-1">{error}</span>
-          <button onClick={() => setError('')} aria-label={t('actions.dismiss')} className="-m-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-red-500/10">
-            <Icon name="x" size={13} />
-          </button>
-        </div>
-      )}
+      {error && !selected && !adding && <ErrorBar onDismiss={() => setError('')}>{error}</ErrorBar>}
 
       {tags === null ? (
         <div className="mt-6 space-y-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="v-skeleton h-14 w-full rounded-lg" />
+            <div key={i} className="v-skeleton h-14 w-full rounded-[14px]" />
           ))}
         </div>
       ) : tags.length === 0 ? (
-        <FirstChip onAdd={() => setAdding(true)} />
+        <FirstOne
+          title={t('first.title')}
+          body={t('first.body')}
+          steps={(['add', 'link', 'tap'] as const).map((k) => t(`first.steps.${k}`))}
+          action={
+            <button onClick={() => setAdding(true)} className="v-btn !h-12 px-6">
+              <Icon name="plus" size={16} /> {t('add')}
+            </button>
+          }
+        />
       ) : (
         <>
-          <nav role="tablist" aria-label={t('filters.status')} className="no-scrollbar -mx-5 mt-4 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
-            {STATUSES.map((s) => {
-              const active = status === s;
-              return (
-                <button
-                  key={s}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setStatus(s)}
-                  className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 text-sm font-medium transition-colors sm:min-h-10 ${
-                    active ? 'text-ink' : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {t(`filters.${s}`)}
-                  <span className="tabular text-xs text-faint">{counts[s]}</span>
-                  {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-                </button>
-              );
-            })}
-          </nav>
+          <Tabs className="mt-2" label={t('filters.status')} tabs={STATUSES.map((id) => ({ id, label: t(`filters.${id}`), count: fmt(counts[id]) }))} value={status} onChange={setStatus} />
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <label className="relative min-w-[220px] flex-1 sm:max-w-[320px]">
-              <span className="sr-only">{t('search')}</span>
-              <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-faint">
-                <Icon name="search" size={14} />
-              </span>
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('search')} className="v-field !ps-8 !text-sm sm:!h-8" />
-            </label>
+            <SearchField label={t('search')} value={query} onChange={setQuery} className="flex-1 max-sm:basis-full sm:max-w-[360px]" />
             {batches.length > 0 && (
-              <select value={batch} onChange={(e) => setBatch(e.target.value)} aria-label={t('filters.batch')} className="v-field !h-11 !w-auto !py-0 !pe-8 !text-sm sm:!h-8">
+              <select value={batch} onChange={(e) => setBatch(e.target.value)} aria-label={t('filters.batch')} className="v-field !w-auto !pe-9">
                 <option value="">{t('filters.allBatches')}</option>
                 {batches.map((b) => (
                   <option key={b} value={b}>
@@ -267,8 +247,8 @@ export default function TagsPage() {
             )}
             {filtersActive && (
               <>
-                <span className="text-xs text-faint">{t('results', { count: shown.length })}</span>
-                <button onClick={clearFilters} className="min-h-11 text-xs font-medium text-accent hover:underline sm:min-h-0">
+                <span className="text-sm text-muted">{t('results', { count: shown.length })}</span>
+                <button onClick={clearFilters} className="min-h-11 text-base font-medium text-accent hover:underline sm:min-h-0">
                   {t('clearFilters')}
                 </button>
               </>
@@ -277,12 +257,45 @@ export default function TagsPage() {
 
           <div className="mt-4">
             {shown.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line px-6 py-14 text-center">
-                <p className="text-sm text-muted">{t('empty.noMatch')}</p>
+              <div className="v-card flex flex-col items-center gap-3 px-6 py-14 text-center">
+                <p className="text-md text-muted">{t('empty.noMatch')}</p>
                 <button onClick={clearFilters} className="v-btn v-btn-ghost">
                   {t('clearFilters')}
                 </button>
               </div>
+            ) : phone ? (
+              // On a phone, a line each: what a tap on it opens, then which chip it is.
+              <ul className="divide-y divide-line">
+                {shown.map((tg) => {
+                  const card = tg.cardId ? cardById.get(tg.cardId) : undefined;
+                  return (
+                    <li key={tg.id} className="flex items-center gap-1" data-testid="chip">
+                      <button type="button" onClick={() => setSelectedId(tg.id)} className="flex min-w-0 flex-1 items-center gap-4 py-3 text-start">
+                        {card ? (
+                          <CardThumb card={card} tall />
+                        ) : (
+                          <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-[9px] border border-dashed border-line-strong text-muted">
+                            <Icon name="tag" size={17} />
+                          </span>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2">
+                            <span className="truncate text-lg font-semibold leading-snug text-ink">{card ? cardName(card) : t('table.notLinked')}</span>
+                            {tg.status === 'DISABLED' && <StatusBadge status={tg.status} />}
+                          </span>
+                          <span className="block truncate text-md text-muted">
+                            {t(`hardwareType.${tg.hardwareType.toLowerCase()}`)} · {tg.activationCount ? `${t('table.taps')}: ${fmt(tg.activationCount)}` : t('table.never')}
+                          </span>
+                          <span dir="ltr" className="block truncate font-mono text-sm text-muted rtl:text-right">
+                            {tg.uid}
+                          </span>
+                        </span>
+                      </button>
+                      <ActionMenu label={t('actions.more')} items={menuFor(tg)} />
+                    </li>
+                  );
+                })}
+              </ul>
             ) : (
               <div className="v-card overflow-hidden">
                 <div className="overflow-x-auto">
@@ -317,10 +330,10 @@ export default function TagsPage() {
                               {/* Pinned LTR: the bidi algorithm would otherwise move the
                                   first group of a colon-separated serial to the end. It
                                   wraps rather than truncates: the tail tells chips apart. */}
-                              <span dir="ltr" className="block font-mono text-xs text-ink rtl:text-right sm:text-sm">
+                              <span dir="ltr" className="block font-mono text-sm text-ink rtl:text-right sm:text-md">
                                 <Serial uid={tg.uid} />
                               </span>
-                              <span className="block truncate text-xs text-faint">
+                              <span className="block truncate text-sm text-muted">
                                 {t(`hardwareType.${tg.hardwareType.toLowerCase()}`)}
                                 {tg.batchId && (
                                   <>
@@ -340,7 +353,7 @@ export default function TagsPage() {
                                   <span className="max-w-[180px] truncate text-ink">{cardName(card)}</span>
                                 </span>
                               ) : (
-                                <span className="text-faint">{t('table.notLinked')}</span>
+                                <span className="text-muted">{t('table.notLinked')}</span>
                               )}
                             </td>
                             {!isEmployee && (
@@ -348,13 +361,13 @@ export default function TagsPage() {
                                 {tg.assignedUser ? (
                                   <span className="text-muted">{tg.assignedUser.name || tg.assignedUser.email}</span>
                                 ) : (
-                                  <span className="text-faint">—</span>
+                                  <span className="text-muted">—</span>
                                 )}
                               </td>
                             )}
                             <td className="hidden text-end sm:table-cell">{fmt(tg.activationCount ?? 0)}</td>
                             <td className="hidden whitespace-nowrap text-muted sm:table-cell">
-                              {tg.lastScanAt ? formatRelativeTime(tg.lastScanAt, locale, 'short') : <span className="text-faint">{t('table.never')}</span>}
+                              {tg.lastScanAt ? formatRelativeTime(tg.lastScanAt, locale, 'short') : <span className="text-muted">{t('table.never')}</span>}
                             </td>
                             <td>
                               <ActionMenu label={t('actions.more')} items={menuFor(tg)} />
@@ -435,9 +448,9 @@ export default function TagsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             role="status"
-            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[110] mx-auto flex w-fit items-center gap-2 rounded-lg bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-sm font-medium text-white shadow-lg"
+            className="fixed inset-x-0 bottom-[calc(1.5rem+var(--v-dock,0px))] z-[110] mx-auto flex w-fit items-center gap-2 rounded-[14px] bg-[#17171a] ring-1 ring-white/10 px-3.5 py-2.5 text-md font-medium text-white shadow-lg"
           >
-            <Icon name="check" size={14} /> {toast}
+            <Icon name="check" size={16} /> {toast}
           </motion.div>
         )}
       </AnimatePresence>
@@ -478,9 +491,9 @@ function StatusBadge({ status }: { status: NfcTag['status'] }) {
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs text-muted">{label}</span>
+      <span className="mb-1.5 block text-base text-muted">{label}</span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs leading-relaxed text-faint">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm leading-relaxed text-muted">{hint}</span>}
     </label>
   );
 }
@@ -550,16 +563,16 @@ function ChipDetails({
           <div className="flex items-center gap-2">
             {!isEmployee && (
               <button onClick={() => onEnable(tag.status === 'DISABLED')} className="v-btn v-btn-ghost">
-                <Icon name={tag.status === 'DISABLED' ? 'check' : 'eye-off'} size={14} />
+                <Icon name={tag.status === 'DISABLED' ? 'check' : 'eye-off'} size={16} />
                 {tag.status === 'DISABLED' ? t('actions.enable') : t('actions.disable')}
               </button>
             )}
             {canRemove ? (
               <button onClick={onDelete} className="v-btn v-btn-ghost ms-auto !text-red-600 dark:!text-red-400">
-                <Icon name="trash" size={14} /> {t('actions.remove')}
+                <Icon name="trash" size={16} /> {t('actions.remove')}
               </button>
             ) : (
-              <p className="ms-auto text-xs text-muted">{t('remove.ownerOnly')}</p>
+              <p className="ms-auto text-base text-muted">{t('remove.ownerOnly')}</p>
             )}
           </div>
         )
@@ -568,32 +581,32 @@ function ChipDetails({
       {tag && (
         <div className="space-y-5">
           {error && (
-            <p role="alert" className="rounded-lg bg-red-500/[0.06] px-3 py-2.5 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
+            <p role="alert" className="rounded-[14px] bg-red-500/[0.06] px-3 py-2.5 text-md text-red-700 dark:text-red-300">
               {error}
             </p>
           )}
 
-          <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg bg-line ring-1 ring-line">
-            <div className="bg-surface px-3 py-2.5">
-              <p className="text-xs text-faint">{t('details.status')}</p>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="min-w-0 rounded-[16px] bg-elevated px-3.5 py-3">
+              <p className="text-sm text-muted">{t('details.status')}</p>
               <div className="mt-1">
                 <StatusBadge status={tag.status} />
               </div>
             </div>
-            <div className="bg-surface px-3 py-2.5">
-              <p className="text-xs text-faint">{t('table.taps')}</p>
+            <div className="min-w-0 rounded-[16px] bg-elevated px-3.5 py-3">
+              <p className="text-sm text-muted">{t('table.taps')}</p>
               <p className="tabular mt-0.5 text-md font-medium text-ink">{formatNumber(tag.activationCount ?? 0, locale)}</p>
               {(tag.repeatTaps ?? 0) > 0 && (
-                <p className="mt-0.5 text-xs text-faint">{t('details.repeatTaps', { count: tag.repeatTaps, value: formatNumber(tag.repeatTaps!, locale) })}</p>
+                <p className="mt-0.5 text-sm text-muted">{t('details.repeatTaps', { count: tag.repeatTaps, value: formatNumber(tag.repeatTaps!, locale) })}</p>
               )}
             </div>
-            <div className="bg-surface px-3 py-2.5">
-              <p className="text-xs text-faint">{t('table.lastTap')}</p>
-              <p className="mt-0.5 truncate text-sm text-ink">{tag.lastScanAt ? formatRelativeTime(tag.lastScanAt, locale, 'short') : t('table.never')}</p>
+            <div className="min-w-0 rounded-[16px] bg-elevated px-3.5 py-3">
+              <p className="text-sm text-muted">{t('table.lastTap')}</p>
+              <p className="mt-0.5 truncate text-md text-ink">{tag.lastScanAt ? formatRelativeTime(tag.lastScanAt, locale, 'short') : t('table.never')}</p>
             </div>
           </div>
 
-          {tag.status === 'DISABLED' && <p className="text-xs leading-relaxed text-muted">{t('details.disabledNote')}</p>}
+          {tag.status === 'DISABLED' && <p className="text-base leading-relaxed text-muted">{t('details.disabledNote')}</p>}
 
           <Field label={t('details.opens')} hint={t('details.opensHint')}>
             <select className="v-field" value={tag.cardId ?? ''} onChange={(e) => onLink(e.target.value)}>
@@ -620,18 +633,18 @@ function ChipDetails({
           )}
 
           <div>
-            <p className="mb-1.5 text-xs text-muted">{t('details.tapLink')}</p>
+            <p className="mb-1.5 text-base text-muted">{t('details.tapLink')}</p>
             <div className="flex items-center gap-2">
-              <span dir="ltr" className="flex h-9 min-w-0 flex-1 items-center truncate rounded-lg bg-elevated px-3 font-mono text-xs text-muted ring-1 ring-inset ring-line rtl:text-right">
+              <span dir="ltr" className="flex h-11 min-w-0 flex-1 items-center truncate rounded-[14px] bg-elevated px-4 font-mono text-sm text-muted rtl:text-right">
                 {tapUrl(tag.uid)}
               </span>
-              <button onClick={onCopy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-9">
-                <Icon name="copy" size={13} /> {t('actions.copy')}
+              <button onClick={onCopy} className="v-btn v-btn-ghost shrink-0 !h-11 sm:!h-11">
+                <Icon name="copy" size={16} /> {t('actions.copy')}
               </button>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-faint">{t('details.tapLinkHint')}</p>
-            <a href={tapUrl(tag.uid)} target="_blank" rel="noreferrer" onClick={onTestTap} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-accent hover:underline sm:min-h-0">
-              <Icon name="external-link" size={13} /> {t('actions.testTap')}
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{t('details.tapLinkHint')}</p>
+            <a href={tapUrl(tag.uid)} target="_blank" rel="noreferrer" onClick={onTestTap} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-accent hover:underline sm:min-h-0">
+              <Icon name="external-link" size={16} /> {t('actions.testTap')}
             </a>
           </div>
         </div>
@@ -754,24 +767,16 @@ function AddChips({
   return (
     <Sheet open={open} onClose={onClose} closeLabel={t('actions.close')} title={t('addSheet.title')} subtitle={t('addSheet.subtitle')}>
       <div className="space-y-5">
-        <div role="radiogroup" aria-label={t('addSheet.how')} className="flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
-          {modes.map((m) => (
-            <button
-              key={m}
-              role="radio"
-              aria-checked={mode === m}
-              onClick={() => {
-                setMode(m);
-                setError('');
-              }}
-              className={`h-11 flex-1 rounded-md px-3 text-xs font-medium transition-colors sm:h-8 ${
-                mode === m ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {t(`addSheet.modes.${m}`)}
-            </button>
-          ))}
-        </div>
+        <Segments
+          full
+          label={t('addSheet.how')}
+          options={modes.map((id) => ({ id, label: t(`addSheet.modes.${id}`) }))}
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setError('');
+          }}
+        />
 
         {/* Shared details for whatever comes in next. */}
         <div className="grid grid-cols-2 gap-3">
@@ -804,16 +809,16 @@ function AddChips({
         <div className="border-t border-line pt-5">
           {mode === 'tap' &&
             (scanner.blocker !== 'none' ? (
-              <p className="rounded-lg bg-elevated px-3.5 py-3 text-sm leading-relaxed text-muted ring-1 ring-inset ring-line">
+              <p className="rounded-[14px] bg-elevated px-3.5 py-3 text-md leading-relaxed text-muted">
                 {scanner.blocker === 'insecure' ? t('addSheet.tap.insecure') : t('addSheet.tap.unsupported')}
               </p>
             ) : (
               <div className="space-y-3">
-                <p className="text-sm leading-relaxed text-muted">{t('addSheet.tap.hint')}</p>
+                <p className="text-md leading-relaxed text-muted">{t('addSheet.tap.hint')}</p>
                 {scanner.scanning ? (
                   <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-2 text-sm font-medium text-accent">
-                      <Icon name="loader" size={14} className="animate-spin" /> {t('addSheet.tap.listening')}
+                    <span className="flex items-center gap-2 text-md font-medium text-accent">
+                      <Icon name="loader" size={16} className="animate-spin" /> {t('addSheet.tap.listening')}
                     </span>
                     <button onClick={scanner.stop} className="v-btn v-btn-ghost ms-auto">
                       {t('addSheet.tap.stop')}
@@ -824,7 +829,7 @@ function AddChips({
                     {t('addSheet.tap.start')}
                   </button>
                 )}
-                {scanner.error && scanner.error !== 'read' && <p className="text-xs text-red-600 dark:text-red-400">{scanner.error}</p>}
+                {scanner.error && scanner.error !== 'read' && <p className="text-base text-red-600 dark:text-red-400">{scanner.error}</p>}
               </div>
             ))}
 
@@ -845,7 +850,7 @@ function AddChips({
                 <textarea
                   dir="ltr"
                   rows={6}
-                  className="v-field !h-auto py-2 font-mono !text-xs rtl:text-right"
+                  className="v-field !h-auto py-2 font-mono rtl:text-right"
                   value={uids}
                   onChange={(e) => setUids(e.target.value)}
                   placeholder={'04:A1:B2:C3:D4:E5:01\n04:A1:B2:C3:D4:E5:02'}
@@ -855,10 +860,10 @@ function AddChips({
                 {busy ? t('addSheet.adding') : t('addSheet.paste.add')}
               </button>
               {result && (
-                <div className="rounded-lg bg-elevated px-3.5 py-3 text-sm ring-1 ring-inset ring-line">
+                <div className="rounded-[14px] bg-elevated px-3.5 py-3 text-md">
                   <p className="text-ink">{t('addSheet.paste.result', { created: result.created, requested: result.requested })}</p>
                   {result.rejected.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-xs text-muted">
+                    <ul className="mt-2 space-y-1 text-base text-muted">
                       {result.rejected.map((r) => (
                         <li key={r.uid} className="flex flex-wrap gap-x-2">
                           <span dir="ltr" className="font-mono text-ink">
@@ -874,16 +879,16 @@ function AddChips({
             </form>
           )}
 
-          {error && <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-base text-red-600 dark:text-red-400">{error}</p>}
         </div>
 
         {log.length > 0 && mode !== 'paste' && (
           <div>
-            <p className="mb-2 text-xs font-medium text-ink">{t('addSheet.log')}</p>
+            <p className="mb-2 text-base font-medium text-ink">{t('addSheet.log')}</p>
             <ul className="max-h-48 space-y-1.5 overflow-y-auto">
               {log.map((x, i) => (
-                <li key={`${x.uid}-${i}`} className="flex items-start gap-2 text-xs">
-                  <Icon name={x.ok ? 'check' : 'x'} size={13} className={`mt-0.5 shrink-0 ${x.ok ? 'text-emerald-600' : 'text-red-600'}`} />
+                <li key={`${x.uid}-${i}`} className="flex items-start gap-2 text-base">
+                  <Icon name={x.ok ? 'check' : 'x'} size={16} className={`mt-0.5 shrink-0 ${x.ok ? 'text-emerald-600' : 'text-red-600'}`} />
                   <span className="min-w-0">
                     <span dir="ltr" className="font-mono text-ink">
                       {x.uid}
@@ -897,28 +902,5 @@ function AddChips({
         )}
       </div>
     </Sheet>
-  );
-}
-
-/** No chips yet: what they are for, and how to bring the first ones in. */
-function FirstChip({ onAdd }: { onAdd: () => void }) {
-  const { t } = useTranslation('nfc');
-  const steps = ['add', 'link', 'tap'] as const;
-  return (
-    <div className="mx-auto mt-6 max-w-[560px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-      <h2 className="text-lg font-semibold text-ink">{t('first.title')}</h2>
-      <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{t('first.body')}</p>
-      <ol className="mx-auto mt-6 grid max-w-md gap-2 text-start sm:grid-cols-3">
-        {steps.map((s, i) => (
-          <li key={s} className="flex items-start gap-2.5 rounded-lg bg-elevated px-3 py-2.5 text-xs text-muted ring-1 ring-inset ring-line sm:flex-col sm:gap-1.5">
-            <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface text-2xs font-medium text-ink ring-1 ring-line">{i + 1}</span>
-            {t(`first.steps.${s}`)}
-          </li>
-        ))}
-      </ol>
-      <button onClick={onAdd} className="v-btn mt-6">
-        <Icon name="plus" size={14} /> {t('add')}
-      </button>
-    </div>
   );
 }

@@ -76,9 +76,9 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
   return (
     <div
       role="status"
-      className="mx-5 mt-3 flex items-center gap-3 rounded-[16px] bg-[#fff3cc] px-4 py-2 text-sm text-[#4d3700] md:mx-7 md:mb-3 md:mt-0 dark:bg-[#37300f] dark:text-[#eed58a]"
+      className="mx-5 mt-3 flex items-center gap-3 rounded-[16px] bg-[#fff3cc] px-4 py-2 text-md text-[#4d3700] md:mx-7 md:mb-3 md:mt-0 dark:bg-[#37300f] dark:text-[#eed58a]"
     >
-      <Icon name="mail" size={14} className="shrink-0 opacity-70" />
+      <Icon name="mail" size={16} className="shrink-0 opacity-70" />
       <span className="min-w-0 flex-1 sm:truncate">
         <span className="font-semibold">{t('verifyEmail.title')}</span>{' '}
         {state === 'sent' ? t('verifyEmail.sent', { email }) : state === 'failed' ? message : t(personal ? 'verifyEmail.bodyPersonal' : 'verifyEmail.body')}
@@ -93,8 +93,8 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
           {state === 'sending' ? t('verifyEmail.sending') : t('verifyEmail.resend')}
         </button>
       )}
-      <button type="button" onClick={close} aria-label={t('verifyEmail.close')} title={t('verifyEmail.close')} className="-me-2.5 flex h-11 w-11 shrink-0 md:-me-1.5 md:h-7 md:w-7 items-center justify-center rounded-md opacity-70 hover:bg-amber-500/10 hover:opacity-100">
-        <Icon name="x" size={13} />
+      <button type="button" onClick={close} aria-label={t('verifyEmail.close')} title={t('verifyEmail.close')} className="-me-2.5 flex h-11 w-11 shrink-0 md:-me-1.5 md:h-7 md:w-7 items-center justify-center rounded-[11px] opacity-70 hover:bg-amber-500/10 hover:opacity-100">
+        <Icon name="x" size={16} />
       </button>
     </div>
   );
@@ -111,9 +111,9 @@ export function VerifyEmailMenuItem({ me }: { me: Me | null }) {
       role="menuitem"
       onClick={resend}
       disabled={state === 'sending' || state === 'sent'}
-      className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-sm text-amber-800 transition-colors hover:bg-elevated disabled:opacity-80 md:min-h-8 dark:text-amber-200"
+      className="flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-2.5 text-start text-md text-amber-800 transition-colors hover:bg-elevated disabled:opacity-80 md:min-h-8 dark:text-amber-200"
     >
-      <Icon name="mail" size={15} />
+      <Icon name="mail" size={17} />
       <span className="min-w-0 flex-1 truncate">
         {state === 'sent' ? t('verifyEmail.menuSent') : state === 'failed' ? message : state === 'sending' ? t('verifyEmail.sending') : t('verifyEmail.menu')}
       </span>

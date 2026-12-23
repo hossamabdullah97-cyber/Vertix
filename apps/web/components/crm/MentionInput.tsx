@@ -119,7 +119,7 @@ export function MentionInput({
           id={`mentions-${leadId}`}
           role="listbox"
           aria-label={t('mentions.suggestions')}
-          className="absolute inset-x-2 top-full z-30 mt-1 max-h-56 overflow-auto rounded-lg bg-surface p-1 shadow-lg ring-1 ring-line"
+          className="absolute inset-x-2 top-full z-30 mt-1 max-h-56 overflow-auto rounded-[14px] bg-surface p-1 shadow-lg ring-1 ring-line"
         >
           {options.map((m, i) => (
             <li
@@ -131,13 +131,13 @@ export function MentionInput({
                 pick(m);
               }}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${i === active ? 'bg-elevated text-ink' : 'text-muted'}`}
+              className={`flex cursor-pointer items-center gap-2 rounded-[11px] px-2 py-1.5 text-md ${i === active ? 'bg-elevated text-ink' : 'text-muted'}`}
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-2xs font-semibold text-accent">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-sm font-semibold text-accent">
                 {m.name.slice(0, 1).toUpperCase()}
               </span>
               <span className="min-w-0 flex-1 truncate font-medium text-ink">{m.name}</span>
-              <span className="truncate text-xs text-faint" dir="ltr">
+              <span className="truncate text-sm text-muted" dir="ltr">
                 {m.email}
               </span>
             </li>
@@ -145,7 +145,7 @@ export function MentionInput({
         </ul>
       )}
       {typing && members && options.length === 0 && !typing.query.includes(' ') && (
-        <p className="pointer-events-none absolute inset-x-2 top-full z-30 mt-1 rounded-lg bg-surface px-3 py-2 text-xs text-muted shadow-lg ring-1 ring-line">{t('mentions.none')}</p>
+        <p className="pointer-events-none absolute inset-x-2 top-full z-30 mt-1 rounded-[14px] bg-surface px-3 py-2 text-base text-muted shadow-lg ring-1 ring-line">{t('mentions.none')}</p>
       )}
     </div>
   );

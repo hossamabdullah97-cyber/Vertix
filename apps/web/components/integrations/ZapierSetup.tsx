@@ -105,21 +105,21 @@ export function ZapierSetup({ onChanged }: { onChanged: () => void }) {
         {hooks === null ? (
           <div className="v-skeleton h-12 w-full" />
         ) : hooks.length === 0 ? (
-          <p className="text-sm text-muted">{t('apps.zapier.none')}</p>
+          <p className="text-md text-muted">{t('apps.zapier.none')}</p>
         ) : (
-          <ul className="divide-y divide-line rounded-lg ring-1 ring-inset ring-line" data-testid="zapier-hooks">
+          <ul className="divide-y divide-line rounded-[14px] bg-elevated" data-testid="zapier-hooks">
             {hooks.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5" data-testid="zapier-hook">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-ink">{h.events.map((e) => eventLabel(t, e)).join(', ')}</span>
-                  <span dir="ltr" className="block font-mono text-2xs text-faint">
+                  <span className="block text-md font-medium text-ink">{h.events.map((e) => eventLabel(t, e)).join(', ')}</span>
+                  <span dir="ltr" className="block font-mono text-sm text-muted">
                     hooks.zapier.com {h.url}
                   </span>
                 </span>
-                <button type="button" onClick={() => test(h.id)} disabled={!!busy} className="v-btn v-btn-ghost !h-8 !text-xs">
+                <button type="button" onClick={() => test(h.id)} disabled={!!busy} className="v-btn v-btn-ghost !h-8 !text-base">
                   {busy === `test:${h.id}` ? t('apps.zapier.sending') : t('apps.zapier.test')}
                 </button>
-                <button type="button" onClick={() => remove(h.id)} disabled={!!busy} className="v-btn v-btn-ghost !h-8 !text-xs text-red-600 dark:text-red-400">
+                <button type="button" onClick={() => remove(h.id)} disabled={!!busy} className="v-btn v-btn-ghost !h-8 !text-base text-red-600 dark:text-red-400">
                   {t('apps.zapier.remove')}
                 </button>
               </li>
@@ -129,7 +129,7 @@ export function ZapierSetup({ onChanged }: { onChanged: () => void }) {
       </SheetSection>
 
       <SheetSection title={t('apps.zapier.addTitle')} hint={t('apps.zapier.addHint')}>
-        <ol className="mb-4 list-decimal space-y-1 ps-5 text-xs leading-relaxed text-muted">
+        <ol className="mb-4 list-decimal space-y-1 ps-5 text-base leading-relaxed text-muted">
           <li>{t('apps.zapier.step1')}</li>
           <li>{t('apps.zapier.step2')}</li>
           <li>{t('apps.zapier.step3')}</li>
@@ -154,11 +154,11 @@ export function ZapierSetup({ onChanged }: { onChanged: () => void }) {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://hooks.zapier.com/hooks/catch/…"
-              className="v-field w-full font-mono text-sm"
+              className="v-field w-full font-mono text-md"
             />
           </Field>
           <button type="button" onClick={add} disabled={!url.trim() || !!busy} className="v-btn disabled:opacity-60">
-            <Icon name="send" size={14} />
+            <Icon name="send" size={16} />
             {busy === 'add' ? t('apps.zapier.connecting') : t('apps.zapier.connect')}
           </button>
         </div>
@@ -168,12 +168,12 @@ export function ZapierSetup({ onChanged }: { onChanged: () => void }) {
         <div className="flex flex-wrap gap-2">
           {appUrl && (
             <a href={appUrl} target="_blank" rel="noreferrer" className="v-btn">
-              <Icon name="external-link" size={14} />
+              <Icon name="external-link" size={16} />
               {t('apps.zapier.openApp')}
             </a>
           )}
           <a href="/integrations?tab=keys" className="v-btn v-btn-ghost">
-            <Icon name="lock" size={14} />
+            <Icon name="lock" size={16} />
             {t('apps.zapier.makeKey')}
           </a>
         </div>

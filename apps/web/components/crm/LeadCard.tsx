@@ -28,8 +28,8 @@ export function Heat({ temp, label }: { temp: Temp; label?: string }) {
 export function WaitingBadge({ hours, className = '' }: { hours: number; className?: string }) {
   const { t } = useTranslation('crm');
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-2xs font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 ${className}`}>
-      <Icon name="clock" size={11} />
+    <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 ${className}`}>
+      <Icon name="clock" size={16} />
       {t('waiting.badge', { span: waitingSpan(hours, t) })}
     </span>
   );
@@ -61,10 +61,10 @@ export function LeadCard({ lead, onOpen, onDragStart, onDragEnd, dragging, selec
         {/* Cold is how everyone starts, so only warm and hot are said. */}
         {lead.temperature !== 'COLD' && <Heat temp={lead.temperature} label={t(`temperature.${lead.temperature.toLowerCase()}`)} />}
       </div>
-      <p dir="auto" className="truncate text-sm text-muted rtl:text-right ltr:text-left">
+      <p dir="auto" className="truncate text-md text-muted rtl:text-right ltr:text-left">
         {requestLine(lead, t, locale)}
       </p>
-      <div className="mt-2 flex items-center justify-between gap-2 text-sm text-muted">
+      <div className="mt-2 flex items-center justify-between gap-2 text-md text-muted">
         <span className={awaitsReply(lead) ? 'text-[#8d420b] dark:text-[#f3b388]' : ''} title={awaitsReply(lead) ? t('waiting.badge', { span: waitingSpan(waitingHours(lead)!, t) }) : undefined}>
           {leadClock(lead.createdAt, locale)}
         </span>

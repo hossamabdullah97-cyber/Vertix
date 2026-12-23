@@ -37,11 +37,11 @@ export function GettingStarted({ view, onHide }: { view: OnboardingView | null; 
   if (celebrate) {
     return (
       <div role="status" className="bg-emerald-500/[0.08] p-3">
-        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <p className="flex items-center gap-2 text-md font-semibold text-ink">
           <span aria-hidden>🎉</span> {t('guide.doneTitle')}
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">{t('guide.doneBody')}</p>
-        <button type="button" onClick={() => setCelebrate(false)} className="mt-2 text-xs font-medium text-accent hover:underline">
+        <p className="mt-1 text-base leading-relaxed text-muted">{t('guide.doneBody')}</p>
+        <button type="button" onClick={() => setCelebrate(false)} className="mt-2 text-base font-medium text-accent hover:underline">
           {t('guide.doneClose')}
         </button>
       </div>
@@ -62,38 +62,38 @@ export function GettingStarted({ view, onHide }: { view: OnboardingView | null; 
         data-testid="getting-started"
         className="block w-full px-3 py-2.5 text-start transition-colors hover:bg-elevated"
       >
-        <span className="flex items-center justify-between gap-2 text-xs">
+        <span className="flex items-center justify-between gap-2 text-base">
           <span className="font-medium text-ink">{t('guide.title')}</span>
-          <span className="tabular text-faint">{t('onboarding.progress', { done: view.done, total: view.total })}</span>
+          <span className="tabular text-muted">{t('onboarding.progress', { done: view.done, total: view.total })}</span>
         </span>
         <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line" aria-hidden>
           <span className="block h-full rounded-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
         </span>
         {left[0] && (
-          <span className="mt-1.5 block truncate text-xs text-muted">
+          <span className="mt-1.5 block truncate text-base text-muted">
             {t('guide.next')} <span className="font-medium text-ink">{t(`onboarding.steps.${left[0].id}.label`)}</span>
           </span>
         )}
       </button>
 
       {open && (
-        <div role="dialog" aria-label={t('guide.title')} className="v-pop-up absolute inset-x-0 bottom-full z-40 mb-2 rounded-xl bg-surface p-2 shadow-xl ring-1 ring-line">
-          <p className="px-2 pb-1.5 pt-1 text-sm font-semibold text-ink">{t('guide.title')}</p>
+        <div role="dialog" aria-label={t('guide.title')} className="v-pop-up absolute inset-x-0 bottom-full z-40 mb-2 rounded-[20px] bg-surface p-2 shadow-xl ring-1 ring-line">
+          <p className="px-2 pb-1.5 pt-1 text-md font-semibold text-ink">{t('guide.title')}</p>
           <ol className="max-h-[50vh] overflow-auto">
             {view.steps.map((s, i) => (
               <li key={s.id}>
                 <Link
                   href={s.href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm hover:bg-elevated ${s.done ? 'text-faint' : 'text-ink'}`}
+                  className={`flex items-center gap-2.5 rounded-[14px] px-2 py-2 text-md hover:bg-elevated ${s.done ? 'text-muted' : 'text-ink'}`}
                 >
                   <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ${s.done ? 'bg-accent text-white' : 'text-faint ring-1 ring-inset ring-faint/40'}`}
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${s.done ? 'bg-accent text-white' : 'text-muted ring-1 ring-inset ring-faint/40'}`}
                   >
-                    {s.done ? <Icon name="check" size={11} /> : i + 1}
+                    {s.done ? <Icon name="check" size={16} /> : i + 1}
                   </span>
                   <span className={`min-w-0 flex-1 truncate ${s.done ? 'line-through' : ''}`}>{t(`onboarding.steps.${s.id}.label`)}</span>
-                  {!s.done && <Icon name="arrow" size={12} className="shrink-0 text-faint rtl:-scale-x-100" />}
+                  {!s.done && <Icon name="arrow" size={16} className="shrink-0 text-muted rtl:-scale-x-100" />}
                 </Link>
               </li>
             ))}
@@ -104,7 +104,7 @@ export function GettingStarted({ view, onHide }: { view: OnboardingView | null; 
               setOpen(false);
               onHide();
             }}
-            className="mt-1 w-full rounded-lg px-2 py-2 text-start text-xs text-muted hover:bg-elevated hover:text-ink"
+            className="mt-1 w-full rounded-[14px] px-2 py-2 text-start text-base text-muted hover:bg-elevated hover:text-ink"
           >
             {t('guide.hide')}
           </button>
@@ -126,24 +126,24 @@ export function WelcomeDialog({ view, name, onStart, onClose }: { view: Onboardi
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-canvas/70 p-4 sm:items-center" role="presentation">
       <div role="dialog" aria-modal="true" aria-labelledby="welcome-title" className="w-full max-w-[460px] rounded-2xl bg-surface p-6 shadow-2xl ring-1 ring-line">
-        <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
+        <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-[20px] bg-accent/10 text-accent">
           <Icon name="sparkle" size={20} />
         </span>
         <h2 id="welcome-title" className="mt-4 text-xl font-semibold text-ink">
           {name ? t('welcome.title', { name }) : t('welcome.titleNoName')}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{team ? t('welcome.bodyTeam') : t('welcome.bodyOwn')}</p>
+        <p className="mt-2 text-md leading-relaxed text-muted">{team ? t('welcome.bodyTeam') : t('welcome.bodyOwn')}</p>
         <ul className="mt-4 space-y-2.5">
           {points.map((p) => (
-            <li key={p} className="flex items-start gap-2.5 text-sm text-ink">
+            <li key={p} className="flex items-start gap-2.5 text-md text-ink">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                <Icon name="check" size={11} />
+                <Icon name="check" size={16} />
               </span>
               {t(`welcome.points.${p}`)}
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs text-faint">{t('welcome.steps', { total: view.total })}</p>
+        <p className="mt-4 text-sm text-muted">{t('welcome.steps', { total: view.total })}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href={first?.href ?? '/cards?new=1'} onClick={onStart} className="v-btn v-btn-primary">
             {first ? t(`onboarding.steps.${first.id}.link`) : t('welcome.start')}

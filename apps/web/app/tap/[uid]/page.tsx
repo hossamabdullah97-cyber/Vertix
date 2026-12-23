@@ -36,23 +36,23 @@ export default async function TapPage(
   const copy = t[state];
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10 text-ink">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 text-center shadow-sm">
+    <main className="v-calm flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10 text-ink">
+      <div className="w-full max-w-sm rounded-[30px] bg-surface p-8 text-center">
         <span
-          className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl ${
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] ${
             state === 'unassigned' ? 'bg-accent-soft text-accent' : 'bg-elevated text-muted'
           }`}
         >
           <Icon name={state === 'unassigned' ? 'tag' : 'alert'} size={22} />
         </span>
-        <h1 className="mt-4 text-xl font-semibold leading-snug">{copy.title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{copy.body}</p>
-        <p dir="ltr" className="mt-3 font-mono text-2xs text-faint">
+        <h1 className="mt-4 text-2xl font-semibold leading-snug">{copy.title}</h1>
+        <p className="mt-2 text-md leading-relaxed text-muted">{copy.body}</p>
+        <p dir="ltr" className="mt-3 font-mono text-sm text-muted">
           {uid}
         </p>
         <div className="mt-6 flex flex-col gap-2">
           {state === 'unassigned' && (
-            <a href={`/tags?q=${encodeURIComponent(uid)}`} className="v-btn !h-11 w-full text-sm font-semibold">
+            <a href={`/tags?q=${encodeURIComponent(uid)}`} className="v-btn !h-12 w-full text-md font-semibold">
               {t.link}
             </a>
           )}
@@ -60,17 +60,17 @@ export default async function TapPage(
             href="/"
             className={
               state === 'unassigned'
-                ? 'inline-flex min-h-11 items-center justify-center text-sm font-medium text-muted hover:text-ink'
-                : 'v-btn !h-11 w-full text-sm font-semibold'
+                ? 'inline-flex min-h-11 items-center justify-center text-md font-medium text-muted hover:text-ink'
+                : 'v-btn !h-12 w-full text-md font-semibold'
             }
           >
             {t.home}
           </a>
         </div>
       </div>
-      <a href="/" className="mt-6 flex min-h-11 items-center gap-2 text-xs font-medium text-faint">
-        <span className="flex h-5 w-5 items-center justify-center rounded-[6px] bg-accent text-white">
-          <VMark size={10} />
+      <a href="/" className="mt-6 flex min-h-11 items-center gap-2 text-sm font-medium text-muted">
+        <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-accent text-white">
+          <VMark size={13} />
         </span>
         Vertex Connect
       </a>

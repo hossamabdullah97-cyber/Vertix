@@ -193,7 +193,7 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
   return (
     <Sheet open={open} onClose={close} closeLabel={t('import.close')} title={t('import.title')} subtitle={t('import.subtitle')} footer={footer}>
       {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-500/[0.07] px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:text-red-300">
+        <p role="alert" className="mb-4 rounded-[14px] bg-red-500/[0.07] px-3 py-2.5 text-base leading-relaxed text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
@@ -213,13 +213,13 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
               setDragging(false);
               void load(e.dataTransfer.files[0]);
             }}
-            className={`flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-9 text-center transition-colors ${dragging ? 'border-accent bg-accent/5' : 'border-line hover:bg-elevated'}`}
+            className={`flex w-full flex-col items-center gap-2 rounded-[20px] px-4 py-9 text-center transition-colors bg-elevated ${dragging ? 'border-accent bg-accent/5' : 'border-line hover:bg-elevated'}`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink ring-1 ring-inset ring-line">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink">
               <Icon name="upload" size={18} />
             </span>
-            <span className="text-sm font-medium text-ink">{t('import.pick')}</span>
-            <span className="text-xs text-muted">{t('import.pickHint', { max: fmt(LEAD_IMPORT_MAX) })}</span>
+            <span className="text-md font-medium text-ink">{t('import.pick')}</span>
+            <span className="text-base text-muted">{t('import.pickHint', { max: fmt(LEAD_IMPORT_MAX) })}</span>
           </button>
           <input
             ref={input}
@@ -233,8 +233,8 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
             }}
           />
 
-          <h3 className="mt-6 text-sm font-semibold text-ink">{t('import.columnsTitle')}</h3>
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
+          <h3 className="mt-6 text-md font-semibold text-ink">{t('import.columnsTitle')}</h3>
+          <ul className="mt-2 space-y-1.5 text-base leading-relaxed text-muted">
             <li>{t('import.columns.who')}</li>
             <li>{t('import.columns.others')}</li>
             <li>{t('import.columns.export')}</li>
@@ -242,46 +242,46 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
           <button
             type="button"
             onClick={() => downloadText(leadsTemplateCsv(lang), lang === 'ar' ? 'عملاء-vertex.csv' : 'vertex-leads.csv')}
-            className="v-hit mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+            className="v-hit mt-4 inline-flex items-center gap-1.5 text-base font-medium text-accent hover:underline"
           >
-            <Icon name="download" size={14} />
+            <Icon name="download" size={16} />
             {t('import.template')}
           </button>
         </>
       )}
 
       {step.kind === 'checking' && (
-        <p className="flex items-center gap-2 text-sm text-muted" role="status">
-          <Icon name="loader" size={15} className="animate-spin" /> {t('import.checking', { file: step.file })}
+        <p className="flex items-center gap-2 text-md text-muted" role="status">
+          <Icon name="loader" size={17} className="animate-spin" /> {t('import.checking', { file: step.file })}
         </p>
       )}
 
       {preview && counts && (
         <>
-          <p className="truncate text-sm font-medium text-ink">{preview.file}</p>
-          <dl className="mt-3 grid grid-cols-3 overflow-hidden rounded-xl ring-1 ring-inset ring-line">
+          <p className="truncate text-md font-medium text-ink">{preview.file}</p>
+          <dl className="mt-3 grid grid-cols-3 overflow-hidden rounded-[20px] bg-elevated">
             {[
               { label: t('import.counts.new'), value: counts.create + counts.fill },
               { label: t('import.counts.duplicates'), value: counts.duplicate + counts.fill },
               { label: t('import.counts.problems'), value: counts.problem },
             ].map((s, i) => (
               <div key={s.label} className={`px-3 py-3 ${i ? 'border-s border-line' : ''}`}>
-                <dt className="text-xs text-muted">{s.label}</dt>
+                <dt className="text-base text-muted">{s.label}</dt>
                 <dd className="tabular mt-1 text-xl font-semibold text-ink">{fmt(s.value)}</dd>
               </div>
             ))}
           </dl>
-          {preview.tooMany && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{t('import.tooMany', { max: fmt(LEAD_IMPORT_MAX) })}</p>}
+          {preview.tooMany && <p className="mt-2 text-base text-amber-700 dark:text-amber-400">{t('import.tooMany', { max: fmt(LEAD_IMPORT_MAX) })}</p>}
 
           {counts.duplicate + counts.fill > 0 && (
-            <fieldset className="mt-4 rounded-xl p-3 ring-1 ring-inset ring-line">
-              <legend className="px-1 text-xs font-medium text-muted">{t('import.duplicates.title')}</legend>
+            <fieldset className="mt-4 rounded-[20px] p-3 bg-elevated">
+              <legend className="px-1 text-base font-medium text-muted">{t('import.duplicates.title')}</legend>
               {(['skip', 'fill'] as const).map((mode) => (
                 <label key={mode} className="flex cursor-pointer items-start gap-3 py-1.5">
                   <input type="radio" name="duplicates" className="mt-0.5 h-4 w-4 accent-[hsl(var(--v-accent))]" checked={duplicates === mode} onChange={() => void changeDuplicates(mode)} />
                   <span>
-                    <span className="block text-sm text-ink">{t(`import.duplicates.${mode}`)}</span>
-                    <span className="block text-xs leading-relaxed text-muted">{t(`import.duplicates.${mode}Hint`)}</span>
+                    <span className="block text-md text-ink">{t(`import.duplicates.${mode}`)}</span>
+                    <span className="block text-base leading-relaxed text-muted">{t(`import.duplicates.${mode}Hint`)}</span>
                   </span>
                 </label>
               ))}
@@ -295,12 +295,12 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
               const sub = [l.row.name ? l.row.email || l.row.phone : null, l.row.company].filter(Boolean).join(' · ');
               return (
                 <li key={l.row.line} className="flex items-start gap-3 px-5 py-2.5" data-testid="import-row">
-                  <span className="tabular mt-0.5 w-8 shrink-0 text-2xs text-faint">{fmt(l.row.line)}</span>
+                  <span className="tabular mt-0.5 w-8 shrink-0 text-sm text-muted">{fmt(l.row.line)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-ink">{who}</span>
-                    {sub && <span className="block truncate text-xs text-muted">{sub}</span>}
+                    <span className="block truncate text-md font-medium text-ink">{who}</span>
+                    {sub && <span className="block truncate text-base text-muted">{sub}</span>}
                     {r?.notices?.map((n) => (
-                      <span key={n} className="block text-xs text-amber-700 dark:text-amber-400">
+                      <span key={n} className="block text-base text-amber-700 dark:text-amber-400">
                         {t(`import.notices.${n}`)}
                       </span>
                     ))}
@@ -310,14 +310,14 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
               );
             })}
           </ul>
-          {ordered.length > SHOWN && <p className="mt-2 text-xs text-faint">{t('import.more', { count: ordered.length - SHOWN, value: fmt(ordered.length - SHOWN) })}</p>}
+          {ordered.length > SHOWN && <p className="mt-2 text-sm text-muted">{t('import.more', { count: ordered.length - SHOWN, value: fmt(ordered.length - SHOWN) })}</p>}
         </>
       )}
 
       {step.kind === 'importing' && (
         <div role="status">
-          <p className="flex items-center gap-2 text-sm text-ink">
-            <Icon name="loader" size={15} className="animate-spin" /> {t('import.importing', { done: fmt(step.done), total: fmt(step.total) })}
+          <p className="flex items-center gap-2 text-md text-ink">
+            <Icon name="loader" size={17} className="animate-spin" /> {t('import.importing', { done: fmt(step.done), total: fmt(step.total) })}
           </p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-elevated">
             <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${step.total ? (step.done / step.total) * 100 : 0}%` }} />
@@ -331,21 +331,21 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <Icon name="check" size={18} />
             </span>
-            <p className="text-base font-medium text-ink">{t('import.done.title')}</p>
+            <p className="text-lg font-medium text-ink">{t('import.done.title')}</p>
           </div>
-          <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-xl ring-1 ring-inset ring-line">
+          <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[20px] bg-elevated">
             {[
               { label: t('import.done.created'), value: step.created },
               { label: t('import.done.filled'), value: step.filled },
               { label: t('import.done.skipped'), value: step.skipped },
             ].map((s, i) => (
               <div key={s.label} className={`px-3 py-3 ${i ? 'border-s border-line' : ''}`}>
-                <dt className="text-xs text-muted">{s.label}</dt>
+                <dt className="text-base text-muted">{s.label}</dt>
                 <dd className="tabular mt-1 text-2xl font-semibold text-ink">{fmt(s.value)}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs leading-relaxed text-muted">{t('import.done.next')}</p>
+          <p className="mt-3 text-base leading-relaxed text-muted">{t('import.done.next')}</p>
         </>
       )}
     </Sheet>

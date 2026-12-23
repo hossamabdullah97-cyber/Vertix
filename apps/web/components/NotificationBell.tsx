@@ -108,7 +108,7 @@ export function NotificationBell() {
         onClick={toggle}
         aria-label={count ? t('bellUnread', { count }) : t('bell')}
         aria-expanded={open}
-        className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink md:h-9 md:w-9"
+        className="relative flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-ink/5 hover:text-ink md:h-9 md:w-9"
       >
         {/* The count hangs off the bell's top corner, so the bell stays whole however long the number is. */}
         <span className="relative flex">
@@ -137,18 +137,18 @@ export function NotificationBell() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.14 }}
-            className="absolute end-0 z-50 mt-2 w-[380px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-[3.75rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none"
+            className="absolute end-0 z-50 mt-2 w-[380px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[20px] border border-line bg-surface shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-[3.75rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none"
           >
             <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-              <h3 className="flex-1 text-base font-semibold text-ink">{t('title')}</h3>
-              <div role="radiogroup" className="inline-flex rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+              <h3 className="flex-1 text-lg font-semibold text-ink">{t('title')}</h3>
+              <div role="radiogroup" className="inline-flex rounded-[14px] bg-elevated p-0.5">
                 {([false, true] as const).map((u) => (
                   <button
                     key={String(u)}
                     role="radio"
                     aria-checked={unreadOnly === u}
                     onClick={() => setUnreadOnly(u)}
-                    className={`h-11 min-w-11 rounded-md px-2.5 text-xs font-medium sm:h-7 sm:min-w-0 ${unreadOnly === u ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'}`}
+                    className={`h-11 min-w-11 rounded-[11px] px-2.5 text-base font-medium sm:h-10 sm:min-w-0 ${unreadOnly === u ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'}`}
                   >
                     {u ? t('tabs.unread') : t('tabs.all')}
                   </button>
@@ -174,7 +174,7 @@ export function NotificationBell() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-elevated text-muted">
                     <Icon name={unreadOnly ? 'check' : 'bell'} size={16} />
                   </span>
-                  <p className="mt-2.5 text-sm font-medium text-ink">{unreadOnly ? t('empty.unreadTitle') : t('empty.allTitle')}</p>
+                  <p className="mt-2.5 text-md font-medium text-ink">{unreadOnly ? t('empty.unreadTitle') : t('empty.allTitle')}</p>
                 </div>
               ) : (
                 <ul className="divide-y divide-line">
@@ -188,12 +188,12 @@ export function NotificationBell() {
             </div>
 
             <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2">
-              <Link href="/notifications" onClick={() => setOpen(false)} className="flex h-11 items-center sm:h-8 text-xs font-medium text-accent hover:underline">
+              <Link href="/notifications" onClick={() => setOpen(false)} className="flex h-11 items-center sm:h-10 text-base font-medium text-accent hover:underline">
                 {t('viewAll')}
               </Link>
               {count > 0 && (
-                <button onClick={markAll} className="flex h-11 items-center sm:h-8 gap-1.5 text-xs font-medium text-muted hover:text-ink">
-                  <Icon name="check" size={13} /> {t('markAll')}
+                <button onClick={markAll} className="flex h-11 items-center sm:h-10 gap-1.5 text-base font-medium text-muted hover:text-ink">
+                  <Icon name="check" size={16} /> {t('markAll')}
                 </button>
               )}
             </div>

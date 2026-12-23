@@ -46,7 +46,7 @@ export function VerifyEmail({ token }: { token: string }) {
   if (state === 'working') {
     return (
       <AuthShell title={t('verify.working')}>
-        <p className="flex items-center gap-2 text-base text-muted">
+        <p className="flex items-center gap-2 text-md text-muted">
           <Icon name="loader" size={16} className="animate-spin" />
           {t('verify.wait')}
         </p>
@@ -57,15 +57,15 @@ export function VerifyEmail({ token }: { token: string }) {
   if (state === 'done') {
     return (
       <AuthShell title={t('verify.doneTitle')}>
-        <div className="flex items-start gap-3 rounded-lg bg-elevated p-4 ring-1 ring-inset ring-line">
+        <div className="flex items-start gap-3 rounded-[14px] bg-elevated p-4">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <Icon name="check" size={15} />
+            <Icon name="check" size={17} />
           </span>
-          <p className="text-base leading-relaxed text-ink">
+          <p className="text-md leading-relaxed text-ink">
             {t('verify.done', { email: `\u2068${email}\u2069` })}
           </p>
         </div>
-        <Link href={next} className="v-btn mt-6 w-full !h-11 text-base sm:!h-10">
+        <Link href={next} className="v-btn mt-6 w-full !h-11 text-md sm:!h-10">
           {nextLabel}
         </Link>
       </AuthShell>
@@ -76,8 +76,8 @@ export function VerifyEmail({ token }: { token: string }) {
     <AuthShell title={t('verify.failedTitle')} subtitle={token ? undefined : t('reset.invalidBody')}>
       {/* An expired or used link is what the line below explains; anything else (offline, too many tries) is said as is. */}
       {error && error !== t('errors.linkInvalid') && <FormMessage tone="danger">{error}</FormMessage>}
-      <p className="mt-4 text-base leading-relaxed text-muted">{signedIn ? t('verify.failedSignedIn') : t('verify.failedSignedOut')}</p>
-      <Link href={next} className="v-btn mt-6 w-full !h-11 text-base sm:!h-10">
+      <p className="mt-4 text-md leading-relaxed text-muted">{signedIn ? t('verify.failedSignedIn') : t('verify.failedSignedOut')}</p>
+      <Link href={next} className="v-btn mt-6 w-full !h-11 text-md sm:!h-10">
         {nextLabel}
       </Link>
     </AuthShell>

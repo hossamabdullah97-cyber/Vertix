@@ -139,10 +139,10 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
             <button
               type="button"
               onClick={() => setKind(kind === 'team' ? 'personal' : 'team')}
-              className="-mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+              className="-mt-2 inline-flex items-center gap-1.5 text-base font-medium text-accent hover:underline"
               data-testid="register-kind"
             >
-              <Icon name={kind === 'team' ? 'user' : 'users'} size={13} />
+              <Icon name={kind === 'team' ? 'user' : 'users'} size={16} />
               {t(kind === 'team' ? 'register.personalSwitch' : 'register.teamSwitch')}
             </button>
           </>
@@ -168,7 +168,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
           error={say('password')}
           aside={
             isLogin ? (
-              <Link href="/forgot-password" className="v-hit text-xs font-medium text-accent hover:underline">
+              <Link href="/forgot-password" className="v-hit text-base font-medium text-accent hover:underline">
                 {t('login.forgot')}
               </Link>
             ) : undefined
@@ -187,12 +187,12 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
             href={`/sso${next || email ? `?${new URLSearchParams({ ...(next ? { next } : {}), ...(email.trim() ? { email: email.trim() } : {}) })}` : ''}`}
             className="v-btn v-btn-ghost w-full !h-11 sm:!h-10"
           >
-            <Icon name="briefcase" size={15} />
+            <Icon name="briefcase" size={17} />
             {t('sso.link')}
           </Link>
         )}
         {!isLogin && (
-          <p className="text-xs leading-relaxed text-muted">
+          <p className="text-base leading-relaxed text-muted">
             {t('register.agreePrefix')}{' '}
             <Link href="/legal/terms" target="_blank" className="underline underline-offset-2 hover:text-ink">
               {t('register.terms')}
@@ -207,7 +207,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
         )}
       </form>
 
-      <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
+      <p className="mt-8 border-t border-line pt-6 text-center text-md text-muted">
         {isLogin ? t('login.switchPrompt') : t('register.switchPrompt')}{' '}
         <button type="button" onClick={() => switchTo(isLogin ? 'register' : 'login')} className="v-hit font-medium text-accent hover:underline">
           {isLogin ? t('login.switchAction') : t('register.switchAction')}

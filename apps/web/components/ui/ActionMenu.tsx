@@ -37,7 +37,7 @@ export function ActionMenu({ label, items, bordered = false, text = false }: { l
     const r = buttonRef.current?.getBoundingClientRect();
     if (r) {
       const rtl = document.documentElement.dir === 'rtl';
-      const below = window.innerHeight - r.bottom > 44 * items.length + 24;
+      const below = window.innerHeight - r.bottom > 46 * items.length + 28;
       setUp(!below);
       setPos({
         ...(below ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 }),
@@ -85,7 +85,7 @@ export function ActionMenu({ label, items, bordered = false, text = false }: { l
   }, [open]);
 
   const itemCls = (danger?: boolean) =>
-    `flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-start text-sm outline-none hover:bg-elevated focus:bg-elevated sm:min-h-8 ${
+    `flex min-h-11 w-full items-center gap-2.5 rounded-[11px] px-2.5 text-start text-md outline-none hover:bg-elevated focus:bg-elevated dark:hover:bg-line dark:focus:bg-line sm:min-h-10 ${
       danger ? 'text-red-600 dark:text-red-400' : 'text-ink'
     }`;
 
@@ -109,25 +109,25 @@ export function ActionMenu({ label, items, bordered = false, text = false }: { l
         title={label}
         className={
           text
-            ? 'flex h-11 items-center gap-1 text-sm font-medium text-muted'
+            ? 'flex h-11 items-center gap-1 text-md font-medium text-muted'
             : bordered
             ? 'flex h-11 w-11 items-center justify-center rounded-[14px] bg-elevated text-muted transition-colors hover:bg-line hover:text-ink md:h-10 md:w-10 md:rounded-[13px] md:bg-surface'
-            : 'flex h-11 w-11 items-center justify-center rounded-md text-faint transition-colors hover:bg-elevated hover:text-ink sm:h-7 sm:w-7'
+            : 'flex h-11 w-11 items-center justify-center rounded-[13px] text-muted transition-colors hover:bg-elevated hover:text-ink'
         }
       >
         {text ? (
           <>
             {label}
-            <Icon name="chevron-down" size={14} />
+            <Icon name="chevron-down" size={16} />
           </>
         ) : (
-          <Icon name="dots" size={bordered ? 17 : 15} />
+          <Icon name="dots" size={18} />
         )}
       </button>
       {open && (
-        <div role="menu" style={pos} className={`fixed z-[70] w-56 rounded-xl border border-line bg-surface p-1 shadow-lg ${up ? 'v-pop-up' : 'v-pop'}`}>
+        <div role="menu" style={pos} className={`fixed z-[70] w-56 rounded-[18px] bg-surface p-1.5 shadow-lg ring-1 ring-ink/5 dark:bg-elevated ${up ? 'v-pop-up' : 'v-pop'}`}>
           {items.map((it) => {
-            const icon = <Icon name={it.icon} size={14} className={it.danger ? undefined : 'text-faint'} />;
+            const icon = <Icon name={it.icon} size={16} className={it.danger ? undefined : 'text-muted'} />;
             const body = (
               <>
                 {icon} {it.label}

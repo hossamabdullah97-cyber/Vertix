@@ -144,13 +144,13 @@ export function ImageCropper({
                 <h2 id={titleId} className="text-md font-semibold text-ink">
                   {t(shape === 'circle' ? 'crop.photoTitle' : 'crop.coverTitle')}
                 </h2>
-                <p className="text-xs text-faint">{t('crop.hint')}</p>
+                <p className="text-sm text-muted">{t('crop.hint')}</p>
               </div>
               <button
                 type="button"
                 onClick={onCancel}
                 aria-label={t('settings.cancel')}
-                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-elevated hover:text-ink sm:h-8 sm:w-8"
+                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
               >
                 <Icon name="x" size={16} />
               </button>
@@ -159,7 +159,7 @@ export function ImageCropper({
             <div className="px-5 pt-5">
               <div ref={boxRef} className="w-full">
                 <div
-                  className="relative cursor-grab touch-none select-none overflow-hidden rounded-xl bg-[#111] active:cursor-grabbing"
+                  className="relative cursor-grab touch-none select-none overflow-hidden rounded-[20px] bg-[#111] active:cursor-grabbing"
                   style={{ height }}
                   onPointerDown={(e) => {
                     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -195,12 +195,12 @@ export function ImageCropper({
                       style={{ background: 'radial-gradient(circle at center, transparent 49.5%, rgba(0,0,0,0.55) 50%)' }}
                     />
                   )}
-                  <span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/20" />
+                  <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-white/20" />
                 </div>
               </div>
 
               <label className="mt-4 flex items-center gap-3">
-                <Icon name="image" size={14} className="shrink-0 text-faint" />
+                <Icon name="image" size={16} className="shrink-0 text-muted" />
                 <span className="sr-only">{t('crop.zoom')}</span>
                 <input
                   type="range"
@@ -212,7 +212,7 @@ export function ImageCropper({
                   className="h-11 w-full accent-[var(--v-accent)]"
                   aria-label={t('crop.zoom')}
                 />
-                <Icon name="image" size={20} className="shrink-0 text-faint" />
+                <Icon name="image" size={20} className="shrink-0 text-muted" />
               </label>
             </div>
 
@@ -225,14 +225,14 @@ export function ImageCropper({
                 }}
                 className="v-btn v-btn-ghost"
               >
-                <Icon name="refresh" size={14} /> {t('crop.reset')}
+                <Icon name="refresh" size={16} /> {t('crop.reset')}
               </button>
               <span className="flex-1" />
               <button type="button" onClick={onCancel} className="v-btn v-btn-ghost">
                 {t('settings.cancel')}
               </button>
               <button type="button" onClick={() => void finish()} disabled={!img} className="v-btn" data-testid="crop-done">
-                <Icon name="check" size={14} /> {t('crop.use')}
+                <Icon name="check" size={16} /> {t('crop.use')}
               </button>
             </footer>
           </motion.div>

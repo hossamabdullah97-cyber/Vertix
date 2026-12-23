@@ -40,11 +40,11 @@ export function SsoCallback({ code, state, providerError }: { code: string | nul
   if (outcome.kind === 'tested') {
     return (
       <AuthShell title={t('sso.testedTitle')}>
-        <div className="flex gap-3 rounded-xl bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" data-testid="sso-tested">
+        <div className="flex gap-3 rounded-[20px] bg-emerald-50 p-4 text-md leading-relaxed text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" data-testid="sso-tested">
           <Icon name="check" size={16} className="mt-0.5 shrink-0" />
           <p>{t('sso.testedBody', { email: `⁨${outcome.email}⁩` })}</p>
         </div>
-        <Link href="/workspace?section=sso" className="v-btn mt-6 w-full !h-11 text-base sm:!h-10">
+        <Link href="/workspace?section=sso" className="v-btn mt-6 w-full !h-11 text-md sm:!h-10">
           {t('sso.backToSettings')}
         </Link>
       </AuthShell>
@@ -54,7 +54,7 @@ export function SsoCallback({ code, state, providerError }: { code: string | nul
     return (
       <AuthShell title={t('sso.failedTitle')}>
         <FormMessage tone="danger">{outcome.text}</FormMessage>
-        <Link href="/sso" className="v-hit mt-6 inline-block text-sm font-medium text-accent hover:underline">
+        <Link href="/sso" className="v-hit mt-6 inline-block text-md font-medium text-accent hover:underline">
           {t('sso.tryAgain')}
         </Link>
       </AuthShell>

@@ -77,17 +77,17 @@ export function AppLogin({ challenge }: { challenge: string | null }) {
       <div className="space-y-4">
         {error && <FormMessage tone="danger">{error}</FormMessage>}
         {link && (
-          <a href={link} className="v-btn w-full !h-11 text-base sm:!h-10" data-testid="app-login-open">
+          <a href={link} className="v-btn w-full !h-11 text-md sm:!h-10" data-testid="app-login-open">
             {t('appLogin.openApp')}
           </a>
         )}
-        <button type="button" onClick={go} disabled={busy || !who || !!link} className={`v-btn w-full !h-11 text-base sm:!h-10 ${link ? 'hidden' : ''}`} data-testid="app-login-continue">
+        <button type="button" onClick={go} disabled={busy || !who || !!link} className={`v-btn w-full !h-11 text-md sm:!h-10 ${link ? 'hidden' : ''}`} data-testid="app-login-continue">
           {busy ? t('appLogin.opening') : t('appLogin.continue')}
         </button>
-        <button type="button" onClick={another} disabled={busy || !who} className="v-btn v-btn-ghost w-full !h-11 text-base sm:!h-10">
+        <button type="button" onClick={another} disabled={busy || !who} className="v-btn v-btn-ghost w-full !h-11 text-md sm:!h-10">
           {t('appLogin.another')}
         </button>
-        <p className="text-sm leading-relaxed text-muted">{t('appLogin.note')}</p>
+        <p className="text-md leading-relaxed text-muted">{t('appLogin.note')}</p>
       </div>
     </AuthShell>
   );

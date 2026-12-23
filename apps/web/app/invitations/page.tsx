@@ -21,19 +21,19 @@ export default function InvitationsPage() {
 
   return (
     <AppShell title={t('invitations.title')}>
-      <p className="max-w-[640px] text-sm leading-relaxed text-muted">{t('invitations.subtitle')}</p>
+      <p className="max-w-[640px] text-md leading-relaxed text-muted">{t('invitations.subtitle')}</p>
       <div className="mt-6 max-w-[720px]">
         {!loaded ? (
-          <div className="v-skeleton h-20 w-full rounded-xl" />
+          <div className="v-skeleton h-20 w-full rounded-[20px]" />
         ) : invites.length ? (
           <InvitationList invites={invites} />
         ) : (
-          <div className="rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
+          <div className="v-card px-6 py-10 text-center">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-muted">
               <Icon name="users" size={18} />
             </span>
-            <h2 className="mt-3 text-base font-semibold text-ink">{t('invitations.emptyTitle')}</h2>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{t('invitations.emptyBody')}</p>
+            <h2 className="mt-3 text-lg font-semibold text-ink">{t('invitations.emptyTitle')}</h2>
+            <p className="mx-auto mt-1 max-w-sm text-md text-muted">{t('invitations.emptyBody')}</p>
             <Link href="/dashboard" className="v-btn v-btn-ghost mt-5">
               {t('invitations.home')}
             </Link>

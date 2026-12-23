@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '@/lib/api';
+import { Brand } from '@/components/landing/shared';
 import { Icon } from '@/components/Icon';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 
@@ -30,26 +31,23 @@ export default function UnsubscribePage() {
 
   return (
     <div className="v-calm flex min-h-screen flex-col bg-canvas text-ink antialiased">
-      <header className="flex h-16 items-center justify-between border-b border-line bg-surface px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">V</span>
-          Vertex Connect
-        </Link>
+      <header className="flex h-16 items-center justify-between bg-surface px-4 sm:px-6">
+        <Brand />
         <LanguageSwitcher />
       </header>
       <main className="flex flex-1 items-center justify-center p-4">
-        <div role="status" className="w-full max-w-[440px] rounded-2xl bg-surface p-7 text-center shadow-sm ring-1 ring-line">
+        <div role="status" className="w-full max-w-[440px] rounded-[30px] bg-surface p-8 text-center">
           <span
-            className={`mx-auto flex h-11 w-11 items-center justify-center rounded-full ${state === 'bad' ? 'bg-amber-500/10 text-amber-600' : 'bg-emerald-500/10 text-emerald-600'}`}
+            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] ${state === 'bad' ? 'bg-amber-500/10 text-amber-600' : 'bg-emerald-500/10 text-emerald-600'}`}
             aria-hidden
           >
             <Icon name={state === 'bad' ? 'alert' : state === 'done' ? 'check' : 'loader'} size={20} />
           </span>
-          <h1 className="mt-4 text-lg font-semibold">{t('unsubscribe.title')}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted" data-testid="unsubscribe-result">
+          <h1 className="mt-4 text-2xl font-semibold">{t('unsubscribe.title')}</h1>
+          <p className="mt-2 text-md leading-relaxed text-muted" data-testid="unsubscribe-result">
             {state === 'working' ? t('unsubscribe.working') : state === 'done' ? t('unsubscribe.done') : t('unsubscribe.bad')}
           </p>
-          {state === 'done' && <p className="mt-2 text-xs text-faint">{t('unsubscribe.doneHint')}</p>}
+          {state === 'done' && <p className="mt-2 text-sm text-muted">{t('unsubscribe.doneHint')}</p>}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/notifications?settings=1" className="v-btn">
               {t('unsubscribe.settings')}

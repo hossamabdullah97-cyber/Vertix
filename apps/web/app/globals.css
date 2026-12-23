@@ -935,7 +935,14 @@ textarea.v-field {
 .v-pick:hover {
   background: hsl(var(--v-border));
 }
+/* Straight on the page's grey, rather than in a panel. */
+@media (min-width: 768px) {
+  .v-pick-page {
+    background: hsl(var(--v-surface));
+  }
+}
 .v-pick[aria-checked='true'],
+.v-pick[aria-selected='true'],
 .v-pick[aria-pressed='true'] {
   background: hsl(var(--v-fg));
   color: hsl(var(--v-surface));

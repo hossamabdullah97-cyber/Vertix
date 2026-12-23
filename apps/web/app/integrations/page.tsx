@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { authFetch, getActiveOrgId, getToken, type Me } from '@/lib/client';
 import AppShell from '@/components/AppShell';
+import { Tabs } from '@/components/ui/Page';
 import { AppsView } from '@/components/integrations/AppsView';
 import { AutomationsView } from '@/components/integrations/AutomationsView';
 import { WebhooksView } from '@/components/integrations/WebhooksView';
@@ -79,8 +80,8 @@ function IntegrationsPage() {
   if (personal) {
     return (
       <AppShell title={t('title')}>
-        <div className="mx-auto max-w-[520px] rounded-xl px-6 py-10 text-center ring-1 ring-inset ring-line">
-          <p className="text-sm leading-relaxed text-muted">{t('personal')}</p>
+        <div className="v-card mx-auto max-w-[520px] px-6 py-10 text-center">
+          <p className="text-md leading-relaxed text-muted">{t('personal')}</p>
         </div>
       </AppShell>
     );
@@ -88,25 +89,9 @@ function IntegrationsPage() {
 
   return (
     <AppShell title={t('title')}>
-      <nav role="tablist" aria-label={t('title')} className="no-scrollbar -mx-5 mb-6 flex gap-5 overflow-x-auto border-b border-line px-5 md:-mx-8 md:px-8">
-        {tabs.map((id) => {
-          const active = tab === id;
-          return (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={active}
-              onClick={() => choose(id)}
-              className={`relative flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm font-medium transition-colors sm:min-h-10 ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
-            >
-              {t(`tabs.${id}`)}
-              {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" />}
-            </button>
-          );
-        })}
-      </nav>
+      <Tabs className="mb-4 md:mb-5" label={t('title')} tabs={tabs.map((id) => ({ id, label: t(`tabs.${id}`) }))} value={tab} onChange={choose} />
 
-      <div className="max-w-[1120px]">
+      <div>
         {me && !canManage && <Notice icon="lock">{t('readOnly')}</Notice>}
 
         {tab === 'apps' && (

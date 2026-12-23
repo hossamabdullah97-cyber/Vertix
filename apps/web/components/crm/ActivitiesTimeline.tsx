@@ -108,7 +108,7 @@ export function ActivitiesTimeline({ leads, stages, onOpenLead, filtered = false
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
         <div>
           <h2 className="text-lg font-semibold text-ink">{t('activity.title')}</h2>
-          <p className="text-xs text-muted">{t('activity.subtitle')}</p>
+          <p className="text-base text-muted">{t('activity.subtitle')}</p>
         </div>
         <div role="group" aria-label={t('timeline.filter')} className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto px-1">
           {TIMELINE_FILTERS.map((f) => (
@@ -117,7 +117,7 @@ export function ActivitiesTimeline({ leads, stages, onOpenLead, filtered = false
               type="button"
               onClick={() => setKind(f)}
               aria-pressed={kind === f}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${kind === f ? 'bg-ink text-canvas' : 'text-muted ring-1 ring-inset ring-line hover:text-ink'}`}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-base font-medium transition-colors ${kind === f ? 'bg-ink text-canvas' : 'text-muted hover:text-ink bg-elevated'}`}
             >
               {t(`timeline.filters.${f}`)}
             </button>
@@ -132,21 +132,21 @@ export function ActivitiesTimeline({ leads, stages, onOpenLead, filtered = false
           ))}
         </div>
       ) : failed && !items.length ? (
-        <p className="py-16 text-center text-sm text-muted">{t('feed.failed')}</p>
+        <p className="py-16 text-center text-md text-muted">{t('feed.failed')}</p>
       ) : days.length === 0 ? (
         <div className="v-card flex flex-col items-center gap-4 py-20 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-canvas text-faint">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-canvas text-muted">
             <Icon name="clock" size={28} />
           </span>
           <div>
             <p className="text-md font-semibold text-ink">{t('activity.noMatch')}</p>
-            <p className="mt-1 text-xs text-muted">{t('activity.noMatchDesc')}</p>
+            <p className="mt-1 text-base text-muted">{t('activity.noMatchDesc')}</p>
           </div>
         </div>
       ) : (
         days.map((d) => (
           <section key={d.day}>
-            <h3 className="mb-2 text-2xs font-semibold uppercase tracking-wide text-faint rtl:tracking-normal">{dayLabel(d.day)}</h3>
+            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted rtl:tracking-normal">{dayLabel(d.day)}</h3>
             <ol className="v-card divide-y divide-line overflow-hidden">
               {d.items.map((i) => {
                 const x = describe(i);
@@ -164,18 +164,18 @@ export function ActivitiesTimeline({ leads, stages, onOpenLead, filtered = false
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-2">
-                          <span className="min-w-0 truncate text-sm text-ink">
+                          <span className="min-w-0 truncate text-md text-ink">
                             <span className="font-semibold">{name}</span>
                             {i.lead.company && <span className="text-muted"> · {i.lead.company}</span>}
                           </span>
-                          <span className="shrink-0 text-xs text-faint">{formatDate(i.at, locale, { hour: 'numeric', minute: '2-digit' })}</span>
+                          <span className="shrink-0 text-sm text-muted">{formatDate(i.at, locale, { hour: 'numeric', minute: '2-digit' })}</span>
                         </span>
-                        <span className="block text-xs text-muted">
+                        <span className="block text-base text-muted">
                           {x.title}
-                          {x.who && <span className="text-faint"> · {x.who}</span>}
+                          {x.who && <span className="text-muted"> · {x.who}</span>}
                         </span>
                         {x.body && (
-                          <span className="mt-1 line-clamp-2 block text-xs text-faint" dir="auto">
+                          <span className="mt-1 line-clamp-2 block text-sm text-muted" dir="auto">
                             {x.body}
                           </span>
                         )}
@@ -191,7 +191,7 @@ export function ActivitiesTimeline({ leads, stages, onOpenLead, filtered = false
 
       {!loading && next && (
         <div className="flex justify-center">
-          <button type="button" onClick={loadMore} disabled={more} className="v-btn v-btn-ghost !text-xs">
+          <button type="button" onClick={loadMore} disabled={more} className="v-btn v-btn-ghost !text-base">
             {more ? t('feed.loading') : t('feed.more')}
           </button>
         </div>

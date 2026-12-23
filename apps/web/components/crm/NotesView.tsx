@@ -76,16 +76,16 @@ export function NotesView({ onOpenLead }: { onOpenLead: (id: string) => void }) 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-md font-semibold text-ink">{t('notes.heading')}</h2>
-          <p className="mt-1 text-sm text-muted">{t('notes.intro')}</p>
+          <p className="mt-1 text-md text-muted">{t('notes.intro')}</p>
         </div>
-        <div role="tablist" aria-label={t('notes.heading')} className="flex gap-1 rounded-lg bg-elevated p-1 ring-1 ring-inset ring-line">
+        <div role="tablist" aria-label={t('notes.heading')} className="flex gap-1 rounded-[14px] bg-elevated p-1">
           {filters.map((f) => (
             <button
               key={f}
               role="tab"
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
-              className={`min-h-9 rounded-md px-3 text-xs font-medium transition-colors ${filter === f ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'}`}
+              className={`min-h-9 rounded-[11px] px-3 text-base font-medium transition-colors ${filter === f ? 'bg-surface text-ink shadow-sm dark:bg-line' : 'text-muted hover:text-ink'}`}
             >
               {t(`notes.filters.${f}`)}
             </button>
@@ -94,7 +94,7 @@ export function NotesView({ onOpenLead }: { onOpenLead: (id: string) => void }) 
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-4 text-md text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -102,15 +102,15 @@ export function NotesView({ onOpenLead }: { onOpenLead: (id: string) => void }) 
       {!notes ? (
         <div className="mt-5 space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="v-skeleton h-24 rounded-xl" />
+            <div key={i} className="v-skeleton h-24 rounded-[20px]" />
           ))}
         </div>
       ) : notes.length === 0 ? (
-        <div className="mt-5 rounded-xl px-6 py-12 text-center ring-1 ring-inset ring-line">
-          <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-muted ring-1 ring-inset ring-line">
+        <div className="mt-5 rounded-[20px] px-6 py-12 text-center bg-elevated">
+          <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-muted">
             <Icon name="message" size={17} />
           </span>
-          <p className="mt-3 text-sm text-muted">{t(`notes.empty.${filter}`)}</p>
+          <p className="mt-3 text-md text-muted">{t(`notes.empty.${filter}`)}</p>
         </div>
       ) : (
         <ul className="mt-5 space-y-3">
@@ -118,28 +118,28 @@ export function NotesView({ onOpenLead }: { onOpenLead: (id: string) => void }) 
             const who = n.author?.name ?? t('notes.someone');
             const mine = !!me && n.author?.id === me.sub;
             return (
-              <li key={n.id} data-testid="team-note" className="rounded-xl p-4 ring-1 ring-inset ring-line">
+              <li key={n.id} data-testid="team-note" className="rounded-[20px] p-4 bg-elevated">
                 <div className="flex items-center gap-2.5">
                   <span
                     aria-hidden
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold text-white"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
                     style={{ background: avatarColor(who) }}
                   >
                     {initials(who)}
                   </span>
-                  <p className="min-w-0 flex-1 truncate text-sm">
+                  <p className="min-w-0 flex-1 truncate text-md">
                     <span className="font-medium text-ink">{mine ? t('notes.you') : who}</span>
                     <span className="text-muted"> · </span>
                     <button type="button" onClick={() => onOpenLead(n.lead.id)} className="font-medium text-accent hover:underline">
                       {n.lead.name || n.lead.company || t('notes.unnamedLead')}
                     </button>
                   </p>
-                  <time dateTime={n.createdAt} title={formatDate(n.createdAt, locale)} className="shrink-0 text-xs text-faint">
+                  <time dateTime={n.createdAt} title={formatDate(n.createdAt, locale)} className="shrink-0 text-sm text-muted">
                     {n.editedAt && `${t('notes.edited')} · `}
                     {formatRelativeTime(n.createdAt, locale, 'narrow')}
                   </time>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink" dir="auto">
+                <p className="mt-2 whitespace-pre-wrap break-words text-md leading-relaxed text-ink" dir="auto">
                   <NoteText text={n.note} mentions={n.mentions} me={me?.sub} />
                 </p>
               </li>
@@ -149,19 +149,19 @@ export function NotesView({ onOpenLead }: { onOpenLead: (id: string) => void }) 
       )}
 
       {local.length > 0 && (
-        <section className="mt-8 rounded-xl bg-amber-500/[0.05] p-4 ring-1 ring-inset ring-amber-500/20">
-          <h3 className="text-sm font-semibold text-ink">{t('notes.local.title')}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted">{t('notes.local.body')}</p>
+        <section className="mt-8 rounded-[20px] bg-amber-500/[0.05] p-4">
+          <h3 className="text-md font-semibold text-ink">{t('notes.local.title')}</h3>
+          <p className="mt-1 text-base leading-relaxed text-muted">{t('notes.local.body')}</p>
           <ul className="mt-3 space-y-2">
             {local.map((n) => (
-              <li key={n.id} className="rounded-lg bg-surface p-3 ring-1 ring-inset ring-line">
+              <li key={n.id} className="rounded-[14px] bg-surface p-3">
                 <div className="flex items-center gap-2">
-                  <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{n.title}</p>
-                  <button type="button" onClick={() => forgetLocal(n.id)} className="text-xs text-muted hover:text-red-600">
+                  <p className="min-w-0 flex-1 truncate text-md font-medium text-ink">{n.title}</p>
+                  <button type="button" onClick={() => forgetLocal(n.id)} className="text-base text-muted hover:text-red-600">
                     {t('notes.local.delete')}
                   </button>
                 </div>
-                {n.content && <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-xs text-muted">{n.content}</p>}
+                {n.content && <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-base text-muted">{n.content}</p>}
               </li>
             ))}
           </ul>

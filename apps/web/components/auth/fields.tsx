@@ -31,7 +31,7 @@ export function Field({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium text-ink">
+        <label htmlFor={id} className="text-md font-medium text-ink">
           {label}
         </label>
         {aside}
@@ -41,7 +41,7 @@ export function Field({
         <FieldError id={errId}>{error}</FieldError>
       ) : (
         hint && (
-          <p id={hintId} className="mt-1.5 text-xs text-faint">
+          <p id={hintId} className="mt-1.5 text-sm text-muted">
             {hint}
           </p>
         )
@@ -85,7 +85,7 @@ export const PasswordInput = forwardRef<
         onClick={() => setShown((s) => !s)}
         aria-label={shown ? t('password.hide') : t('password.show')}
         aria-pressed={shown}
-        className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-lg text-faint transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none"
+        className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-lg text-muted transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none"
       >
         <Icon name={shown ? 'eye-off' : 'eye'} size={16} />
       </button>
@@ -111,13 +111,13 @@ export function FormMessage({ tone, children }: { tone: 'danger' | 'info'; child
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={`flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-sm leading-snug ring-1 ring-inset ${
+      className={`flex items-start gap-2.5 rounded-[14px] px-3.5 py-3 text-md leading-snug ring-1 ring-inset ${
         tone === 'danger'
-          ? 'bg-red-500/[0.07] text-red-700 ring-red-500/20 dark:text-red-300'
+          ? 'bg-red-500/[0.07] text-red-700 dark:text-red-300'
           : 'bg-accent/[0.06] text-ink ring-accent/20'
       }`}
     >
-      <Icon name={tone === 'danger' ? 'alert' : 'info'} size={15} className={`mt-px shrink-0 ${tone === 'danger' ? '' : 'text-accent'}`} />
+      <Icon name={tone === 'danger' ? 'alert' : 'info'} size={17} className={`mt-px shrink-0 ${tone === 'danger' ? '' : 'text-accent'}`} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -125,8 +125,8 @@ export function FormMessage({ tone, children }: { tone: 'danger' | 'info'; child
 
 export function SubmitButton({ busy, label, busyLabel }: { busy: boolean; label: string; busyLabel: string }) {
   return (
-    <button type="submit" disabled={busy} className="v-btn w-full !h-11 text-base sm:!h-10">
-      {busy && <Icon name="loader" size={15} className="animate-spin" />}
+    <button type="submit" disabled={busy} className="v-btn w-full !h-11 text-md sm:!h-10">
+      {busy && <Icon name="loader" size={17} className="animate-spin" />}
       {busy ? busyLabel : label}
     </button>
   );

@@ -123,23 +123,23 @@ export function TwoStepPanel({ onChange }: { onChange?: (enabled: boolean) => vo
   );
 
   return (
-    <section className="rounded-xl p-5 ring-1 ring-inset ring-line">
+    <section className="v-card p-5">
       <div className="flex items-start gap-3">
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${status?.enabled ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-elevated text-muted'}`}>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] ${status?.enabled ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-elevated text-muted'}`}>
           <Icon name="shield" size={17} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-medium text-ink">{t('twoStep.title')}</h2>
+            <h2 className="text-lg font-medium text-ink">{t('twoStep.title')}</h2>
             {status && (
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.enabled ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-elevated text-muted ring-1 ring-inset ring-line'}`}>
+              <span className={`rounded-full px-2 py-0.5 text-base font-medium ${status.enabled ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-elevated text-muted'}`}>
                 {status.enabled ? t('twoStep.on') : t('twoStep.off')}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{t('twoStep.body')}</p>
+          <p className="mt-1 text-md leading-relaxed text-muted">{t('twoStep.body')}</p>
           {status?.enabled && status.enabledAt && step.kind === 'idle' && (
-            <p className="mt-2 text-xs text-faint">
+            <p className="mt-2 text-sm text-muted">
               {t('twoStep.since', { date: formatDate(status.enabledAt, locale) })} · {t('twoStep.codesLeft', { count: status.recoveryCodesLeft })}
             </p>
           )}
@@ -147,47 +147,47 @@ export function TwoStepPanel({ onChange }: { onChange?: (enabled: boolean) => vo
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-500/[0.06] px-3 py-2 text-sm text-red-700 ring-1 ring-inset ring-red-500/20 dark:text-red-300">
+        <p role="alert" className="mt-4 rounded-[14px] bg-red-500/[0.06] px-3 py-2 text-md text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
 
       {!status ? (
-        <div className="v-skeleton mt-4 h-9 w-40 rounded-lg" />
+        <div className="v-skeleton mt-4 h-9 w-40 rounded-[14px]" />
       ) : step.kind === 'scan' ? (
         <div className="mt-5 grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
-          <div className="w-fit rounded-xl bg-white p-2 ring-1 ring-line">
+          <div className="w-fit rounded-[20px] bg-white p-2 ring-1 ring-line">
             <QRCode value={step.url} size={168} />
           </div>
           <div className="min-w-0">
-            <ol className="list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-muted">
+            <ol className="list-decimal space-y-1.5 ps-5 text-md leading-relaxed text-muted">
               <li>{t('twoStep.scan1')}</li>
               <li>{t('twoStep.scan2')}</li>
               <li>{t('twoStep.scan3')}</li>
             </ol>
-            <p className="mt-3 text-xs text-faint">{t('twoStep.manual')}</p>
-            <button type="button" onClick={() => copy(step.secret)} className="mt-1 flex max-w-full items-center gap-2 rounded-md bg-elevated px-2 py-1 font-mono text-xs text-ink ring-1 ring-inset ring-line" dir="ltr">
+            <p className="mt-3 text-sm text-muted">{t('twoStep.manual')}</p>
+            <button type="button" onClick={() => copy(step.secret)} className="mt-1 flex max-w-full items-center gap-2 rounded-[11px] bg-elevated px-2 py-1 font-mono text-sm text-ink" dir="ltr">
               <span className="truncate">{step.secret.match(/.{1,4}/g)?.join(' ')}</span>
-              <Icon name={copied ? 'check' : 'copy'} size={12} />
+              <Icon name={copied ? 'check' : 'copy'} size={16} />
             </button>
             {codeInput(confirmScan, false)}
           </div>
         </div>
       ) : step.kind === 'codes' ? (
         <div className="mt-5">
-          <p className="text-sm font-medium text-ink">{t('twoStep.codesTitle')}</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{t('twoStep.codesBody')}</p>
-          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg bg-elevated p-4 font-mono text-sm text-ink ring-1 ring-inset ring-line sm:w-fit" dir="ltr">
+          <p className="text-md font-medium text-ink">{t('twoStep.codesTitle')}</p>
+          <p className="mt-1 text-md leading-relaxed text-muted">{t('twoStep.codesBody')}</p>
+          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-[14px] bg-elevated p-4 font-mono text-md text-ink sm:w-fit" dir="ltr">
             {step.codes.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => copy(step.codes.join('\n'))} className="v-btn v-btn-ghost">
-              <Icon name={copied ? 'check' : 'copy'} size={14} /> {copied ? t('twoStep.copied') : t('twoStep.copy')}
+              <Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? t('twoStep.copied') : t('twoStep.copy')}
             </button>
             <button type="button" onClick={() => download(step.codes)} className="v-btn v-btn-ghost">
-              <Icon name="download" size={14} /> {t('twoStep.download')}
+              <Icon name="download" size={16} /> {t('twoStep.download')}
             </button>
             <button type="button" onClick={() => setStep({ kind: 'idle' })} className="v-btn">
               {t('twoStep.saved')}
@@ -196,7 +196,7 @@ export function TwoStepPanel({ onChange }: { onChange?: (enabled: boolean) => vo
         </div>
       ) : step.kind === 'confirm' ? (
         <div className="mt-5">
-          <p className="text-sm text-muted">{step.action === 'disable' ? t('twoStep.confirmDisable') : t('twoStep.confirmRegenerate')}</p>
+          <p className="text-md text-muted">{step.action === 'disable' ? t('twoStep.confirmDisable') : t('twoStep.confirmRegenerate')}</p>
           {codeInput(() => confirmAction(step.action), true)}
         </div>
       ) : status.enabled ? (

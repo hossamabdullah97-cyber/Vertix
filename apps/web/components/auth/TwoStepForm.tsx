@@ -81,7 +81,7 @@ export function TwoStepForm({ mfaToken, onDone, onCancel }: { mfaToken: string; 
         </Field>
         <SubmitButton busy={busy} label={t('twoStep.submit')} busyLabel={t('twoStep.checking')} />
       </form>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-md">
         <button
           type="button"
           onClick={() => {

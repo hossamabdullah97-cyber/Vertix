@@ -12,7 +12,7 @@ const TONE: Record<string, string> = {
   accent: 'bg-accent/10 text-accent',
   danger: 'bg-red-500/10 text-red-600 dark:text-red-400',
   warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  neutral: 'bg-elevated text-muted ring-1 ring-inset ring-line',
+  neutral: 'bg-elevated text-muted',
 };
 
 /** The person behind it, or else the kind of thing it is. */
@@ -90,20 +90,20 @@ export function NotificationRow({
       <Leading n={n} size={compact ? 32 : 36} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-3">
-          <p className={`min-w-0 flex-1 ${compact ? 'text-sm' : 'text-sm'} leading-snug ${unread ? 'font-medium text-ink' : 'text-ink/80'}`}>
+          <p className={`min-w-0 flex-1 ${compact ? 'text-md' : 'text-md'} leading-snug ${unread ? 'font-medium text-ink' : 'text-ink/80'}`}>
             {unread && <span className="sr-only">{t('tabs.unread')}: </span>}
             {title}
           </p>
-          <span className="shrink-0 whitespace-nowrap text-xs text-faint">{when}</span>
+          <span className="shrink-0 whitespace-nowrap text-sm text-muted">{when}</span>
         </div>
         {body && (
-          <p className={`mt-0.5 text-muted ${compact ? 'truncate text-xs' : 'line-clamp-2 text-sm'}`}>
+          <p className={`mt-0.5 text-muted ${compact ? 'truncate text-base' : 'line-clamp-2 text-md'}`}>
             {/* Isolated so a name in the other script keeps its order, while the
                 line still aligns with the page. */}
             <bdi>{body}</bdi>
           </p>
         )}
-        {otherWorkspace && <p className={`${compact ? 'mt-0.5' : 'mt-1'} truncate text-xs text-faint`}>{t('otherWorkspace', { name: `\u2068${otherWorkspace}\u2069` })}</p>}
+        {otherWorkspace && <p className={`${compact ? 'mt-0.5' : 'mt-1'} truncate text-sm text-muted`}>{t('otherWorkspace', { name: `\u2068${otherWorkspace}\u2069` })}</p>}
       </div>
       {!compact && items.length > 0 && (
         <span className="-me-1.5 -mt-1 shrink-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

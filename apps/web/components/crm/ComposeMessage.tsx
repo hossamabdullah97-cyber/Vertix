@@ -148,15 +148,15 @@ export function ComposeMessage({
           type="button"
           onClick={editing ? () => setEditing(false) : onClose}
           aria-label={t('compose.back')}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-ink sm:h-9 sm:w-9"
+          className="flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
         >
           <Icon name="arrow-left" size={16} className="rtl:rotate-180" />
         </button>
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+        <p className="min-w-0 flex-1 truncate text-md font-semibold text-ink">
           {editing ? t('compose.manageTitle') : t('compose.to', { name: lead.name || t('table.unknownLead') })}
         </p>
         {!editing && isManager && (
-          <button type="button" onClick={() => setEditing(true)} className="v-hit me-2 text-xs font-medium text-accent hover:underline">
+          <button type="button" onClick={() => setEditing(true)} className="v-hit me-2 text-base font-medium text-accent hover:underline">
             {t('compose.manage')}
           </button>
         )}
@@ -177,21 +177,21 @@ export function ComposeMessage({
                   aria-selected={channel === c}
                   disabled={!ok}
                   onClick={() => setChannel(c)}
-                  className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-40 ${
+                  className={`flex min-h-10 items-center justify-center gap-1.5 rounded-[14px] text-md font-medium transition-colors disabled:opacity-40 ${
                     channel === c ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  <Icon name={c === 'WHATSAPP' ? 'whatsapp' : 'mail'} size={14} />
+                  <Icon name={c === 'WHATSAPP' ? 'whatsapp' : 'mail'} size={16} />
                   {c === 'WHATSAPP' ? t('compose.whatsapp') : t('compose.email')}
                 </button>
               );
             })}
           </div>
           {!(channel === 'WHATSAPP' ? canWhatsApp : canEmail) && (
-            <p className="mt-3 text-xs text-muted">{channel === 'WHATSAPP' ? t('compose.noPhone') : t('compose.noEmail')}</p>
+            <p className="mt-3 text-base text-muted">{channel === 'WHATSAPP' ? t('compose.noPhone') : t('compose.noEmail')}</p>
           )}
 
-          <p className="mt-5 text-xs font-medium text-muted">{t('compose.ready')}</p>
+          <p className="mt-5 text-base font-medium text-muted">{t('compose.ready')}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {templates === null ? (
               <span className="v-skeleton h-9 w-40 rounded-full" />
@@ -203,7 +203,7 @@ export function ComposeMessage({
                     type="button"
                     onClick={() => pick(tp)}
                     aria-pressed={templateId === tp.id}
-                    className={`min-h-9 rounded-full px-3.5 text-xs font-medium ring-1 ring-inset transition-colors ${
+                    className={`min-h-9 rounded-full px-3.5 text-base font-medium ring-1 ring-inset transition-colors ${
                       templateId === tp.id ? 'bg-accent text-white ring-accent' : 'text-ink ring-line hover:bg-elevated'
                     }`}
                   >
@@ -214,7 +214,7 @@ export function ComposeMessage({
                   type="button"
                   onClick={() => pick(null)}
                   aria-pressed={templateId === null}
-                  className={`min-h-9 rounded-full px-3.5 text-xs font-medium ring-1 ring-inset transition-colors ${
+                  className={`min-h-9 rounded-full px-3.5 text-base font-medium ring-1 ring-inset transition-colors ${
                     templateId === null ? 'bg-accent text-white ring-accent' : 'text-muted ring-line hover:bg-elevated'
                   }`}
                 >
@@ -226,12 +226,12 @@ export function ComposeMessage({
 
           {channel === 'EMAIL' && (
             <label className="mt-5 block">
-              <span className="text-xs font-medium text-muted">{t('compose.subject')}</span>
+              <span className="text-base font-medium text-muted">{t('compose.subject')}</span>
               <input value={subject} onChange={(e) => setSubject(e.target.value)} dir="auto" className="v-field mt-1.5 w-full" />
             </label>
           )}
           <label className="mt-4 flex min-h-0 flex-1 flex-col">
-            <span className="text-xs font-medium text-muted">{t('compose.message')}</span>
+            <span className="text-base font-medium text-muted">{t('compose.message')}</span>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -240,9 +240,9 @@ export function ComposeMessage({
               className="v-field mt-1.5 min-h-[180px] w-full flex-1 resize-none py-2.5 leading-relaxed"
             />
           </label>
-          <p className="mt-2 text-xs leading-relaxed text-faint">{t('compose.hint')}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t('compose.hint')}</p>
           {error && (
-            <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-2 text-base text-red-600 dark:text-red-400">
               {error}
             </p>
           )}
@@ -255,7 +255,7 @@ export function ComposeMessage({
             type="button"
             onClick={send}
             disabled={!text.trim() || !(channel === 'WHATSAPP' ? canWhatsApp : canEmail)}
-            className="v-btn !h-12 w-full gap-2 text-base font-semibold disabled:opacity-50 sm:!h-11"
+            className="v-btn !h-12 w-full gap-2 text-md font-semibold disabled:opacity-50 sm:!h-11"
           >
             <Icon name={channel === 'WHATSAPP' ? 'whatsapp' : 'mail'} size={17} />
             {channel === 'WHATSAPP' ? t('compose.openWhatsapp') : t('compose.openEmail')}
@@ -306,7 +306,7 @@ function TemplatesEditor({ templates, onChange }: { templates: Template[]; onCha
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4">
         <label className="block">
-          <span className="text-xs font-medium text-muted">{t('compose.name')}</span>
+          <span className="text-base font-medium text-muted">{t('compose.name')}</span>
           <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} dir="auto" className="v-field mt-1.5 w-full" />
         </label>
         <div className="mt-4 grid grid-cols-2 gap-1 rounded-[10px] bg-elevated p-1">
@@ -316,7 +316,7 @@ function TemplatesEditor({ templates, onChange }: { templates: Template[]; onCha
               type="button"
               aria-pressed={draft.channel === c}
               onClick={() => setDraft({ ...draft, channel: c })}
-              className={`min-h-10 rounded-lg text-sm font-medium ${draft.channel === c ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}
+              className={`min-h-10 rounded-[14px] text-md font-medium ${draft.channel === c ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}
             >
               {c === 'WHATSAPP' ? t('compose.whatsapp') : t('compose.email')}
             </button>
@@ -324,24 +324,24 @@ function TemplatesEditor({ templates, onChange }: { templates: Template[]; onCha
         </div>
         {draft.channel === 'EMAIL' && (
           <label className="mt-4 block">
-            <span className="text-xs font-medium text-muted">{t('compose.subject')}</span>
+            <span className="text-base font-medium text-muted">{t('compose.subject')}</span>
             <input value={draft.subject ?? ''} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} dir="auto" className="v-field mt-1.5 w-full" />
           </label>
         )}
         <label className="mt-4 block">
-          <span className="text-xs font-medium text-muted">{t('compose.message')}</span>
+          <span className="text-base font-medium text-muted">{t('compose.message')}</span>
           <textarea value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} dir="auto" rows={7} className="v-field mt-1.5 w-full resize-none py-2.5 leading-relaxed" />
         </label>
-        <p className="mt-3 text-xs text-muted">{t('compose.fields')}</p>
+        <p className="mt-3 text-base text-muted">{t('compose.fields')}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {TEMPLATE_FIELDS.map((f) => (
-            <button key={f} type="button" onClick={() => insert(f)} className="min-h-8 rounded-md bg-elevated px-2 text-xs text-ink ring-1 ring-inset ring-line hover:bg-canvas">
+            <button key={f} type="button" onClick={() => insert(f)} className="min-h-8 rounded-[11px] bg-elevated px-2 text-base text-ink hover:bg-canvas">
               {t(`compose.field.${f}`)}
             </button>
           ))}
         </div>
         {error && (
-          <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="mt-3 text-base text-red-600 dark:text-red-400">
             {error}
           </p>
         )}
@@ -364,15 +364,15 @@ function TemplatesEditor({ templates, onChange }: { templates: Template[]; onCha
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <p className="px-5 pt-4 text-xs leading-relaxed text-muted">{t('compose.manageHint')}</p>
+      <p className="px-5 pt-4 text-base leading-relaxed text-muted">{t('compose.manageHint')}</p>
       <ul className="mt-3 divide-y divide-line border-y border-line">
         {templates.map((tp) => (
           <li key={tp.id}>
             <button type="button" onClick={() => setDraft({ ...tp })} className="flex w-full items-start gap-3 px-5 py-3 text-start hover:bg-elevated">
-              <Icon name={tp.channel === 'WHATSAPP' ? 'whatsapp' : 'mail'} size={15} className="mt-0.5 shrink-0 text-muted" />
+              <Icon name={tp.channel === 'WHATSAPP' ? 'whatsapp' : 'mail'} size={17} className="mt-0.5 shrink-0 text-muted" />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-ink">{tp.name}</span>
-                <span className="mt-0.5 line-clamp-2 block text-xs text-muted" dir="auto">
+                <span className="block text-md font-medium text-ink">{tp.name}</span>
+                <span className="mt-0.5 line-clamp-2 block text-base text-muted" dir="auto">
                   {tp.body}
                 </span>
               </span>
@@ -382,7 +382,7 @@ function TemplatesEditor({ templates, onChange }: { templates: Template[]; onCha
       </ul>
       <div className="p-5">
         <button type="button" onClick={() => setDraft({ name: '', channel: 'WHATSAPP', subject: null, body: '' })} className="v-btn v-btn-ghost w-full gap-1.5">
-          <Icon name="plus" size={14} /> {t('compose.add')}
+          <Icon name="plus" size={16} /> {t('compose.add')}
         </button>
       </div>
     </div>

@@ -85,10 +85,10 @@ export function TasksView({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <div>
           <h2 className="text-lg font-semibold text-ink">{t('tasks.title')}</h2>
-          <p className="text-xs text-muted">{t('tasks.subtitle')}</p>
+          <p className="text-base text-muted">{t('tasks.subtitle')}</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="v-btn !h-9 px-3.5 text-xs">
-          <Icon name="plus" size={14} /> {t('tasks.add')}
+        <button onClick={() => setShowAdd(true)} className="v-btn !h-9 px-3.5 text-base">
+          <Icon name="plus" size={16} /> {t('tasks.add')}
         </button>
       </div>
 
@@ -96,24 +96,24 @@ export function TasksView({
       <div className="flex flex-wrap items-center gap-3">
         {/* Search */}
         <div className="relative flex min-w-[200px] flex-1 items-center">
-          <span className="absolute start-3 text-faint"><Icon name="search" size={14} /></span>
+          <span className="absolute start-3 text-muted"><Icon name="search" size={16} /></span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('tasks.searchPlaceholder')}
-            className="v-field !h-9 !ps-9 text-xs"
+            className="v-field !h-9 !ps-9 text-base"
           />
         </div>
 
         {/* Tab selector */}
-        <div className="flex items-center gap-0.5 rounded-lg bg-elevated p-0.5 ring-1 ring-inset ring-line">
+        <div className="flex items-center gap-0.5 rounded-[14px] bg-elevated p-0.5">
           {(['pending', 'completed', 'all'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilterTab(tab)}
               aria-pressed={filterTab === tab}
-              className={`h-11 rounded-md px-3 text-xs font-medium transition-colors sm:h-7 ${
-                filterTab === tab ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
+              className={`h-11 rounded-[11px] px-3 text-base font-medium transition-colors sm:h-10 ${
+                filterTab === tab ? 'bg-surface text-ink shadow-sm dark:bg-line' : 'text-muted hover:text-ink'
               }`}
             >
               {t(`tasks.tabs.${tab}`)}
@@ -125,7 +125,7 @@ export function TasksView({
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value as TaskPriority | 'ALL')}
-          className="v-field !h-9 !w-auto text-xs font-semibold"
+          className="v-field !h-9 !w-auto text-base font-semibold"
         >
           <option value="ALL">{t('tasks.filter.allPriorities')}</option>
           <option value="HIGH">{t('tasks.filter.high')}</option>
@@ -137,12 +137,12 @@ export function TasksView({
       {/* Task List */}
       {filteredTasks.length === 0 ? (
         <div className="v-card flex flex-col items-center justify-center py-20 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-canvas text-faint mb-3">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-canvas text-muted mb-3">
             <Icon name="list" size={24} />
           </span>
           <div>
-            <p className="text-base font-semibold text-ink">{t('tasks.emptyTitle')}</p>
-            <p className="mt-1 text-xs text-muted">{t('tasks.emptyDesc')}</p>
+            <p className="text-lg font-semibold text-ink">{t('tasks.emptyTitle')}</p>
+            <p className="mt-1 text-base text-muted">{t('tasks.emptyDesc')}</p>
           </div>
         </div>
       ) : (
@@ -170,10 +170,10 @@ export function TasksView({
                       aria-checked={tk.completed}
                       aria-label={tk.title}
                       onClick={() => onToggleTask(tk.id, !tk.completed)}
-                      className="v-hit flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors focus:outline-none"
+                      className="v-hit flex h-5 w-5 shrink-0 items-center justify-center rounded-[11px] border transition-colors focus:outline-none"
                       style={tk.completed ? { background: 'var(--v-accent)', borderColor: 'var(--v-accent)', color: 'var(--v-accent-contrast)' } : { borderColor: 'hsl(var(--v-border-strong))' }}
                     >
-                      {tk.completed && <Icon name="check" size={13} />}
+                      {tk.completed && <Icon name="check" size={16} />}
                     </button>
 
                     {/* Priority Dot */}
@@ -181,7 +181,7 @@ export function TasksView({
 
                     {/* Title */}
                     <div className="min-w-0 flex-1">
-                      <p className={`text-sm font-semibold ${tk.completed ? 'text-faint line-through' : 'text-ink'}`}>
+                      <p className={`text-md font-semibold ${tk.completed ? 'text-muted line-through' : 'text-ink'}`}>
                         {tk.title}
                       </p>
                     </div>
@@ -190,7 +190,7 @@ export function TasksView({
                     {tk.lead && (
                       <button
                         onClick={() => tk.leadId && onOpenLead(tk.leadId)}
-                        className="hidden items-center gap-1.5 rounded-lg border border-line bg-canvas/30 px-2 py-1 text-2xs font-semibold text-muted hover:border-line-strong hover:text-accent sm:flex"
+                        className="hidden items-center gap-1.5 rounded-[14px] border border-line bg-canvas/30 px-2 py-1 text-sm font-semibold text-muted hover:border-line-strong hover:text-accent sm:flex"
                       >
                         <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full text-[8px] font-semibold text-white" style={{ background: avatarColor(tk.lead.name ?? tk.lead.id) }}>
                           {initials(tk.lead.name)}
@@ -200,7 +200,7 @@ export function TasksView({
                     )}
 
                     {/* Due Date Indicator */}
-                    <span className="w-24 shrink-0 text-end text-2xs font-semibold" style={{ color: tk.completed ? 'hsl(var(--v-faint))' : toneColor }}>
+                    <span className="w-24 shrink-0 text-end text-sm font-semibold" style={{ color: tk.completed ? 'hsl(var(--v-faint))' : toneColor }}>
                       {tk.dueDate ? dueWhen(tk.dueDate, locale) : ''}
                     </span>
                   </motion.div>
@@ -229,7 +229,7 @@ export function TasksView({
               className="fixed inset-x-4 top-20 z-50 mx-auto max-w-sm rounded-2xl border border-line bg-surface p-5 shadow-2xl"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-base font-semibold text-ink">{t('tasks.create')}</h3>
+                <h3 className="text-lg font-semibold text-ink">{t('tasks.create')}</h3>
                 <button onClick={() => setShowAdd(false)} className="text-muted hover:text-ink">
                   <Icon name="x" size={16} />
                 </button>
@@ -237,22 +237,22 @@ export function TasksView({
 
               <form onSubmit={handleCreate} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs text-faint">{t('tasks.description')}</label>
+                  <label className="mb-1.5 block text-sm text-muted">{t('tasks.description')}</label>
                   <input
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder={t('tasks.descPlaceholder')}
-                    className="v-field text-sm"
+                    className="v-field text-md"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs text-faint">{t('tasks.linkToLead')}</label>
+                  <label className="mb-1.5 block text-sm text-muted">{t('tasks.linkToLead')}</label>
                   <select
                     value={selectedLeadId}
                     onChange={(e) => setSelectedLeadId(e.target.value)}
-                    className="v-field text-sm"
+                    className="v-field text-md"
                   >
                     <option value="">{t('tasks.noLink')}</option>
                     {leads.map((l) => (
@@ -263,11 +263,11 @@ export function TasksView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1.5 block text-xs text-faint">{t('tasks.priority')}</label>
+                    <label className="mb-1.5 block text-sm text-muted">{t('tasks.priority')}</label>
                     <select
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                      className="v-field text-sm"
+                      className="v-field text-md"
                     >
                       <option value="LOW">{t('tasks.priorityOptions.low')}</option>
                       <option value="MEDIUM">{t('tasks.priorityOptions.medium')}</option>
@@ -276,19 +276,19 @@ export function TasksView({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs text-faint">{t('tasks.dueDate')}</label>
+                    <label className="mb-1.5 block text-sm text-muted">{t('tasks.dueDate')}</label>
                     <input
                       type="date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="v-field text-sm"
+                      className="v-field text-md"
                     />
                   </div>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setShowAdd(false)} className="v-btn v-btn-ghost !h-9 text-xs">{t('tasks.cancel')}</button>
-                  <button type="submit" className="v-btn !h-9 text-xs">{t('tasks.add')}</button>
+                  <button type="button" onClick={() => setShowAdd(false)} className="v-btn v-btn-ghost !h-9 text-base">{t('tasks.cancel')}</button>
+                  <button type="submit" className="v-btn !h-9 text-base">{t('tasks.add')}</button>
                 </div>
               </form>
             </motion.div>

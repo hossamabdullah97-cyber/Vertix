@@ -63,20 +63,20 @@ export function PushPrompt() {
 
   return (
     <div role="region" aria-label={t('push.promptTitle')} className="v-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[20px] bg-accent-soft text-accent">
         <Icon name="bell" size={18} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-ink">{t('push.promptTitle')}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-muted">{t('push.promptBody')}</p>
+        <p className="text-md font-semibold text-ink">{t('push.promptTitle')}</p>
+        <p className="mt-0.5 text-md leading-relaxed text-muted">{t('push.promptBody')}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {state === 'off' && (
-          <button type="button" onClick={turnOn} disabled={busy} className="v-btn !h-11 px-4 text-sm font-semibold sm:!h-10">
+          <button type="button" onClick={turnOn} disabled={busy} className="v-btn !h-11 px-4 text-md font-semibold sm:!h-10">
             {busy ? t('loading') : t('push.promptYes')}
           </button>
         )}
-        <button type="button" onClick={dismiss} className="v-btn v-btn-ghost !h-11 px-4 text-sm sm:!h-10">
+        <button type="button" onClick={dismiss} className="v-btn v-btn-ghost !h-11 px-4 text-md sm:!h-10">
           {t('push.promptNo')}
         </button>
       </div>

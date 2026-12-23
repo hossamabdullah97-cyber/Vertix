@@ -29,10 +29,10 @@ export function ShowMore({ rest, shown, onMore, step = PAGE, className = '' }: {
   const fmt = (n: number) => formatNumber(n, locale);
   return (
     <div className={`flex flex-col items-center gap-1 py-3 ${className}`}>
-      <button type="button" onClick={onMore} className="v-btn v-btn-ghost !text-xs">
+      <button type="button" onClick={onMore} className="v-btn v-btn-ghost !text-base">
         {t('showMore.button', { count: Math.min(rest, step), n: fmt(Math.min(rest, step)) })}
       </button>
-      <span className="tabular text-2xs text-faint">{t('showMore.of', { shown: fmt(shown), total: fmt(shown + rest) })}</span>
+      <span className="tabular text-sm text-muted">{t('showMore.of', { shown: fmt(shown), total: fmt(shown + rest) })}</span>
     </div>
   );
 }

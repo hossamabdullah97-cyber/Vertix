@@ -112,7 +112,7 @@ export function ImageUpload({
             e.target.value = '';
           }}
         />
-        {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="mt-1 text-base text-red-600 dark:text-red-400">{error}</p>}
         {cropper}
       </>
     );
@@ -120,11 +120,11 @@ export function ImageUpload({
 
   // One compact row for both shapes: thumbnail, then the controls beside it.
   // Covers get a wide thumbnail, avatars a round one.
-  const previewClass = shape === 'wide' ? 'h-14 w-24 rounded-lg' : 'h-14 w-14 rounded-full';
+  const previewClass = shape === 'wide' ? 'h-14 w-24 rounded-[14px]' : 'h-14 w-14 rounded-full';
 
   return (
     <div className="space-y-2">
-      {label && <p className="text-xs text-muted">{label}</p>}
+      {label && <p className="text-base text-muted">{label}</p>}
 
       <div
         onDragOver={(e) => {
@@ -137,7 +137,7 @@ export function ImageUpload({
           setDrag(false);
           handleFile(e.dataTransfer.files?.[0]);
         }}
-        className={`flex items-center gap-3 rounded-[10px] border border-dashed p-2.5 transition-colors ${
+        className={`flex items-center gap-3 rounded-[10px] p-2.5 transition-colors bg-elevated ${
           drag ? 'border-accent bg-accent/5' : 'border-line'
         }`}
       >
@@ -145,7 +145,7 @@ export function ImageUpload({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className={`${previewClass} shrink-0 object-cover ring-1 ring-line`} />
         ) : (
-          <div className={`${previewClass} flex shrink-0 items-center justify-center bg-elevated text-faint`}>
+          <div className={`${previewClass} flex shrink-0 items-center justify-center bg-elevated text-muted`}>
             <Icon name="image" size={18} />
           </div>
         )}
@@ -156,15 +156,15 @@ export function ImageUpload({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="v-btn v-btn-ghost !h-11 !px-2.5 !text-xs disabled:opacity-60 sm:!h-8"
+              className="v-btn v-btn-ghost !h-11 !px-2.5 !text-base disabled:opacity-60 sm:!h-11"
             >
               {busy ? (
                 <>
-                  <Icon name="loader" size={13} className="animate-spin" /> {t('upload.uploading')}
+                  <Icon name="loader" size={16} className="animate-spin" /> {t('upload.uploading')}
                 </>
               ) : (
                 <>
-                  <Icon name="upload" size={13} /> {value ? t('upload.replace') : t('upload.action')}
+                  <Icon name="upload" size={16} /> {value ? t('upload.replace') : t('upload.action')}
                 </>
               )}
             </button>
@@ -176,13 +176,13 @@ export function ImageUpload({
                   setError('');
                 }}
                 disabled={busy}
-                className="v-btn v-btn-ghost !h-11 !px-2.5 !text-xs text-muted hover:!text-red-600 disabled:opacity-60 sm:!h-8"
+                className="v-btn v-btn-ghost !h-11 !px-2.5 !text-base text-muted hover:!text-red-600 disabled:opacity-60 sm:!h-11"
               >
-                <Icon name="trash" size={13} /> {t('upload.remove')}
+                <Icon name="trash" size={16} /> {t('upload.remove')}
               </button>
             )}
           </div>
-          <p className="text-2xs leading-snug text-faint">{t('upload.hint')}</p>
+          <p className="text-sm leading-snug text-muted">{t('upload.hint')}</p>
         </div>
 
         <input
@@ -200,7 +200,7 @@ export function ImageUpload({
       {byLink ? (
         <input
           dir="ltr"
-          className="v-field !text-xs rtl:text-right"
+          className="v-field rtl:text-right"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t('upload.urlPlaceholder')}
@@ -208,12 +208,12 @@ export function ImageUpload({
           autoFocus
         />
       ) : (
-        <button type="button" onClick={() => setByLink(true)} className="min-h-11 text-xs font-medium text-accent hover:underline sm:min-h-0">
+        <button type="button" onClick={() => setByLink(true)} className="min-h-11 text-base font-medium text-accent hover:underline sm:min-h-0">
           {t('upload.useLink')}
         </button>
       )}
 
-      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="text-base text-red-600 dark:text-red-400">{error}</p>}
 
       {cropper}
     </div>

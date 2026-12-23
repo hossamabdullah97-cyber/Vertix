@@ -60,8 +60,8 @@ export function ActivityView() {
     return (m.email as string) || (m.name as string) || '';
   };
 
-  if (logs === null) return <div className="v-skeleton mt-4 h-64 w-full rounded-xl" />;
-  if (error) return <p className="mt-4 text-sm text-muted">{error}</p>;
+  if (logs === null) return <div className="v-skeleton mt-4 h-64 w-full rounded-[20px]" />;
+  if (error) return <p className="mt-4 text-md text-muted">{error}</p>;
   if (logs.length === 0) {
     return (
       <div className="v-card mt-4 px-6 py-12 text-center">
@@ -74,7 +74,7 @@ export function ActivityView() {
     <div className="mt-4 space-y-4">
       {days.map(([day, entries]) => (
         <section key={day} className="v-card overflow-hidden">
-          <h2 className="px-5 pb-1 pt-4 text-base font-semibold text-muted">{formatDate(`${day}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+          <h2 className="px-5 pb-1 pt-4 text-md font-semibold text-muted">{formatDate(`${day}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
           <ul className="divide-y divide-line">
             {entries.map((l) => {
               const who = l.actor ? l.actor.name || l.actor.email : t('activity.system');
@@ -97,7 +97,7 @@ export function ActivityView() {
                       )}
                     </span>
                   </span>
-                  <time dateTime={l.createdAt} title={formatDate(l.createdAt, locale, { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions)} className="shrink-0 whitespace-nowrap text-sm text-muted">
+                  <time dateTime={l.createdAt} title={formatDate(l.createdAt, locale, { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions)} className="shrink-0 whitespace-nowrap text-md text-muted">
                     {formatRelativeTime(l.createdAt, locale, 'short')}
                   </time>
                 </li>

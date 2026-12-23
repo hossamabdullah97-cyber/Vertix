@@ -207,14 +207,14 @@ export default function NfcProgrammer({
   /* ---------- unsupported browsers ---------- */
   if (blocker !== 'none') {
     return (
-      <div className="rounded-xl bg-elevated/60 p-4 ring-1 ring-inset ring-line">
+      <div className="rounded-[20px] bg-elevated/60 p-4 bg-elevated">
         <div className="flex items-start gap-3">
           <span className="v-icon-tile">
-            <Icon name="tag" size={15} />
+            <Icon name="tag" size={17} />
           </span>
           <div>
-            <h4 className="text-sm font-semibold text-ink">{t('nfcProgram.title')}</h4>
-            <p className="mt-1 text-xs leading-relaxed text-muted">
+            <h4 className="text-md font-semibold text-ink">{t('nfcProgram.title')}</h4>
+            <p className="mt-1 text-base leading-relaxed text-muted">
               {blocker === 'insecure' ? t('nfcProgram.insecure') : t('nfcProgram.unsupported')}
             </p>
           </div>
@@ -229,7 +229,7 @@ export default function NfcProgrammer({
     <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-start gap-3">
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[20px] transition-colors ${
             phase === 'done'
               ? 'bg-emerald-500/10 text-emerald-500'
               : phase === 'error'
@@ -241,8 +241,8 @@ export default function NfcProgrammer({
         </span>
 
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-semibold text-ink">{t('nfcProgram.title')}</h4>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
+          <h4 className="text-md font-semibold text-ink">{t('nfcProgram.title')}</h4>
+          <p className="mt-1 text-base leading-relaxed text-muted">
             {phase === 'idle' && t('nfcProgram.idle')}
             {phase === 'waiting' && t('nfcProgram.waiting')}
             {phase === 'writing' && t('nfcProgram.writing')}
@@ -254,13 +254,13 @@ export default function NfcProgrammer({
           </p>
 
           {uid && phase !== 'error' && (
-            <p dir="ltr" className="mt-2 font-mono text-2xs text-faint">
+            <p dir="ltr" className="mt-2 font-mono text-sm text-muted">
               {uid}
             </p>
           )}
 
           {canLock && !busy && (
-            <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
+            <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-base leading-relaxed text-muted">
               <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--v-accent)]" />
               <span>
                 <span className="font-semibold text-ink">{t('nfcProgram.lock')}</span> {t('nfcProgram.lockHint')}
@@ -271,28 +271,28 @@ export default function NfcProgrammer({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {busy ? (
               <>
-                <span className="flex items-center gap-2 text-xs font-semibold text-accent">
-                  <Icon name="loader" size={14} className="animate-spin" />
+                <span className="flex items-center gap-2 text-base font-semibold text-accent">
+                  <Icon name="loader" size={16} className="animate-spin" />
                   {phase === 'waiting' ? t('nfcProgram.holdTag') : phase === 'verifying' ? t('nfcProgram.tapAgain') : t('nfcProgram.keepHolding')}
                 </span>
                 {phase === 'verifying' ? (
                   <button
                     onClick={() => skipRef.current?.()}
-                    className="v-hit ms-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
+                    className="v-hit ms-auto text-base font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
                   >
                     {t('nfcProgram.skipCheck')}
                   </button>
                 ) : (
                   <button
                     onClick={cancel}
-                    className="v-hit ms-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
+                    className="v-hit ms-auto text-base font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
                   >
                     {t('nfcProgram.cancel')}
                   </button>
                 )}
               </>
             ) : (
-              <button onClick={program} className="v-btn !h-10 px-5 text-sm font-semibold">
+              <button onClick={program} className="v-btn !h-10 px-5 text-md font-semibold">
                 {phase === 'done' || phase === 'error'
                   ? t('nfcProgram.again')
                   : t('nfcProgram.start')}

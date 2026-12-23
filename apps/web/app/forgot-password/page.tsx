@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
   }
 
   const back = (
-    <Link href="/login" className="mt-8 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink">
+    <Link href="/login" className="mt-8 inline-flex min-h-11 items-center gap-1.5 text-md text-muted transition-colors hover:text-ink">
       <DirectionalIcon name="arrow-left" size={14} /> {t('forgot.backToLogin')}
     </Link>
   );
@@ -45,11 +45,11 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <AuthShell title={t('forgot.sentTitle')}>
-        <div className="flex items-start gap-3 rounded-lg bg-elevated p-4 ring-1 ring-inset ring-line">
+        <div className="flex items-start gap-3 rounded-[14px] bg-elevated p-4">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-            <Icon name="mail" size={15} />
+            <Icon name="mail" size={17} />
           </span>
-          <p className="text-base leading-relaxed text-ink">
+          <p className="text-md leading-relaxed text-ink">
             {/* The address is bolded inside the sentence, so it has to be a Trans. */}
             <Trans i18nKey="forgot.sentTo" ns="auth" values={{ email: email.trim() }} components={{ 1: <bdi className="font-medium" /> }} />
           </p>
