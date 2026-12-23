@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '@/components/ui/Sheet';
 import { Icon } from '@/components/Icon';
@@ -44,11 +45,26 @@ export function ShareButtons({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+/** The way to the card's email signature, from wherever the card is sent on. */
+export function SignatureLink({ id }: { id: string }) {
+  const { t } = useTranslation('cardEditor');
+  return (
+    <Link href={`/cards/${id}/signature`} className="flex min-h-[60px] items-center gap-3 rounded-[15px] bg-elevated px-4 py-2.5 transition-colors hover:bg-line">
+      <Icon name="mail" size={20} className="shrink-0 text-accent" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-md font-medium text-ink">{t('signature.open')}</span>
+        <span className="block text-sm text-muted">{t('signature.linkHint')}</span>
+      </span>
+      <Icon name="chevron-down" size={16} className="shrink-0 -rotate-90 text-muted rtl:rotate-90" />
+    </Link>
+  );
+}
+
 /**
  * Shown once a card goes live: its link and QR, and the quickest ways to send
  * it on, so publishing ends with the card in someone's hands.
  */
-export function PublishedSheet({ open, onClose, slug, name }: { open: boolean; onClose: () => void; slug: string; name: string }) {
+export function PublishedSheet({ open, onClose, id, slug, name }: { open: boolean; onClose: () => void; id: string; slug: string; name: string }) {
   const { t } = useTranslation('cardEditor');
   return (
     <Sheet
@@ -66,6 +82,7 @@ export function PublishedSheet({ open, onClose, slug, name }: { open: boolean; o
       <div className="space-y-4">
         <ShareCard slug={slug} />
         <ShareButtons slug={slug} name={name} />
+        <SignatureLink id={id} />
       </div>
     </Sheet>
   );

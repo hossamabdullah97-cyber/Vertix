@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { sendTrack, visitorId } from '@/lib/track';
+import { visitSource } from '@/lib/visit-source';
 
 // Once per card per page load. React runs effects twice in development, and a
 // remount must not count the same look again.
@@ -17,8 +18,7 @@ export default function TrackView({ slug }: { slug: string }) {
     if (counted.has(slug)) return;
     counted.add(slug);
     const v = visitorId();
-    // ?via=qr: opened from the QR the owner showed in person ("Met someone").
-    sendTrack({ slug, type: 'VIEW', visitorId: v, ...(new URLSearchParams(location.search).get('via') === 'qr' ? { metadata: { via: 'qr' } } : {}) });
+    sendTrack({ slug, type: 'VIEW', visitorId: v, metadata: visitSource(location, document.referrer) });
   }, [slug]);
 
   return null;

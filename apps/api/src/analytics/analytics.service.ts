@@ -544,17 +544,21 @@ export class AnalyticsService {
     });
   }
 
-  async referrers(from: Date, to: Date, limit = 6, mine?: string) {
-    const grouped = await this.db.event.groupBy({
-      by: ['referrer'],
-      where: { createdAt: { gte: from, lte: to }, ...(mine ? { card: { ownerId: mine } } : {}) },
-      _count: { _all: true },
-      orderBy: { _count: { referrer: 'desc' } },
-      take: limit,
-    });
-    return grouped.map((g) => ({
-      referrer: g.referrer ?? 'direct',
-      events: g._count._all,
-    }));
+  /**
+   * Where the cards' visits came from, most first: the way the owner gave the
+   * card out ("qr", "signature"), the site that linked to it, or "direct".
+   * The request's own referrer says nothing: it is always the card's page.
+   */
+  async referrers(orgId: string, from: Date, to: Date, limit = 6, mine?: string) {
+    return this.db.$queryRaw<Array<{ referrer: string; events: number }>>(Prisma.sql`
+      SELECT CASE WHEN metadata->>'via' IN ('qr', 'signature') THEN metadata->>'via' ELSE COALESCE(NULLIF(left(metadata->>'from', 100), ''), 'direct') END AS referrer, count(*)::int AS events
+      FROM events
+      WHERE "orgId" = ${orgId} AND type = 'VIEW'
+        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
+        ${this.ownCardsSql(mine)}
+      GROUP BY 1
+      ORDER BY events DESC
+      LIMIT ${limit}
+    `);
   }
 }

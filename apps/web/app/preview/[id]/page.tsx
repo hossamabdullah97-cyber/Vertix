@@ -4,7 +4,7 @@ import { use, useEffect, useMemo, useState } from 'react';
 import { authFetch, getActiveOrgId, getToken, type Card } from '@/lib/client';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import type { PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
-import { buildProfile, type CardBrand } from '@/lib/profile';
+import { brandOf, buildProfile, type CardBrand } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
 import { isPaidPlan, withTeamLook, type Plan } from '@vertex/shared';
 
@@ -69,16 +69,7 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
       if (getActiveOrgId()) {
         authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
           .then((o) => {
-            // A person's own workspace is their name, not a company: the published card shows none.
-            setBrand(
-              o.kind === 'PERSONAL'
-                ? null
-                : {
-                    name: o.name,
-                    logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null,
-                    mark: o.branding?.markOf === o.branding?.logo && typeof o.branding?.logoMark === 'string' ? o.branding.logoMark : null,
-                  },
-            );
+            setBrand(brandOf(o));
             // As visitors get it: what the company shares laid over the card's own look.
             setShared(o.kind === 'PERSONAL' ? null : o.branding);
             // The verified badge, as the plan earns it on the published card.

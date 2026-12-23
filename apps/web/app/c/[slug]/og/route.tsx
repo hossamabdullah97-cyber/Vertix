@@ -1,47 +1,14 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
-import { SERVER_API_URL, forwardedFor, type PublicCard, type PublicCardLocked } from '@/lib/api';
+import { forwardedFor, type PublicCard } from '@/lib/api';
 import { buildProfile, initials } from '@/lib/profile';
 import { textOn } from '@/lib/color';
 import { PREVIEW_CTA } from '@/lib/card-preview';
+import { cardFor, loadFonts, photo } from '@/lib/card-picture';
 
 export const runtime = 'edge';
 
 const size = { width: 1200, height: 630 };
-
-/**
- * The fonts ship with the app (assets/fonts), so Arabic names draw correctly
- * without a request to a font service. Loaded once per worker.
- */
-let fontData: Promise<[ArrayBuffer, ArrayBuffer]> | null = null;
-function loadFonts() {
-  fontData ??= Promise.all([
-    fetch(new URL('../../../../assets/fonts/IBMPlexSansArabic-Regular.ttf', import.meta.url)).then((r) => r.arrayBuffer()),
-    fetch(new URL('../../../../assets/fonts/IBMPlexSansArabic-SemiBold.ttf', import.meta.url)).then((r) => r.arrayBuffer()),
-  ]);
-  return fontData;
-}
-
-/**
- * A photo as a data URL, or null. Fetched here, with a time limit, so a slow
- * or broken photo leaves the initials instead of failing the whole preview.
- */
-async function photo(url: string, maxBytes = 2 * 1024 * 1024): Promise<string | null> {
-  if (!/^https?:\/\//.test(url)) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
-    const type = res.headers.get('content-type') ?? '';
-    if (!res.ok || !/^image\/(jpe?g|png)$/.test(type)) return null;
-    const buf = await res.arrayBuffer();
-    if (buf.byteLength > maxBytes) return null;
-    let bin = '';
-    const bytes = new Uint8Array(buf);
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return `data:${type};base64,${btoa(bin)}`;
-  } catch {
-    return null;
-  }
-}
 
 const ARABIC = /[\u0600-\u06FF]/;
 
@@ -81,24 +48,6 @@ function picture(node: React.ReactElement, maxAge: number) {
         headers: { 'Cache-Control': `public, max-age=${maxAge}, s-maxage=${maxAge}, stale-while-revalidate=${maxAge}` },
       }),
   );
-}
-
-/**
- * The card from the API, trying once more after a moment: null when there is
- * no such card, 'away' when the API could not answer (restarting, down).
- */
-async function cardFor(apiPath: string, headers: Record<string, string>): Promise<PublicCard | PublicCardLocked | null | 'away'> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(`${SERVER_API_URL}${apiPath}`, { cache: 'no-store', headers, signal: AbortSignal.timeout(3000) });
-      if (res.ok) return (await res.json()) as PublicCard | PublicCardLocked;
-      if (res.status < 500 && res.status !== 429) return null;
-    } catch {
-      // not reached: try again
-    }
-    if (attempt === 0) await new Promise((r) => setTimeout(r, 1000));
-  }
-  return 'away';
 }
 
 /**

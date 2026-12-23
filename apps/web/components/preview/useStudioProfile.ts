@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { authFetch, getActiveOrgId, type Card, type Section, type CardAction } from '@/lib/client';
 import { ORG_UPDATED } from '@/components/OrgMark';
-import { buildProfile, type CardBrand, type ProfileData } from '@/lib/profile';
+import { brandOf, buildProfile, type CardBrand, type ProfileData } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
 import { isPaidPlan, type Plan } from '@vertex/shared';
 
@@ -44,8 +44,7 @@ export function useStudioProfile({
     if (!getActiveOrgId()) return;
     const read = () => authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
       .then((o) => {
-        // A person's own workspace is their name, not a company: the published card shows none.
-        setBrand(o.kind === 'PERSONAL' ? null : { name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null, mark: o.branding?.markOf === o.branding?.logo && typeof o.branding?.logoMark === 'string' ? o.branding.logoMark : null });
+        setBrand(brandOf(o));
         setVerified(isPaidPlan(o.plan));
       })
       .catch(() => {});

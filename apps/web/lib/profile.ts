@@ -25,6 +25,14 @@ export interface CardBrand {
   mark?: string | null;
 }
 
+/** What a card shows of its workspace. A person's own workspace is their name, not a company: it shows none. */
+export function brandOf(org: { name: string; kind?: string; branding: Record<string, unknown> | null }): CardBrand | null {
+  const b = org.branding;
+  if (org.kind === 'PERSONAL') return null;
+  const logo = typeof b?.logo === 'string' && b.logo ? b.logo : null;
+  return { name: org.name, logo, mark: b?.markOf === b?.logo && typeof b?.logoMark === 'string' ? b.logoMark : null };
+}
+
 /**
  * The card's typefaces. Each covers Arabic and Latin: Elegant pairs Playfair
  * Display with Amiri for Arabic. "modern" is Readex Pro, one drawing for both
