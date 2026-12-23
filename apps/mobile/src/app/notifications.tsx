@@ -103,7 +103,15 @@ export default function Notifications() {
           </Text>
         )}
         ItemSeparatorComponent={Gap}
-        renderItem={({ item }) => <One n={item} archived={tab === 'archived'} onOpen={() => void open(item)} onArchive={() => archive(item)} other={workspaces.length > 1 && item.orgId && item.orgId !== workspace?.org.id ? workspaces.find((w) => w.org.id === item.orgId)?.org.name : undefined} />}
+        renderItem={({ item }) => (
+          <One
+            n={item}
+            archived={tab === 'archived'}
+            onOpen={() => void open(item)}
+            onArchive={() => archive(item)}
+            other={workspaces.length > 1 && item.orgId && item.orgId !== workspace?.org.id ? workspaces.find((w) => w.org.id === item.orgId)?.org.name : undefined}
+          />
+        )}
       />
     </View>
   );

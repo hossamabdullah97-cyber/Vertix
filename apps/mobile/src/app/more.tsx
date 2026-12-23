@@ -78,20 +78,20 @@ export default function More() {
   return (
     <Screen edges={[]}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('more.items.account')} onPress={() => router.push('/account')} testID="more-account">
-      <Card>
-        <Row gap={14}>
-          <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text size="lg" weight="semibold" numberOfLines={1}>
-              {me?.name || me?.email}
-            </Text>
-            <Text size="sm" tone="muted" numberOfLines={1}>
-              {me?.email}
-            </Text>
-          </View>
-          <Forward color={c.faint} />
-        </Row>
-      </Card>
+        <Card>
+          <Row gap={14}>
+            <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text size="lg" weight="semibold" numberOfLines={1}>
+                {me?.name || me?.email}
+              </Text>
+              <Text size="sm" tone="muted" numberOfLines={1}>
+                {me?.email}
+              </Text>
+            </View>
+            <Forward color={c.faint} />
+          </Row>
+        </Card>
       </Pressable>
 
       {invites.data?.length ? (
@@ -102,7 +102,7 @@ export default function More() {
 
       <Card padded={false}>
         <ListItem
-          title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : workspace?.org.name ?? ''}
+          title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : (workspace?.org.name ?? '')}
           subtitle={role ? t(`roles.${role}`) : null}
           leading={<Icon name="briefcase" size={20} color={c.accentText} />}
           onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
@@ -115,12 +115,7 @@ export default function More() {
           {SECTIONS.filter((s) => !s.allow || s.allow(me)).map((s, i) => (
             <View key={s.key}>
               {i > 0 && <Divider />}
-              <ListItem
-                testID={`more-${s.key}`}
-                title={t(`more.items.${s.key}`)}
-                leading={<Icon name={s.icon} size={20} color={c.accentText} />}
-                onPress={() => router.push(s.to)}
-              />
+              <ListItem testID={`more-${s.key}`} title={t(`more.items.${s.key}`)} leading={<Icon name={s.icon} size={20} color={c.accentText} />} onPress={() => router.push(s.to)} />
             </View>
           ))}
         </Card>
@@ -165,7 +160,18 @@ export default function More() {
               <Divider />
             </>
           )}
-          <ListItem title={t('more.language')} subtitle={lang === 'ar' ? 'العربية' : 'English'} leading={<Icon name="globe" size={20} color={c.accentText} />} trailing={<Text tone="accent" size="sm" weight="medium">{lang === 'ar' ? 'English' : 'العربية'}</Text>} onPress={switchLang} testID="more-language" />
+          <ListItem
+            title={t('more.language')}
+            subtitle={lang === 'ar' ? 'العربية' : 'English'}
+            leading={<Icon name="globe" size={20} color={c.accentText} />}
+            trailing={
+              <Text tone="accent" size="sm" weight="medium">
+                {lang === 'ar' ? 'English' : 'العربية'}
+              </Text>
+            }
+            onPress={switchLang}
+            testID="more-language"
+          />
           <Divider />
           <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => router.push('/help')} testID="more-help" />
           <Divider />
@@ -175,11 +181,7 @@ export default function More() {
       </View>
 
       <Button label={t('more.signOut')} kind="danger" icon="logout" onPress={confirmSignOut} testID="more-sign-out" />
-      <Button
-        label={t('more.deleteAccount')}
-        kind="ghost"
-        onPress={() => router.push('/account/delete')}
-      />
+      <Button label={t('more.deleteAccount')} kind="ghost" onPress={() => router.push('/account/delete')} />
     </Screen>
   );
 }

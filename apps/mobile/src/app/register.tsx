@@ -3,8 +3,8 @@ import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { AuthTop } from '@/components/AuthTop';
-import { Button, Field, Notice, Row, Screen, Text } from '@/components/ui';
+import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { ApiError, register } from '@/lib/api';
 import { WEB_BASE } from '@/lib/config';
 import { useSession } from '@/lib/session';
@@ -46,27 +46,32 @@ export default function Register() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['top', 'bottom']} contentStyle={{ flexGrow: 1, paddingHorizontal: 22, gap: 20 }}>
-        <AuthTop />
-        <View style={{ gap: 6, marginTop: 12 }}>
-          <Text size="xxl" weight="semibold">
-            {t('register.title')}
-          </Text>
-          <Text tone="muted">{t('register.subtitle')}</Text>
-        </View>
-        <Row gap={10}>
-          {(['personal', 'team'] as const).map((k) => (
-            <Button key={k} label={t(`register.${k}`)} kind={kind === k ? 'primary' : 'secondary'} icon={k === 'personal' ? 'user' : 'users'} onPress={() => setKind(k)} style={{ flex: 1 }} testID={`register-${k}`} />
-          ))}
-        </Row>
-        {error ? <Notice tone="danger">{error}</Notice> : null}
-        <View style={{ gap: 14 }}>
-          <Field label={t('register.name')} value={form.name} onChangeText={set('name')} autoComplete="name" textContentType="name" error={shown('name')} testID="register-name" />
-          {kind === 'team' && <Field label={t('register.org')} value={form.org} onChangeText={set('org')} hint={t('register.orgHint')} error={shown('org')} testID="register-org" />}
-          <Field label={t('login.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" error={shown('email')} testID="register-email" />
-          <Field label={t('login.password')} value={form.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" textContentType="newPassword" hint={t('register.passwordHint')} error={shown('password')} testID="register-password" />
-          <Button label={t('register.submit')} onPress={submit} busy={busy} testID="register-submit" />
-        </View>
+      <Screen edges={['bottom']} hero={<AuthTop title={t('register.title')} body={t('register.subtitle')} />} contentStyle={{ marginTop: -AUTH_LAP, gap: 18 }}>
+        <Card style={{ gap: 16 }}>
+          <Row gap={10}>
+            {(['personal', 'team'] as const).map((k) => (
+              <Button key={k} label={t(`register.${k}`)} kind={kind === k ? 'primary' : 'secondary'} onPress={() => setKind(k)} style={{ flex: 1 }} testID={`register-${k}`} />
+            ))}
+          </Row>
+          {error ? <Notice tone="danger">{error}</Notice> : null}
+          <View style={{ gap: 14 }}>
+            <Field label={t('register.name')} value={form.name} onChangeText={set('name')} autoComplete="name" textContentType="name" error={shown('name')} testID="register-name" />
+            {kind === 'team' && <Field label={t('register.org')} value={form.org} onChangeText={set('org')} hint={t('register.orgHint')} error={shown('org')} testID="register-org" />}
+            <Field label={t('login.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" error={shown('email')} testID="register-email" />
+            <Field
+              label={t('login.password')}
+              value={form.password}
+              onChangeText={set('password')}
+              secureTextEntry
+              autoComplete="new-password"
+              textContentType="newPassword"
+              hint={t('register.passwordHint')}
+              error={shown('password')}
+              testID="register-password"
+            />
+            <Button label={t('register.submit')} onPress={submit} busy={busy} testID="register-submit" />
+          </View>
+        </Card>
         <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
           {t('register.agree')}{' '}
           <Text size="sm" tone="accent" onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/terms`)} accessibilityRole="link">
@@ -77,7 +82,7 @@ export default function Register() {
             {t('register.privacy')}
           </Text>
         </Text>
-        <Row gap={6} style={{ justifyContent: 'center', marginTop: 'auto', paddingVertical: 8 }}>
+        <Row gap={6} style={{ justifyContent: 'center', paddingVertical: 8 }}>
           <Text tone="muted">{t('register.have')}</Text>
           <Pressable accessibilityRole="link" onPress={() => (router.canGoBack() ? router.back() : router.replace('/login'))} hitSlop={10}>
             <Text tone="accent" weight="medium">
