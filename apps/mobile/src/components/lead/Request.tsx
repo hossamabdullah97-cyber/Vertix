@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { whatsappHref, type Lead } from '@/lib/crm';
 import { currentLang } from '@/lib/i18n';
 import type { LeadActivity } from '@/web/crm';
@@ -59,7 +59,7 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
       const done = decision === 'ACCEPT' ? 'accepted' : 'declined';
       setResult({ ok: true, text: r.emailed ? t(`meeting.${done}Emailed`, { email: lead.email }) : t(`meeting.${done}NoEmail`) });
     } catch (e) {
-      const m = (e as Error).message;
+      const m = e instanceof ApiError ? e.said : '';
       setResult({ ok: false, text: t(/passed/i.test(m) ? 'meeting.errors.passed' : /someone else/i.test(m) ? 'meeting.errors.taken' : 'meeting.errors.generic') });
     } finally {
       setBusy(false);

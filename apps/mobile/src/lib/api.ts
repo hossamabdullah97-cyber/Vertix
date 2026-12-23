@@ -1,3 +1,4 @@
+import { apiErrorText } from '@/web/apiErrors';
 import { Platform } from 'react-native';
 import i18next from 'i18next';
 import { API_BASE } from './config';
@@ -16,12 +17,13 @@ export interface TwoStepChallenge {
   mfaToken: string;
 }
 
-/** A refused request, with the server's own words and its status. */
+/** A refused request: said in the reader's language, with the server's own words (`said`) for code that reacts to them. */
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly said: string = message,
   ) {
     super(message);
   }
@@ -110,6 +112,16 @@ async function send(path: string, init: Init = {}, token: string | null, org: st
   });
 }
 
+/** What the server refused, in the reader's language, by the website's own list (src/web/apiErrors.ts). */
+function inWords(body: { code?: string; errors?: unknown; resource?: string; limit?: number; plan?: string }, said: string): string {
+  if (body.code === 'plan-limit') {
+    const what = body.resource === 'members' || body.resource === 'nfcTags' ? body.resource : 'cards';
+    return i18next.t(`common:planLimit.${what}`, { plan: i18next.t(`common:planLimit.plans.${body.plan}`, { defaultValue: body.plan ?? '' }), limit: body.limit ?? '' });
+  }
+  const fields = Array.isArray(body.errors) ? body.errors.map((e: { message?: string }) => e?.message).filter((m): m is string => !!m) : [];
+  return apiErrorText(said, fields, i18next.language === 'ar' ? 'ar' : 'en');
+}
+
 async function read<T>(res: Response): Promise<T> {
   const text = await res.text();
   let data: unknown = null;
@@ -119,9 +131,9 @@ async function read<T>(res: Response): Promise<T> {
     data = text;
   }
   if (!res.ok) {
-    const body = (data && typeof data === 'object' ? data : {}) as { message?: unknown; code?: string };
-    const message = Array.isArray(body.message) ? body.message.join(', ') : typeof body.message === 'string' ? body.message : `Request failed (${res.status})`;
-    throw new ApiError(message, res.status, body.code);
+    const body = (data && typeof data === 'object' ? data : {}) as { message?: unknown; code?: string; errors?: unknown; resource?: string; limit?: number; plan?: string };
+    const said = Array.isArray(body.message) ? body.message.join(', ') : typeof body.message === 'string' ? body.message : `Request failed (${res.status})`;
+    throw new ApiError(inWords(body, said), res.status, body.code, said);
   }
   return data as T;
 }

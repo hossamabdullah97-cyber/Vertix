@@ -1,34 +1,35 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, View } from 'react-native';
-import { router } from 'expo-router';
+import { Alert, Linking, Platform, Pressable, View } from 'react-native';
+import { router, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { Face } from '@/components/Face';
-import { Button, Card, Divider, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, Divider, Forward, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
 import { pendingCount } from '@/lib/outbox';
 import { lockAvailable, lockEnabled, setLockEnabled } from '@/lib/lock';
-import { isManager, useSession, type Role } from '@/lib/session';
+import { useSession, type Me } from '@/lib/session';
+import { canOpen } from '@/web/permissions';
 import { useColors } from '@/lib/theme';
+import { useApi } from '@/lib/use-api';
 
 interface Section {
   key: string;
   icon: string;
-  path: string;
+  to: Href;
   /** Who sees it: as on the website's side bar. */
-  roles?: Role[];
+  allow?: (me: Me | null) => boolean;
 }
 
 const SECTIONS: Section[] = [
-  { key: 'tasks', icon: 'check', path: '/leads?view=tasks' },
-  { key: 'tags', icon: 'tag', path: '/tags' },
-  { key: 'team', icon: 'users', path: '/team', roles: ['OWNER', 'ADMIN', 'MANAGER'] },
-  { key: 'integrations', icon: 'layers', path: '/integrations', roles: ['OWNER', 'ADMIN'] },
-  { key: 'settings', icon: 'settings', path: '/workspace', roles: ['OWNER', 'ADMIN'] },
-  { key: 'billing', icon: 'wallet', path: '/billing', roles: ['OWNER'] },
-  { key: 'account', icon: 'user', path: '/account' },
+  { key: 'tasks', icon: 'check', to: '/tasks' },
+  { key: 'tags', icon: 'nfc', to: '/chips' },
+  { key: 'team', icon: 'people', to: '/team', allow: (me) => canOpen(me, '/team') },
+  { key: 'settings', icon: 'settings', to: '/workspace', allow: (me) => canOpen(me, '/workspace') },
+  { key: 'billing', icon: 'wallet', to: '/billing', allow: (me) => canOpen(me, '/billing') },
+  { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, allow: (me) => canOpen(me, '/integrations') },
 ];
 
 /** The account, the workspace, the rest of the product (from the website), and signing out. */
@@ -36,6 +37,7 @@ export default function More() {
   const { t } = useTranslation();
   const c = useColors();
   const { me, workspace, workspaces, signOut } = useSession();
+  const invites = useApi<unknown[]>('/invitations');
   const [restart, setRestart] = useState(false);
   const role = workspace?.role ?? me?.role;
   const lang = currentLang();
@@ -75,6 +77,7 @@ export default function More() {
 
   return (
     <Screen edges={[]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('more.items.account')} onPress={() => router.push('/account')} testID="more-account">
       <Card>
         <Row gap={14}>
           <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />
@@ -86,8 +89,16 @@ export default function More() {
               {me?.email}
             </Text>
           </View>
+          <Forward color={c.faint} />
         </Row>
       </Card>
+      </Pressable>
+
+      {invites.data?.length ? (
+        <Card padded={false}>
+          <ListItem title={t('nav:invitations.pending', { count: invites.data.length })} leading={<Icon name="people" size={20} color={c.accentText} />} onPress={() => router.push('/invitations')} testID="more-invitations" />
+        </Card>
+      ) : null}
 
       <Card padded={false}>
         <ListItem
@@ -101,16 +112,14 @@ export default function More() {
       <View style={{ gap: 10 }}>
         <SectionTitle>{t('more.sections')}</SectionTitle>
         <Card padded={false}>
-          {SECTIONS.filter((s) => !s.roles || (role && (s.roles.includes(role) || (s.key === 'team' && isManager(role))))).map((s, i) => (
+          {SECTIONS.filter((s) => !s.allow || s.allow(me)).map((s, i) => (
             <View key={s.key}>
               {i > 0 && <Divider />}
               <ListItem
                 testID={`more-${s.key}`}
                 title={t(`more.items.${s.key}`)}
                 leading={<Icon name={s.icon} size={20} color={c.accentText} />}
-                onPress={() =>
-                  s.key === 'tasks' ? router.push('/tasks') : router.push({ pathname: '/web', params: { path: s.path, title: t(`more.items.${s.key}`) } })
-                }
+                onPress={() => router.push(s.to)}
               />
             </View>
           ))}
@@ -158,7 +167,7 @@ export default function More() {
           )}
           <ListItem title={t('more.language')} subtitle={lang === 'ar' ? 'العربية' : 'English'} leading={<Icon name="globe" size={20} color={c.accentText} />} trailing={<Text tone="accent" size="sm" weight="medium">{lang === 'ar' ? 'English' : 'العربية'}</Text>} onPress={switchLang} testID="more-language" />
           <Divider />
-          <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/help`)} />
+          <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => router.push('/help')} testID="more-help" />
           <Divider />
           <ListItem title={t('more.privacy')} leading={<Icon name="shield" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
         </Card>
@@ -169,7 +178,7 @@ export default function More() {
       <Button
         label={t('more.deleteAccount')}
         kind="ghost"
-        onPress={() => router.push({ pathname: '/web', params: { path: '/account', title: t('more.deleteAccount') } })}
+        onPress={() => router.push('/account/delete')}
       />
     </Screen>
   );

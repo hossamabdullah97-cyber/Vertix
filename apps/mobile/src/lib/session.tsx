@@ -17,6 +17,8 @@ export interface Me {
   customRole?: { id: string; name: string; capabilities: string[] } | null;
   isSuperAdmin?: boolean;
   emailVerified?: boolean;
+  workspaceKind?: 'PERSONAL' | 'TEAM';
+  twoFactorEnabled?: boolean;
 }
 
 export interface Workspace {

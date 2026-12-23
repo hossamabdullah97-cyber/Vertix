@@ -14,7 +14,7 @@ export function explain(e: unknown, t: (k: string) => string): string {
   if (e instanceof ApiError) {
     if (e.status === 401) return t('login.errors.wrong');
     if (e.status === 429) return t('login.errors.tooMany');
-    if (e.status === 403 && /verify/i.test(e.message)) return t('login.errors.verify');
+    if (e.status === 403 && /verify/i.test(e.said)) return t('login.errors.verify');
     return e.message;
   }
   return t('login.errors.network');
