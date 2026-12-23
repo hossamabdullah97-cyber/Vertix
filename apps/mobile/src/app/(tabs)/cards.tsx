@@ -1,11 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, RefreshControl, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, RefreshControl } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { CardFace } from '@/components/CardFace';
-import { Badge, Button, Card, Empty, Loading, Notice, Row, Screen, Text } from '@/components/ui';
+import { CardTile } from '@/components/CardTile';
+import { TopBar } from '@/components/TopBar';
+import { Badge, Button, Card, Empty, Loading, Notice, PageTitle, Screen } from '@/components/ui';
 import { api } from '@/lib/api';
-import { identityOf, lookOf, ltr, type FullCard } from '@/lib/card-editor';
+import type { FullCard } from '@/lib/card-editor';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 
@@ -56,38 +57,32 @@ export default function Cards() {
     }
   }
 
+  // "Make your first card", from Home.
+  const { new: wanted } = useLocalSearchParams<{ new?: string }>();
+  useEffect(() => {
+    if (!wanted) return;
+    router.setParams({ new: undefined });
+    void newCard();
+    // Once for each time it is asked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted]);
+
   const cards = data ?? [];
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} />}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Text size="xl" weight="bold">
-          {t('cards.title')}
-        </Text>
-        {cards.length > 0 && <Button label={t('cards.new')} icon="plus" small onPress={() => void newCard()} busy={creating} testID="cards-new" />}
-      </Row>
+      <TopBar />
+      <PageTitle title={t('cards.title')} action={cards.length > 0 ? <Button label={t('cards.new')} icon="plus" small onPress={() => void newCard()} busy={creating} testID="cards-new" /> : null} />
       {error && !data ? <Notice tone="danger">{error}</Notice> : null}
       {loading && !data ? (
         <Loading />
       ) : cards.length === 0 ? (
         <Card padded={false}>
-          <Empty icon="grid" title={t('cards.empty')} body={t('cards.emptyBody')} action={<Button label={t('cards.newFirst')} icon="plus" onPress={() => void newCard()} busy={creating} testID="cards-new" />} />
+          <Empty icon="card" title={t('cards.empty')} body={t('cards.emptyBody')} action={<Button label={t('cards.newFirst')} icon="plus" onPress={() => void newCard()} busy={creating} testID="cards-new" style={{ marginTop: 8 }} />} />
         </Card>
       ) : (
-        cards.map((card) => (
-          <Pressable key={card.id} testID="card-row" accessibilityRole="button" onPress={() => router.push(`/card/${card.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, gap: 8 })}>
-            <CardFace id={card.id} look={lookOf(card)} identity={identityOf(card)} fallbackName={t('editor.yourName')} />
-            <Row style={{ justifyContent: 'space-between', paddingHorizontal: 4 }}>
-              <Text size="sm" tone="muted" numberOfLines={1} style={{ flex: 1 }}>
-                {ltr(`/c/${card.slug}`)}
-              </Text>
-              {card.isPublished ? <Badge label={t('cards.live')} tone="success" /> : <Badge label={t('cards.draft')} tone="warning" />}
-            </Row>
-          </Pressable>
-        ))
+        cards.map((card) => <CardTile key={card.id} testID="card-row" card={card} height={172} onPress={() => router.push(`/card/${card.id}`)} badge={card.isPublished ? null : <Badge label={t('cards.draft')} tone="warning" />} />)
       )}
-      <View style={{ gap: 10 }}>
-        <Button label={t('chip.read')} kind="secondary" icon="nfc" onPress={() => router.push('/chip')} />
-      </View>
+      <Button label={t('chip.read')} kind="secondary" icon="nfc" onPress={() => router.push('/chip')} />
     </Screen>
   );
 }

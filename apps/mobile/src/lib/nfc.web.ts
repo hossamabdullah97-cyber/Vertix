@@ -1,15 +1,27 @@
-// A browser cannot program chips: the web build (previews, tests) says so.
-export async function nfcSupported(): Promise<boolean> {
-  return false;
-}
-export interface ReadResult {
-  uid: string | null;
+/** The browser build (tests, screenshots) has no chips; `window.vertexChip` stands in for one held to the phone. */
+export interface Chip {
+  uid: string;
   url: string | null;
 }
-export async function readTag(): Promise<ReadResult> {
-  throw new Error('NFC_UNSUPPORTED');
+export type ChipProblem = 'cancelled' | 'read' | 'write';
+export class ChipError extends Error {
+  constructor(readonly problem: ChipProblem) {
+    super(problem);
+  }
 }
-export async function programTag(_buildUrl: (uid: string) => string): Promise<string> {
-  throw new Error('NFC_UNSUPPORTED');
+interface Stand {
+  next: () => Promise<Chip>;
+  write?: (url: string) => Promise<void>;
 }
-export async function cancelNfc() {}
+const stand = () => (globalThis as unknown as { vertexChip?: Stand }).vertexChip;
+
+export const nfcSupported = async () => !!stand();
+export const nfcOn = async () => true;
+export const openNfcSettings = async () => false;
+export async function withChip<T>(_alert: string, work: (chip: Chip, write: (url: string) => Promise<void>, say: (text: string) => void) => Promise<T>, _closing?: string): Promise<T> {
+  const chip = await stand()!
+    .next()
+    .catch(() => Promise.reject(new ChipError('read')));
+  return work(chip, (url) => (stand()!.write?.(url) ?? Promise.resolve()).catch(() => Promise.reject(new ChipError('write'))), () => undefined);
+}
+export const cancelNfc = async () => undefined;

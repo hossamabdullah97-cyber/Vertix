@@ -31,7 +31,7 @@ export default function Tasks() {
 
   const section = (key: keyof typeof groups, title: string) =>
     groups[key].length > 0 && (
-      <View style={{ gap: 8 }} key={key}>
+      <View style={{ gap: 10 }} key={key}>
         <SectionTitle>{`${title} · ${groups[key].length}`}</SectionTitle>
         <Card padded={false}>
           {groups[key].slice(0, key === 'done' ? 20 : undefined).map((task, i) => (

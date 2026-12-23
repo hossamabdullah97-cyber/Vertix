@@ -183,6 +183,17 @@ export async function login(email: string, password: string): Promise<TwoStepCha
   return null;
 }
 
+/** A new account, signed in to at once: on one's own, or for a company or team, which then needs its name. */
+export async function register(input: { kind: 'personal' | 'team'; email: string; password: string; name: string; organizationName: string }) {
+  const { kind, email, password, name, organizationName } = input;
+  const data = await publicApi<AuthTokens>('/auth/register', {
+    method: 'POST',
+    json: { kind, email: email.trim(), password, name: name.trim(), ...(kind === 'team' ? { organizationName: organizationName.trim() } : {}) },
+  });
+  await saveTokens(data);
+  await setActiveOrg(null);
+}
+
 /** Sign in with Apple (iOS): Apple's token, the nonce it was asked for, and the name Apple shares the first time. */
 export async function appleLogin(identityToken: string, nonce: string, name?: string): Promise<TwoStepChallenge | null> {
   const data = await publicApi<AuthTokens | TwoStepChallenge>('/auth/apple', { method: 'POST', json: { identityToken, nonce, ...(name ? { name } : {}) } });

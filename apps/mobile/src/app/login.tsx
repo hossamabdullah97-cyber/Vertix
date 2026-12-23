@@ -1,18 +1,16 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View, type TextInput } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Icon, Notice, Screen, Text } from '@/components/ui';
+import { AuthTop } from '@/components/AuthTop';
+import { Button, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { AppleSignIn, type AppleCredential } from '@/components/AppleSignIn';
 import { ApiError, appleLogin, completeTwoStep, login } from '@/lib/api';
 import { signInOnWebsite } from '@/lib/web-sign-in';
-import { WEB_BASE } from '@/lib/config';
-import { currentLang, setLang } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import { radius, useColors } from '@/lib/theme';
 
 /** The server's refusal, in the reader's language where we know it. */
-function explain(e: unknown, t: (k: string) => string): string {
+export function explain(e: unknown, t: (k: string) => string): string {
   if (e instanceof ApiError) {
     if (e.status === 401) return t('login.errors.wrong');
     if (e.status === 429) return t('login.errors.tooMany');
@@ -24,7 +22,6 @@ function explain(e: unknown, t: (k: string) => string): string {
 
 export default function Login() {
   const { t } = useTranslation();
-  const c = useColors();
   const { refresh } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -89,25 +86,12 @@ export default function Login() {
     }
   }
 
-  const lang = currentLang();
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['top', 'bottom']} contentStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, gap: 20 }}>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Pressable accessibilityRole="button" onPress={() => void setLang(lang === 'ar' ? 'en' : 'ar')} style={{ padding: 8 }}>
-            <Text size="sm" tone="accent" weight="medium">
-              {lang === 'ar' ? 'English' : 'العربية'}
-            </Text>
-          </Pressable>
-        </View>
-
-        <View style={{ gap: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: radius.lg, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Text size="xl" tone="onAccent" weight="bold">
-              V
-            </Text>
-          </View>
-          <Text size="xxl" weight="bold">
+      <Screen edges={['top', 'bottom']} contentStyle={{ flexGrow: 1, paddingHorizontal: 22, gap: 20 }}>
+        <AuthTop />
+        <View style={{ gap: 6, marginTop: 12 }}>
+          <Text size="xxl" weight="semibold">
             {mfa ? t('login.twoStepTitle') : t('login.title')}
           </Text>
           <Text tone="muted">{mfa ? t('login.twoStepBody') : t('login.subtitle')}</Text>
@@ -171,8 +155,8 @@ export default function Login() {
             {Platform.OS !== 'web' && (
               <Button label={t('login.otherWays')} kind="secondary" icon="globe" onPress={withWebsite} disabled={busy} testID="login-website" />
             )}
-            <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/forgot-password`)} style={{ alignSelf: 'center', padding: 8 }}>
-              <Text size="sm" tone="accent">
+            <Pressable accessibilityRole="link" onPress={() => router.push('/forgot')} style={{ alignSelf: 'center', padding: 8 }}>
+              <Text tone="accent">
                 {t('login.forgot')}
               </Text>
             </Pressable>
@@ -180,17 +164,14 @@ export default function Login() {
         )}
 
         {!mfa && (
-          <View style={{ alignItems: 'center', gap: 4, marginTop: 8 }}>
-            <Text size="sm" tone="muted">
-              {t('login.noAccount')}
-            </Text>
-            <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/register`)} style={{ padding: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text size="sm" tone="accent" weight="medium">
+          <Row gap={6} style={{ justifyContent: 'center', marginTop: 'auto', paddingVertical: 8 }}>
+            <Text tone="muted">{t('login.noAccount')}</Text>
+            <Pressable accessibilityRole="link" onPress={() => router.push('/register')} hitSlop={10} testID="login-register">
+              <Text tone="accent" weight="medium">
                 {t('login.register')}
               </Text>
-              <Icon name="external-link" size={14} color={c.accentText} />
             </Pressable>
-          </View>
+          </Row>
         )}
       </Screen>
     </KeyboardAvoidingView>

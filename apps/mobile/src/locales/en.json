@@ -5,21 +5,21 @@
     "close": "Close"
   },
   "tabs": {
-    "home": "Today",
+    "home": "Home",
     "leads": "Leads",
-    "add": "Add",
+    "add": "Share",
     "cards": "Cards",
     "more": "More"
   },
   "login": {
     "title": "Sign in",
-    "subtitle": "The same account as on the website.",
+    "subtitle": "Welcome back.",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
     "forgot": "Forgot your password?",
     "noAccount": "New to Vertex Connect?",
-    "register": "Create an account on the website",
+    "register": "Create an account",
     "twoStepTitle": "Two-step verification",
     "twoStepBody": "Enter the 6-digit code from your authenticator app, or a recovery code.",
     "code": "Code",
@@ -38,25 +38,27 @@
     "otherWays": "Google or company sign-in"
   },
   "home": {
-    "morning": "Good morning, {{name}}",
-    "afternoon": "Good afternoon, {{name}}",
-    "evening": "Good evening, {{name}}",
-    "waiting": "Waiting for a reply",
-    "back": "Back on your card",
-    "thisWeek": "New this week",
     "backTitle": "Came back to your card",
     "backOn": "On your card {{when}}",
-    "waitingTitle": "Waiting for a reply",
-    "noneWaiting": "Nobody is waiting",
-    "noneWaitingBody": "Every new lead has heard from you.",
+    "waitingTitle": "Waiting for your reply ({{count}})",
     "dueTitle": "Due today",
-    "noneDue": "Nothing due today",
     "late": "Late",
-    "allTasks": "All tasks"
+    "allTasks": "All tasks",
+    "opened": "opened it",
+    "saved": "saved it",
+    "share": "Share",
+    "finish": "Finish it",
+    "draft": "Your card isn’t published yet",
+    "makeBody": "Your name, photo and how to reach you, in one link.",
+    "meet": "Add someone",
+    "chip": "NFC card",
+    "allLeads": "All leads",
+    "calmTitle": "Nothing is waiting for you",
+    "calmBody": "People who leave their details on your card, or come back to it, show here."
   },
   "leads": {
     "title": "Leads",
-    "search": "Search name, company, email or phone",
+    "search": "Search leads",
     "filters": {
       "all": "All",
       "waiting": "Waiting",
@@ -71,7 +73,10 @@
     "waitingFor_other": "Waiting {{count}} days",
     "waitingFor_zero": "Waiting since today",
     "backBadge": "Back {{when}}",
-    "hot": "Hot"
+    "hot": "Hot",
+    "add": "Add",
+    "new": "New",
+    "whatsapp": "WhatsApp {{name}}"
   },
   "lead": {
     "title": "Lead",
@@ -89,7 +94,16 @@
     "contacts": "Times reached",
     "openTasks": "Open tasks",
     "history": "History",
-    "openOnWeb": "Open on the website"
+    "openOnWeb": "Everything about this lead",
+    "whatsapp": "WhatsApp",
+    "remind": {
+      "title": "Remind me",
+      "hour": "In an hour",
+      "tomorrow": "Tomorrow at 10",
+      "week": "Next week",
+      "task": "Get back to {{name}}",
+      "done": "We’ll remind you {{when}}."
+    }
   },
   "history": {
     "viewed": "Viewed the card",
@@ -126,11 +140,8 @@
   "add": {
     "title": "Met someone",
     "subtitle": "Their details in a few taps, while you remember.",
-    "scanTitle": "Read their paper card",
-    "scanBody": "Take a photo of the card and the details fill in.",
     "scanned": "Read from the card: check the details, then save.",
-    "takePhoto": "Take a photo",
-    "choosePhoto": "Choose a photo",
+    "choosePhoto": "Read their card from a saved photo",
     "noPermission": "Allow the camera in Settings to read cards.",
     "name": "Name",
     "phone": "Phone",
@@ -139,7 +150,16 @@
     "jobTitle": "Job title",
     "note": "Note",
     "noteHint": "Where you met, what they need.",
-    "save": "Save lead"
+    "save": "Save lead",
+    "modes": {
+      "qr": "My code",
+      "card": "Their card",
+      "number": "Their details"
+    },
+    "qrHint": "Let them scan it with their phone’s camera, and your card opens.",
+    "reading": "Reading the card…",
+    "noCardTitle": "No published card yet",
+    "noCardBody": "Publish your card and its code shows here."
   },
   "cards": {
     "title": "Cards",
@@ -148,8 +168,7 @@
     "draft": "Draft",
     "new": "New card",
     "newFirst": "Make your first card",
-    "newFailed": "Could not make a card",
-    "live": "Live"
+    "newFailed": "Could not make a card"
   },
   "card": {
     "title": "Card",
@@ -159,30 +178,77 @@
     "share": "Share the link",
     "copy": "Copy the link",
     "copied": "Copied",
-    "edit": "Edit card"
+    "edit": "Edit card",
+    "editBody": "Details, links and look",
+    "chipBody": "A tap on any phone opens it",
+    "viewBody": "As visitors see it",
+    "signature": "Email signature",
+    "signatureBody": "Your details under every email",
+    "whatsapp": "WhatsApp",
+    "more": "Share",
+    "shareText": "Here’s the card of {{name}}:"
   },
   "chip": {
-    "title": "NFC chip",
-    "program": "Program a chip with this card",
-    "read": "Read a chip",
-    "programTitle": "Program a chip",
-    "readTitle": "Which card does this chip open?",
-    "programBody": "Tapping the chip will open this card.",
-    "readBody": "Hold a chip to the phone to see what it opens.",
-    "holdIphone": "Hold the top of your iPhone near the chip…",
-    "holdAndroid": "Hold the chip against the back of your phone…",
-    "programmed": "Done: tapping the chip now opens this card.",
-    "programNow": "Program the chip",
-    "programAnother": "Program another chip",
+    "title": "NFC card",
+    "program": "Link an NFC card",
+    "read": "Which card does a chip open?",
+    "programTitle": "Link an NFC card",
+    "readTitle": "Which card does it open?",
+    "programBody": "Have the card in your hand, press the button, then hold it to your phone.",
+    "readBody": "Press the button, then hold the chip to your phone.",
+    "holdIphone": "Hold the card to the top of your iPhone",
+    "holdAndroid": "Hold the card to the back of your phone",
     "readNow": "Read the chip",
     "opens": "This chip opens {{card}}",
     "openIt": "Open it",
     "foreign": "This chip opens another address: {{url}}",
     "blank": "This chip has nothing on it yet.",
-    "unsupported": "This phone cannot read NFC chips.",
-    "notRegistered": "The chip was written, but could not be added to your workspace. Try again.",
-    "failed": "The chip could not be read. Hold it still and try again.",
-    "hint": "Chips open your card through Vertex, so every tap is counted and the card can change without reprogramming."
+    "unsupported": "This phone can’t read NFC",
+    "start": "Start",
+    "stop": "Stop",
+    "retry": "Try again",
+    "whereIphone": "Keep it on the top edge until the phone buzzes.",
+    "whereAndroid": "Near the top, by the camera. The phone buzzes when it feels it.",
+    "holdAgain": "Hold it once more to change it.",
+    "readDone": "Card read",
+    "linkingNow": "Linking it to your card…",
+    "writingNow": "Setting it up…",
+    "keep": "Keep it where it is.",
+    "steps": {
+      "read": "Read the card",
+      "link": "Link it",
+      "write": "Set it up"
+    },
+    "doneTitle": "Your card works",
+    "alreadyTitle": "It was already linked, and works",
+    "doneBody": "Hold it to any phone and it opens {{name}}.",
+    "finish": "Done",
+    "see": "See the card",
+    "another": "Link another one",
+    "otherTitle": "This one opens {{name}}",
+    "otherBody": "Do you want it to open {{name}} instead?",
+    "change": "Yes, change it",
+    "keepIt": "No, leave it",
+    "draftTitle": "Linked, but your card isn’t published",
+    "draftBody": "Whoever taps it won’t see your card until you publish it.",
+    "publish": "Publish the card",
+    "refused": "We couldn’t link it",
+    "problems": {
+      "read": {
+        "title": "It couldn’t be read",
+        "body": "Lift the card, then hold it still for two seconds."
+      },
+      "write": {
+        "title": "It moved away too soon",
+        "body": "It is linked, and only needs setting up. Hold it again and keep it still."
+      }
+    },
+    "offTitle": "NFC is off",
+    "offBody": "Turn it on in the phone’s settings, then come back.",
+    "openSettings": "Open NFC settings",
+    "unsupportedBody": "Try from another phone with the app.",
+    "free": "A new chip, not linked yet",
+    "foreignTitle": "It opens another address"
   },
   "notifications": {
     "title": "Notifications",
@@ -200,7 +266,8 @@
       "followUp": "{{name}} is waiting for a reply",
       "followUpNoName": "A lead is waiting for a reply",
       "mentioned": "You were mentioned on {{lead}}"
-    }
+    },
+    "unread": "Notifications, {{count}} unread"
   },
   "workspaces": {
     "title": "Workspaces",
@@ -208,7 +275,7 @@
     "personal": "Personal workspace"
   },
   "more": {
-    "sections": "On the website",
+    "sections": "Workspace",
     "app": "App",
     "items": {
       "analytics": "Analytics",
@@ -501,5 +568,36 @@
       "draft": "Draft"
     },
     "deleteFailed": "Could not delete the card"
+  },
+  "register": {
+    "title": "Create your account",
+    "subtitle": "Free to start. Your first card takes a few minutes.",
+    "personal": "Just for me",
+    "team": "For a company or team",
+    "name": "Your name",
+    "org": "Company or team name",
+    "orgHint": "How your team will see it. You can change it later.",
+    "passwordHint": "At least 8 characters.",
+    "submit": "Create account",
+    "agree": "By creating an account you agree to the",
+    "terms": "Terms of service",
+    "and": "and the ",
+    "privacy": "Privacy policy",
+    "have": "Already have an account?",
+    "errors": {
+      "name": "Enter your name.",
+      "org": "Enter the company or team name.",
+      "email": "Enter a valid email address.",
+      "password": "The password needs at least 8 characters.",
+      "taken": "This email already has an account. Sign in, or reset the password."
+    }
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "body": "Enter the email you sign in with, and we’ll send it a link to choose a new password.",
+    "send": "Send the link",
+    "sentTitle": "Check your email",
+    "sent": "If an account exists for {{email}}, the link is on its way. It works for one hour.",
+    "back": "Back to sign in"
   }
 }

@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useFonts, IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { useFonts, ReadexPro_400Regular, ReadexPro_500Medium, ReadexPro_600SemiBold } from '@expo-google-fonts/readex-pro';
 import { api } from '@/lib/api';
 import { catchUnhandled, reportError, setScreen } from '@/lib/errors';
 import { startI18n } from '@/lib/i18n';
@@ -44,7 +44,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold });
+  const [loaded] = useFonts({ ReadexPro_400Regular, ReadexPro_500Medium, ReadexPro_600SemiBold });
   const [i18nReady, setI18nReady] = useState(false);
   useEffect(() => {
     void startI18n().then(() => setI18nReady(true));
@@ -96,9 +96,9 @@ function Navigator() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: c.surface },
+          headerStyle: { backgroundColor: c.canvas },
           headerTintColor: c.ink,
-          headerTitleStyle: { fontFamily: fonts.semibold },
+          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18 },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: c.canvas },
           headerBackButtonDisplayMode: 'minimal',
@@ -118,6 +118,8 @@ function Navigator() {
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
+          <Stack.Screen name="register" options={{ headerShown: false }} />
+          <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}

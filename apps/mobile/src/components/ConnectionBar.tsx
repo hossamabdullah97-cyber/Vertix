@@ -26,13 +26,13 @@ export function ConnectionBar({ savedAt }: { savedAt?: number | null }) {
     const waiting = pending ? ` ${t('offline.waiting', { count: pending })}` : '';
     return <Bar bg={c.warningSoft} fg={c.warning} icon="wifi-off" text={`${t('offline.title')}${saved}${waiting}`} testID="connection-offline" />;
   }
-  if (pending) return <Bar bg={c.elevated} fg={c.muted} icon="clock" text={sending ? t('offline.sending', { count: pending }) : t('offline.waiting', { count: pending })} />;
+  if (pending) return <Bar bg={c.surface} fg={c.muted} icon="clock" text={sending ? t('offline.sending', { count: pending }) : t('offline.waiting', { count: pending })} />;
   return null;
 }
 
 function Bar({ bg, fg, icon, text, testID }: { bg: string; fg: string; icon: string; text: string; testID?: string }) {
   return (
-    <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: bg, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 }}>
+    <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: bg, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12 }}>
       <Icon name={icon} size={16} color={fg} />
       <Text size="sm" style={{ color: fg, flex: 1 }}>
         {text}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { dueAt, groupTasks } from './tasks';
+import { dueAt, remindAt, groupTasks } from './tasks';
 
 const at = (s: string) => new Date(s);
 
@@ -37,5 +37,14 @@ describe('groupTasks', () => {
     expect(g.upcoming).toHaveLength(1);
     expect(g.someday).toHaveLength(1);
     expect(g.done.map((t) => t.completedAt)).toEqual(['2026-10-05T09:00:00', '2026-10-02T09:00:00']);
+  });
+});
+
+describe('a reminder about a lead', () => {
+  const now = new Date(2026, 11, 23, 16, 20);
+  it('comes in an hour, or at ten in the morning of its day', () => {
+    expect(remindAt('hour', now)).toEqual(new Date(2026, 11, 23, 17, 20));
+    expect(remindAt('tomorrow', now)).toEqual(new Date(2026, 11, 24, 10, 0));
+    expect(remindAt('week', now)).toEqual(new Date(2026, 11, 30, 10, 0));
   });
 });

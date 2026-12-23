@@ -22,7 +22,7 @@ export function TaskRow({ task, onToggle, showLead = true }: { task: Task; onTog
   const when = task.dueDate ? date(task.dueDate, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
   const sub = [showLead ? task.lead?.name : null, when].filter(Boolean).join(' · ');
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 13 }}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: task.completed }}
