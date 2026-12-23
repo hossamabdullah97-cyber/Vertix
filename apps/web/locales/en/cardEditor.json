@@ -171,7 +171,11 @@
       "solid": "Solid",
       "constellation": "Night sky",
       "mesh": "Glow",
-      "lines": "Lines"
+      "lines": "Lines",
+      "dots": "Dots",
+      "waves": "Waves",
+      "grid": "Squares",
+      "logo": "Your logo"
     },
     "layout": "Layout",
     "layouts": {
@@ -549,6 +553,18 @@
       },
       "elegant": {
         "label": "Elegant"
+      },
+      "almarai": {
+        "label": "Almarai"
+      },
+      "messiri": {
+        "label": "El Messiri"
+      },
+      "kufi": {
+        "label": "Kufi"
+      },
+      "changa": {
+        "label": "Changa"
       }
     }
   },
@@ -562,7 +578,9 @@
   },
   "phoneBar": {
     "share": "Share",
-    "done": "Done"
+    "done": "Done",
+    "see": "View card",
+    "back": "Back to editing"
   },
   "phoneFace": {
     "changePhoto": "Change your photo",
@@ -583,7 +601,8 @@
       "chars": "Only letters, numbers, dots, dashes and underscores.",
       "otherSite": "That link is for another app.",
       "url": "Write the whole address, like yoursite.com"
-    }
+    },
+    "dontKnowNamed": "How do I find my {{name}} account?"
   },
   "coverPart": {
     "kind": "Cover",
@@ -612,10 +631,11 @@
     "photo": "Your photo or logo",
     "choose": "Choose a photo",
     "more": "More details",
-    "moreHint": "A line on the cover, languages and a second language"
+    "moreHint": "A line on the cover, languages and a second language",
+    "savedContact": "The number and email people get when they save your contact:"
   },
   "appsPart": {
-    "find": "Find an app, or paste any link",
+    "find": "Paste your links, or find an app",
     "unknown": "Nothing by that name. Try another, or paste the whole link.",
     "on": "On your card",
     "add": "Tap to add",
@@ -627,7 +647,9 @@
     "hold": "Hold and drag to reorder",
     "place": "Its place on the card",
     "earlier": "Move earlier",
-    "later": "Move later"
+    "later": "Move later",
+    "formHint": "Fill in what you have and leave the rest. Only what you write shows.",
+    "moreApps": "More apps"
   },
   "contentPart": {
     "empty": "Nothing in it yet",
@@ -635,7 +657,8 @@
     "show": "Show {{name}} on the card",
     "another": "Add another",
     "payments": "InstaPay, wallets and payment links",
-    "meetings": "Visitors pick a time from the card"
+    "meetings": "Visitors pick a time from the card",
+    "formHint": "Photos, videos, certificates and booking. Only what you fill in shows."
   },
   "lookPart": {
     "title": "More options",
@@ -647,5 +670,198 @@
     "title": "Card settings",
     "back": "Back to the card",
     "variants": "Different versions of the card for different people"
+  },
+  "pages": {
+    "heading": "Parts of the editor",
+    "data": "My details",
+    "look": "Card look",
+    "toLook": "Next: card look",
+    "parts": {
+      "info": "About you",
+      "apps": "Accounts",
+      "content": "Your work"
+    },
+    "titles": {
+      "info": "Your photo and name",
+      "apps": "Your numbers and accounts",
+      "content": "Show your work"
+    }
+  },
+  "look": {
+    "groups": {
+      "ready": "Ready",
+      "brand": "Your brand",
+      "colors": "Colours & font",
+      "details": "Details"
+    },
+    "surprise": "Another look",
+    "enlarge": "Enlarge the card",
+    "locked": "Your company keeps this the same on every card.",
+    "keep": {
+      "title": "Keep my {{what}}",
+      "hint": "A design changes only the rest",
+      "colors": "colours",
+      "font": "font",
+      "photo": "photo",
+      "and": " and "
+    },
+    "field": "Kind of work",
+    "fields": {
+      "all": "All",
+      "company": "Companies",
+      "property": "Property",
+      "personal": "Personal",
+      "food": "Food",
+      "health": "Health",
+      "sport": "Sport",
+      "beauty": "Beauty"
+    },
+    "allYours": "All with your own card",
+    "others": "More designs",
+    "designs": {
+      "villa": "Villa",
+      "tower": "Tower",
+      "office": "Office",
+      "formal": "Formal",
+      "stripes": "Stripes",
+      "clean": "Clean",
+      "halves": "Halves",
+      "simple": "Simple",
+      "night": "Night",
+      "bold": "Bold",
+      "rose": "Rose",
+      "warm": "Warm",
+      "table": "Restaurant",
+      "cafe": "Café",
+      "clinic": "Clinic",
+      "centre": "Medical centre",
+      "gym": "Gym",
+      "salon": "Salon"
+    },
+    "accent": "Main colour",
+    "accentHint": "For the buttons and the cover.",
+    "accent2": "Second colour",
+    "accent2Hint": "For the panel behind the name.",
+    "background": "Card background",
+    "backgroundHint": "The words adjust by themselves so they stay readable.",
+    "followPhone": "Visitor's phone",
+    "anyColor": "{{name}}: any colour",
+    "colorCode": "{{name}}: colour code",
+    "code": "Colour code",
+    "parts": {
+      "cover": "Cover",
+      "layout": "Layout",
+      "name": "Name and photo",
+      "apps": "Apps",
+      "buttons": "Buttons and corners",
+      "language": "Card language"
+    },
+    "coverReady": "A ready photo",
+    "coverOwn": "Your photo",
+    "coverColour": "Colour: {{pattern}}",
+    "coverPhoto": "A photo",
+    "orColour": "Or a colour",
+    "coverHeight": "Cover height",
+    "short": "Short",
+    "tall": "Tall",
+    "coverDim": "Darken the photo",
+    "lightest": "Light",
+    "darkest": "Dark",
+    "coverPos": "Part of the photo shown",
+    "top": "Top",
+    "foot": "Bottom",
+    "layouts": {
+      "classic": "Name on cover",
+      "centered": "Photo in the middle",
+      "spotlight": "Big photo",
+      "banner": "Raised panel",
+      "split": "Halves",
+      "minimal": "Simple"
+    },
+    "nameNow": "Size and shape",
+    "nameSize": "Name size",
+    "small": "Small",
+    "big": "Big",
+    "panel": "Behind the name",
+    "panels": {
+      "glass": "Dark glass",
+      "light": "White",
+      "brand": "Your colour",
+      "none": "Nothing"
+    },
+    "photoShape": "Photo shape",
+    "shapes": {
+      "rounded": "Rounded",
+      "circle": "Circle",
+      "square": "Square"
+    },
+    "linksShape": "How they show",
+    "links": {
+      "icons": "Logo and name",
+      "rows": "Rows",
+      "large": "Big logos",
+      "columns": "Two columns",
+      "buttons": "Buttons"
+    },
+    "mono": "In my colour",
+    "monoHint": "Instead of the apps' own colours",
+    "order": "Their order",
+    "orderHint": "Hold one and drag it to its place.",
+    "mainNow": "First button: {{name}}",
+    "mainTitle": "The card's first button",
+    "mainHint": "It stays in sight while people scroll your card.",
+    "main": {
+      "save": "Save my number",
+      "whatsapp": "WhatsApp me",
+      "call": "Call me",
+      "booking": "Book"
+    },
+    "buttonShape": "Button shape",
+    "buttons": {
+      "filled": "Filled",
+      "outline": "Outline",
+      "pill": "Pill",
+      "stacked": "One above the other"
+    },
+    "corners": "Corners",
+    "sharp": "Sharp",
+    "round": "Round",
+    "logo": {
+      "title": "Start with your logo",
+      "hint": "We read its colours and make designs in them.",
+      "hintCompany": "We read its colours and make designs in them. It shows on your whole team's cards.",
+      "hintMember": "This is your company's logo. Its admins can change it.",
+      "add": "Upload the logo",
+      "change": "Change the logo",
+      "company": "Company logo",
+      "kinds": "PNG or JPG",
+      "colors": "Your logo's colours",
+      "colorsHint": "Tap one to make it the main colour.",
+      "designs": "Designs in your brand",
+      "tag": "Logo on the cover",
+      "tagHint": "As well as your own photo"
+    },
+    "brandDesigns": {
+      "calm": "Calm",
+      "raised": "Raised",
+      "centred": "Centred",
+      "plain": "Simple",
+      "photo": "Big photo",
+      "halves": "Halves",
+      "pattern": "Pattern",
+      "dark": "Dark"
+    },
+    "team": {
+      "title": "Keep it for the whole team",
+      "hint": "What you turn on is the same on every card, as it is on yours now. Each person changes only their own details.",
+      "logo": "Logo",
+      "colors": "Colours",
+      "font": "Font",
+      "cover": "Cover",
+      "others": "Your team's cards now",
+      "apart": "Your card has changed from the look your team shares. People still see the shared one.",
+      "apply": "Use it for the team",
+      "return": "Back to the team's look"
+    }
   }
 }

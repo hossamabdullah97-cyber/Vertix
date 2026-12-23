@@ -5,57 +5,39 @@
  */
 import type { PublicCardAction, PublicPaymentLink } from './api';
 import type { Lang } from './profileI18n';
-import { brandInk, hexChannels, textOn } from './color';
+import { brandInk, contrast, hexChannels, mix, textOn } from './color';
+import { lookOf, type CardFont, type CoverStyle, type Layout, type LinkStyle, type Look, type ThemeMode } from './look';
 
-/** What fills the cover when there is no photo on it: the card's colour, plain or with a pattern. */
-export type CoverStyle = 'solid' | 'mesh' | 'lines' | 'constellation';
-export const COVER_STYLES: CoverStyle[] = ['solid', 'mesh', 'lines', 'constellation'];
-/** "gradient" was every card's default before the plain colour, so it reads as that. */
-export function coverOf(v: unknown): CoverStyle {
-  return COVER_STYLES.includes(v as CoverStyle) ? (v as CoverStyle) : 'solid';
-}
+export type { ButtonStyle, CardFont, CoverStyle, Layout, LinkStyle, Look, MainAction, ThemeMode } from './look';
 
-/** The card's layout: where the photo, name and buttons sit. */
-export type Layout = 'classic' | 'centered' | 'spotlight' | 'minimal';
-export const LAYOUTS: Layout[] = ['classic', 'centered', 'spotlight', 'minimal'];
-export function layoutOf(v: unknown): Layout {
-  return LAYOUTS.includes(v as Layout) ? (v as Layout) : 'classic';
-}
-
-/** Light, dark, or whichever the visitor's phone is set to. */
-export type ThemeMode = 'light' | 'dark' | 'auto';
-export function modeOf(v: unknown): ThemeMode {
-  return v === 'dark' || v === 'auto' ? v : 'light';
-}
+/** One part of a stored theme, read as the card reads it (see `lookOf`). */
+export const coverOf = (v: unknown): CoverStyle => lookOf({ cover: v }).cover;
+export const layoutOf = (v: unknown): Layout => lookOf({ layout: v }).layout;
+export const modeOf = (v: unknown): ThemeMode => lookOf({ mode: v }).mode;
+export const linkStyleOf = (v: unknown): LinkStyle => lookOf({ links: v }).links;
+export const fontOf = (v: unknown): CardFont => lookOf({ font: v }).font;
 
 /** The workspace behind a card, as the public card receives it. */
 export interface CardBrand {
   name: string;
   logo: string | null;
-}
-
-/** How the card's links are laid out: their logos in a grid, or one under another. */
-export type LinkStyle = 'icons' | 'rows' | 'buttons';
-export const LINK_STYLES: LinkStyle[] = ['icons', 'rows', 'buttons'];
-/** "list" was stored on every card as the old default, chosen or not, so it reads as today's. */
-export function linkStyleOf(v: unknown): LinkStyle {
-  return v === 'rows' || v === 'buttons' ? v : 'icons';
+  /** The logo as one colour on nothing, for a cover's pattern. */
+  mark?: string | null;
 }
 
 /**
- * The card's typeface. Each covers Arabic and Latin: Elegant pairs Playfair
+ * The card's typefaces. Each covers Arabic and Latin: Elegant pairs Playfair
  * Display with Amiri for Arabic. "modern" is Readex Pro, one drawing for both
  * scripts.
  */
-export type CardFont = 'modern' | 'cairo' | 'tajawal' | 'elegant';
-export const CARD_FONTS: CardFont[] = ['modern', 'cairo', 'tajawal', 'elegant'];
-export function fontOf(v: unknown): CardFont {
-  return CARD_FONTS.includes(v as CardFont) ? (v as CardFont) : 'modern';
-}
 export const FONT_STACKS: Record<CardFont, string> = {
   modern: "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
   cairo: "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
   tajawal: "'Tajawal', 'IBM Plex Sans Arabic', sans-serif",
+  almarai: "'Almarai', 'IBM Plex Sans Arabic', sans-serif",
+  messiri: "'El Messiri', 'IBM Plex Sans Arabic', sans-serif",
+  kufi: "'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif",
+  changa: "'Changa', 'IBM Plex Sans Arabic', sans-serif",
   elegant: "'Playfair Display', 'Amiri', Georgia, serif",
 };
 
@@ -77,6 +59,8 @@ export interface ProfileData {
   /** A short line on the cover ("Welcome to my card"), when the owner wrote one. */
   greeting: string;
   avatar: string;
+  /** Everything about how it looks; the parts named below are read from it. */
+  look: Look;
   coverImage: string;
   coverStyle: CoverStyle;
   layout: Layout;
@@ -117,8 +101,6 @@ export function pick(content: Record<string, unknown> | null | undefined, ...key
   return '';
 }
 
-const HEX = /^#[0-9a-f]{6}$/i;
-
 /**
  * Builds the profile from a card's stored shape. vcardData is the identity's
  * single editor; the BIO section is a fallback for older cards and the About.
@@ -143,7 +125,10 @@ export function buildProfile(input: {
   const theme = input.theme ?? {};
   const base = input.vcardData ?? {};
   const bio = input.sections.find((s) => s.type === 'BIO');
-  const mode = modeOf(theme.mode);
+  const look = lookOf(theme, base);
+  // A logo of the card's own stands in for the company's, on a card no company is behind.
+  // It goes by the company written on the card, or by none: the person's own name is there already.
+  const brand = look.logo ? { name: input.brand?.name || pick(base, 'company'), logo: look.logo, mark: look.logoMark } : theme.brand === false ? null : (input.brand ?? null);
   const primary: Lang = theme.lang === 'ar' ? 'ar' : 'en';
   const alt = altOf(base, primary);
   // In the second language, each field it has replaces the card's own.
@@ -161,18 +146,19 @@ export function buildProfile(input: {
     about: (showAlt && alt!.fields.about) || pick(bio?.content, 'body', 'about'),
     avatar: pick(v, 'avatar'),
     coverImage: pick(v, 'coverImage') || pick(theme, 'coverImage'),
-    coverStyle: coverOf(theme.cover),
-    layout: layoutOf(theme.layout),
-    accent: typeof theme.accent === 'string' && HEX.test(theme.accent) ? theme.accent : '#2563eb',
-    mode,
+    look,
+    coverStyle: look.cover,
+    layout: look.layout,
+    accent: look.accent,
+    mode: look.mode,
     lang: showAlt ? alt!.lang : primary,
     langs: alt ? [primary, alt.lang] : [primary],
-    circle: theme.avatarShape !== 'square',
-    linkStyle: linkStyleOf(theme.links),
-    font: fontOf(theme.font),
+    circle: look.photoShape ? look.photoShape === 'circle' : theme.avatarShape !== 'square',
+    linkStyle: look.links,
+    font: look.font,
     openInApp: theme.openInApp === true,
     verified: input.verified === true,
-    brand: theme.brand === false ? null : input.brand ?? null,
+    brand,
     wallet: { apple: input.wallet?.apple === true, google: input.wallet?.google === true },
     privacyUrl: input.privacyUrl ?? null,
     meta: {
@@ -187,6 +173,22 @@ export function buildProfile(input: {
     sections: input.sections
       .filter((s) => s.type !== 'BIO' && s.isVisible !== false)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+  };
+}
+
+/** The same card in another look: what a design's small picture shows. */
+export function withLook(p: ProfileData, look: Look, coverImage: string): ProfileData {
+  return {
+    ...p,
+    look,
+    coverImage,
+    accent: look.accent,
+    mode: look.mode,
+    coverStyle: look.cover,
+    layout: look.layout,
+    linkStyle: look.links,
+    font: look.font,
+    circle: look.photoShape ? look.photoShape === 'circle' : p.circle,
   };
 }
 
@@ -234,15 +236,45 @@ const PALETTE = {
 } as const;
 
 /**
+ * The palette on a background of the owner's choosing: its words near-black
+ * or near-white, whichever reads better there, and its greys mixed from the
+ * two, so any colour stays readable.
+ */
+export function paletteOn(bg: string): Record<string, string> {
+  // Off-white where there is contrast to spare, pure white where every bit counts.
+  const light = contrast(bg, '#f2f3f5') >= 7 ? '#f2f3f5' : '#ffffff';
+  const fg = contrast(bg, '#14171c') >= contrast(bg, light) ? '#14171c' : light;
+  // The softer greys keep 4.5:1; on a middling colour that leaves no room to soften.
+  const soft = (most: number) => {
+    let share = most;
+    while (share > 0 && contrast(mix(fg, bg, share), mix(bg, fg, 0.07)) < 4.6) share -= 0.05;
+    return mix(fg, bg, Math.max(0, share));
+  };
+  return {
+    '--p-bg': mix(bg, fg === '#14171c' ? '#5b6470' : '#000000', 0.14),
+    '--p-surface': bg,
+    '--p-elevated': mix(bg, fg, 0.07),
+    '--p-panel': mix(bg, fg, 0.07),
+    '--p-fg': fg,
+    '--p-muted': soft(0.3),
+    '--p-faint': soft(0.4),
+    '--p-line': mix(bg, fg, 0.1),
+    '--p-line-strong': mix(bg, fg, 0.18),
+  };
+}
+
+/**
  * The style variables for a profile; the page uses them for its backdrop too.
  * An "auto" card starts light, and globals.css switches it to the dark palette
  * when the visitor's phone is dark (see `profileAttrs`).
  */
-export function profileStyle(p: Pick<ProfileData, 'accent' | 'mode'> & { font?: CardFont }): React.CSSProperties {
+export function profileStyle(p: Pick<ProfileData, 'accent' | 'mode'> & { font?: CardFont; look?: Pick<Look, 'bg' | 'accent2' | 'radius'> }): React.CSSProperties {
   const family = p.font ? FONT_STACKS[p.font] : undefined;
   const vars: Record<string, string> = {
     ...(family ? { fontFamily: family } : {}),
     ...PALETTE[p.mode === 'dark' ? 'dark' : 'light'],
+    ...(p.look?.bg ? paletteOn(p.look.bg) : {}),
+    ...(p.look ? { '--p-r': String(p.look.radius), '--p-accent2': p.look.accent2 ?? p.accent, '--p-on-accent2': textOn(p.look.accent2 ?? p.accent) } : {}),
     '--p-accent': p.accent,
     '--p-accent-ch': hexChannels(p.accent),
     '--p-on-accent': textOn(p.accent),
@@ -251,8 +283,8 @@ export function profileStyle(p: Pick<ProfileData, 'accent' | 'mode'> & { font?: 
 }
 
 /** Marks an "auto" card so the stylesheet can follow the visitor's setting. */
-export function profileAttrs(p: Pick<ProfileData, 'mode'>): Record<string, string> {
-  return p.mode === 'auto' ? { 'data-p-auto': '' } : {};
+export function profileAttrs(p: Pick<ProfileData, 'mode'> & { look?: Pick<Look, 'bg'> }): Record<string, string> {
+  return p.mode === 'auto' && !p.look?.bg ? { 'data-p-auto': '' } : {};
 }
 
 /**

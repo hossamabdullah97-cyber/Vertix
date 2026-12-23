@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { authFetch, getActiveOrgId, type Card, type Section, type CardAction } from '@/lib/client';
+import { ORG_UPDATED } from '@/components/OrgMark';
 import { buildProfile, type CardBrand, type ProfileData } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
 import { isPaidPlan, type Plan } from '@vertex/shared';
@@ -41,13 +42,17 @@ export function useStudioProfile({
   const [verified, setVerified] = useState(false);
   useEffect(() => {
     if (!getActiveOrgId()) return;
-    authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
+    const read = () => authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
       .then((o) => {
         // A person's own workspace is their name, not a company: the published card shows none.
-        setBrand(o.kind === 'PERSONAL' ? null : { name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null });
+        setBrand(o.kind === 'PERSONAL' ? null : { name: o.name, logo: typeof o.branding?.logo === 'string' && o.branding.logo ? o.branding.logo : null, mark: o.branding?.markOf === o.branding?.logo && typeof o.branding?.logoMark === 'string' ? o.branding.logoMark : null });
         setVerified(isPaidPlan(o.plan));
       })
       .catch(() => {});
+    void read();
+    // A new logo shows on the card at once, wherever it was put.
+    window.addEventListener(ORG_UPDATED, read);
+    return () => window.removeEventListener(ORG_UPDATED, read);
   }, []);
 
   return useMemo(

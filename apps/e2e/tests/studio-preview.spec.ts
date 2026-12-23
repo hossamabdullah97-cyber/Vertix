@@ -31,7 +31,7 @@ test('a tap on the card opens the part it is changed in', async ({ page, account
   const stage = page.getByTestId('card-stage');
 
   await stage.locator('h1[data-edit="identity"]').click();
-  await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'My details' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByLabel('Full name')).toBeFocused();
   // Typed there, seen on the card at once.
   await page.getByLabel('Job title').fill('Managing Director');
@@ -40,7 +40,11 @@ test('a tap on the card opens the part it is changed in', async ({ page, account
   await stage.locator('[data-edit^="action:"]').click();
   await expect(page.getByTestId('composer').getByLabel('Phone number')).toHaveValue('01001112223');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('tab', { name: 'Apps' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('apps-rows')).toBeVisible();
+  // The cover is changed on the other page.
+  await stage.locator('button[data-edit="cover"]').click();
+  await expect(page.getByRole('tab', { name: 'Card look' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('pattern-dots')).toBeVisible();
 });
 
 // The number is written once: the apps that carry it follow when it is changed.
@@ -50,6 +54,7 @@ test('a number changed in the details changes in the apps that carry it', async 
   for (const [type, phone] of [['CALL', '+20 100 111 2223'], ['WHATSAPP', '01001112223'], ['CALL', '0223334444']]) await account.api(`/cards/${id}/actions`, { body: { type, config: { phone } } });
   await signIn(page, account);
   await page.goto(`/cards/${id}?tab=info`);
+  await page.getByTestId('info-more').locator('summary').first().click();
   await page.getByLabel('Mobile number').fill('01222233344');
   await page.getByLabel('Full name').click();
   const phones = async () => (await account.api<{ actions: { config: { phone: string } }[] }>(`/cards/${id}`)).data.actions.map((a) => a.config.phone);

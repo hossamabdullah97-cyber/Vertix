@@ -5,6 +5,10 @@ Tajawal — Copyright 2018 Boutros Fonts.
 Amiri — Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).
 Playfair Display — Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".
 Readex Pro — Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro).
+Almarai — Copyright (c) 2019 by Almarai. All rights reserved.
+Changa — Copyright 2018 The Changa Project Authors (https://github.com/eliheuer/changa-vf).
+El Messiri — Copyright 2015 The El Messiri Project Authors (https://github.com/Gue3bara/El-Messiri).
+Reem Kufi — Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi).
 
 All are licensed under the SIL Open Font License, Version 1.1:
 

@@ -155,7 +155,7 @@ export function LinkComposer({
     while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
     if (!box) return;
     const [scroller, was] = [box, box.scrollTop];
-    scroller.scrollTop = 0;
+    scroller.scrollTop += formRef.current!.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 124;
     return () => {
       scroller.scrollTop = was;
     };

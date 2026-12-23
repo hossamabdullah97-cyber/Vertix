@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type TenantContext } from '@vertex/db';
-import { isPaidPlan, type CreateCardInput, type UpdateCardInput } from '@vertex/shared';
+import { isPaidPlan, withTeamLook, type CreateCardInput, type UpdateCardInput } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { LimitsService } from '../billing/limits.service';
 import { isPlaceholderSlug, slugFromName } from './card-slug';
@@ -348,13 +348,14 @@ export class CardsService {
     const verified = isPaidPlan(card.org?.plan);
     const brand = publicBrand(card.org);
     const privacyUrl = publicPrivacyUrl(card.org?.settings);
+    // What the company keeps the same on every card is laid over this one's own look.
+    const inTeam = <T, V>(own: { theme: T; vcardData: V }) => (card.org?.kind === 'PERSONAL' ? own : withTeamLook(own, card.org?.branding));
 
     const base = {
       id: card.id,
       slug: card.slug,
       templateId: card.templateId,
-      theme: card.theme,
-      vcardData: card.vcardData,
+      ...inTeam({ theme: card.theme, vcardData: card.vcardData }),
       sections: card.sections,
       actions: card.actions,
       paymentLinks: card.paymentLinks,
@@ -377,7 +378,7 @@ export class CardsService {
         profileName: chosen.name,
         requiresPasscode: true as const,
         // Only the colours and language, so the gate looks like the card.
-        look: lockedLook(chosen.theme ? mergeTheme(card.theme, chosen.theme) : card.theme),
+        look: lockedLook(inTeam({ theme: chosen.theme ? mergeTheme(card.theme, chosen.theme) : card.theme, vcardData: null }).theme),
       };
     }
 
@@ -411,8 +412,7 @@ export class CardsService {
       id: card.id,
       slug: card.slug,
       templateId: chosen.templateId,
-      theme: chosen.theme ? mergeTheme(card.theme, chosen.theme) : card.theme,
-      vcardData: chosen.vcardData ?? card.vcardData,
+      ...inTeam({ theme: chosen.theme ? mergeTheme(card.theme, chosen.theme) : card.theme, vcardData: chosen.vcardData ?? card.vcardData }),
       sections,
       actions,
       paymentLinks: resolvedPaymentLinks,
@@ -833,8 +833,11 @@ export function getABSelection(visitorKey: string, split: number): 'A' | 'B' {
 export function publicBrand(org: { name: string; kind?: string; branding: unknown } | null | undefined) {
   if (!org || org.kind === 'PERSONAL') return null;
   const b = (org.branding && typeof org.branding === 'object' ? org.branding : {}) as Record<string, unknown>;
-  const logo = typeof b.logo === 'string' && /^(https?:\/\/|\/uploads\/)/.test(b.logo) ? b.logo : null;
-  return { name: org.name, logo };
+  const picture = (v: unknown) => (typeof v === 'string' && /^(https?:\/\/|\/uploads\/)/.test(v) ? v : null);
+  const logo = picture(b.logo);
+  // The logo as one colour on nothing, for a cover's pattern; only while it is this logo's.
+  const mark = logo && b.markOf === logo ? picture(b.logoMark) : null;
+  return { name: org.name, logo, ...(mark ? { mark } : {}) };
 }
 
 /** A locked profile's colours and language, and nothing else from its theme. */

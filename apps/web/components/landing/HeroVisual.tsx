@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import type { ProfileData } from '@/lib/profile';
+import { lookOf } from '@/lib/look';
 import { LOOKS, isArabic, type TriedCard } from '@/lib/try-card';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
@@ -54,6 +55,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
       greeting: '',
       avatar: '',
       coverImage: '',
+      look: lookOf({ accent, mode }),
       coverStyle: 'solid',
       layout: 'classic',
       accent,

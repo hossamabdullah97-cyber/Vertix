@@ -92,9 +92,13 @@ export class OrganizationsService {
     // Settings are laid over the stored ones, so saving one setting (the
     // language, the privacy link) never erases the others.
     let settings: Record<string, unknown> | undefined;
+    let branding: Record<string, unknown> | undefined;
+    const bag = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+    const current = input.settings || input.branding ? await this.prisma.client.organization.findUnique({ where: { id: orgId }, select: { settings: true, branding: true } }) : null;
+    // Branding the same way: the logo and the team's shared look are saved from different pages.
+    if (input.branding) branding = { ...bag(current?.branding), ...input.branding };
     if (input.settings) {
-      const current = await this.prisma.client.organization.findUnique({ where: { id: orgId }, select: { settings: true } });
-      const stored = current?.settings && typeof current.settings === 'object' && !Array.isArray(current.settings) ? (current.settings as Record<string, unknown>) : {};
+      const stored = bag(current?.settings);
       // Whether members need two-step verification is changed only through
       // updateSecurity, which checks the person changing it has it.
       const { require2fa: _ignored, ...rest } = input.settings;
@@ -104,7 +108,7 @@ export class OrganizationsService {
       where: { id: orgId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.branding !== undefined ? { branding: (input.branding ?? undefined) as never } : {}),
+        ...(input.branding !== undefined ? { branding: (branding ?? undefined) as never } : {}),
         ...(input.settings !== undefined ? { settings: (settings ?? undefined) as never } : {}),
       },
       select: { id: true, name: true, slug: true, plan: true, kind: true, branding: true, settings: true },

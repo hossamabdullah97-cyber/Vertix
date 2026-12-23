@@ -58,6 +58,6 @@ test('on a phone, the paste works the same way', async ({ page, account }) => {
   await page.getByTestId('link-paste').press('Enter');
   await expect(page.getByTestId('links-many')).toContainText('What we found (2)');
   await page.getByTestId('links-many-add').click();
-  await expect(page.getByTestId('apps-on-card')).toContainText('TikTok');
-  await expect(page.getByTestId('apps-on-card')).toContainText('Facebook');
+  await expect(page.getByRole('textbox', { name: 'TikTok' })).toHaveValue('phone.paste');
+  await expect(page.getByRole('textbox', { name: 'Facebook' })).toHaveValue('phone.paste');
 });

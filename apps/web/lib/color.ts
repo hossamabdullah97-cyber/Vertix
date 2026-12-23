@@ -60,3 +60,15 @@ export function brandInk(color: string, mode: 'light' | 'dark'): string {
   if (mode === 'light' && l > 0.85) return 'var(--p-fg)';
   return color;
 }
+
+/** A colour with a share of another in it: 0 is the first alone, 1 the second. */
+export function mix(a: string, b: string, share: number): string {
+  const [x, y] = [a, b].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  return `#${x!.map((v, i) => Math.round(v + (y![i]! - v) * share).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** How well one colour reads on another, 1 (not at all) to 21. */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
