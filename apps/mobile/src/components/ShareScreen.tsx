@@ -1,0 +1,166 @@
+import { useState } from 'react';
+import { Image, Linking, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
+import { router } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
+import QRCode from 'react-native-qrcode-svg';
+import { useTranslation } from 'react-i18next';
+import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
+import { cardName, cardUrl } from '@/lib/cards';
+import { tick } from '@/lib/haptic';
+import { currentLang } from '@/lib/i18n';
+import { useSession } from '@/lib/session';
+import { useColors } from '@/lib/theme';
+import { useApi } from '@/lib/use-api';
+import { Blue } from './Blue';
+import { ChipFlow } from './ChipFlow';
+import { GlassButton } from './hero';
+import { Rise } from './motion';
+import { Avatar, Button, Icon, Loading, Row, Text } from './ui';
+
+export type Way = 'qr' | 'nfc';
+
+/** Giving one's card to whoever is in front: a code to scan, or an NFC card that opens it. */
+export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?: string }) {
+  const { t } = useTranslation();
+  const { me } = useSession();
+  const cards = useApi<FullCard[]>('/cards');
+  const [way, setWay] = useState<Way>(start);
+  const [picked, setPicked] = useState(cardId ?? null);
+
+  // The person's own card first, then the others they may give.
+  const all = [...(cards.data ?? [])].sort((a, b) => Number(b.ownerId === me?.id) - Number(a.ownerId === me?.id));
+  // A code needs a card that opens; a chip can be linked before its card is live.
+  const list = way === 'qr' ? all.filter((x) => x.isPublished) : all;
+  const card = list.find((x) => x.id === picked) ?? list.find((x) => x.ownerId === me?.id) ?? list[0];
+  const url = card ? cardUrl(card.slug) : '';
+
+  return (
+    <Blue title={t('share.title')} action={card && way === 'qr' ? <GlassButton icon="share" label={t('card.share')} onPress={() => void Share.share({ message: url, url })} testID="share-more" /> : undefined}>
+      <Row gap={0} style={{ backgroundColor: 'rgba(255, 255, 255, 0.16)', borderRadius: 17, padding: 4 }}>
+        {(['qr', 'nfc'] as const).map((w) => {
+          const on = w === way;
+          return (
+            <Pressable
+              key={w}
+              testID={`share-${w}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                tick();
+                setWay(w);
+              }}
+              style={{ flex: 1, minHeight: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#FFFFFF' : 'transparent' }}
+            >
+              <Text weight={on ? 'semibold' : 'medium'} style={{ color: on ? '#10141C' : '#FFFFFF' }}>
+                {t(`share.${w}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </Row>
+
+      {cards.loading && !cards.data ? (
+        <Loading />
+      ) : !card ? (
+        <Rise style={{ alignItems: 'center', gap: 10, paddingVertical: 48 }}>
+          <Icon name="qr" size={54} color="#FFFFFF" />
+          <Text size="xl" weight="semibold" style={{ color: '#FFFFFF', textAlign: 'center' }}>
+            {t(all.length ? 'share.draftTitle' : 'share.noneTitle')}
+          </Text>
+          <Text style={{ color: '#FFFFFF', opacity: 0.9, textAlign: 'center' }}>{t('share.noneBody')}</Text>
+          <Button label={t(all.length ? 'home.finish' : 'cards.newFirst')} kind="white" onPress={() => router.replace(all.length ? `/card/edit/${all[0]!.id}` : '/cards?new=1')} style={{ marginTop: 12, minWidth: 200 }} />
+        </Rise>
+      ) : way === 'qr' ? (
+        <>
+          <Code key={card.id} card={card} url={url} />
+          <Picker cards={list} at={card.id} onPick={setPicked} />
+        </>
+      ) : (
+        <>
+          <ChipFlow key={card.id} card={card.id}>
+            <Picker cards={list} at={card.id} onPick={setPicked} />
+          </ChipFlow>
+          <View style={{ flex: 1 }} />
+          <Pressable accessibilityRole="button" onPress={() => router.push('/chip')} style={{ minHeight: 48, justifyContent: 'center' }}>
+            <Text weight="medium" style={{ color: '#FFFFFF', textAlign: 'center', textDecorationLine: 'underline' }}>
+              {t('chip.read')}
+            </Text>
+          </Pressable>
+        </>
+      )}
+    </Blue>
+  );
+}
+
+/** Which card is given, when there are several. */
+function Picker({ cards, at, onPick }: { cards: FullCard[]; at: string; onPick: (id: string) => void }) {
+  if (cards.length < 2) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
+      {cards.map((x) => {
+        const on = x.id === at;
+        return (
+          <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(x.id)} style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? '#FFFFFF' : 'rgba(255, 255, 255, 0.16)' }}>
+            <Text weight="medium" style={{ color: on ? '#10141C' : '#FFFFFF', fontSize: 14 }}>
+              {cardName(x)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** The card's code on white, large enough to scan across a table, under whose it is. */
+function Code({ card, url }: { card: FullCard; url: string }) {
+  const { t } = useTranslation();
+  const c = useColors();
+  const { width, height } = useWindowDimensions();
+  const [copied, setCopied] = useState(false);
+  const who = identityOf(card);
+  const name = cardName(card);
+  const role = [who.title.trim(), who.company.trim()].filter(Boolean).join(currentLang() === 'ar' ? '، ' : ', ');
+  const size = Math.max(180, Math.min(width - 130, height * 0.33, 280));
+  return (
+    <Rise style={{ gap: 14 }}>
+      <View style={{ marginTop: 44, backgroundColor: '#FFFFFF', borderRadius: 32, paddingHorizontal: 20, paddingTop: 50, paddingBottom: 20, alignItems: 'center' }}>
+        <View style={{ position: 'absolute', top: -42, borderRadius: 46, borderWidth: 4, borderColor: '#FFFFFF' }}>
+          {who.avatar ? <Image source={{ uri: who.avatar }} style={{ width: 84, height: 84, borderRadius: 42 }} accessibilityIgnoresInvertColors /> : <Avatar name={name} size={84} />}
+        </View>
+        <Text weight="bold" numberOfLines={1} style={{ color: '#10141C', fontSize: 24, lineHeight: 35, textAlign: 'center' }}>
+          {name}
+        </Text>
+        {role ? (
+          <Text size="sm" numberOfLines={1} style={{ color: '#5A6270', textAlign: 'center' }}>
+            {role}
+          </Text>
+        ) : null}
+        <View style={{ paddingVertical: 16 }} testID="meet-qr">
+          <QRCode value={`${url}?via=qr`} size={size} color="#10141C" backgroundColor="#FFFFFF" ecl="M" />
+        </View>
+        <Text weight="medium" style={{ color: '#10141C', textAlign: 'center' }}>
+          {t('share.qrHint')}
+        </Text>
+        <Text size="sm" numberOfLines={1} style={{ color: '#5A6270', textAlign: 'center' }}>
+          {ltr(url.replace(/^https?:\/\//, ''))}
+        </Text>
+      </View>
+      <Row gap={10}>
+        <Button label={t('card.whatsapp')} icon="whatsapp" kind="whatsapp" onPress={() => void Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`${t('card.shareText', { name })} ${url}`)}`)} style={{ flex: 1, backgroundColor: c.whatsapp }} />
+        <Button
+          label={copied ? t('card.copied') : t('card.copy')}
+          icon={copied ? 'check' : 'link'}
+          kind="white"
+          testID="share-copy"
+          onPress={async () => {
+            await Clipboard.setStringAsync(url);
+            tick();
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          }}
+          style={{ flex: 1 }}
+        />
+      </Row>
+    </Rise>
+  );
+}

@@ -25,19 +25,23 @@ signed in.
   and iPhone; or says which card a chip opens. The same request as the website
   (`POST /nfc/tags/link`): linked first, written second, so a refused chip
   keeps what it carries.
-- **Card editor** — the card at the top as visitors see it (drawn by the
-  website's `/preview/<id>?live=1`, sent every change as it is typed), how
-  complete it is and what to add next, then four parts, each on its own page:
-  *Photo and details* (cover and photo where they sit on the card, from the
-  camera or photos; name, job title, company, location, About), *Contact and
-  links* (a button added in one step: pick it, fill it in, Add; shown or
-  hidden, moved, made a round button or a link, removed; a phone or email
-  given to one is also the card's own), *Design* (ready-made designs with the
-  card above, colour, light or dark, cover; layout, link style, language and
-  logo under More options) and *Settings* (published, the address, deleting
-  it). Everything is saved as it changes, as on the website. A second
-  language, meeting hours, payment links, sections and card profiles stay on
-  the website for now.
+- **Card editor** — everything the website's Studio has, laid out as it is
+  there on a phone: *My details* (photo, name, About, second language, apps
+  and links with paste, the work sections of each trade, payment links,
+  meeting hours) and *Card look* (ready designs, the company's identity from
+  its logo, colours and fonts, every detail), with the card in sight, undo,
+  and settings (address, published, versions for different people, moving,
+  deleting). A new card starts in the three guided steps.
+- **Email signature** — made from the card, copied with its looks.
+
+**One set of rules and words.** What a card can hold, how it looks, and what
+each thing is called come from the website's own files: `node
+scripts/sync-web.mjs` copies them into `src/web` and `src/locales/web`, and a
+test fails while the two differ. Never edit the copies. The card itself, each
+look to pick from and each section as it will show are drawn by the website
+inside the app's screens (`/preview/<id>`, `/looks`, `/work`;
+`src/components/SitePart.tsx`, `apps/web/lib/app-bridge.ts`), so they are what
+visitors get.
 
 **The look** is the website's on a phone: a white page, soft grey tiles with no
 outline, Readex Pro, one blue (`src/lib/theme.ts`, `src/components/ui.tsx`).

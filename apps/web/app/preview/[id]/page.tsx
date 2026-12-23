@@ -1,6 +1,7 @@
 'use client';
 
-import { use, useEffect, useMemo, useState } from 'react';
+import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { toApp, useFromApp } from '@/lib/app-bridge';
 import { authFetch, getActiveOrgId, getToken, type Card } from '@/lib/client';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import type { PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
@@ -12,15 +13,12 @@ import { isPaidPlan, withTeamLook, type Plan } from '@vertex/shared';
 interface LiveCard {
   card: Card;
   brand?: CardBrand | null;
-}
-
-declare global {
-  interface Window {
-    /** Called by the app (react-native-webview injects it) with each change. */
-    __vertexPreview?: (live: LiveCard) => void;
-    /** A change sent before this page was ready for it. */
-    __vertexPreviewPending?: LiveCard;
-  }
+  /** The card's payment links as they stand in the app's editor; read from the server when absent. */
+  paymentLinks?: PaymentLinkRow[];
+  /** The part being worked on, to bring into view: "action:<id>", "section:<id>", "payments"… */
+  part?: string | null;
+  /** The app has laid the company's shared look over it already, or is showing an admin their own. */
+  asIs?: boolean;
 }
 
 /**
@@ -36,7 +34,8 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
   const { id } = use(props.params);
   const [live, setLive] = useState(false);
   const [saved, setSaved] = useState<Card | null>(null);
-  const [sent, setSent] = useState<LiveCard | null>(null);
+  const [edits, setEdits] = useState(false);
+  const sent = useFromApp<LiveCard>();
   const [paymentLinks, setPaymentLinks] = useState<PaymentLinkRow[]>([]);
   const [brand, setBrand] = useState<CardBrand | null>(null);
   const [shared, setShared] = useState<Record<string, unknown> | null>(null);
@@ -46,18 +45,10 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
   const [viewLang, setViewLang] = useState<'en' | 'ar' | null>(null);
 
   useEffect(() => {
-    const isLive = new URLSearchParams(window.location.search).get('live') === '1';
+    const asked = new URLSearchParams(window.location.search);
+    const isLive = asked.get('live') === '1';
     setLive(isLive);
-    if (isLive) {
-      window.__vertexPreview = (next) => setSent(next);
-      if (window.__vertexPreviewPending) setSent(window.__vertexPreviewPending);
-    }
-    // The app's browser build shows this page in a frame, and posts to it.
-    const onMessage = (e: MessageEvent) => {
-      if (e.source !== window.parent || e.data?.type !== 'vertex-preview') return;
-      setSent(e.data.live as LiveCard);
-    };
-    window.addEventListener('message', onMessage);
+    setEdits(asked.get('edit') === '1');
 
     if (getToken()) {
       authFetch<Card>(`/cards/${id}`)
@@ -80,10 +71,6 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
     } else if (!isLive) {
       window.location.replace(`/login?next=${encodeURIComponent(`/preview/${id}`)}`);
     }
-    return () => {
-      window.removeEventListener('message', onMessage);
-      delete window.__vertexPreview;
-    };
   }, [id]);
 
   const card = sent?.card ?? (live ? null : saved);
@@ -94,10 +81,10 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
         slug: card.slug,
         brand: sent?.brand !== undefined ? sent.brand : brand,
         verified,
-        ...withTeamLook({ theme: card.theme, vcardData: card.vcardData }, shared),
+        ...withTeamLook({ theme: card.theme, vcardData: card.vcardData }, sent?.asIs ? null : shared),
         sections: card.sections ?? [],
         actions: (card.actions ?? []).filter((a) => a.isActive),
-        paymentLinks: paymentLinks
+        paymentLinks: (sent?.paymentLinks ?? paymentLinks)
           .filter((l) => l.isActive !== false)
           .map((l, i) => ({
             id: l.id,
@@ -113,10 +100,38 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
     [card, sent, brand, shared, verified, paymentLinks, viewLang],
   );
 
+  // The part being worked on in the app comes into view.
+  const box = useRef<HTMLDivElement>(null);
+  const part = sent?.part ?? null;
+  const drawn = !!profile;
+  useEffect(() => {
+    const scroller = box.current?.querySelector<HTMLElement>('[data-card-scroll]');
+    if (!scroller || !drawn) return;
+    const target = part ? scroller.querySelector<HTMLElement>(`[data-edit="${CSS.escape(part)}"]`) : null;
+    const top = target ? target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 60 : 0;
+    if (part) scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }, [part, drawn]);
+
   if (error) return <p className="px-6 py-16 text-center text-sm text-muted">{error}</p>;
   if (!profile) return <div className="h-[100dvh]" aria-busy />;
   return (
-    <div className="h-[100dvh]">
+    <div
+      ref={box}
+      className={`h-[100dvh] ${edits ? 'v-stage v-stage-hints' : ''}`}
+      // In the app's editor a tap on a part opens where it is changed.
+      onClickCapture={
+        edits
+          ? (e) => {
+              const el = e.target as HTMLElement;
+              if (el.closest('[data-lang-switch]')) return;
+              e.preventDefault();
+              e.stopPropagation();
+              const picked = el.closest<HTMLElement>('[data-edit]')?.dataset.edit;
+              if (picked) toApp({ type: 'edit', part: picked });
+            }
+          : undefined
+      }
+    >
       <PublicProfile profile={profile} preview onLang={setViewLang} />
     </div>
   );

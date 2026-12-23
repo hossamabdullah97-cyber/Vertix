@@ -12,6 +12,8 @@ import { startI18n } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
 import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
+import { Reading } from '@/components/Reading';
+import { Toasts } from '@/components/Toast';
 import { LockScreen } from '@/components/LockScreen';
 import { notificationUrl, useLastNotificationResponse } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -53,7 +55,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SessionProvider>
-        <Navigator />
+        <Reading>
+          <Navigator />
+        </Reading>
       </SessionProvider>
     </SafeAreaProvider>
   );
@@ -106,15 +110,20 @@ function Navigator() {
       >
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="lead/[id]" options={{ title: t('lead.title') }} />
+          <Stack.Screen name="lead/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="lead/new" options={{ title: t('add.title') }} />
+          <Stack.Screen name="scan" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#101216' } }} />
+          <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
+          <Stack.Screen name="more" options={{ title: t('more.title') }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />
           <Stack.Screen name="card/[id]" options={{ title: t('card.title') }} />
-          <Stack.Screen name="card/edit/[id]" options={{ title: t('editor.title') }} />
+          <Stack.Screen name="card/edit/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="card/signature/[id]" options={{ title: t('card.signature') }} />
           <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
           <Stack.Screen name="workspaces" options={{ title: t('workspaces.title'), presentation: 'modal' }} />
           <Stack.Screen name="web" options={{ title: '' }} />
-          <Stack.Screen name="chip" options={{ title: t('chip.title') }} />
+          <Stack.Screen name="chip" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
@@ -122,6 +131,7 @@ function Navigator() {
           <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      <Toasts />
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}
     </>
   );

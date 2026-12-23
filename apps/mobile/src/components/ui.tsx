@@ -1,6 +1,7 @@
-import { createContext, forwardRef, useContext, type ReactNode } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -22,13 +23,13 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { PATHS } from './icon-paths';
-import { fonts, radius, useColors } from '@/lib/theme';
+import { fonts, radius, useColors, useShadow } from '@/lib/theme';
 import { currentLang } from '@/lib/i18n';
 
 /** Whether this is on a grey tile, where a field or a quiet button is white to stand out. */
 export const OnTile = createContext(false);
 /** What a field, a chip or a quiet button is filled with here. */
-function useFill() {
+export function useFill() {
   const c = useColors();
   return useContext(OnTile) ? c.canvas : c.surface;
 }
@@ -109,19 +110,23 @@ export function Screen({
   edges = ['top'],
   refreshControl,
   contentStyle,
+  hero,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
   refreshControl?: ScrollViewProps['refreshControl'];
   contentStyle?: StyleProp<ViewStyle>;
+  /** Opens with a Hero, which reaches the very top and sides itself. */
+  hero?: ReactNode;
 }) {
   const c = useColors();
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.canvas }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[{ padding: 18, paddingBottom: 36, gap: 18 }, contentStyle]} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
-          {children}
+        <ScrollView contentContainerStyle={hero ? undefined : [{ padding: 18, paddingBottom: 36, gap: 18 }, contentStyle]} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+          {hero}
+          {hero ? <View style={[{ paddingHorizontal: 18, paddingBottom: 36, gap: 18 }, contentStyle]}>{children}</View> : children}
         </ScrollView>
       ) : (
         <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
@@ -130,12 +135,13 @@ export function Screen({
   );
 }
 
-/** A soft grey tile on the white page. */
+/** A white card standing on the grey page. */
 export function Card({ children, style, padded = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean }) {
   const c = useColors();
+  const shadow = useShadow();
   return (
     <OnTile.Provider value>
-      <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }, padded && { padding: 18 }, style]}>{children}</View>
+      <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden', boxShadow: shadow }, padded && { padding: 18 }, style]}>{children}</View>
     </OnTile.Provider>
   );
 }
@@ -144,7 +150,7 @@ export function Card({ children, style, padded = true }: { children: ReactNode; 
 export function PageTitle({ title, action, testID }: { title: string; action?: ReactNode; testID?: string }) {
   return (
     <Row style={{ justifyContent: 'space-between', minHeight: 44 }} gap={12}>
-      <Text size="xl" weight="semibold" style={{ flex: 1 }} numberOfLines={1} testID={testID}>
+      <Text size="xl" weight="bold" style={{ flex: 1, fontSize: 27, lineHeight: 40 }} numberOfLines={1} testID={testID} accessibilityRole="header">
         {title}
       </Text>
       {action}
@@ -187,7 +193,7 @@ export function SearchField({ value, onChange, label, testID }: { value: string;
         accessibilityLabel={label}
         autoCorrect={false}
         returnKeyType="search"
-        style={{ flex: 1, minHeight: 50, color: c.ink, fontFamily: fonts.regular, fontSize: 16, textAlign: 'auto' }}
+        style={{ flex: 1, minWidth: 0, minHeight: 50, color: c.ink, fontFamily: fonts.regular, fontSize: 16, textAlign: 'auto' }}
         testID={testID}
       />
     </Row>
@@ -196,7 +202,8 @@ export function SearchField({ value, onChange, label, testID }: { value: string;
 
 // ---------------------------------------------------------------- controls
 
-type ButtonKind = 'primary' | 'secondary' | 'ghost' | 'danger' | 'whatsapp';
+/** `white` and `glass` stand on the blue screens. */
+type ButtonKind = 'primary' | 'secondary' | 'ghost' | 'danger' | 'whatsapp' | 'white' | 'glass';
 
 export function Button({
   label,
@@ -221,8 +228,8 @@ export function Button({
 }) {
   const c = useColors();
   const fill = useFill();
-  const bg = kind === 'primary' ? c.accent : kind === 'whatsapp' ? c.whatsapp : kind === 'danger' ? c.dangerSoft : kind === 'secondary' ? fill : 'transparent';
-  const fg = kind === 'primary' || kind === 'whatsapp' ? c.onAccent : kind === 'danger' ? c.danger : kind === 'ghost' ? c.accentText : c.ink;
+  const bg = kind === 'primary' ? c.accent : kind === 'whatsapp' ? c.whatsapp : kind === 'danger' ? c.dangerSoft : kind === 'secondary' ? fill : kind === 'white' ? '#FFFFFF' : kind === 'glass' ? 'rgba(255, 255, 255, 0.16)' : 'transparent';
+  const fg = kind === 'primary' || kind === 'whatsapp' || kind === 'glass' ? '#FFFFFF' : kind === 'white' ? '#10141C' : kind === 'danger' ? c.danger : kind === 'ghost' ? c.accentText : c.ink;
   const off = disabled || busy;
   return (
     <Pressable
@@ -333,20 +340,19 @@ export function ListItem({
   );
 }
 
-/** Initials on a colour from the name, as the web's avatars. */
+const FACES = ['#7A3FF2', '#0E7C86', '#B4471B', '#1F6F43', '#A32857', '#3E5C76', '#1557E6', '#8A5A00'];
+
+/** Initials on a colour from the name: the same person is the same colour everywhere. */
 export function Avatar({ name, size = 40 }: { name: string | null | undefined; size?: number }) {
-  const label = (name ?? '?').trim();
-  const initials =
-    label
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() ?? '')
-      .join('') || '?';
+  const label = (name ?? '').trim();
+  const words = label.split(/\s+/).filter(Boolean);
+  // Arabic letters join: a space keeps the two apart.
+  const initials = words.slice(0, 2).map((p) => [...p][0]?.toUpperCase() ?? '').join(/[\u0600-\u06FF]/.test(label) ? ' ' : '') || '?';
   let h = 0;
-  for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) % 360;
+  for (const ch of label) h = (h * 31 + ch.codePointAt(0)!) % 9973;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: `hsl(${h}, 55%, 42%)`, alignItems: 'center', justifyContent: 'center' }}>
-      <RNText style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: size * 0.36 }}>{initials}</RNText>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: FACES[h % FACES.length], alignItems: 'center', justifyContent: 'center' }}>
+      <RNText allowFontScaling={false} style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: size * 0.33 }}>{initials}</RNText>
     </View>
   );
 }
@@ -394,7 +400,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   const c = useColors();
   const fill = useFill();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -403,7 +409,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            style={{ paddingHorizontal: 15, minHeight: 42, justifyContent: 'center', borderRadius: 13, backgroundColor: on ? c.ink : fill }}
+            style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : fill }}
           >
             <RNText style={{ color: on ? c.canvas : c.ink, fontFamily: on ? fonts.medium : fonts.regular, fontSize: 14 }}>{o.label}</RNText>
           </Pressable>
@@ -473,7 +479,7 @@ export function Sheet({
   const c = useColors();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.canvas }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.canvas }}>
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 14 }}>
           <Text size="lg" weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
             {title}
@@ -495,6 +501,18 @@ export function Sheet({
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/** Where something is about to be: its shape, breathing. */
+export function Ghost({ height, style }: { height: number; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  const [at] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    const go = Animated.loop(Animated.sequence([Animated.timing(at, { toValue: 0.55, duration: 700, useNativeDriver: true }), Animated.timing(at, { toValue: 1, duration: 700, useNativeDriver: true })]));
+    go.start();
+    return () => go.stop();
+  }, [at]);
+  return <Animated.View accessible={false} style={[{ height, borderRadius: radius.lg, backgroundColor: c.surface, opacity: at }, style]} />;
 }
 
 export function Loading() {

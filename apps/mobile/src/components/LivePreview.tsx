@@ -1,57 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
-import { WebView } from 'react-native-webview';
-import * as WebBrowser from 'expo-web-browser';
-import type { LiveCard } from '@/lib/card-draft';
-import { WEB_BASE } from '@/lib/config';
+import { useState } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useColors } from '@/lib/theme';
-import { sessionScript } from '@/lib/web-session';
+import { SitePart, type FromSite } from './SitePart';
+
+/** The width a phone lays the card out at. */
+const CARD_WIDTH = 390;
 
 /**
  * The card drawn by the website itself (/preview/<id>), so it is exactly what
  * visitors see. Given `live`, it shows that instead of the saved card and
- * follows each change as it is typed: the page takes it from
- * window.__vertexPreview (or __vertexPreviewPending, before it is ready).
+ * follows each change as it is typed. With `scale`, it is drawn at a phone's
+ * width and shown smaller.
  */
-export function LivePreview({ cardId, live, interactive = false, style }: { cardId: string; live?: LiveCard | null; interactive?: boolean; style?: StyleProp<ViewStyle> }) {
+export function LivePreview({ cardId, live, interactive = false, onEdit, scale, style }: { cardId: string; live?: unknown; interactive?: boolean; /** A tap on a part says which it was, rather than doing what visitors get. */ onEdit?: (part: string) => void; scale?: number; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
-  const ref = useRef<WebView>(null);
-  const [script, setScript] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const payload = live ? JSON.stringify(live) : null;
-  const first = useRef(payload);
-
-  useEffect(() => {
-    void sessionScript().then(setScript);
-  }, []);
-
-  useEffect(() => {
-    if (loaded && payload) ref.current?.injectJavaScript(`window.__vertexPreviewPending=${payload};window.__vertexPreview&&window.__vertexPreview(${payload});true;`);
-  }, [loaded, payload]);
-
-  const url = `${WEB_BASE}/preview/${cardId}${live !== undefined ? '?live=1' : ''}`;
+  const [height, setHeight] = useState(0);
+  const query = [live !== undefined && 'live=1', onEdit && 'edit=1'].filter(Boolean).join('&');
+  const page = (
+    <SitePart
+      path={`/preview/${cardId}${query ? `?${query}` : ''}`}
+      live={live}
+      scroll={interactive}
+      touch={interactive}
+      follow={interactive && !onEdit}
+      onMessage={(m: FromSite) => m.type === 'edit' && onEdit?.(m.part)}
+      style={{ flex: 1 }}
+    />
+  );
   return (
-    <View style={[{ overflow: 'hidden', backgroundColor: c.surface }, style]} pointerEvents={interactive ? 'auto' : 'none'}>
-      {script ? (
-        <WebView
-          ref={ref}
-          source={{ uri: url }}
-          // The first copy goes in before the page loads, so it never shows the card without the edits.
-          injectedJavaScriptBeforeContentLoaded={`${script}\n${first.current ? `window.__vertexPreviewPending=${first.current};` : ''}true;`}
-          onLoadEnd={() => setLoaded(true)}
-          scrollEnabled={interactive}
-          showsVerticalScrollIndicator={false}
-          sharedCookiesEnabled
-          style={{ flex: 1, backgroundColor: 'transparent' }}
-          onShouldStartLoadWithRequest={(req) => {
-            // The preview itself only: a tapped link opens in the browser.
-            if (req.url === 'about:blank' || req.url.startsWith(`${WEB_BASE}/preview/`)) return true;
-            if (interactive) void WebBrowser.openBrowserAsync(req.url);
-            return false;
-          }}
-        />
-      ) : null}
-      {!loaded && <ActivityIndicator style={{ position: 'absolute', top: 40, alignSelf: 'center' }} color={c.accent} />}
+    <View style={[{ overflow: 'hidden', backgroundColor: c.surface }, style]} onLayout={scale ? (e) => setHeight(e.nativeEvent.layout.height) : undefined}>
+      {scale ? height > 0 && <View style={{ position: 'absolute', left: 0, top: 0, width: CARD_WIDTH, height: height / scale, transform: [{ scale }], transformOrigin: 'top left' }}>{page}</View> : page}
     </View>
   );
 }

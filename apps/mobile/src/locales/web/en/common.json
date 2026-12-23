@@ -1,0 +1,121 @@
+{
+  "appName": "Vertex Connect",
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "remove": "Remove",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "search": "Search",
+    "filter": "Filter",
+    "copy": "Copy",
+    "copied": "Copied",
+    "share": "Share",
+    "download": "Download",
+    "upload": "Upload",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "viewAll": "View all",
+    "learnMore": "Learn more"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "error": "Something went wrong",
+    "noResults": "No results found",
+    "comingSoon": "Coming soon"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "language": "Language",
+  "toggleLanguage": "Change language",
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong, or the page has moved.",
+    "home": "Go to dashboard"
+  },
+  "planLimit": {
+    "cards": "Your {{plan}} plan includes {{limit}} cards, and they are all in use. Upgrade to add more.",
+    "members": "Your {{plan}} plan includes {{limit}} people, and every seat is taken (pending invitations count too). Upgrade to add more.",
+    "nfcTags": "Your {{plan}} plan includes {{limit}} NFC chips, and they are all in use. Upgrade to add more.",
+    "upgrade": "See plans",
+    "plans": {
+      "FREE": "Free",
+      "PERSONAL": "Personal",
+      "PRO": "Pro",
+      "BUSINESS": "Business",
+      "ENTERPRISE": "Enterprise"
+    }
+  },
+  "undo": {
+    "action": "Undo",
+    "failed": "Could not undo that. Try again."
+  },
+  "validation": {
+    "required": "Fill this in",
+    "email": "Check the email address, like name@company.com",
+    "phone": "Enter the number with its country code, like +20 100 123 4567",
+    "url": "Enter a full link, starting with https://",
+    "short": "Use at least {{min}} characters",
+    "oneOf": "Add an email or a phone number"
+  },
+  "connection": {
+    "offline": "You are offline.",
+    "willKeep": "Changes are kept on this device and sent when the connection is back.",
+    "waiting_one": "{{n}} change waiting to be sent.",
+    "waiting_other": "{{n}} changes waiting to be sent.",
+    "sending_one": "Sending {{n}} change…",
+    "sending_other": "Sending {{n}} changes…",
+    "sent": "All changes sent.",
+    "retry": "Send now",
+    "failed_one": "{{n}} change could not be saved: it no longer applied when the connection came back.",
+    "failed_other": "{{n}} changes could not be saved: they no longer applied when the connection came back."
+  },
+  "tap": {
+    "home": "Go to Vertex Connect",
+    "link": "Link it to my card",
+    "unassigned": {
+      "title": "This chip isn't linked yet",
+      "body": "It's a genuine Vertex Connect chip, but no card is linked to it yet, or its card isn't published. If it's yours, sign in and link it, and the next tap will open your card."
+    },
+    "disabled": {
+      "title": "This chip is turned off",
+      "body": "Its owner has switched this chip off, so it doesn't open a card any more. If you were handed it, ask them for their card another way."
+    },
+    "unknown": {
+      "title": "This chip isn't active",
+      "body": "It isn't a chip issued by Vertex Connect, or it has been removed from its workspace."
+    },
+    "new": {
+      "title": "Your NFC card is ready",
+      "body": "One step is left: link it to your digital card, and it opens from the next tap. New here? Make your card first, it takes a minute."
+    }
+  },
+  "verifyEmail": {
+    "title": "Confirm your email",
+    "body": "to invite your team and choose a plan.",
+    "sent": "A new link is on its way to {{email}}. Check your spam folder too.",
+    "notSent": "The email couldn't be sent. Try again in a moment.",
+    "resend": "Resend link",
+    "sending": "Sending…",
+    "bodyPersonal": "to choose a plan.",
+    "close": "Remind me later",
+    "menu": "Confirm your email",
+    "menuSent": "Link sent. Check your inbox."
+  }
+}

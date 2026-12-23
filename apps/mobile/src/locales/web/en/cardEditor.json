@@ -1,0 +1,1007 @@
+{
+  "shell": {
+    "title": "Your card",
+    "loadingTitle": "Your card",
+    "loading": "Loading card…"
+  },
+  "commandBar": {
+    "backToCards": "Cards",
+    "undo": "Undo",
+    "redo": "Redo",
+    "viewProfile": "View card",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "more": "More"
+  },
+  "status": {
+    "live": "Live",
+    "draft": "Draft",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "offline": "Not saved"
+  },
+  "tabs": {
+    "heading": "Parts of the card",
+    "cover": "Cover",
+    "info": "Details",
+    "apps": "Apps",
+    "content": "Content"
+  },
+  "profile": {
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Sarah Chen",
+    "jobTitle": "Job title",
+    "jobTitlePlaceholder": "Product Designer",
+    "company": "Company",
+    "companyPlaceholder": "Vertex Build",
+    "location": "City",
+    "locationPlaceholder": "Cairo, Egypt",
+    "languages": "Languages",
+    "languagesPlaceholder": "Arabic, English",
+    "responseTime": "Usually replies within",
+    "responseTimePlaceholder": "a few hours",
+    "greeting": "Line on the cover",
+    "greetingPlaceholder": "Welcome to my digital card",
+    "email": "Email",
+    "emailPlaceholder": "sarah@vertex.dev",
+    "avatarLabel": "Photo",
+    "coverLabel": "Cover image"
+  },
+  "links": {
+    "buttonLabel": "Button text",
+    "whatsappMessage": "Pre-filled message",
+    "whatsappMessagePlaceholder": "Hello, I got your card…",
+    "bookingUrl": "Booking page",
+    "bookingPlaceholder": "https://calendly.com/your-name",
+    "primaryRedirect": "Open this directly when someone taps an NFC chip",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "delete": "Delete link",
+    "display": {
+      "title": "How links look",
+      "icons": {
+        "label": "Logos"
+      },
+      "rows": {
+        "label": "List"
+      },
+      "buttons": {
+        "label": "Buttons"
+      }
+    },
+    "removed": "Link removed"
+  },
+  "platformPicker": {
+    "categories": {
+      "favorites": "Favorites",
+      "recentlyUsed": "Recently used",
+      "quickActions": "Contact",
+      "socialMedia": "Social media",
+      "business": "Business",
+      "media": "Media and files",
+      "custom": "Custom"
+    }
+  },
+  "sections": {
+    "types": {
+      "BIO": {
+        "label": "About",
+        "desc": "A few lines about you or your business"
+      },
+      "SOCIAL": {
+        "label": "Text",
+        "desc": "Your services, or anything else to say"
+      },
+      "PORTFOLIO": {
+        "label": "Gallery",
+        "desc": "Photos of your work in a grid"
+      },
+      "BOOKING": {
+        "label": "Booking",
+        "desc": "A button to book time with you"
+      },
+      "VIDEO": {
+        "label": "Video",
+        "desc": "A YouTube or Vimeo video"
+      },
+      "CREDENTIALS": {
+        "label": "Certifications",
+        "desc": "Certificates, licences and awards"
+      },
+      "CLIENTS": {
+        "label": "Clients",
+        "desc": "Logos of clients you have worked with"
+      }
+    },
+    "sectionHeading": "Heading",
+    "bioTitle": "About text",
+    "bioPlaceholder": "A few lines about you or your business…",
+    "bodyContent": "Text",
+    "bodyPlaceholder": "What should visitors know?",
+    "deleteBlock": "Delete section",
+    "optional": "optional",
+    "removed": "Section removed"
+  },
+  "design": {
+    "themeMode": "Appearance",
+    "lightMode": "Light",
+    "darkMode": "Dark",
+    "cardLanguage": "Card language",
+    "covers": {
+      "solid": "Solid",
+      "constellation": "Night sky",
+      "mesh": "Glow",
+      "lines": "Lines",
+      "dots": "Dots",
+      "waves": "Waves",
+      "grid": "Squares",
+      "logo": "Your logo"
+    },
+    "layout": "Layout",
+    "layouts": {
+      "classic": {
+        "label": "Cover"
+      },
+      "centered": {
+        "label": "Centered"
+      },
+      "spotlight": {
+        "label": "Spotlight"
+      },
+      "minimal": {
+        "label": "Minimal"
+      }
+    },
+    "autoMode": "Auto",
+    "autoHint": "The card follows each visitor’s phone: light by day, dark if their phone is dark.",
+    "brand": {
+      "title": "Show the workspace logo and name",
+      "hint": "Beside the company on the card, from the workspace settings."
+    }
+  },
+  "nfc": {
+    "title": "Linked chips",
+    "subtitle": "Chips linked to this card. Tapping one opens the card.",
+    "bound": "Bound",
+    "scanCount": "Scan count",
+    "empty": "No chips are linked to this card yet.",
+    "provisioning": "NFC chips",
+    "explain": "Tapping a linked chip on a phone opens this card straight away.",
+    "manage": "Manage all chips",
+    "link": "Link an NFC card",
+    "linkHint": "A tap on any phone opens your card."
+  },
+  "settings": {
+    "title": "Card address",
+    "slugHint": "Must be unique. Allowed characters: lowercase letters, numbers, and hyphens.",
+    "visibility": "Visibility",
+    "dangerZone": "Deleting removes the card, its links and sections. Chips linked to it become unassigned.",
+    "deleteCard": "Delete card",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete permanently",
+    "published": "Published",
+    "publishedHint": "Anyone with the link or a chip can open it.",
+    "draft": "Draft",
+    "draftHint": "Only you and your team can see it.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleting": "Deleting…"
+  },
+  "share": {
+    "copyLink": "Copy link",
+    "download": "Download the code"
+  },
+  "upload": {
+    "action": "Upload",
+    "replace": "Replace",
+    "uploading": "Uploading…",
+    "remove": "Remove",
+    "failed": "Upload failed.",
+    "hint": "JPG, PNG, WebP or GIF · up to 5 MB · or drop it here",
+    "notImage": "Please choose an image file.",
+    "tooLarge": "Image is larger than 5 MB.",
+    "urlPlaceholder": "…or paste an image URL",
+    "useLink": "Use an image link instead"
+  },
+  "quickStart": {
+    "identity": {
+      "title": "Tell us who you are",
+      "readTitle": "We read your card",
+      "readSubtitle": "Check the details and put right anything we got wrong.",
+      "checkArabic": "Arabic text and numbers are harder to read from a photo: check them carefully.",
+      "nameAlt": "Your name in the other language",
+      "scan": "Read my paper card"
+    },
+    "channels": {
+      "title": "Where can people find you?",
+      "subtitle": "Tap what you use.",
+      "mobile": "Mobile",
+      "waSame": "This number is on WhatsApp",
+      "whatsappOther": "WhatsApp",
+      "whatsappOtherPlaceholder": "Another number, or leave it empty"
+    },
+    "preview": "Live preview",
+    "back": "Back",
+    "next": "Continue",
+    "finish": "Create my card",
+    "saving": "Creating…",
+    "skip": "Skip and open the editor",
+    "start": {
+      "reading": "Reading your card…",
+      "loadingReader": "Getting the reader ready (the first time takes a moment)…",
+      "readingHint": "This takes a few seconds.",
+      "notCard": "We couldn’t read a card in that photo. Try again with the card flat, well lit and filling the picture, or write it yourself.",
+      "readFailed": "That photo couldn’t be read. Try another, or write it yourself."
+    },
+    "done": {
+      "title": "Your card is ready",
+      "subtitle": "Publish it to share its link and QR code.",
+      "liveTitle": "Your card is ready",
+      "liveSubtitle": "Show it to anyone to scan, or send the link.",
+      "publish": "Publish and share",
+      "see": "See my card",
+      "edit": "Keep editing"
+    },
+    "bar": "Your card",
+    "count": "{{step}} of {{total}}",
+    "cover": {
+      "title": "A photo or a colour?"
+    }
+  },
+  "templates": {
+    "close": "Close"
+  },
+  "variants": {
+    "title": "Profiles on one link",
+    "subtitle": "One public link, several faces. A profile can change the details, look and links, and shows with a private key or passcode, on a schedule, or when you switch it on.",
+    "add": "Add profile",
+    "newName": "Profile {{n}}",
+    "added": "Profile added as a copy of your default.",
+    "deleted": "Profile deleted.",
+    "copied": "Link copied.",
+    "deleteConfirm": "Its private link and content will stop working. This cannot be undone.",
+    "conflictsTitle": "Some profiles overlap",
+    "conflictMultiple": "{{count}} profiles are switched on at once, so only “{{name}}” shows.",
+    "conflictOverlap": "“{{a}}” and “{{b}}” have overlapping schedules, so “{{a}}” shows.",
+    "default": {
+      "title": "Default profile",
+      "badge": "Default",
+      "hint": "Shows when no other profile applies. Edit it in the Content and Design tabs."
+    },
+    "copy": "Copy",
+    "emptyTitle": "No extra profiles yet",
+    "emptyBody": "Add a profile to show a different version of your card to specific people, at a specific time, or for an occasion.",
+    "status": {
+      "private": "Private link",
+      "live": "Live now",
+      "idle": "Idle"
+    },
+    "deleteProfile": "Delete profile",
+    "nameLabel": "Profile name",
+    "fallbackName": "Profile",
+    "look": "Look and details",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Ahmed, VIP",
+    "jobTitle": "Job title",
+    "jobTitlePlaceholder": "Founder & CEO",
+    "template": "Template",
+    "audience": "Who sees it and when",
+    "manual": "Switch on now",
+    "manualHint": "For an event or an occasion",
+    "from": "Show from",
+    "until": "Until",
+    "key": "Private key",
+    "passcode": "Passcode",
+    "optional": "Optional",
+    "contentToggle": "Links and sections for this profile",
+    "contentCount": "Links {{links}} · Sections {{sections}}",
+    "pinRequired": "Passcode required",
+    "links": {
+      "title": "Links",
+      "empty": "No links on this profile yet.",
+      "add": "Add link",
+      "active": "Shown, click to hide",
+      "hidden": "Hidden, click to show",
+      "delete": "Delete link",
+      "types": {
+        "CALL": "Phone call",
+        "WHATSAPP": "WhatsApp",
+        "EMAIL": "Email",
+        "WEBSITE": "Website",
+        "LINKEDIN": "LinkedIn",
+        "BOOK_MEETING": "Book a meeting"
+      }
+    },
+    "sections": {
+      "title": "Sections",
+      "empty": "No sections on this profile yet.",
+      "add": "Add section",
+      "visible": "Shown, click to hide",
+      "hidden": "Hidden, click to show",
+      "delete": "Delete section",
+      "types": {
+        "BIO": "About",
+        "BOOKING": "Booking button",
+        "VIDEO": "Video"
+      },
+      "placeholders": {
+        "BIO": "A short bio for this profile…",
+        "BOOKING": "https://calendly.com/…",
+        "VIDEO": "YouTube or Vimeo link"
+      }
+    },
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteAction": "Delete profile",
+    "deleting": "Deleting…",
+    "cancel": "Cancel"
+  },
+  "presence": {
+    "one": "{{name}} is here too",
+    "two": "{{names}} are here too",
+    "many": "{{names}} and others are here too"
+  },
+  "meetings": {
+    "title": "Meeting times",
+    "enabled": "Take meeting requests",
+    "enabledHint": "Off hides the Meeting option from the card’s form.",
+    "days": "Working days",
+    "from": "From",
+    "to": "Until",
+    "length": "Each meeting",
+    "notice": "Notice you need",
+    "timezone": "Time zone",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h ahead",
+    "noNotice": "None",
+    "badHours": "“Until” has to be later than “From”.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Could not save. Check your connection."
+  },
+  "second": {
+    "title": "An {{language}} version of the card",
+    "hint": "Visitors whose phone is in {{language}} see it first, and anyone can switch on the card.",
+    "about": "About",
+    "needName": "Add the name, so the card offers this language.",
+    "lang": {
+      "ar": "Arabic",
+      "en": "English"
+    }
+  },
+  "phonePreview": {
+    "title": "Preview"
+  },
+  "published": {
+    "title": "Share your card",
+    "subtitle": "Anyone who opens the link or scans the code will see it. Send it to someone now.",
+    "shareText": "Here's my card — {{name}}:",
+    "whatsapp": "WhatsApp",
+    "more": "Share",
+    "email": "Email",
+    "done": "Done"
+  },
+  "move": {
+    "title": "Move to another workspace",
+    "hint": "Move this card to another workspace you are in, with the leads it brought in and its history.",
+    "to": "Move to",
+    "kindPersonal": "Your personal workspace",
+    "kindTeam": "Company or team",
+    "ownerNotIn": "The card's owner is not in this workspace",
+    "start": "Move to {{name}}…",
+    "confirmTitle": "Move {{card}} to {{name}}?",
+    "leads_one": "Its {{value}} lead goes with it, with its history and tasks.",
+    "leads_other": "Its {{value}} leads go with it, with their history and tasks.",
+    "history": "Its views and taps go with it.",
+    "chips_one": "Its NFC chip stays in this workspace and is unlinked.",
+    "chips_other": "Its {{value}} NFC chips stay in this workspace and are unlinked.",
+    "link": "Its link and QR code stay the same.",
+    "confirm": "Move the card",
+    "moving": "Moving…",
+    "cancel": "Cancel"
+  },
+  "calendar": {
+    "title": "Google Calendar",
+    "hint": "Connect your calendar: meeting requests are held on it until you answer, and the times you are busy are never offered on your card.",
+    "connectedAs": "Connected as {{account}}. Requests are held on it, and your busy times are left out of this card’s times.",
+    "yourAccount": "your Google account",
+    "reconnectHint": "Google stopped accepting the connection. Connect it again to keep your busy times off this card.",
+    "ownerConnected": "{{name}}’s calendar is connected: their busy times are left out of this card’s times.",
+    "ownerNot": "{{name}} has not connected a calendar. Only they can, from this card.",
+    "justConnected": "Connected. Your busy times are now left out.",
+    "failed": "That didn’t work. Try again in a moment.",
+    "connect": "Connect",
+    "reconnect": "Connect again",
+    "disconnect": "Disconnect"
+  },
+  "linksPanel": {
+    "editNamed": "Change {{name}}",
+    "phoneAs": "Add this number as:",
+    "many": {
+      "title": "What we found ({{count}})",
+      "hint": "Untick anything you don’t want; each becomes a button on your card.",
+      "had": "Already on it",
+      "add": "Add the ticked ones ({{count}})",
+      "cancel": "Cancel"
+    }
+  },
+  "composer": {
+    "addTitle": "Add {{name}}",
+    "editTitle": "{{name}}",
+    "ask": {
+      "phone": "Your number, with the country code",
+      "email": "Your email address",
+      "url": "The link it opens",
+      "handle": "Your username, or paste the whole link",
+      "place": "An address, or a Google Maps link",
+      "none": "Adds a button that saves your details to a visitor’s phone"
+    },
+    "fields": {
+      "phone": "Phone number",
+      "email": "Email address",
+      "url": "Link",
+      "handle": "Username",
+      "place": "Address or map link"
+    },
+    "placeholders": {
+      "phone": "+20 100 123 4567",
+      "email": "name@company.com",
+      "url": "https://…",
+      "handle": "username",
+      "place": "Tahrir Square, Cairo"
+    },
+    "hints": {
+      "phone": "Start with + and the country code, so it works from any country.",
+      "email": "Visitors’ email app opens with this address.",
+      "url": "A website, a file or any page. https:// is added if you leave it out.",
+      "handle": "Without the @. A full link works too.",
+      "place": "Opens in the visitor’s maps app."
+    },
+    "problems": {
+      "required": "Fill this in to add the button.",
+      "phone": "That doesn’t look like a phone number. Use digits, with the country code.",
+      "email": "That doesn’t look like an email address.",
+      "url": "That doesn’t look like a link."
+    },
+    "saveContactHint": "Visitors tap it to save your name, number, email and photo to their phone.",
+    "save": "Save",
+    "add": "Add to card",
+    "hide": "Hide from the card",
+    "show": "Show on the card"
+  },
+  "profileTab": {
+    "about": "About"
+  },
+  "designTab": {
+    "font": "Font",
+    "fromPhotos": "From your photos and logo",
+    "fonts": {
+      "modern": {
+        "label": "Modern"
+      },
+      "cairo": {
+        "label": "Cairo"
+      },
+      "tajawal": {
+        "label": "Tajawal"
+      },
+      "elegant": {
+        "label": "Elegant"
+      },
+      "almarai": {
+        "label": "Almarai"
+      },
+      "messiri": {
+        "label": "El Messiri"
+      },
+      "kufi": {
+        "label": "Kufi"
+      },
+      "changa": {
+        "label": "Changa"
+      }
+    }
+  },
+  "crop": {
+    "photoTitle": "Place your photo",
+    "coverTitle": "Place your cover",
+    "hint": "Drag to move it, use the slider to zoom.",
+    "zoom": "Zoom",
+    "reset": "Reset",
+    "use": "Use this"
+  },
+  "phoneBar": {
+    "share": "Share",
+    "done": "Done",
+    "see": "View card",
+    "back": "Back to editing"
+  },
+  "phoneFace": {
+    "changePhoto": "Change your photo",
+    "removePhoto": "Remove photo"
+  },
+  "accounts": {
+    "paste": "Paste",
+    "check": "Check",
+    "checkNamed": "Open this {{name}} profile to check it is yours",
+    "pasteBlocked": "Couldn’t read what you copied. Hold the field and choose Paste.",
+    "pasteEmpty": "Nothing to use was copied. Copy your profile link in the app first.",
+    "dontKnow": "Don’t know it? Get it from the app",
+    "how": "Open {{name}}, go to your profile, tap Share profile, then Copy link. Come back here and tap Paste.",
+    "howMe": "This opens your own {{name}} profile. Tap Share, then Copy link, come back and tap Paste.",
+    "openApp": "Open {{name}}",
+    "problem": {
+      "spaces": "Usernames have no spaces.",
+      "chars": "Only letters, numbers, dots, dashes and underscores.",
+      "otherSite": "That link is for another app.",
+      "url": "Write the whole address, like yoursite.com"
+    },
+    "dontKnowNamed": "How do I find my {{name}} account?"
+  },
+  "coverPart": {
+    "kind": "Cover",
+    "photo": "Photo",
+    "colour": "Colour",
+    "upload": "Upload a photo",
+    "mine": "Your photo",
+    "buttonColour": "Button colour",
+    "cardColour": "Card colour",
+    "otherColour": "Another colour",
+    "ready": {
+      "home": "A house at dusk",
+      "towers": "Office towers",
+      "office": "A modern office",
+      "dining": "A restaurant plate",
+      "clinic": "A dental clinic",
+      "salon": "A hair salon",
+      "gym": "A gym",
+      "law": "The scales of justice",
+      "desk": "A work table"
+    }
+  },
+  "infoPart": {
+    "mobile": "Mobile number",
+    "mobilePlaceholder": "0100 123 4567",
+    "photo": "Your photo or logo",
+    "choose": "Choose a photo",
+    "more": "More details",
+    "moreHint": "A line on the cover, languages and a second language",
+    "savedContact": "The number and email people get when they save your contact:"
+  },
+  "appsPart": {
+    "find": "Paste your links, or find an app",
+    "unknown": "Nothing by that name. Try another, or paste the whole link.",
+    "on": "On your card",
+    "add": "Tap to add",
+    "addFirst": "Tap the ones you use",
+    "more": "More",
+    "payments": "InstaPay and wallets",
+    "back": "Back to your apps",
+    "drag": "Drag to reorder",
+    "hold": "Hold and drag to reorder",
+    "place": "Its place on the card",
+    "earlier": "Move earlier",
+    "later": "Move later",
+    "formHint": "Fill in what you have and leave the rest. Only what you write shows.",
+    "moreApps": "More apps"
+  },
+  "contentPart": {
+    "another": "Add another",
+    "payments": "InstaPay, wallets and payment links",
+    "meetings": "Visitors pick a time from the card",
+    "formHint": "Say what you do, and we put the sections it needs first. Only what you fill in shows."
+  },
+  "lookPart": {
+    "title": "More options",
+    "hint": "Dark mode, font, language and layout",
+    "pattern": "Cover pattern"
+  },
+  "settingsPart": {
+    "open": "Card settings",
+    "title": "Card settings",
+    "back": "Back to the card",
+    "variants": "Different versions of the card for different people"
+  },
+  "pages": {
+    "heading": "Parts of the editor",
+    "data": "My details",
+    "look": "Card look",
+    "toLook": "Next: card look",
+    "parts": {
+      "info": "About you",
+      "apps": "Accounts",
+      "content": "Your work"
+    },
+    "titles": {
+      "info": "Your photo and name",
+      "apps": "Your numbers and accounts",
+      "content": "Show your work"
+    }
+  },
+  "look": {
+    "groups": {
+      "ready": "Ready",
+      "brand": "Your brand",
+      "colors": "Colours & font",
+      "details": "Details"
+    },
+    "surprise": "Another look",
+    "enlarge": "Enlarge the card",
+    "locked": "Your company keeps this the same on every card.",
+    "keep": {
+      "title": "Keep my {{what}}",
+      "hint": "A design changes only the rest",
+      "colors": "colours",
+      "font": "font",
+      "photo": "photo",
+      "and": " and "
+    },
+    "field": "Kind of work",
+    "fields": {
+      "all": "All",
+      "company": "Companies",
+      "property": "Property",
+      "personal": "Personal",
+      "food": "Food",
+      "health": "Health",
+      "sport": "Sport",
+      "beauty": "Beauty"
+    },
+    "allYours": "All with your own card",
+    "others": "More designs",
+    "designs": {
+      "villa": "Villa",
+      "tower": "Tower",
+      "office": "Office",
+      "formal": "Formal",
+      "stripes": "Stripes",
+      "clean": "Clean",
+      "halves": "Halves",
+      "simple": "Simple",
+      "night": "Night",
+      "bold": "Bold",
+      "rose": "Rose",
+      "warm": "Warm",
+      "table": "Restaurant",
+      "cafe": "Café",
+      "clinic": "Clinic",
+      "centre": "Medical centre",
+      "gym": "Gym",
+      "salon": "Salon"
+    },
+    "accent": "Main colour",
+    "accentHint": "For the buttons and the cover.",
+    "accent2": "Second colour",
+    "accent2Hint": "For the panel behind the name.",
+    "background": "Card background",
+    "backgroundHint": "The words adjust by themselves so they stay readable.",
+    "followPhone": "Visitor's phone",
+    "anyColor": "{{name}}: any colour",
+    "colorCode": "{{name}}: colour code",
+    "code": "Colour code",
+    "parts": {
+      "cover": "Cover",
+      "layout": "Layout",
+      "name": "Name and photo",
+      "apps": "Apps",
+      "buttons": "Buttons and corners",
+      "language": "Card language",
+      "sections": "Sections of your work"
+    },
+    "coverReady": "A ready photo",
+    "coverOwn": "Your photo",
+    "coverColour": "Colour: {{pattern}}",
+    "coverPhoto": "A photo",
+    "orColour": "Or a colour",
+    "coverHeight": "Cover height",
+    "short": "Short",
+    "tall": "Tall",
+    "coverDim": "Darken the photo",
+    "lightest": "Light",
+    "darkest": "Dark",
+    "coverPos": "Part of the photo shown",
+    "top": "Top",
+    "foot": "Bottom",
+    "layouts": {
+      "classic": "Name on cover",
+      "centered": "Photo in the middle",
+      "spotlight": "Big photo",
+      "banner": "Raised panel",
+      "split": "Halves",
+      "minimal": "Simple"
+    },
+    "nameNow": "Size and shape",
+    "nameSize": "Name size",
+    "small": "Small",
+    "big": "Big",
+    "panel": "Behind the name",
+    "panels": {
+      "glass": "Dark glass",
+      "light": "White",
+      "brand": "Your colour",
+      "none": "Nothing"
+    },
+    "photoShape": "Photo shape",
+    "shapes": {
+      "rounded": "Rounded",
+      "circle": "Circle",
+      "square": "Square"
+    },
+    "linksShape": "How they show",
+    "links": {
+      "icons": "Logo and name",
+      "rows": "Rows",
+      "large": "Big logos",
+      "columns": "Two columns",
+      "buttons": "Buttons"
+    },
+    "mono": "In my colour",
+    "monoHint": "Instead of the apps' own colours",
+    "order": "Their order",
+    "orderHint": "Hold one and drag it to its place.",
+    "mainNow": "First button: {{name}}",
+    "mainTitle": "The card's first button",
+    "mainHint": "It stays in sight while people scroll your card.",
+    "main": {
+      "save": "Save my number",
+      "whatsapp": "WhatsApp me",
+      "call": "Call me",
+      "booking": "Book"
+    },
+    "buttonShape": "Button shape",
+    "buttons": {
+      "filled": "Filled",
+      "outline": "Outline",
+      "pill": "Pill",
+      "stacked": "One above the other"
+    },
+    "corners": "Corners",
+    "sharp": "Sharp",
+    "round": "Round",
+    "logo": {
+      "title": "Start with your logo",
+      "hint": "We read its colours and make designs in them.",
+      "hintCompany": "We read its colours and make designs in them. It shows on your whole team's cards.",
+      "hintMember": "This is your company's logo. Its admins can change it.",
+      "add": "Upload the logo",
+      "change": "Change the logo",
+      "company": "Company logo",
+      "kinds": "PNG or JPG",
+      "colors": "Your logo's colours",
+      "colorsHint": "Tap one to make it the main colour.",
+      "designs": "Designs in your brand",
+      "tag": "Logo on the cover",
+      "tagHint": "As well as your own photo"
+    },
+    "brandDesigns": {
+      "calm": "Calm",
+      "raised": "Raised",
+      "centred": "Centred",
+      "plain": "Simple",
+      "photo": "Big photo",
+      "halves": "Halves",
+      "pattern": "Pattern",
+      "dark": "Dark"
+    },
+    "team": {
+      "title": "Keep it for the whole team",
+      "hint": "What you turn on is the same on every card, as it is on yours now. Each person changes only their own details.",
+      "logo": "Logo",
+      "colors": "Colours",
+      "font": "Font",
+      "cover": "Cover",
+      "others": "Your team's cards now",
+      "apart": "Your card has changed from the look your team shares. People still see the shared one.",
+      "apply": "Use it for the team",
+      "return": "Back to the team's look"
+    },
+    "sectionOrder": "Their order",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "gallery": "Gallery",
+    "galleries": {
+      "grid": "Grid",
+      "strip": "Strip",
+      "hero": "One big photo"
+    },
+    "menuShape": "{{name}}",
+    "menus": {
+      "photos": "With photos",
+      "cards": "Cards",
+      "text": "Words only"
+    },
+    "boxed": "Each section in a box",
+    "boxedHint": "Instead of straight on the card",
+    "sectionsNow_one": "{{count}} section",
+    "sectionsNow_other": "{{count}} sections"
+  },
+  "work": {
+    "trade": "What you do",
+    "all": "All sections",
+    "firstButton": "Your card's first button",
+    "change": "Change",
+    "remove": "Remove",
+    "title": "Section title",
+    "preview": "How it looks on the card",
+    "show": "Show on the card",
+    "hidden": "Hidden from the card",
+    "shown": "On the card",
+    "dayOff": "Closed",
+    "from": "{{day}}: opens at",
+    "to": "{{day}}: closes at",
+    "everyDay": "Open every day",
+    "sameHours": "{{day}}'s hours for every day",
+    "about": {
+      "PORTFOLIO": "Photos of your work or your place",
+      "PROJECTS": "Each piece with its photo and details",
+      "VIDEO": "From YouTube, TikTok or Instagram",
+      "MENU": "What you sell, with prices and photos",
+      "FILE": "A PDF: menu, brochure or profile",
+      "OFFERS": "A discount with its last day",
+      "HOURS": "And people see if you are open now",
+      "BRANCHES": "Each with directions and its number",
+      "BOOKING": "A button to your booking or ordering page",
+      "REVIEWS": "What your clients say of you",
+      "BEFORE_AFTER": "Two photos people slide between",
+      "TEAM": "Their photos and roles",
+      "CLIENTS": "Logos of companies you worked with",
+      "CREDENTIALS": "Certificates, licences and awards",
+      "FAQ": "Answer once what everyone asks",
+      "SOCIAL": "Anything else to say"
+    },
+    "add": {
+      "PROJECTS": "Add another",
+      "VIDEO": "Add another video",
+      "FILE": "Add another file",
+      "OFFERS": "Add another offer",
+      "BRANCHES": "Add another branch",
+      "BOOKING": "Add another button",
+      "REVIEWS": "Add another review",
+      "BEFORE_AFTER": "Add another pair",
+      "TEAM": "Add another person",
+      "CREDENTIALS": "Add another certificate",
+      "FAQ": "Add another question"
+    },
+    "fields": {
+      "image": "Photo",
+      "before": "Before",
+      "after": "After",
+      "name": "Name",
+      "text": "Short description",
+      "url": "Link, if there is one",
+      "label": "What the button says",
+      "address": "Address",
+      "phone": "Phone number",
+      "map": "Google Maps link, if you have it",
+      "role": "Role",
+      "until": "Last day",
+      "issuer": "Issued by",
+      "year": "Year",
+      "question": "The question",
+      "answer": "The answer",
+      "OFFERS_name": "The offer, e.g. 20% off",
+      "OFFERS_text": "Details",
+      "VIDEO_url": "Paste the video link",
+      "VIDEO_name": "Video title",
+      "FILE_name": "File name",
+      "BRANCHES_name": "Branch name",
+      "BOOKING_url": "Booking or ordering link",
+      "REVIEWS_text": "What they said",
+      "REVIEWS_name": "Client name",
+      "CREDENTIALS_name": "Certificate or award",
+      "PROJECTS_name": "Title",
+      "BEFORE_AFTER_name": "What it is"
+    },
+    "offerOver": "This day has passed, so the offer no longer shows.",
+    "badLink": "This does not look like a link.",
+    "videoAsLink": "This one can't play on the card, so it shows as a link.",
+    "changePicture": "Change: {{name}}",
+    "tooLarge": "This photo is too large.",
+    "notPdf": "Choose a PDF file.",
+    "pdfTooLarge": "The file is over 5 MB. Put it on Google Drive and paste its link.",
+    "choosePdf": "Choose a PDF",
+    "changePdf": "Change the file",
+    "pdfHint": "Up to 5 MB",
+    "pdfLink": "Or paste a link to it",
+    "photos": "Photos",
+    "logos": "Logos",
+    "photosMany": "You can choose several at once.",
+    "photosHint": "Tap a photo to put it first.",
+    "makeFirst": "Put it first",
+    "removePicture": "Remove the photo",
+    "someSkipped": "Some files are not photos, so they were left out.",
+    "uploading": "{{count}} left",
+    "menu": {
+      "paste": "Write or paste it all at once, each with its price on a line",
+      "sample": "Drinks\nTea 25\nCappuccino 75\nDesserts\nBrownie 120",
+      "headings": "A line without a price becomes a heading.",
+      "addNone": "Add to the list",
+      "name": "Name",
+      "price": "Price",
+      "more": "More about {{name}}",
+      "text": "Short description",
+      "one": "+ One more",
+      "newGroup": "Heading {{n}}",
+      "group": "Add a heading",
+      "groupName": "Heading, if there is one",
+      "byHand": "Or add them one by one",
+      "pasteMore": "Paste more",
+      "currency": "Currency",
+      "addMany_one": "Add {{count}} item",
+      "addMany_other": "Add {{count}} items"
+    },
+    "count_one": "{{count}} on the card",
+    "count_other": "{{count}} on the card",
+    "days_one": "Open {{count}} day a week",
+    "days_other": "Open {{count}} days a week"
+  },
+  "signature": {
+    "open": "Email signature",
+    "title": "Email signature",
+    "back": "Back to the card",
+    "intro": "Your name and contacts under every email you send, with a way to your card.",
+    "preview": "How it looks in an email",
+    "copy": "Copy signature",
+    "copied": "Copied. Now paste it in your email",
+    "copyFailed": "Couldn’t copy. Select the signature above and copy it yourself.",
+    "layout": "Shape",
+    "layouts": {
+      "side": "Side",
+      "card": "Stacked",
+      "line": "Short"
+    },
+    "language": "Language",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "show": "What it shows",
+    "parts": {
+      "photo": "Photo",
+      "logo": "Company logo",
+      "phone": "Phone",
+      "email": "Email",
+      "website": "Website",
+      "socials": "WhatsApp and social links",
+      "button": "Link to the card"
+    },
+    "team": "The logo and colours come from your company’s look.",
+    "draftTitle": "This card isn’t published yet",
+    "draftBody": "The signature opens your card, so publish it first.",
+    "publish": "Publish the card",
+    "publishing": "Publishing…",
+    "how": "Put it in your email",
+    "apps": {
+      "gmail": "Gmail",
+      "outlook": "Outlook",
+      "iphone": "iPhone"
+    },
+    "steps": {
+      "gmail": {
+        "1": "Copy the signature.",
+        "2": "In Gmail on a computer, open Settings, then “See all settings”.",
+        "3": "Under “Signature”, choose “Create new” and give it a name.",
+        "4": "Paste it in the box, choose it for new messages, then “Save Changes” at the bottom."
+      },
+      "outlook": {
+        "1": "Copy the signature.",
+        "2": "In Outlook, open Settings, then “Accounts”, then “Signatures”.",
+        "3": "Choose “New signature” and give it a name.",
+        "4": "Paste it in the box, set it as the default for new messages, then “Save”."
+      },
+      "iphone": {
+        "1": "Copy the signature on the iPhone.",
+        "2": "Open Settings, then “Apps”, then “Mail”, then “Signature”.",
+        "3": "Clear what is there, then touch and hold and choose “Paste”.",
+        "4": "If the pictures or colours don’t appear, choose the “Short” shape: iPhone keeps words better than pictures."
+      }
+    },
+    "openGmail": "Open Gmail settings",
+    "openOutlook": "Open Outlook on the web",
+    "phoneTitle": "Easier on a computer",
+    "phoneBody": "Gmail and Outlook take a signature with pictures from their computer version. Send yourself this page and open it there.",
+    "send": "Send me the link",
+    "linkCopied": "Link copied",
+    "changes": "If your details change, copy it again and replace the old one. Visits that come from it show in Analytics as “Email signature”.",
+    "linkHint": "Your name and contacts under every email.",
+    "addContacts": "Add your phone and email to the card, and they show here."
+  }
+}

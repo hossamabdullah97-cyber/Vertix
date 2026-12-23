@@ -1,0 +1,116 @@
+{
+  "title": "Analytics",
+  "export": "Export CSV",
+  "period": {
+    "label": "Period",
+    "d7": "7 days",
+    "d30": "30 days",
+    "d90": "90 days",
+    "d14": "14 days"
+  },
+  "views": {
+    "label": "Analytics sections",
+    "overview": "Overview",
+    "cards": "Cards",
+    "chips": "NFC chips",
+    "team": "Team",
+    "leads": "Leads"
+  },
+  "csv": {
+    "day": "Day"
+  },
+  "metrics": {
+    "VIEW": "Views",
+    "CLICK": "Link clicks",
+    "SAVE": "Contact saves",
+    "SHARE": "Shares",
+    "NFC_SCAN": "Unique taps",
+    "repeatTaps_one": "+{{value}} repeat tap by the same person",
+    "repeatTaps_other": "+{{value}} repeat taps by the same people",
+    "LEADS": "New leads",
+    "noActivity": "Nothing happened in this period yet. Share your card's link or tap a chip and the numbers start here.",
+    "emptyShare": "Share your card",
+    "emptyChip": "Link a chip"
+  },
+  "sources": {
+    "title": "Where visitors come from",
+    "empty": "No visits in this period.",
+    "direct": "Direct or from an app",
+    "note": "Location and device aren’t recorded yet.",
+    "qr": "QR code in person",
+    "signature": "Email signature"
+  },
+  "topCards": {
+    "title": "Most active cards",
+    "all": "All cards",
+    "empty": "Nobody interacted with your cards in this period.",
+    "leads_one": "1 lead",
+    "leads_other": "{{count}} leads"
+  },
+  "cards": {
+    "title": "Every card",
+    "meta": "All time",
+    "note": "Per-card totals cover each card’s whole life; the period above doesn’t change them.",
+    "card": "Card",
+    "saveRate": "Save rate",
+    "empty": "No cards yet.",
+    "create": "Create a card"
+  },
+  "chips": {
+    "summary": "Unique taps {{taps}} · Repeat taps {{repeats}} · Chips tapped {{chips}} · People reached {{people}} · Leads {{leads}}",
+    "title": "Chips tapped in this period",
+    "manage": "Manage chips",
+    "empty": "No chip was tapped in this period.",
+    "chip": "Chip",
+    "holder": "Carried by",
+    "card": "Opens",
+    "people": "People reached",
+    "repeats": "Repeat taps",
+    "lastTap": "Last tap"
+  },
+  "team": {
+    "title": "Team standings",
+    "meta": "By clients won",
+    "empty": "Nobody on the team carries a chip yet. Assign chips to members to see who brings clients in.",
+    "assign": "Assign chips",
+    "member": "Member",
+    "chips": "Chips",
+    "won": "Won",
+    "wonValue": "Won value"
+  },
+  "leads": {
+    "title": "Leads",
+    "empty": "No leads arrived in this period.",
+    "open": "Open leads",
+    "summary": {
+      "new_one": "1 new lead",
+      "new_other": "{{value}} new leads",
+      "won_one": "1 won ({{pct}}%)",
+      "won_other": "{{value}} won ({{pct}}%)",
+      "open": "{{value}} still open"
+    },
+    "byStage": "Where they are now",
+    "bySource": "Where they came from",
+    "byTemperature": "How warm they are"
+  },
+  "deletedCard": "A deleted card",
+  "deletedChip": "A deleted chip",
+  "did": {
+    "title": "What did they do?",
+    "VIEW": "opened your card",
+    "CLICK": "tapped a link",
+    "SAVE": "saved your contact",
+    "LEADS": "left their details",
+    "NFC_SCAN": "tapped a chip"
+  },
+  "tapped": {
+    "title": "What did they tap?",
+    "empty": "Nobody tapped a link in this period."
+  },
+  "more": "More",
+  "against": "{{pct}} on the period before",
+  "best": "Most on {{day}}",
+  "bestDuring": "Most on {{day}}, during {{occasion}}",
+  "bestWeek": "Most in the week of {{day}}",
+  "week": "{{from}} to {{to}}"
+}

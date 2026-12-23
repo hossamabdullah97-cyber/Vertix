@@ -1,17 +1,25 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking, Pressable, RefreshControl, TextInput, View } from 'react-native';
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Divider, Icon, Loading, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { GlassButton, Hero } from '@/components/hero';
+import { leave } from '@/components/Blue';
+import { Rise } from '@/components/motion';
+import { leadName, Ring, RoundAction, Score, useSign } from '@/components/people';
+import { TimeField } from '@/components/studio/TimeField';
+import { Avatar, Button, Card, Divider, Icon, Loading, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
 import { ConnectionBar } from '@/components/ConnectionBar';
-import { returnedAt, waitingHours, whatsappHref, type Lead, type Stage, type Task } from '@/lib/crm';
+import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type Task } from '@/lib/crm';
+import { identityOf, type FullCard } from '@/lib/card-editor';
+import { useReturn } from '@/lib/leads';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
 import { date, relative, time } from '@/lib/format';
-import { fonts, useColors } from '@/lib/theme';
+import { fonts, useColors, useShadow } from '@/lib/theme';
 import { remindAt } from '@/lib/tasks';
+import { currentLang } from '@/lib/i18n';
 import { useApi } from '@/lib/use-api';
-import { useWorkspaceFromLink } from '@/lib/session';
+import { useSession, useWorkspaceFromLink } from '@/lib/session';
 
 type Item =
   | { kind: 'visit'; id: string; at: string; card: { name: string } | null; returning: boolean; tapped: boolean; actions: { type: string; action?: string }[] }
@@ -36,14 +44,13 @@ export default function LeadScreen() {
   const timeline = useApi<Timeline>(`/leads/${id}/timeline`);
   const stages = useApi<Stage[]>('/leads/stages');
   const tasks = useApi<Task[]>(`/tasks?leadId=${encodeURIComponent(id)}`);
+  const interest = useApi<Interest[]>(`/leads/interest?id=${encodeURIComponent(id)}`);
+  const cards = useApi<FullCard[]>('/cards');
+  const { me } = useSession();
+  const shadow = useShadow();
+  const say = useSign();
   // Back from editing the lead: read it again.
-  const seen = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      if (seen.current) void lead.reload();
-      seen.current = true;
-    }, []),
-  );
+  useReturn(() => (interest.reload(), lead.reload()));
 
   async function toggleTask(task: Task) {
     const completed = !task.completed;
@@ -63,12 +70,14 @@ export default function LeadScreen() {
   /** Something written here waits on the phone for a connection. */
   const [kept, setKept] = useState(false);
 
+  const [meeting, setMeeting] = useState<string | null>(null);
+
   const l = lead.data;
   const stageName = (sid: unknown) => stages.data?.find((s) => s.id === sid)?.name ?? '—';
 
-  async function reach(channel: 'CALL' | 'WHATSAPP' | 'EMAIL') {
+  async function reach(channel: 'CALL' | 'WHATSAPP' | 'EMAIL', text?: string) {
     if (!l) return;
-    const url = channel === 'CALL' ? `tel:${l.phone}` : channel === 'EMAIL' ? `mailto:${l.email}` : whatsappHref(l.phone ?? '');
+    const url = channel === 'CALL' ? `tel:${l.phone}` : channel === 'EMAIL' ? `mailto:${l.email}${text ? `?body=${encodeURIComponent(text)}` : ''}` : whatsappHref(l.phone ?? '', text);
     if (!url) return;
     // Reaching out is logged on the lead: the follow-up reminders wait for it.
     void write(`/leads/${id}/contact`, { method: 'POST', json: { channel } })
@@ -96,13 +105,12 @@ export default function LeadScreen() {
   }
 
   /** A task with an hour to it: it reaches the phone when it comes. */
-  async function remind(when: 'hour' | 'tomorrow' | 'week') {
+  async function remind(at: Date, title: 'lead.remind.task' | 'lead.meet.task' = 'lead.remind.task') {
     if (!l) return;
-    const at = remindAt(when);
     setReminding(true);
     setError(null);
     try {
-      const r = await write<Task>('/tasks', { method: 'POST', json: { title: t('lead.remind.task', { name: l.name || l.email || l.phone }), leadId: id, dueDate: at.toISOString() } });
+      const r = await write<Task>('/tasks', { method: 'POST', json: { title: t(title, { name: l.name || l.email || l.phone }), leadId: id, dueDate: at.toISOString() } });
       if (r.queued) setKept(true);
       else tasks.setData((list) => [...(list ?? []), r.data]);
       setReminded(date(at, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }));
@@ -128,50 +136,83 @@ export default function LeadScreen() {
   const items = useMemo(() => (timeline.data?.items ?? []).filter((i) => !(i.kind === 'activity' && i.type === 'NOTE' && !i.metadata?.note)), [timeline.data]);
 
   if (!inWorkspace || (lead.loading && !l)) return <Loading />;
-  if (!l) return <Notice tone="danger">{lead.error ?? t('lead.notFound')}</Notice>;
+  if (!l)
+    return (
+      <Screen>
+        <Notice tone="danger">{lead.error ?? t('lead.notFound')}</Notice>
+        <Button label={t('lead.back')} kind="secondary" onPress={leave} />
+      </Screen>
+    );
 
-  const back = returnedAt(l);
   const waiting = waitingHours(l);
   const wa = l.phone ? whatsappHref(l.phone) : null;
+  const seen = interest.data?.[0] ?? null;
+  const name = leadName(l, t('leads.unknown'));
+
+  // A message ready to send: who writes it, and why now. It can be changed before it goes.
+  const mine = cards.data?.find((x) => x.ownerId === me?.id) ?? cards.data?.[0];
+  const company = mine ? identityOf(mine).company.trim() : '';
+  const from = (me?.name ?? '').trim().split(/\s+/)[0] ?? '';
+  const kind = seen?.sign.kind;
+  const message = [
+    l.name ? t('lead.say.hello', { name: l.name.trim().split(/\s+/)[0] }) : t('lead.say.helloOnly'),
+    from ? t(company ? 'lead.say.meFrom' : 'lead.say.me', { me: from, company }) : '',
+    t(`lead.say.${kind === 'met' ? 'met' : kind === 'left' ? 'left' : kind === 'added' || !kind ? 'added' : 'interest'}`),
+  ].filter(Boolean).join(' ');
+
+  const hero = (
+    <Hero lap={74}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <GlassButton icon="back" flip label={t('lead.back')} onPress={leave} testID="lead-back" />
+        <GlassButton icon="pen" label={t('edit.title')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
+      </Row>
+      <View style={{ alignItems: 'center', marginTop: -26 }}>
+        <Ring score={seen?.score ?? 0} size={96}>
+          <Avatar name={name} size={78} />
+        </Ring>
+        <Text weight="bold" numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 26, lineHeight: 38, textAlign: 'center', marginTop: 8 }}>
+          {name}
+        </Text>
+        <Text numberOfLines={1} style={{ color: '#FFFFFF', opacity: 0.9, textAlign: 'center' }}>
+          {[l.company, t(`sources.${l.source}`, { defaultValue: l.source })].filter(Boolean).join(' · ')}
+        </Text>
+      </View>
+      <Row gap={6} align="flex-start" style={{ marginTop: 18 }}>
+        <RoundAction dark icon={<Icon name="phone" size={23} color="#FFFFFF" />} label={t('lead.call')} disabled={!l.phone} onPress={() => void reach('CALL')} testID="lead-call" />
+        <RoundAction dark icon={<Icon name="whatsapp" size={24} color="#FFFFFF" />} label={t('lead.whatsapp')} disabled={!wa} onPress={() => void reach('WHATSAPP')} testID="lead-whatsapp" />
+        <RoundAction dark icon={<Icon name="mail" size={23} color="#FFFFFF" />} label={t('lead.email')} disabled={!l.email} onPress={() => void reach('EMAIL')} testID="lead-email" />
+        <RoundAction dark icon={<Icon name="calendar" size={23} color="#FFFFFF" />} label={t('lead.meet.title')} onPress={() => setMeeting(remindAt('tomorrow').toISOString())} testID="lead-meet" />
+      </Row>
+    </Hero>
+  );
 
   return (
-    <Screen edges={[]} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (lead.reload(), timeline.reload())} tintColor={c.accent} />}>
-      <Stack.Screen
-        options={{
-          title: '',
-          headerRight: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('edit.title')} hitSlop={10} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit">
-              <Icon name="edit" size={20} color={c.accentText} />
-            </Pressable>
-          ),
-        }}
-      />
-      <View style={{ gap: 2 }}>
-        <Text size="xxl" weight="semibold">
-          {l.name || l.email || t('leads.unknown')}
-        </Text>
-        {l.company ? <Text tone="muted">{l.company}</Text> : null}
-        <Row gap={8} style={{ flexWrap: 'wrap', marginTop: 6 }}>
-          <Badge label={t(`temperature.${l.temperature}`)} tone={l.temperature === 'HOT' ? 'danger' : l.temperature === 'WARM' ? 'warning' : 'neutral'} />
-          <Text size="sm" tone="muted">
-            {t(`sources.${l.source}`, { defaultValue: l.source })}
-          </Text>
-        </Row>
-      </View>
-
-      {(wa || l.phone || l.email) && (
-        <Row gap={10}>
-          {wa ? <Button label={t('lead.whatsapp')} icon="whatsapp" kind="whatsapp" onPress={() => void reach('WHATSAPP')} style={{ flex: 1 }} testID="lead-whatsapp" /> : null}
-          {l.phone ? <Button label={t('lead.call')} icon="phone" kind="secondary" onPress={() => void reach('CALL')} style={{ flex: 1 }} testID="lead-call" /> : null}
-          {l.email ? <Button label={t('lead.email')} icon="mail" kind={wa || l.phone ? 'secondary' : 'primary'} onPress={() => void reach('EMAIL')} style={{ flex: 1 }} /> : null}
-        </Row>
-      )}
-
-      {back ? (
-        <Notice>{t('lead.backOnCard', { when: relative(back) })}</Notice>
-      ) : waiting !== null && waiting >= 24 ? (
-        <Notice tone="warning">{t('lead.waiting', { count: Math.floor(waiting / 24) })}</Notice>
-      ) : null}
+    <Screen edges={[]} hero={hero} contentStyle={{ marginTop: -74 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor="#FFFFFF" colors={[c.accent]} />}>
+      <Rise>
+        <Card style={{ gap: 14 }}>
+          <Row gap={13}>
+            {seen ? <Score interest={seen} size={56} /> : null}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text size="lg" weight="semibold">
+                {t(waiting !== null && waiting >= 24 ? 'lead.now.waiting' : seen?.warmth === 'HOT' ? 'lead.now.hot' : waiting !== null ? 'lead.now.fresh' : 'lead.now.keep')}
+              </Text>
+              <Text size="sm" tone="muted">
+                {[seen ? `${say(seen.sign)}${currentLang() === 'ar' ? '، ' : ', '}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
+              </Text>
+            </View>
+          </Row>
+          {wa || l.email ? (
+            <>
+              <View style={{ backgroundColor: c.canvas, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11 }}>
+                <Text size="sm">{message}</Text>
+              </View>
+              <Button label={t('lead.ready')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
+            </>
+          ) : (
+            <Button label={t('lead.addNumber')} icon="phone" onPress={() => router.push(`/lead/edit/${id}`)} />
+          )}
+        </Card>
+      </Rise>
       <ConnectionBar savedAt={lead.savedAt} />
       {kept ? <Notice>{t('offline.kept')}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
@@ -188,7 +229,7 @@ export default function LeadScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   onPress={() => moveTo(s.id)}
-                  style={{ paddingHorizontal: 15, minHeight: 42, justifyContent: 'center', borderRadius: 13, backgroundColor: on ? c.ink : c.surface }}
+                  style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : c.surface, boxShadow: on ? undefined : shadow }}
                 >
                   <Text style={{ color: on ? c.canvas : c.ink, fontSize: 14 }} weight={on ? 'medium' : 'regular'}>
                     {t(`stages.${s.name.toLowerCase()}`, { defaultValue: s.name })}
@@ -204,7 +245,7 @@ export default function LeadScreen() {
         <SectionTitle>{t('lead.remind.title')}</SectionTitle>
         <Row gap={8} style={{ flexWrap: 'wrap' }}>
           {(['hour', 'tomorrow', 'week'] as const).map((k) => (
-            <Pressable key={k} accessibilityRole="button" disabled={reminding} onPress={() => void remind(k)} testID={`remind-${k}`} style={({ pressed }) => ({ paddingHorizontal: 15, minHeight: 42, justifyContent: 'center', borderRadius: 13, backgroundColor: pressed ? c.elevated : c.surface })}>
+            <Pressable key={k} accessibilityRole="button" disabled={reminding} onPress={() => void remind(remindAt(k))} testID={`remind-${k}`} style={({ pressed }) => ({ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: pressed ? c.elevated : c.surface, boxShadow: shadow })}>
               <Text style={{ fontSize: 14 }}>{t(`lead.remind.${k}`)}</Text>
             </Pressable>
           ))}
@@ -262,25 +303,42 @@ export default function LeadScreen() {
 
       <View style={{ gap: 8 }}>
         <SectionTitle>{t('lead.history')}</SectionTitle>
-        <Card padded={false}>
+        <Card style={{ paddingVertical: 10 }}>
           {items.map((it, i) => (
-            <View key={it.id}>
-              {i > 0 && <Divider />}
-              <HistoryRow item={it} stageName={stageName} />
-            </View>
+            <HistoryRow key={it.id} item={it} stageName={stageName} first={i === 0} last={i === items.length - 1} />
           ))}
         </Card>
       </View>
 
       <Button label={t('lead.openOnWeb')} kind="secondary" icon="external-link" onPress={() => router.push({ pathname: '/web', params: { path: `/leads?lead=${id}` } })} />
+
+      <Sheet visible={!!meeting} title={t('lead.meet.heading', { name })} onClose={() => setMeeting(null)} closeLabel={t('common.close')}>
+        <Text tone="muted">{t('lead.meet.body')}</Text>
+        <TimeField kind="datetime" label={t('lead.meet.when')} value={meeting ? localStamp(new Date(meeting)) : ''} onChange={(v) => setMeeting(new Date(v).toISOString())} testID="meet-when" />
+        <Button
+          label={t('lead.meet.save')}
+          busy={reminding}
+          testID="meet-save"
+          onPress={async () => {
+            await remind(new Date(meeting!), 'lead.meet.task');
+            setMeeting(null);
+          }}
+        />
+      </Sheet>
     </Screen>
   );
 }
 
+/** A moment as the date field holds it, on the phone's own clock: "2026-12-24T10:00". */
+function localStamp(d: Date): string {
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 function Mini({ label, value }: { label: string; value: number }) {
   const c = useColors();
+  const shadow = useShadow();
   return (
-    <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 }}>
+    <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, boxShadow: shadow }}>
       <Text size="lg" weight="bold">
         {value}
       </Text>
@@ -291,7 +349,8 @@ function Mini({ label, value }: { label: string; value: number }) {
   );
 }
 
-function HistoryRow({ item, stageName }: { item: Item; stageName: (id: unknown) => string }) {
+/** One thing that happened, on the line that joins it to the ones around it. */
+function HistoryRow({ item, stageName, first, last }: { item: Item; stageName: (id: unknown) => string; first: boolean; last: boolean }) {
   const { t } = useTranslation();
   const c = useColors();
   let icon = 'sparkle';
@@ -319,14 +378,16 @@ function HistoryRow({ item, stageName }: { item: Item; stageName: (id: unknown) 
       body = item.title;
       break;
   }
+  const theirs = item.kind === 'visit' || item.kind === 'created';
   return (
-    <Row gap={12} align="flex-start" style={{ padding: 14 }}>
-      <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: item.kind === 'visit' && item.returning ? c.accent : c.elevated, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={15} color={item.kind === 'visit' && item.returning ? c.onAccent : c.muted} />
+    <Row gap={13} align="flex-start" style={{ paddingVertical: 10 }}>
+      {!(first && last) && <View style={{ position: 'absolute', start: 16, width: 2, top: first ? 24 : 0, bottom: last ? undefined : 0, height: last ? 24 : undefined, backgroundColor: c.line }} />}
+      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: theirs ? c.accentSoft : c.elevated, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={17} color={theirs ? c.accentText : c.muted} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Row style={{ justifyContent: 'space-between' }} gap={8}>
-          <Text size="sm" weight="medium" style={{ flex: 1 }}>
+          <Text weight="medium" style={{ flex: 1 }}>
             {title}
           </Text>
           <Text size="xs" tone="faint">
