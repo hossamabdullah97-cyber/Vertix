@@ -83,7 +83,7 @@
         "profiles": "أكثر من ملف على رابط واحد، حسب موعد أو رمز مرور",
         "payments": "روابط دفع على بطاقتك",
         "webhooks": "Webhooks وواجهة API",
-        "slack": "تنبيهات العملاء في Slack"
+        "alerts": "تنبيهات العملاء على تيليجرام وMicrosoft Teams"
       }
     }
   },

@@ -3,7 +3,7 @@ import { formatNumber } from '@/lib/format';
 import { SectionHead, WRAP } from './shared';
 
 const REST = ['chips', 'team'] as const;
-const MORE = ['save', 'qr', 'profiles', 'payments', 'webhooks', 'slack'] as const;
+const MORE = ['save', 'qr', 'profiles', 'payments', 'webhooks', 'alerts'] as const;
 
 /**
  * What comes after the card: following up and measuring, each with a picture

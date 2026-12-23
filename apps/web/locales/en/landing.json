@@ -83,7 +83,7 @@
         "profiles": "Several profiles on one link, by schedule or passcode",
         "payments": "Payment links on your card",
         "webhooks": "Webhooks and an API",
-        "slack": "Lead alerts in Slack"
+        "alerts": "Lead alerts in Telegram and Microsoft Teams"
       }
     }
   },
