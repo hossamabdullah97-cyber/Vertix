@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { unlock } from '@/lib/lock';
 import { useColors } from '@/lib/theme';
-import { Button, Logo, Text } from './ui';
+import { LightBar } from './hero';
+import { Button, Text, VMark } from './ui';
 
 /** Over everything while the app is locked; asks for the face or finger at once. */
 export function LockScreen({ onUnlocked, onSignOut }: { onUnlocked: () => void; onSignOut: () => void }) {
@@ -26,13 +27,14 @@ export function LockScreen({ onUnlocked, onSignOut }: { onUnlocked: () => void; 
   }, []);
 
   return (
-    <View style={{ position: 'absolute', inset: 0, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16, zIndex: 100 }} testID="lock-screen">
-      <Logo size={64} />
-      <Text size="lg" weight="semibold">
+    <View style={{ position: 'absolute', inset: 0, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16, zIndex: 100 }} testID="lock-screen">
+      <LightBar />
+      <VMark size={72} color="#FFFFFF" />
+      <Text size="lg" weight="semibold" style={{ color: '#FFFFFF' }}>
         {t('lock.title')}
       </Text>
-      <Button label={t('lock.unlock')} icon="lock" onPress={ask} busy={busy} style={{ alignSelf: 'stretch' }} />
-      <Button label={t('more.signOut')} kind="ghost" onPress={onSignOut} />
+      <Button label={t('lock.unlock')} icon="lock" kind="white" onPress={ask} busy={busy} style={{ alignSelf: 'stretch' }} />
+      <Button label={t('more.signOut')} kind="glass" onPress={onSignOut} />
     </View>
   );
 }

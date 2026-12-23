@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View, type TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AuthTop } from '@/components/AuthTop';
-import { Button, Field, Notice, Row, Screen, Text } from '@/components/ui';
+import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { AppleSignIn, type AppleCredential } from '@/components/AppleSignIn';
 import { ApiError, appleLogin, completeTwoStep, login } from '@/lib/api';
 import { signInOnWebsite } from '@/lib/web-sign-in';
@@ -88,83 +88,51 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['top', 'bottom']} contentStyle={{ flexGrow: 1, paddingHorizontal: 22, gap: 20 }}>
-        <AuthTop />
-        <View style={{ gap: 6, marginTop: 12 }}>
-          <Text size="xxl" weight="semibold">
-            {mfa ? t('login.twoStepTitle') : t('login.title')}
-          </Text>
-          <Text tone="muted">{mfa ? t('login.twoStepBody') : t('login.subtitle')}</Text>
-        </View>
+      <Screen edges={['bottom']} hero={<AuthTop title={t(mfa ? 'login.twoStepTitle' : 'login.title')} body={t(mfa ? 'login.twoStepBody' : 'login.subtitle')} />} contentStyle={{ marginTop: -AUTH_LAP, gap: 18 }}>
+        <Card style={{ gap: 14 }}>
+          {error ? <Notice tone="danger">{error}</Notice> : null}
 
-        {error ? <Notice tone="danger">{error}</Notice> : null}
-
-        {mfa ? (
-          <View style={{ gap: 14 }}>
-            <Field
-              label={t('login.code')}
-              value={code}
-              onChangeText={setCode}
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              textContentType="oneTimeCode"
-              autoFocus
-              hint={t('login.codeHint')}
-              onSubmitEditing={confirm}
-              testID="login-code"
-            />
-            <Button label={t('login.confirm')} onPress={confirm} busy={busy} testID="login-confirm" />
-            <Button
-              label={t('login.back')}
-              kind="ghost"
-              onPress={() => {
-                setMfa(null);
-                setCode('');
-                setError(null);
-              }}
-            />
-          </View>
-        ) : (
-          <View style={{ gap: 14 }}>
-            <Field
-              label={t('login.email')}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              textContentType="username"
-              returnKeyType="next"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-              testID="login-email"
-            />
-            <Field
-              ref={passwordRef}
-              label={t('login.password')}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="current-password"
-              textContentType="password"
-              returnKeyType="go"
-              onSubmitEditing={signIn}
-              testID="login-password"
-            />
-            <Button label={t('login.submit')} onPress={signIn} busy={busy} disabled={!email.trim() || !password} testID="login-submit" />
-            <AppleSignIn onCredential={withApple} onError={() => setError(t('login.errors.apple'))} />
-            {Platform.OS !== 'web' && (
-              <Button label={t('login.otherWays')} kind="secondary" icon="globe" onPress={withWebsite} disabled={busy} testID="login-website" />
-            )}
-            <Pressable accessibilityRole="link" onPress={() => router.push('/forgot')} style={{ alignSelf: 'center', padding: 8 }}>
-              <Text tone="accent">
-                {t('login.forgot')}
-              </Text>
-            </Pressable>
-          </View>
-        )}
+          {mfa ? (
+            <View style={{ gap: 14 }}>
+              <Field label={t('login.code')} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus hint={t('login.codeHint')} onSubmitEditing={confirm} testID="login-code" />
+              <Button label={t('login.confirm')} onPress={confirm} busy={busy} testID="login-confirm" />
+              <Button
+                label={t('login.back')}
+                kind="ghost"
+                onPress={() => {
+                  setMfa(null);
+                  setCode('');
+                  setError(null);
+                }}
+              />
+            </View>
+          ) : (
+            <View style={{ gap: 14 }}>
+              <Field
+                label={t('login.email')}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                textContentType="username"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                testID="login-email"
+              />
+              <Field ref={passwordRef} label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={signIn} testID="login-password" />
+              <Button label={t('login.submit')} onPress={signIn} busy={busy} disabled={!email.trim() || !password} testID="login-submit" />
+              <AppleSignIn onCredential={withApple} onError={() => setError(t('login.errors.apple'))} />
+              {Platform.OS !== 'web' && <Button label={t('login.otherWays')} kind="secondary" icon="globe" onPress={withWebsite} disabled={busy} testID="login-website" />}
+              <Pressable accessibilityRole="link" onPress={() => router.push('/forgot')} style={{ alignSelf: 'center', padding: 8 }}>
+                <Text tone="accent">{t('login.forgot')}</Text>
+              </Pressable>
+            </View>
+          )}
+        </Card>
 
         {!mfa && (
-          <Row gap={6} style={{ justifyContent: 'center', marginTop: 'auto', paddingVertical: 8 }}>
+          <Row gap={6} style={{ justifyContent: 'center', paddingVertical: 8 }}>
             <Text tone="muted">{t('login.noAccount')}</Text>
             <Pressable accessibilityRole="link" onPress={() => router.push('/register')} hitSlop={10} testID="login-register">
               <Text tone="accent" weight="medium">
