@@ -87,7 +87,7 @@ test('from sign-up to a live card: what the account knows is not asked again', a
   await expect(page.getByTestId('quickstart-bar')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main sections' })).toBeHidden();
   await expect(page.getByTestId('quickstart-preview')).toContainText('Sales Manager');
-  await expect(page.getByTestId('quickstart-preview')).toContainText('Exchange contacts');
+  await expect(page.getByTestId('quickstart-preview')).toContainText('Exchange');
   await page.getByRole('button', { name: 'Continue' }).click();
 
   // One number for calls and WhatsApp; the email is the account's.
@@ -133,7 +133,7 @@ test('from sign-up to a live card: what the account knows is not asked again', a
     const panel = visitor.getByTestId('profile-panel');
     await expect(panel.getByRole('link', { name: /WhatsApp/ })).toContainText('0100 123 4567');
     await expect(panel.getByRole('link', { name: /Email/ })).toContainText(email);
-    const foot = (await visitor.getByText('Made with').boundingBox())!;
+    const foot = (await visitor.getByRole('link', { name: /Make a card like this/ }).boundingBox())!;
     expect(foot.y + foot.height).toBeGreaterThan(visitor.viewportSize()!.height * 0.8);
     await visitor.close();
 

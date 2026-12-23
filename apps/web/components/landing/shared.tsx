@@ -12,7 +12,7 @@ export function Brand() {
     // Shrinks before anything beside it does, so a phone with large text keeps the header's buttons on screen.
     <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5">
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accent text-white">
-        <VMark size={14} strokeWidth={3} />
+        <VMark size={14} />
       </span>
       <span className="truncate whitespace-nowrap text-md font-semibold tracking-tight text-ink">Vertex Connect</span>
     </Link>

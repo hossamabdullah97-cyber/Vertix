@@ -7,10 +7,12 @@ import type { PublicCardAction, PublicPaymentLink } from './api';
 import type { Lang } from './profileI18n';
 import { brandInk, hexChannels, textOn } from './color';
 
-export type CoverStyle = 'constellation' | 'gradient' | 'solid' | 'mesh' | 'lines';
-export const COVER_STYLES: CoverStyle[] = ['solid', 'gradient', 'mesh', 'lines', 'constellation'];
-function coverOf(v: unknown): CoverStyle | null {
-  return COVER_STYLES.includes(v as CoverStyle) ? (v as CoverStyle) : null;
+/** What fills the cover when there is no photo on it: the card's colour, plain or with a pattern. */
+export type CoverStyle = 'solid' | 'mesh' | 'lines' | 'constellation';
+export const COVER_STYLES: CoverStyle[] = ['solid', 'mesh', 'lines', 'constellation'];
+/** "gradient" was every card's default before the plain colour, so it reads as that. */
+export function coverOf(v: unknown): CoverStyle {
+  return COVER_STYLES.includes(v as CoverStyle) ? (v as CoverStyle) : 'solid';
 }
 
 /** The card's layout: where the photo, name and buttons sit. */
@@ -32,25 +34,26 @@ export interface CardBrand {
   logo: string | null;
 }
 
-/** How the card's links (all but the quick-contact tiles) are laid out. */
-export type LinkStyle = 'list' | 'icons' | 'buttons';
-export const LINK_STYLES: LinkStyle[] = ['list', 'icons', 'buttons'];
+/** How the card's links are laid out: their logos in a grid, or one under another. */
+export type LinkStyle = 'icons' | 'rows' | 'buttons';
+export const LINK_STYLES: LinkStyle[] = ['icons', 'rows', 'buttons'];
+/** "list" was stored on every card as the old default, chosen or not, so it reads as today's. */
 export function linkStyleOf(v: unknown): LinkStyle {
-  return v === 'icons' || v === 'buttons' ? v : 'list';
+  return v === 'rows' || v === 'buttons' ? v : 'icons';
 }
 
 /**
  * The card's typeface. Each covers Arabic and Latin: Elegant pairs Playfair
- * Display with Amiri for Arabic. "modern" is the site's own (Geist with IBM
- * Plex Sans Arabic).
+ * Display with Amiri for Arabic. "modern" is Readex Pro, one drawing for both
+ * scripts.
  */
 export type CardFont = 'modern' | 'cairo' | 'tajawal' | 'elegant';
 export const CARD_FONTS: CardFont[] = ['modern', 'cairo', 'tajawal', 'elegant'];
 export function fontOf(v: unknown): CardFont {
   return CARD_FONTS.includes(v as CardFont) ? (v as CardFont) : 'modern';
 }
-export const FONT_STACKS: Record<CardFont, string | undefined> = {
-  modern: undefined,
+export const FONT_STACKS: Record<CardFont, string> = {
+  modern: "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
   cairo: "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
   tajawal: "'Tajawal', 'IBM Plex Sans Arabic', sans-serif",
   elegant: "'Playfair Display', 'Amiri', Georgia, serif",
@@ -158,7 +161,7 @@ export function buildProfile(input: {
     about: (showAlt && alt!.fields.about) || pick(bio?.content, 'body', 'about'),
     avatar: pick(v, 'avatar'),
     coverImage: pick(v, 'coverImage') || pick(theme, 'coverImage'),
-    coverStyle: coverOf(theme.cover) ?? (mode === 'dark' ? 'constellation' : 'gradient'),
+    coverStyle: coverOf(theme.cover),
     layout: layoutOf(theme.layout),
     accent: typeof theme.accent === 'string' && HEX.test(theme.accent) ? theme.accent : '#2563eb',
     mode,
@@ -207,21 +210,21 @@ export function externalUrl(raw: string): string {
  */
 const PALETTE = {
   light: {
-    '--p-bg': '#f5f4f1',
+    '--p-bg': '#e9ecf0',
     '--p-surface': '#ffffff',
-    '--p-elevated': '#f5f4f1',
-    '--p-panel': '#f1f3f7',
-    '--p-fg': '#17171a',
-    '--p-muted': '#5e5d63',
-    '--p-faint': '#6f6e75',
-    '--p-line': '#ecebe7',
-    '--p-line-strong': '#dcd9d2',
+    '--p-elevated': '#f3f4f6',
+    '--p-panel': '#f3f4f6',
+    '--p-fg': '#14171c',
+    '--p-muted': '#4b525c',
+    '--p-faint': '#626973',
+    '--p-line': '#e6e8ec',
+    '--p-line-strong': '#d5d9df',
   },
   dark: {
     '--p-bg': '#0c0c0e',
     '--p-surface': '#141416',
-    '--p-elevated': '#1c1c1f',
-    '--p-panel': '#191a1e',
+    '--p-elevated': '#24262b',
+    '--p-panel': '#24262b',
     '--p-fg': '#ededee',
     '--p-muted': '#a1a1a8',
     '--p-faint': '#8b8b93',

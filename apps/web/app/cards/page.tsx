@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { authFetch, createBlankCard, getToken, type Card, type Me, type Member, type NfcTag, peek } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
-import { readableOn, shade } from '@/lib/color';
+import { readableOn } from '@/lib/color';
+import { coverOf } from '@/lib/profile';
 import { Icon, actionIcon } from '@/components/Icon';
 import AppShell from '@/components/AppShell';
 import { ActionMenu, type ActionItem } from '@/components/ui/ActionMenu';
@@ -473,7 +474,7 @@ function CardFace({ card, compact = false }: { card: ListCard; compact?: boolean
   const { t } = useTranslation('cards');
   const accent = /^#[0-9a-f]{6}$/i.test((card.theme?.accent as string) ?? '') ? (card.theme!.accent as string) : '#2563eb';
   const dark = card.theme?.mode === 'dark';
-  const cover = (card.theme?.cover as string) || (dark ? 'constellation' : 'gradient');
+  const cover = coverOf(card.theme?.cover);
   const coverImage = card.vcardData?.coverImage as string | undefined;
   const avatar = card.vcardData?.avatar as string | undefined;
   const name = nameOf(card);
@@ -483,11 +484,9 @@ function CardFace({ card, compact = false }: { card: ListCard; compact?: boolean
 
   const coverStyle: React.CSSProperties = coverImage
     ? { background: `url("${coverImage}") center/cover no-repeat` }
-    : cover === 'solid'
-      ? { background: accent }
-      : cover === 'constellation'
-        ? { background: `radial-gradient(90% 140% at 80% 0%, ${accent}66, transparent 70%), #0b0b0e` }
-        : { background: `linear-gradient(135deg, ${accent}, ${shade(accent, -46)})` };
+    : cover === 'constellation'
+      ? { background: `radial-gradient(90% 140% at 80% 0%, ${accent}66, transparent 70%), #0b0b0e` }
+      : { background: accent };
 
   if (compact) {
     return (

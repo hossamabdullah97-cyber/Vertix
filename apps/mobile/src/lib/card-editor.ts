@@ -70,14 +70,14 @@ export function aboutOf(card: Pick<FullCard, 'sections'>): { section: CardSectio
 // ------------------------------------------------------------------ look
 
 export type Mode = 'light' | 'dark' | 'auto';
-export type Cover = 'constellation' | 'gradient' | 'solid' | 'mesh' | 'lines';
+export type Cover = 'solid' | 'mesh' | 'lines' | 'constellation';
 export type Layout = 'classic' | 'centered' | 'spotlight' | 'minimal';
-export type LinkStyle = 'list' | 'icons' | 'buttons';
+export type LinkStyle = 'rows' | 'icons' | 'buttons';
 
 export const MODES: Mode[] = ['light', 'dark', 'auto'];
-export const COVERS: Cover[] = ['gradient', 'constellation', 'solid', 'mesh', 'lines'];
+export const COVERS: Cover[] = ['solid', 'mesh', 'lines', 'constellation'];
 export const LAYOUTS: Layout[] = ['classic', 'centered', 'spotlight', 'minimal'];
-export const LINK_STYLES: LinkStyle[] = ['list', 'icons', 'buttons'];
+export const LINK_STYLES: LinkStyle[] = ['icons', 'rows', 'buttons'];
 export const SWATCHES = ['#2563eb', '#1d4ed8', '#06b6d4', '#0ea5e9', '#10b981', '#16a34a', '#ec4899', '#f97316', '#eab308', '#ffffff', '#09090b'];
 
 export interface Template {
@@ -110,8 +110,8 @@ export const TEMPLATES: Template[] = [
   { id: 'noir-mono', name: 'Noir Mono', mode: 'dark', accent: '#e5e5e5' },
 ];
 
-/** A template's cover when it names none: the dark ones get the night sky. */
-export const templateCover = (t: Template): Cover => t.cover ?? (t.mode === 'dark' ? 'constellation' : 'gradient');
+/** A template's cover when it names none: its colour. */
+export const templateCover = (t: Template): Cover => t.cover ?? 'solid';
 
 export interface Look {
   templateId: string;
@@ -136,9 +136,9 @@ export function lookOf(card: Pick<FullCard, 'templateId' | 'theme'>): Look {
     templateId: card.templateId,
     accent: typeof th.accent === 'string' && HEX.test(th.accent) ? th.accent : '#2563eb',
     mode,
-    cover: oneOf(COVERS, th.cover, mode === 'dark' ? 'constellation' : 'gradient'),
+    cover: oneOf(COVERS, th.cover, 'solid'),
     layout: oneOf(LAYOUTS, th.layout, 'classic'),
-    links: oneOf(LINK_STYLES, th.links, 'list'),
+    links: oneOf(LINK_STYLES, th.links, 'icons'),
     lang: th.lang === 'ar' ? 'ar' : 'en',
     brand: th.brand !== false,
     openInApp: th.openInApp === true,

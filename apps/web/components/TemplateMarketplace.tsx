@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { TEMPLATES, type Template } from '@/lib/templates';
 import { textOn, shade } from '@/lib/color';
+import { coverOf } from '@/lib/profile';
 
 /* ---------- metadata derived from the template itself (no invented ratings) ---------- */
 /** Style family, a product name shown as-is in every language. */
@@ -16,9 +17,6 @@ function family(t: Template): string {
   if (t.id === 'onyx') return 'Onyx';
   return 'Signature';
 }
-function coverOf(t: Template): NonNullable<Template['cover']> {
-  return t.cover ?? (t.mode === 'dark' ? 'constellation' : 'gradient');
-}
 const FAV_KEY = 'vertex_template_favs';
 const MAX_COMPARE = 4;
 
@@ -27,7 +25,7 @@ function MiniPreview({ t, cta }: { t: Template; cta: string }) {
   const accent = t.accent;
   const contrast = textOn(accent);
   const dark = t.mode === 'dark';
-  const cover = coverOf(t);
+  const cover = coverOf(t.cover);
   const round = t.avatar === 'square' ? 'rounded-[9px]' : 'rounded-full';
   return (
     <div
@@ -40,10 +38,8 @@ function MiniPreview({ t, cta }: { t: Template; cta: string }) {
           <div className="absolute inset-0" style={{ background: '#0b0b0e' }}>
             <span className="absolute inset-0" style={{ background: `radial-gradient(70% 90% at 30% 10%, ${accent}55, transparent 70%)` }} />
           </div>
-        ) : cover === 'solid' ? (
-          <div className="absolute inset-0" style={{ background: accent }} />
         ) : (
-          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${accent}, ${shade(accent, -46)})` }} />
+          <div className="absolute inset-0" style={{ background: accent }} />
         )}
       </div>
       <div className="px-3 pb-3">
@@ -483,7 +479,7 @@ function CompareView({
                   <CompareRow label={t('design.cover')}>
                     {templates.map((tpl) => (
                       <td key={tpl.id} className="px-2 py-3 text-sm text-muted">
-                        {t(`design.covers.${coverOf(tpl)}`)}
+                        {t(`design.covers.${coverOf(tpl.cover)}`)}
                       </td>
                     ))}
                   </CompareRow>

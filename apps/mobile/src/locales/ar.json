@@ -433,7 +433,6 @@
     "modeAutoHint": "فاتح أو داكن، حسب إعداد هاتف الزائر.",
     "coverStyle": "الغلاف",
     "covers": {
-      "gradient": "تدرّج",
       "constellation": "سماء ليلية",
       "solid": "لون واحد",
       "mesh": "تموّج",
@@ -449,9 +448,9 @@
     },
     "linkStyle": "عرض الروابط",
     "linkStyles": {
-      "list": "قائمة",
       "icons": "أيقونات",
-      "buttons": "أزرار"
+      "buttons": "أزرار",
+      "rows": "قائمة"
     },
     "cardLanguage": "لغة البطاقة",
     "brand": "اسم مساحة العمل وشعارها",

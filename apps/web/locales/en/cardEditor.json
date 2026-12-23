@@ -135,13 +135,13 @@
     "display": {
       "title": "How links look",
       "hint": "On your public card",
-      "list": {
+      "icons": {
+        "label": "Logos",
+        "desc": "Four in a row, as apps"
+      },
+      "rows": {
         "label": "List",
         "desc": "Name and handle"
-      },
-      "icons": {
-        "label": "Icons",
-        "desc": "One compact row"
       },
       "buttons": {
         "label": "Buttons",
@@ -258,7 +258,6 @@
     "cardLanguage": "Card language",
     "covers": {
       "solid": "Solid",
-      "gradient": "Gradient",
       "constellation": "Night sky",
       "mesh": "Glow",
       "lines": "Lines"
@@ -266,8 +265,8 @@
     "layout": "Layout",
     "layouts": {
       "classic": {
-        "label": "Classic",
-        "desc": "Cover, then photo and name"
+        "label": "Cover",
+        "desc": "Your photo or colour, with your name on it"
       },
       "centered": {
         "label": "Centered",

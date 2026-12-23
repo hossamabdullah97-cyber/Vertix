@@ -4,18 +4,17 @@
  */
 export default function Loading() {
   return (
-    <main className="min-h-[100dvh] bg-[#f5f4f1] sm:px-4 sm:py-10 [@media(prefers-color-scheme:dark)]:bg-[#0c0c0e]" aria-busy="true">
+    <main className="min-h-[100dvh] bg-[#e9ecf0] sm:px-4 sm:py-10 [@media(prefers-color-scheme:dark)]:bg-[#0c0c0e]" aria-busy="true">
       <div className="mx-auto w-full max-w-[440px] overflow-hidden bg-[#8884]/10 sm:rounded-[20px]">
-        <div className="h-[132px] animate-pulse bg-[#8882]" />
-        <div className="px-5 pb-10">
-          <div className="-mt-11 h-[88px] w-[88px] rounded-full bg-[#8883]" />
-          <div className="mt-4 h-6 w-48 animate-pulse rounded-md bg-[#8882]" />
-          <div className="mt-2 h-4 w-32 animate-pulse rounded-md bg-[#8881]" />
-          <div className="mt-6 grid grid-cols-2 gap-2">
-            <div className="h-12 animate-pulse rounded-[12px] bg-[#8882]" />
-            <div className="h-12 animate-pulse rounded-[12px] bg-[#8881]" />
-          </div>
-          <div className="mt-8 h-40 animate-pulse rounded-[14px] bg-[#8881]" />
+        <div className="h-[300px] animate-pulse rounded-b-[30px] bg-[#8882]" />
+        <div className="grid grid-cols-4 gap-y-5 px-[18px] pt-6">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="mx-auto h-[62px] w-[62px] animate-pulse rounded-[15px] bg-[#8882]" />
+          ))}
+        </div>
+        <div className="mt-10 grid grid-cols-[1.25fr_1fr] gap-2 px-[18px] pb-4">
+          <div className="h-14 animate-pulse rounded-[17px] bg-[#8883]" />
+          <div className="h-14 animate-pulse rounded-[17px] bg-[#8881]" />
         </div>
       </div>
     </main>

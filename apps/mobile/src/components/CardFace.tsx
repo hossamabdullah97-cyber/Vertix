@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text as RNText, View } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { lightness, type Cover, type Identity, type Look } from '@/lib/card-editor';
 import { fonts } from '@/lib/theme';
 
@@ -17,16 +17,12 @@ const STARS = [
 
 /** A cover style drawn in the card's colour (apps/web/components/profile, as near as a phone draws it). */
 export function CoverArt({ cover, accent, id }: { cover: Cover; accent: string; id: string }) {
-  // Ids are per card, so two covers on one screen do not share a gradient.
+  // Ids are per card, so two covers on one screen do not share a glow.
   const g = `g-${id}`;
   return (
     // In percentages rather than a stretched view box, so the stars stay round on any width.
     <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
       <Defs>
-        <LinearGradient id={`${g}-lin`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={accent} stopOpacity="1" />
-          <Stop offset="1" stopColor={accent} stopOpacity="0.45" />
-        </LinearGradient>
         <RadialGradient id={`${g}-glow`} cx="0.8" cy="0.2" r="0.7">
           <Stop offset="0" stopColor={accent} stopOpacity="0.55" />
           <Stop offset="1" stopColor={accent} stopOpacity="0" />
@@ -40,7 +36,6 @@ export function CoverArt({ cover, accent, id }: { cover: Cover; accent: string; 
           <Stop offset="1" stopColor="#000000" stopOpacity="0" />
         </RadialGradient>
       </Defs>
-      {cover === 'gradient' && <Rect width="100%" height="100%" fill={`url(#${g}-lin)`} />}
       {cover === 'solid' && <Rect width="100%" height="100%" fill={accent} />}
       {cover === 'constellation' && (
         <>

@@ -241,7 +241,7 @@ export default function QuickStart({
   const [slug, setSlug] = useState(card.slug);
   const [published, setPublished] = useState(false);
 
-  const themeOf = (l: Look) => ({ accent: l.accent, mode: l.mode, cover: 'gradient', lang, font });
+  const themeOf = (l: Look) => ({ accent: l.accent, mode: l.mode, cover: 'solid', lang, font });
 
   /** Finishing makes the card and puts it live: a card is for sharing, and the next screen shares it. */
   async function commit() {

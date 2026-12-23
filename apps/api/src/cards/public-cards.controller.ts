@@ -9,6 +9,8 @@ import {
   Res,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
+import { PUBLIC_CARD_LIMIT } from '../common/user-throttler.guard';
 import type { Response } from 'express';
 import { CardsService } from './cards.service';
 import { Public } from '../auth/decorators/public.decorator';
@@ -46,6 +48,7 @@ export class PublicCardsController {
   }
 
   @Public()
+  @Throttle(PUBLIC_CARD_LIMIT)
   @Get(':slug')
   async view(
     @Param('slug') slug: string,

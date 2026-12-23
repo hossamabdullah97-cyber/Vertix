@@ -1,19 +1,19 @@
 'use client';
 
 import { spacedPhone } from '@/lib/phone-display';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { API_URL, type PublicCardAction } from '@/lib/api';
 import { resolveAction } from '@/lib/brandIcons';
 import { appLink, platformOf } from '@/lib/appLinks';
 import { paymentAddress, paymentBrandLine } from '@/lib/paymentBrands';
 import { embedUrl, externalUrl, initials, inkStyle, pick, profileAttrs, profileStyle, type ProfileData, type ProfileSection } from '@/lib/profile';
 import { fill, profileStrings, type ProfileStrings } from '@/lib/profileI18n';
-import { shade } from '@/lib/color';
+import { brandInk, shade, textOn } from '@/lib/color';
 import { Icon } from '@/components/Icon';
 import { VerifiedBadge } from '@/components/Avatar';
 import { VMark } from '@/components/brand/VMark';
 import { PaymentBrandLogo } from '@/components/brand/PaymentBrandLogo';
-import { BrandGlyph, BrandTile } from '@/components/brand/BrandTile';
+import { BrandTile } from '@/components/brand/BrandTile';
 import { QRCode } from '@/components/QRCode';
 import { Lightbox } from '@/components/Lightbox';
 import { Constellation } from '@/components/profile/Constellation';
@@ -92,10 +92,9 @@ export function PublicProfile({
         .filter((x): x is Resolved => x !== null),
     [profile.actions, profile.slug, t],
   );
-  const quick = links.filter((l) => l.quick).slice(0, 4);
-  // A map link and a written location are one thing: the location opens the map.
+  const quick = links.filter((l) => l.quick);
+  // A map link and a written location are one place: the location opens the map too.
   const mapLink = profile.meta.location ? links.find((l) => !l.quick && (l.a.type === 'MAPS' || l.icon === 'map-pin')) : undefined;
-  const rest = links.filter((l) => !l.quick && l !== mapLink);
 
   const vq = new URLSearchParams();
   if (query.p) vq.set('p', query.p);
@@ -146,25 +145,16 @@ export function PublicProfile({
     details.push({ key: 'response', label: <>{before}<bdi>{profile.meta.responseTime}</bdi>{after}</>, icon: 'clock' });
   }
 
-  // A short card (a new one, mostly): only ways to reach the person. They move
-  // from the small circles to the panel, written out, number and address
-  // included, and the photo gets more room: the card reads as finished, not
-  // as the top half of one.
-  const short = rest.length === 0 && !profile.about && details.length === 0 && profile.paymentLinks.length === 0 && profile.sections.length === 0;
-  const reach = short ? quick : [];
-  // Not even those: no panel to show.
-  const bare = short && reach.length === 0;
-
-  // 8: once the main buttons scroll away, a bar with them stays at the foot of a phone's screen.
-  const actionsRef = useRef<HTMLDivElement>(null);
-  const [actionsGone, setActionsGone] = useState(false);
-  useEffect(() => {
-    const el = actionsRef.current;
-    if (preview || !el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setActionsGone(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [preview]);
+  // A short card (a new one, mostly): only a phone, WhatsApp or email. A few
+  // logos would leave it half empty, so they are written out instead, number and
+  // address included, and the cover gets more room.
+  const short = quick.length === links.length && quick.length <= 4 && !profile.about && details.length === 0 && profile.paymentLinks.length === 0 && profile.sections.length === 0;
+  const linkStyle = short ? 'rows' : profile.linkStyle;
+  const bare = short && links.length === 0;
+  // The other layouts say where the person is under their name; this one, under the cover.
+  const metaBelow = profile.layout === 'classic';
+  // "Save the number" where there is one to save.
+  const saveLabel = links.some((l) => l.a.type === 'CALL' || l.a.type === 'WHATSAPP') ? t.saveNumber : t.save;
 
   const onSave = (e: React.MouseEvent) => {
     if (preview) e.preventDefault();
@@ -177,133 +167,75 @@ export function PublicProfile({
     <>
       {/* In the Studio the card redraws as it is edited, so it does not animate. */}
       <div className={preview ? '' : 'p-rise'}>
-        <Header profile={profile} t={t} meta={metaItems} onShare={() => setSheet('share')} lang={langLink} roomy={short} />
+        <Header profile={profile} t={t} meta={metaBelow ? [] : metaItems} onShare={() => setSheet('share')} lang={langLink} roomy={short} />
       </div>
 
-      <div className={`px-5 ${preview ? '' : 'p-rise'}`}>
-        {/* The ways to reach the person, as small plain circles: quiet beside the
-            main button, and all one kind. */}
-        {!short && quick.length > 0 && (
-          <div className="mt-4 flex justify-center gap-3">
-            {quick.map((l) => (
-              <a
-                key={l.a.id}
-                href={l.href}
-                target={l.href.startsWith('http') ? '_blank' : undefined}
-                rel="noreferrer"
-                data-edit={`action:${l.a.id}`}
-                onClick={(e) => onLink(e, l)}
-                aria-label={l.label}
-                title={l.label}
-                className="flex h-12 w-12 items-center justify-center rounded-full ring-1 ring-inset ring-[var(--p-line-strong)] transition-colors active:bg-[var(--p-elevated)]"
-                style={l.icon === 'whatsapp' ? { color: '#25D366' } : undefined}
-              >
-                <BrandGlyph icon={l.icon} size={20} />
-              </a>
-            ))}
+      <div className={`flex flex-1 flex-col px-[18px] pb-3 pt-5 ${preview ? '' : 'p-rise'}`} data-testid="profile-panel" data-bare={bare || undefined}>
+        {metaBelow && metaItems.length > 0 && (
+          <div className="-mt-1 mb-5">
+            <Meta items={metaItems} center />
           </div>
         )}
 
-        {/* One main action, the exchange (so the visitor leaves their details
-            too), and saving the contact beside it. */}
-        <div ref={actionsRef} className={short ? 'mt-6' : 'mt-4'} data-edit="main">
-          <MainActions t={t} saved={saved} vcardUrl={vcardUrl} onSave={onSave} onExchange={() => setSheet('exchange')} />
-        </div>
-
-        <WalletButtons profile={profile} t={t} query={vq.toString()} preview={preview} />
-      </div>
-
-      {/* Everything else on a panel that rises from the bottom, the links first.
-          A card with nothing more (a new one) ends at its buttons instead of an empty panel. */}
-      <div
-        className={
-          bare
-            ? 'flex flex-1 flex-col px-5 pb-8'
-            : `mt-7 flex flex-1 flex-col rounded-t-[28px] bg-[var(--p-panel)] px-5 pb-8 pt-3 [&>section:first-of-type]:mt-5 ${preview ? '' : 'p-rise'}`
-        }
-        data-testid="profile-panel"
-        data-bare={bare || undefined}
-      >
-        {!bare && <span aria-hidden className="mx-auto block h-1 w-10 rounded-full bg-[var(--p-line-strong)]" />}
-
-        {reach.length > 0 && (
-          <Block title={t.contact}>
-            <List>
-              {reach.map((l) => (
+        {links.length > 0 &&
+          (linkStyle === 'icons' ? (
+            // Like a phone's home screen: each network as its own app, named under it.
+            <ul className="flex flex-wrap justify-center gap-y-4">
+              {links.map((l) => (
+                <li key={l.a.id} className="w-1/4 min-w-0 px-0.5">
+                  <a
+                    href={l.href}
+                    target={/^https?:/.test(l.href) ? '_blank' : undefined}
+                    rel="noreferrer"
+                    data-edit={`action:${l.a.id}`}
+                    onClick={(e) => onLink(e, l)}
+                    title={l.sub || l.label}
+                    className="group flex flex-col items-center gap-1.5"
+                  >
+                    <span className="transition-transform group-active:scale-95">
+                      <BrandTile icon={l.icon} color={l.color} size={62} radius={15} />
+                    </span>
+                    <span className="max-w-full truncate text-sm">{l.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : linkStyle === 'buttons' ? (
+            <ul className="space-y-2.5">
+              {links.map((l) => (
+                <li key={l.a.id}>
+                  <a
+                    href={l.href}
+                    target={/^https?:/.test(l.href) ? '_blank' : undefined}
+                    rel="noreferrer"
+                    data-edit={`action:${l.a.id}`}
+                    onClick={(e) => onLink(e, l)}
+                    className="flex h-[60px] w-full items-center gap-3 rounded-[17px] bg-[var(--p-panel)] px-2.5 transition-transform active:scale-[0.99]"
+                  >
+                    <BrandTile icon={l.icon} color={l.color} size={42} radius={11} />
+                    {/* Centred on the whole button: the end padding matches the tile. */}
+                    <span className="min-w-0 flex-1 truncate pe-[54px] text-center text-md font-semibold">{l.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="space-y-1">
+              {links.map((l) => (
                 <Row
                   key={l.a.id}
                   href={l.href}
                   edit={`action:${l.a.id}`}
                   onClick={(e) => onLink(e, l)}
-                  icon={<BrandTile icon={l.icon} color={l.color} size={42} radius={12} />}
+                  icon={<BrandTile icon={l.icon} color={l.color} size={50} radius={13} />}
                   label={l.label}
-                  sub={spacedPhone(l.sub)}
+                  sub={l.quick ? spacedPhone(l.sub) : l.sub}
                 />
               ))}
-            </List>
-          </Block>
-        )}
+            </ul>
+          ))}
 
-        {rest.length > 0 && (
-          <Block title={t.links}>
-            {profile.linkStyle === 'icons' ? (
-              // Like a phone's home screen: each network as its own app icon, named under it.
-              <ul className="flex flex-wrap justify-center gap-y-5">
-                {rest.map((l) => (
-                  <li key={l.a.id} className="w-1/3 min-w-0 px-1.5">
-                    <a
-                      href={l.href}
-                      target={/^https?:/.test(l.href) ? '_blank' : undefined}
-                      rel="noreferrer"
-                      data-edit={`action:${l.a.id}`}
-                      onClick={(e) => onLink(e, l)}
-                      title={l.sub || l.label}
-                      className="group flex flex-col items-center gap-1.5"
-                    >
-                      <span className="transition-transform group-active:scale-95">
-                        <BrandTile icon={l.icon} color={l.color} size={66} radius={19} />
-                      </span>
-                      <span className="max-w-full truncate px-0.5 text-sm font-medium">{l.label}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : profile.linkStyle === 'buttons' ? (
-              <ul className="space-y-2.5">
-                {rest.map((l) => (
-                  <li key={l.a.id}>
-                    <a
-                      href={l.href}
-                      target={/^https?:/.test(l.href) ? '_blank' : undefined}
-                      rel="noreferrer"
-                      data-edit={`action:${l.a.id}`}
-                      onClick={(e) => onLink(e, l)}
-                      className="flex h-[60px] w-full items-center gap-3 rounded-[16px] bg-[var(--p-surface)] px-2.5 ring-1 ring-inset ring-[var(--p-line)] transition-transform active:scale-[0.99]"
-                    >
-                      <BrandTile icon={l.icon} color={l.color} size={40} radius={12} />
-                      {/* Centred on the whole button: the end padding matches the tile. */}
-                      <span className="min-w-0 flex-1 truncate pe-[52px] text-center text-md font-semibold">{l.label}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <List>
-                {rest.map((l) => (
-                  <Row
-                    key={l.a.id}
-                    href={l.href}
-                    edit={`action:${l.a.id}`}
-                    onClick={(e) => onLink(e, l)}
-                    icon={<BrandTile icon={l.icon} color={l.color} size={42} radius={12} />}
-                    label={l.label}
-                    sub={l.sub}
-                  />
-                ))}
-              </List>
-            )}
-          </Block>
-        )}
+        <WalletButtons profile={profile} t={t} query={vq.toString()} preview={preview} />
 
         {(profile.about || details.length > 0) && (
           <Block title={t.about} edit="about">
@@ -342,14 +274,15 @@ export function PublicProfile({
         ))}
 
         {/* At the foot of the screen, however short the card. */}
-        <footer className={`mt-auto ${bare ? 'pt-10' : 'pt-12'} flex items-center justify-center gap-1.5 text-xs text-[var(--p-faint)]`}>
-          {t.poweredBy}
-          <a href="/" onClick={guard} className="v-hit flex items-center gap-1 font-medium text-[var(--p-muted)]">
-            <VMark size={12} strokeWidth={3} />
-            Vertex Connect
+        <footer className="mt-auto flex justify-center pt-8">
+          <a href="/" onClick={guard} className="flex min-h-[44px] items-center gap-1.5 text-sm text-[var(--p-faint)]">
+            <VMark size={13} />
+            {t.makeOwn}
           </a>
         </footer>
       </div>
+
+      <MainActions t={t} label={saveLabel} saved={saved} vcardUrl={vcardUrl} onSave={onSave} onExchange={() => setSheet('exchange')} stay={!inline} />
     </>
   );
 
@@ -382,15 +315,6 @@ export function PublicProfile({
         <ExchangeBody profile={profile} t={t} preview={preview} tagUid={query.t} vcardUrl={vcardUrl} />
       </BottomSheet>
 
-      {actionsGone && !sheet && (
-        <div
-          className="p-bar fixed inset-x-0 bottom-0 z-30 border-t border-[var(--p-line)] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:hidden"
-          style={{ background: 'color-mix(in srgb, var(--p-surface) 86%, transparent)' }}
-        >
-          <MainActions t={t} saved={saved} vcardUrl={vcardUrl} onSave={onSave} onExchange={() => setSheet('exchange')} compact />
-        </div>
-      )}
-
       {gallery && <Lightbox images={gallery.images} startIndex={gallery.index} onClose={() => setGallery(null)} />}
     </div>
   );
@@ -398,27 +322,22 @@ export function PublicProfile({
 
 /* ------------------------------------------------------------------------- */
 
-/** The exchange as the main button, and saving the contact as the circle beside it. */
-function MainActions({ t, saved, vcardUrl, onSave, onExchange, compact = false }: { t: ProfileStrings; saved: boolean; vcardUrl: string; onSave: (e: React.MouseEvent) => void; onExchange: () => void; compact?: boolean }) {
-  const h = compact ? 'h-12' : 'h-[54px]';
+/**
+ * What a visitor came for: keeping the number. Beside it, sending theirs. The
+ * two stay at the foot of the screen however far the card is scrolled, except
+ * in the phone's editor (`stay` off), whose own bar is there.
+ */
+function MainActions({ t, label, saved, vcardUrl, onSave, onExchange, stay }: { t: ProfileStrings; label: string; saved: boolean; vcardUrl: string; onSave: (e: React.MouseEvent) => void; onExchange: () => void; stay: boolean }) {
+  const button = 'flex h-14 min-w-0 items-center justify-center gap-2 rounded-[17px] px-3 transition-opacity active:opacity-85';
   return (
-    <div className="flex gap-2.5">
-      <button
-        onClick={onExchange}
-        className={`flex ${h} min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--p-accent)] px-4 text-md font-semibold text-[var(--p-on-accent)] transition-opacity active:opacity-85 ${compact ? '' : 'shadow-[0_10px_24px_-12px_var(--p-accent)]'}`}
-      >
-        <Icon name="swap" size={18} />
+    <div data-edit="main" className={`${stay ? 'sticky bottom-0' : ''} z-20 grid grid-cols-[1.25fr_1fr] gap-2 bg-[var(--p-surface)] px-[18px] pb-[max(16px,env(safe-area-inset-bottom))] pt-3`}>
+      <a href={vcardUrl} onClick={onSave} className={`${button} bg-[var(--p-accent)] text-lg font-semibold text-[var(--p-on-accent)]`}>
+        {saved && <Icon name="check" size={18} className="shrink-0" />}
+        <span className="truncate">{saved ? t.saved : label}</span>
+      </a>
+      <button onClick={onExchange} className={`${button} bg-[var(--p-panel)] text-md font-medium`}>
         <span className="truncate">{t.exchangeCta}</span>
       </button>
-      <a
-        href={vcardUrl}
-        onClick={onSave}
-        aria-label={saved ? t.saved : t.save}
-        title={t.save}
-        className={`flex ${h} ${compact ? 'w-12' : 'w-[54px]'} shrink-0 items-center justify-center rounded-full ring-1 ring-inset transition-colors active:bg-[var(--p-elevated)] ${saved ? 'text-[#22a06b] ring-[#22a06b]' : 'bg-[var(--p-surface)] ring-[var(--p-line-strong)]'}`}
-      >
-        <Icon name={saved ? 'check' : 'user-plus'} size={20} />
-      </a>
     </div>
   );
 }
@@ -489,10 +408,10 @@ function WalletButtons({ profile, t, query, preview }: { profile: ProfileData; t
     if (preview) return e.preventDefault();
     track(profile.slug, 'SAVE', { via });
   };
-  const button = 'flex h-11 min-w-0 items-center justify-center gap-2 rounded-[12px] bg-[#0b0b0e] px-3 text-base font-medium text-white transition-opacity active:opacity-85';
+  const button = 'flex h-11 min-w-0 items-center justify-center gap-2 rounded-[15px] bg-[#0b0b0e] px-3 text-base font-medium text-white transition-opacity active:opacity-85';
   return (
     // One above the other: side by side, the names would be cut short.
-    <div className="mt-2 flex flex-col gap-2">
+    <div className="mt-5 flex flex-col gap-2">
       {apple && (
         <a href={href('apple')} onClick={(e) => onClick(e, 'apple-wallet')} className={button}>
           <Icon name="wallet" size={16} />
@@ -611,22 +530,95 @@ function Header({ profile, t, meta, onShare, lang, roomy }: { profile: ProfileDa
       );
 
     default:
-      return (
-        <>
-          <div className={`relative overflow-hidden ${roomy ? 'h-[184px]' : 'h-[132px]'}`}>
-            <CoverArt profile={profile} />
-            <Greeting text={profile.greeting} className="bottom-0" />
-            <CoverChrome profile={profile} t={t} onShare={onShare} lang={lang} />
-          </div>
-          <div className="px-5">
-            <div className={roomy ? '-mt-[60px]' : '-mt-11'}>
-              <Avatar profile={profile} size={roomy ? 120 : 88} t={t} />
-            </div>
-            <Identity profile={profile} t={t} meta={meta} large={roomy} />
-          </div>
-        </>
-      );
+      return <Cover profile={profile} t={t} onShare={onShare} lang={lang} roomy={roomy} />;
   }
+}
+
+/**
+ * The card's own look, made to suit a property company and a photographer
+ * alike: the cover is their photo, with who they are on a dark glass panel over
+ * it, or their colour, with who they are written straight on it. Nothing else
+ * changes between the two, so the owner's choice is only which.
+ */
+function Cover({ profile, t, onShare, lang, roomy }: { profile: ProfileData; t: ProfileStrings; onShare: () => void; lang: LangLink; roomy: boolean }) {
+  const company = profile.company || profile.brand?.name;
+  // The photo or logo on the tile; a logo already there is not said twice.
+  const mark = profile.brand?.logo && profile.avatar ? profile.brand : null;
+  const line = (className: string) =>
+    company && (
+      <p data-edit="identity" className={`flex min-w-0 items-center gap-2 ${className}`}>
+        {mark && <BrandMark brand={mark} size={20} />}
+        <span className="min-w-0 truncate">{company}</span>
+      </p>
+    );
+
+  if (profile.coverImage) {
+    return (
+      <div className={`relative overflow-hidden rounded-b-[30px] bg-[#0f141c] ${roomy ? 'h-[440px]' : 'h-[400px]'}`}>
+        <CoverArt profile={profile} />
+        <CoverChrome profile={profile} t={t} onShare={onShare} lang={lang} />
+        <Greeting text={profile.greeting} className="h-14" />
+        <div className="absolute inset-x-3.5 bottom-3.5 flex items-center gap-3 rounded-[24px] bg-[#0f141c]/60 px-[18px] py-4 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] backdrop-blur-xl backdrop-saturate-150">
+          <div className="min-w-0 flex-1">
+            <Name profile={profile} t={t} className="text-4xl [text-wrap:balance]" badge />
+            {profile.title && <p data-edit="identity" className="mt-0.5 text-lg leading-snug">{profile.title}</p>}
+            {line('mt-0.5 text-md text-white/85')}
+          </div>
+          <CoverMark profile={profile} size={profile.avatar ? 72 : 60} />
+        </div>
+      </div>
+    );
+  }
+
+  const night = profile.coverStyle === 'constellation';
+  const ink = night ? '#ffffff' : textOn(profile.accent);
+  return (
+    <div className={`relative flex flex-col items-start overflow-hidden rounded-b-[30px] px-6 pb-6 pt-5 ${roomy ? 'min-h-[316px]' : 'min-h-[300px]'}`} style={{ color: ink }}>
+      <CoverArt profile={profile} />
+      <CoverChrome profile={profile} t={t} onShare={onShare} lang={lang} ink={ink} />
+      <CoverMark profile={profile} size={profile.avatar ? 92 : 60} on={ink} />
+      <div className="relative mt-auto w-full min-w-0 pt-9">
+        {profile.greeting && (
+          <p dir="auto" data-edit="details" className="mb-2 line-clamp-2 text-lg">
+            {profile.greeting}
+          </p>
+        )}
+        <Name profile={profile} t={t} className={`[text-wrap:balance] ${profile.name.length > 18 ? 'text-5xl' : 'text-[40px]'}`} badge />
+        {profile.title && <p data-edit="identity" className="mt-1.5 text-xl leading-snug">{profile.title}</p>}
+        {line('mt-1 text-md opacity-85')}
+      </div>
+    </div>
+  );
+}
+
+/** The person's photo, else their company's logo, else their initials, on the cover. */
+function CoverMark({ profile, size, on }: { profile: ProfileData; size: number; /** The writing's colour, on a plain cover. */ on?: string }) {
+  const picture = profile.avatar || profile.brand?.logo || '';
+  // White on a deep cover, near-black on a pale one, so the tile always stands out.
+  const dark = on !== undefined && on !== '#ffffff';
+  const text = initials(profile.name);
+  return (
+    <span data-edit="photo" className="relative inline-flex shrink-0">
+      <span
+        className="flex items-center justify-center overflow-hidden font-semibold"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: Math.round(size * 0.27),
+          background: picture || !dark ? '#ffffff' : '#14171c',
+          color: dark ? profile.accent : brandInk(profile.accent, 'light'),
+          fontSize: Math.round(size * (text.length > 1 ? 0.36 : 0.46)),
+        }}
+      >
+        {picture ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={picture} alt={profile.avatar ? profile.name : ''} className={`h-full w-full ${profile.avatar ? 'object-cover' : 'object-contain p-1'}`} />
+        ) : (
+          text
+        )}
+      </span>
+    </span>
+  );
 }
 
 /** Name, title, company and details, under the photo. */
@@ -647,7 +639,8 @@ function Name({ profile, t, className = '', badge = false }: { profile: ProfileD
       {profile.name}
       {/* Inline, so a name that wraps keeps the badge beside its last word. */}
       {badge && profile.verified && (
-        <span title={t.verified} className="ms-1.5 inline-flex align-[-0.12em]">
+        <span title={t.verified} className="ms-2 inline-flex rounded-full bg-white p-[1.5px] align-[-0.08em]">
+          {/* On white, so the blue reads on a blue cover too. */}
           <VerifiedBadge size={20} absolute={false} />
         </span>
       )}
@@ -730,8 +723,6 @@ function CoverFill({ profile }: { profile: ProfileData }) {
           <div className="absolute inset-0" style={{ background: `radial-gradient(80% 120% at 85% 0%, ${a}40, transparent 70%)` }} />
         </div>
       );
-    case 'solid':
-      return <div className="absolute inset-0" style={{ background: a }} />;
     case 'mesh':
       // Soft light pooling from two corners.
       return (
@@ -752,7 +743,7 @@ function CoverFill({ profile }: { profile: ProfileData }) {
         />
       );
     default:
-      return <div className="absolute inset-0" style={{ background: `linear-gradient(160deg, ${shade(a, 18)}, ${a} 45%, ${shade(a, -40)})` }} />;
+      return <div className="absolute inset-0" style={{ background: a }} />;
   }
 }
 
@@ -771,24 +762,23 @@ function Greeting({ text, className }: { text: string; className: string }) {
 }
 
 /** The profile tag and the share button, over a cover. */
-function CoverChrome({ profile, t, onShare, lang }: { profile: ProfileData; t: ProfileStrings; onShare: () => void; lang: LangLink }) {
+function CoverChrome({ profile, t, onShare, lang, ink }: { profile: ProfileData; t: ProfileStrings; onShare: () => void; lang: LangLink; /** On a plain cover, its writing's colour: the buttons take it. */ ink?: string }) {
+  const chip = ink ? (ink === '#ffffff' ? 'bg-white/15 active:bg-white/25' : 'bg-black/10 active:bg-black/15') : 'bg-black/35 text-white backdrop-blur-md active:bg-black/45';
   return (
     <>
-      {/* A soft floor so the share button and the tag read on any cover. */}
-      <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/20 to-transparent" aria-hidden />
       {profile.profileName && (
-        <span className="absolute start-4 top-4 flex h-8 max-w-[60%] items-center gap-1.5 rounded-full bg-black/30 px-3 text-xs font-medium text-white backdrop-blur-md">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden />
+        <span className={`absolute flex h-8 max-w-[45%] items-center gap-1.5 rounded-[11px] px-3 text-xs font-medium ${ink ? 'end-4 top-[68px]' : 'start-4 top-4'} ${chip}`}>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden />
           <span className="truncate">{profile.profileName}</span>
         </span>
       )}
       <div className="absolute end-4 top-4 flex items-center gap-2">
-        <LangSwitch lang={lang} className="bg-black/30 text-white backdrop-blur-md active:bg-black/40" />
+        <LangSwitch lang={lang} className={chip} />
         <button
           onClick={onShare}
           aria-label={t.share}
           title={t.share}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-md transition-colors active:bg-black/40"
+          className={`flex h-11 w-11 items-center justify-center rounded-[15px] transition-colors ${chip}`}
         >
           <Icon name="share" size={17} />
         </button>
@@ -811,7 +801,7 @@ function LangSwitch({ lang, className }: { lang: LangLink; className: string }) 
       hrefLang={lang.lang}
       lang={lang.lang}
       dir={lang.lang === 'ar' ? 'rtl' : 'ltr'}
-      className={`flex h-10 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${className}`}
+      className={`flex h-11 items-center rounded-[15px] px-3.5 text-sm font-medium transition-colors ${className}`}
     >
       {label}
     </a>
@@ -861,18 +851,18 @@ function Avatar({ profile, size, ring = true, t }: { profile: ProfileData; size:
 function Block({ title, children, edit }: { title?: string; children: React.ReactNode; edit?: string }) {
   return (
     <section className="mt-7" data-edit={edit}>
-      {title && <h2 className="mb-3.5 text-center text-sm font-semibold text-[var(--p-muted)]">{title}</h2>}
+      {title && <h2 className="mb-3 text-xl font-semibold">{title}</h2>}
       {children}
     </section>
   );
 }
 
 function List({ children }: { children: React.ReactNode }) {
-  return <ul className="divide-y divide-[var(--p-line)] overflow-hidden rounded-[18px] bg-[var(--p-surface)] ring-1 ring-inset ring-[var(--p-line)]">{children}</ul>;
+  return <ul className="overflow-hidden rounded-[20px] bg-[var(--p-panel)] py-1">{children}</ul>;
 }
 
 function Tile({ children }: { children: React.ReactNode }) {
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--p-elevated)]">{children}</span>;
+  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--p-surface)]">{children}</span>;
 }
 
 function Row({
@@ -905,7 +895,7 @@ function Row({
         target={external ? '_blank' : undefined}
         rel={rel}
         onClick={onClick}
-        className="flex min-h-[66px] items-center gap-3.5 px-3 py-3 transition-colors active:bg-[var(--p-elevated)]"
+        className="flex min-h-[62px] items-center gap-3.5 rounded-[17px] py-1.5 transition-colors active:bg-[var(--p-elevated)]"
       >
         {icon}
         <span className="min-w-0 flex-1">
@@ -916,9 +906,7 @@ function Row({
             </span>
           )}
         </span>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--p-elevated)] text-[var(--p-muted)]">
-          <Icon name={external ? 'external-link' : 'arrow'} size={14} className="rtl:-scale-x-100" />
-        </span>
+        <Icon name="chevron-down" size={18} className="shrink-0 -rotate-90 text-[var(--p-faint)] rtl:rotate-90" />
       </a>
     </li>
   );
@@ -928,8 +916,8 @@ function About({ text, details = [], t }: { text: string; details?: MetaItem[]; 
   const [open, setOpen] = useState(false);
   const long = text.length > 220 || text.split('\n').length > 4;
   return (
-    <div className="rounded-[18px] bg-[var(--p-surface)] px-4 py-3.5 ring-1 ring-inset ring-[var(--p-line)]">
-      {text && <p dir="auto" className={`whitespace-pre-line text-md leading-[1.6] ${!open && long ? 'line-clamp-4' : ''}`}>{text}</p>}
+    <div>
+      {text && <p dir="auto" className={`whitespace-pre-line text-lg leading-[1.7] text-[var(--p-muted)] ${!open && long ? 'line-clamp-4' : ''}`}>{text}</p>}
       {long && (
         <button onClick={() => setOpen((o) => !o)} className="mt-1.5 min-h-[44px] text-base font-medium text-[var(--p-accent)]">
           {open ? t.showLess : t.readMore}
@@ -937,7 +925,7 @@ function About({ text, details = [], t }: { text: string; details?: MetaItem[]; 
       )}
       {/* Languages and how fast they reply, under the words. */}
       {details.length > 0 && (
-        <ul className={`space-y-2 text-sm text-[var(--p-muted)] ${text ? 'mt-3 border-t border-[var(--p-line)] pt-3' : ''}`}>
+        <ul className={`space-y-2 text-sm text-[var(--p-muted)] ${text ? 'mt-3' : ''}`}>
           {details.map((d) => (
             <li key={d.key} className="flex items-center gap-2">
               <Icon name={d.icon!} size={15} className="shrink-0 text-[var(--p-faint)]" />
@@ -968,7 +956,7 @@ function SectionBlock({
     if (!src) return null;
     return (
       <Block title={title} edit="sections">
-        <div className="aspect-video overflow-hidden rounded-[14px] bg-black ring-1 ring-inset ring-[var(--p-line)]">
+        <div className="aspect-video overflow-hidden rounded-[18px] bg-black ring-1 ring-inset ring-[var(--p-line)]">
           <iframe src={src} title={title ?? 'Video'} className="h-full w-full" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
         </div>
       </Block>
@@ -980,12 +968,12 @@ function SectionBlock({
     if (!images.length) return null;
     return (
       <Block title={title} edit="sections">
-        <div className={`grid gap-1.5 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+        <div className={`grid gap-2.5 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
           {images.map((src, i) => (
             <button
               key={`${src}-${i}`}
               onClick={() => onOpenImage(images, i)}
-              className={`overflow-hidden rounded-[12px] bg-[var(--p-elevated)] ${images.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} ${images.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : ''}`}
+              className={`overflow-hidden rounded-[18px] bg-[var(--p-elevated)] ${images.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} ${images.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : ''}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
@@ -1072,9 +1060,9 @@ function SectionBlock({
   if (!text) return null;
   return (
     <Block title={title} edit="sections">
-      <div className="rounded-[18px] bg-[var(--p-surface)] px-4 py-3.5 ring-1 ring-inset ring-[var(--p-line)]">
+      <div>
         {pick(section.content, 'subtitle') && <p className="mb-1.5 text-md font-medium">{pick(section.content, 'subtitle')}</p>}
-        <p dir="auto" className="whitespace-pre-line text-md leading-[1.6] text-[var(--p-muted)]">{text}</p>
+        <p dir="auto" className="whitespace-pre-line text-lg leading-[1.7] text-[var(--p-muted)]">{text}</p>
       </div>
     </Block>
   );
