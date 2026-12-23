@@ -980,13 +980,57 @@ textarea.v-field {
 .v-stage [data-edit='cover'][data-picked] {
   outline-offset: -8px;
 }
-/* On a phone the card is looked at here, not scrolled: the page is what moves. */
+/* Above an open tool the card is looked at, not scrolled: the tool is what moves. */
 .v-stage-still [data-card-scroll] {
   overflow: hidden;
 }
-/* Shrunk while typing: only the part being written. */
-.v-stage-short [data-edit='main'] {
+/* A language switch and a share button have no work to do in a small window. */
+.v-stage-bare button[data-edit='cover'] {
+  visibility: hidden;
+}
+/* In a small window the card's own buttons would cover what is being changed. */
+.v-stage-bare [data-edit='main'] {
   display: none;
+}
+/* Alone on a phone, each part carries a pencil: what a tap would change. */
+.v-stage-hints section[data-edit] {
+  position: relative;
+}
+.v-stage-hints button[data-edit='cover']::after,
+.v-stage-hints h1[data-edit='identity']::after,
+.v-stage-hints section[data-edit]::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.94)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314171c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'/%3E%3C/svg%3E")
+    center / 17px no-repeat;
+  box-shadow: 0 2px 8px rgb(15 20 28 / 0.2);
+}
+.v-stage-hints button[data-edit='cover'] > svg {
+  display: none;
+}
+.v-stage-hints button[data-edit='cover']::after {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background-size: 21px;
+}
+/* The card's own buttons wait at its end here, so all of it can be seen and reached. */
+.v-stage-hints [data-edit='main'] {
+  position: static;
+  padding-bottom: 34px;
+}
+.v-stage-hints h1[data-edit='identity']::after {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 8px;
+}
+.v-stage-hints section[data-edit]::after {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: 0;
 }
 
 /* A page coming in on a phone (lib/page-motion.ts): deeper from the end,

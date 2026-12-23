@@ -292,7 +292,7 @@ export function PublicProfile({
         preview && !inline ? 'h-full overflow-hidden' : `flex flex-col ${preview ? '' : 'min-h-[100dvh] sm:min-h-0'}`
       }`}>
       {preview && !inline ? (
-        <div data-card-scroll className="no-scrollbar h-full overflow-y-auto">
+        <div data-card-scroll className="no-scrollbar relative h-full overflow-y-auto">
           <div className="flex min-h-full flex-col">{body}</div>
         </div>
       ) : (
@@ -778,6 +778,8 @@ function CoverChrome({ profile, t, onShare, lang, ink }: { profile: ProfileData;
           onClick={onShare}
           aria-label={t.share}
           title={t.share}
+          // In the studio, where the card is sent from its own bar, this is the way to the cover.
+          data-edit="cover"
           className={`flex h-11 w-11 items-center justify-center rounded-[15px] transition-colors ${chip}`}
         >
           <Icon name="share" size={17} />
