@@ -10,7 +10,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { randomUUID } from 'node:crypto';
 import type { Request } from 'express';
-import { StorageService, sniffImage } from './storage.service';
+import { StorageService, isPdf, sniffImage } from './storage.service';
 
 export { UPLOAD_DIR } from './storage.service';
 
@@ -44,6 +44,22 @@ export class UploadsController {
     if (!kind) throw new BadRequestException('Only image files are allowed');
     const base = `${req.protocol}://${req.get('host')}`;
     const url = await this.storage.saveImage(file.buffer, `${randomUUID()}${kind.ext}`, kind.type, base);
+    return { url };
+  }
+
+  /** A PDF to open from a card: a menu, a catalogue, a company profile. */
+  @Post('files')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB, as for pictures
+    }),
+  )
+  async uploadFile(@UploadedFile() file: Express.Multer.File | undefined, @Req() req: Request) {
+    if (!file) throw new BadRequestException('No file uploaded');
+    if (!isPdf(file.buffer)) throw new BadRequestException('Only PDF files are allowed');
+    const base = `${req.protocol}://${req.get('host')}`;
+    const url = await this.storage.saveImage(file.buffer, `${randomUUID()}.pdf`, 'application/pdf', base);
     return { url };
   }
 }

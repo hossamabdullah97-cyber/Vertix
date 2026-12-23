@@ -23,6 +23,9 @@ export function sniffImage(bytes: Buffer): { type: string; ext: string } | null 
   return hit ? { type: hit.type, ext: hit.ext } : null;
 }
 
+/** Whether the bytes are a PDF's: it says so at its very start. */
+export const isPdf = (bytes: Buffer): boolean => bytes.length > 64 && bytes.subarray(0, 5).toString('latin1') === '%PDF-';
+
 /** The stored file names ("<random>.<ext>") an upload address, or any text holding some, refers to. */
 export function uploadNamesIn(text: string): string[] {
   return Array.from(new Set(Array.from(text.matchAll(/\/uploads\/([A-Za-z0-9-]+\.[a-z]+)/gi), (m) => m[1]!)));
@@ -96,7 +99,7 @@ export class StorageService {
   }
 
   /**
-   * Keeps an image and gives its public address. `requestBase` is this API's
+   * Keeps a file (an image, or a PDF) and gives its public address. `requestBase` is this API's
    * own address, used for files kept on the local disk.
    */
   async saveImage(bytes: Buffer, name: string, type: string, requestBase: string): Promise<string> {

@@ -1,3 +1,4 @@
+import type { SectionType } from '@vertex/shared';
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
@@ -29,7 +30,7 @@ export async function apiGet<T>(path: string, headers: Record<string, string> = 
 
 export interface PublicCardSection {
   id: string;
-  type: 'BIO' | 'SOCIAL' | 'PORTFOLIO' | 'BOOKING' | 'VIDEO' | 'CREDENTIALS' | 'CLIENTS';
+  type: SectionType;
   order: number;
   content: Record<string, unknown>;
 }

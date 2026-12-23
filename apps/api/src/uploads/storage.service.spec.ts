@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { StorageService, UPLOAD_DIR, sniffImage } from './storage.service';
+import { StorageService, UPLOAD_DIR, isPdf, sniffImage } from './storage.service';
 
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(16)]);
@@ -14,6 +14,15 @@ describe('sniffImage', () => {
     expect(sniffImage(JPEG)).toEqual({ type: 'image/jpeg', ext: '.jpg' });
     expect(sniffImage(Buffer.from('<html><script>alert(1)</script></html>'))).toBeNull();
     expect(sniffImage(Buffer.from([0xff, 0xd8]))).toBeNull();
+  });
+});
+
+describe('isPdf', () => {
+  it('takes a PDF by its first bytes, and nothing that only says it is one', () => {
+    expect(isPdf(Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(100)]))).toBe(true);
+    expect(isPdf(Buffer.from('<html>%PDF-1.7 <script>alert(1)</script></html>'.padEnd(200)))).toBe(false);
+    expect(isPdf(Buffer.from('%PDF-'))).toBe(false);
+    expect(isPdf(Buffer.concat([PNG, Buffer.alloc(100)]))).toBe(false);
   });
 });
 

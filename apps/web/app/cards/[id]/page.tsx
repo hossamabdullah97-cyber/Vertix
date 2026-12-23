@@ -37,7 +37,9 @@ import { BrandPane, type EditorOrg } from '@/components/studio/BrandPane';
 import { ColorsAndFont, Details, LOOK_GROUPS, ReadyDesigns, type LookDetail, type LookGroup, type LookPaneProps } from '@/components/studio/LookPane';
 import { InfoPane } from '@/components/studio/InfoPane';
 import { AppsPane } from '@/components/studio/AppsPane';
-import { ContentPane } from '@/components/studio/ContentPane';
+import { WorkPane, type WorkDraft } from '@/components/studio/WorkPane';
+import { amountOf, bookLabel, isWorkKind, menuLabel, projectsLabel, TRADE_WORK, workOrder, type WorkKind } from '@/lib/work';
+import { useLocale } from '@/components/i18n/LanguageProvider';
 import { useStudioProfile } from '@/components/preview/useStudioProfile';
 import { surprise } from '@/lib/look';
 import { Field, Fold } from '@/components/studio/parts';
@@ -89,6 +91,7 @@ const placeFromUrl = (): Place => (typeof window === 'undefined' ? { page: 'data
 export default function CardBuilderStudio(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
   const { t } = useTranslation('cardEditor');
+  const { locale } = useLocale();
   const router = useRouter();
   const id = params.id;
 
@@ -166,7 +169,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   // Teammates with this card open right now.
   const others = useCardPresence(id);
   const [openInApp, setOpenInApp] = useState(false);
-  /** What each section will hold once the saves on their way land. */
+  /** What the About will hold once the saves on their way land. */
   const sectionSaves = useRef(new Map<string, Record<string, unknown>>());
 
   // Guided quick-start. `null` until the first load decides, so the studio never
@@ -598,12 +601,31 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     void run(() => Promise.all(held.map((a) => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ config: { ...a.config, [key]: to } }) })))).catch(() => {});
   };
 
-  /** A new piece of content, and its id, to open it. */
-  const addSection = async (type: string): Promise<string | null> => {
-    const had = new Set(sections.map((s) => s.id));
-    const c = await run(() => authFetch(`/cards/${id}/sections`, { method: 'POST', body: JSON.stringify({ type, content: {} }) }));
-    return c?.sections?.find((s) => !had.has(s.id))?.id ?? null;
+  /** What the open section holds as it is written, so the card shows it before it is saved. */
+  const [workDraft, setWorkDraft] = useState<WorkDraft | null>(null);
+  /** The section to open among them: one tapped on the card. */
+  const [askedSection, setAskedSection] = useState<string | null>(null);
+  const sectionsRef = useRef(sections);
+  sectionsRef.current = sections;
+  /** A section saved, or made in the place its trade gives it; its id. */
+  const saveWork = async (sectionId: string | null, type: WorkKind, content: Record<string, unknown>): Promise<string> => {
+    let made = sectionId ?? '';
+    await run(async () => {
+      if (sectionId) return authFetch(`/cards/${id}/sections/${sectionId}`, { method: 'PATCH', body: JSON.stringify({ content }) });
+      made = (await authFetch<Section>(`/cards/${id}/sections`, { method: 'POST', body: JSON.stringify({ type, content }) })).id;
+      const order = workOrder(look.trade);
+      const now = sectionsRef.current;
+      // Before the first that comes after it; at the end when none does.
+      const at = now.findIndex((s) => s.type !== 'BIO' && isWorkKind(s.type) && order.indexOf(s.type) > order.indexOf(type));
+      if (at < 0) return;
+      const ids = now.map((s) => s.id);
+      ids.splice(at, 0, made);
+      await authFetch(`/cards/${id}/sections/reorder`, { method: 'PATCH', body: JSON.stringify({ ids }) });
+    });
+    return made;
   };
+  const leaveWork = ({ id: sectionId, type, content }: WorkDraft) =>
+    void authFetch(`/cards/${id}/sections${sectionId ? `/${sectionId}` : ''}`, { method: sectionId ? 'PATCH' : 'POST', body: JSON.stringify(sectionId ? { content } : { type, content }), keepalive: true }).catch(() => {});
 
   if (!card && !error) {
     // The studio's own outline while the card loads: beside its tools, or alone over them on a phone.
@@ -785,7 +807,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (target === 'details') return openPlace({ page: 'data' }, 'info-location');
     if (target === 'about') return openPlace({ page: 'data' }, 'info-about');
     if (target === 'payments') return openContent('payments');
-    if (target === 'sections') return openPlace({ page: 'data', part: 'content' });
+    if (target.startsWith('section:')) {
+      openPlace({ page: 'data' }, 'part-content');
+      setAskedSection(target.slice(8));
+    }
   };
 
   // Content is saved whole, so a field left while the one before it is still being saved is laid over it, not over what the card held.
@@ -838,15 +863,20 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     [ids[x], ids[y]] = [ids[y], ids[x]];
     void reorder('sections', ids).catch(() => {});
   };
-  // The preview shows the About as it is typed, before it is saved.
+  // The card shows what is typed before it is saved: the About, and the section that is open.
+  const withDraft: Section[] = !workDraft
+    ? sections
+    : workDraft.id
+      ? sections.map((s) => (s.id === workDraft.id ? { ...s, content: workDraft.content } : s))
+      : [...sections, { id: DRAFT_SECTION, type: workDraft.type, order: 9999, isVisible: true, content: workDraft.content }];
   const shownSections: Section[] =
     aboutDraft === null
-      ? sections
+      ? withDraft
       : bio
-        ? sections.map((s) => (s.id === bio.id ? { ...s, content: { ...s.content, body: aboutDraft } } : s))
+        ? withDraft.map((s) => (s.id === bio.id ? { ...s, content: { ...s.content, body: aboutDraft } } : s))
         : aboutDraft.trim()
-          ? [{ id: 'about-draft', type: 'BIO', order: -1, isVisible: true, content: { body: aboutDraft } }, ...sections]
-          : sections;
+          ? [{ id: 'about-draft', type: 'BIO', order: -1, isVisible: true, content: { body: aboutDraft } }, ...withDraft]
+          : withDraft;
 
   // The company's part of the look: an admin edits their own card freely and sends it to the team; for anyone else it is laid over theirs here too.
   const company = !!org && org.kind !== 'PERSONAL';
@@ -859,7 +889,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const apart = !!inTeam && manages && JSON.stringify([lookOf(inTeam.theme), inTeam.vcardData.coverImage || '']) !== JSON.stringify([lookOf(shown.theme), vcard.coverImage || '']);
 
   const shownCard = { ...card, vcardData: shown.vcardData, theme: { ...card.theme, ...shown.theme } } as CardType;
-  const stage = { card: shownCard, sections: shownSections, actions, paymentLinks, part: STAGE_PART[page === 'look' ? 'look' : (composer && 'apps') || 'info'], onEdit: editPart };
+  const stage = { card: shownCard, sections: shownSections, actions, paymentLinks, part: STAGE_PART[page === 'look' ? 'look' : (composer && 'apps') || 'info'], section: page === 'data' && workDraft ? (workDraft.id ?? DRAFT_SECTION) : null, onEdit: editPart };
 
   const settingsPane = (
         <div className="space-y-6">
@@ -986,12 +1016,21 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     }
   };
   const phoneOf = (type: 'CALL' | 'WHATSAPP') => actions.some((a) => a.isActive && a.type === type && !!a.config?.phone);
+  const holds = (kind: WorkKind) => sections.some((s) => s.type === kind && s.isVisible && amountOf(kind, s.content) > 0);
   const mainReady: Record<MainAction, boolean> = {
     save: true,
     whatsapp: phoneOf('WHATSAPP'),
     call: phoneOf('CALL'),
-    booking: sections.some((s) => s.type === 'BOOKING' && s.isVisible && typeof s.content.bookingUrl === 'string' && !!s.content.bookingUrl.trim()),
+    menu: holds('MENU'),
+    booking: holds('BOOKING'),
+    projects: holds('PROJECTS'),
   };
+  // As the card decides it: the owner's own choice, else their trade's, and saving the number until that has something to open.
+  const wantedMain = look.cta ?? (look.trade && TRADE_WORK[look.trade].main) ?? 'save';
+  const main: MainAction = mainReady[wantedMain] ? wantedMain : 'save';
+  const uiLang = locale === 'ar' ? 'ar' : 'en';
+  const mainName = (m: MainAction) =>
+    m === 'menu' ? menuLabel(look.trade, uiLang) : m === 'projects' ? projectsLabel(look.trade, uiLang) : m === 'booking' ? bookLabel(look.trade, uiLang) : t(`look.main.${m}`);
 
   const jump = (
     <div className="flex gap-2 px-4 py-2.5 lg:px-6">
@@ -1041,7 +1080,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   );
   const PART_BOX = 'scroll-mt-[180px] lg:scroll-mt-[124px]';
 
-  const data = (
+  const data = (pane: LookPaneProps) => (
     <div className="space-y-10">
       <section id="part-info" className={PART_BOX} data-testid="pane-info">
         {heading('info')}
@@ -1102,13 +1141,26 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       </section>
       <section id="part-content" className={PART_BOX} data-testid="pane-content">
         {heading('content', t('contentPart.formHint'))}
-        <ContentPane
+        <WorkPane
           sections={extras}
-          onAdd={addSection}
-          onPatch={(s, key, value) => void patchSection(s, key, value).catch(() => {})}
+          trade={look.trade}
+          // Another trade starts from its own first button, not the one picked for the last.
+          onTrade={(trade) => onLook({ trade, cta: null })}
+          lang={lang}
+          profile={pane.profile}
+          onSave={saveWork}
+          onLeave={leaveWork}
+          onDraft={setWorkDraft}
           onShow={(s, visible) => void run(() => authFetch(`/cards/${id}/sections/${s.id}`, { method: 'PATCH', body: JSON.stringify({ isVisible: visible }) })).catch(() => {})}
-          onMove={moveSection}
           onRemove={(s) => void removeWithUndo('sections', s.id, t('sections.removed'))}
+          asked={askedSection}
+          onAsked={() => setAskedSection(null)}
+          wide={wide}
+          main={mainName(main)}
+          onMain={() => {
+            setDetail('buttons');
+            openPlace({ page: 'look', group: 'details' });
+          }}
         >
           <Fold id="studio-payments" title={t('paymentLinks:title')} hint={t('contentPart.payments')} icon="wallet" open={openFold === 'payments'} onOpen={(o) => setOpenFold((f) => (o ? 'payments' : f === 'payments' ? null : f))}>
             <PaymentLinksManager cardId={id} onChange={setPaymentLinks} compact />
@@ -1116,7 +1168,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           <Fold id="studio-meetings" title={t('meetings.title')} hint={t('contentPart.meetings')} icon="clock" open={openFold === 'meetings'} onOpen={(o) => setOpenFold((f) => (o ? 'meetings' : f === 'meetings' ? null : f))}>
             <MeetingHours cardId={id} slug={card.slug} lang={lang} stored={(card.theme as Record<string, unknown> | null)?.availability} />
           </Fold>
-        </ContentPane>
+        </WorkPane>
       </section>
       <button type="button" onClick={() => openPlace({ page: 'look' })} className="v-btn !h-14 w-full text-lg" data-testid="to-look">
         {t('pages.toLook')}
@@ -1141,6 +1193,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           onDressed,
           onReorder: reorderApps,
           mainReady,
+          main,
+          mainName,
+          sections: extras,
+          onMoveSection: moveSection,
           offered: photoColors,
           locked,
           lang,
@@ -1203,7 +1259,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
               {settingsOpen ? (
                 settingsPane
               ) : page === 'data' ? (
-                data
+                data(pane)
               ) : (
                 <>
                   {apart && (
@@ -1255,6 +1311,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     </AppShell>
   );
 }
+
+/** The section being written for the first time, before it has an id of its own. */
+const DRAFT_SECTION = 'draft';
 
 /** What the card beside the form shows: its top, or its apps while one is being changed. */
 const STAGE_PART: Record<'look' | 'info' | 'apps', StagePart> = { look: 'cover', info: 'identity', apps: 'apps' };

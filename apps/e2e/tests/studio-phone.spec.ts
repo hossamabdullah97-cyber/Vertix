@@ -29,10 +29,13 @@ test('on a phone, the editor is a form and a look, and the whole card is a tap a
   await page.getByRole('textbox', { name: 'Instagram' }).press('Enter');
   await expect.poll(async () => (await card()).actions.map((a) => a.config.url)).toEqual(['https://instagram.com/phone.studio']);
   await page.getByTestId('jump-content').click();
-  await page.getByRole('switch', { name: 'Show Text on the card' }).click();
+  await page.getByTestId('work-all').click();
+  await page.getByTestId('work-SOCIAL').getByRole('button').first().click();
   await page.getByLabel('Heading').fill('What I do');
   await page.getByRole('textbox', { name: 'Text', exact: true }).fill('Kitchens and living rooms.');
-  await page.getByRole('textbox', { name: 'Text', exact: true }).blur();
+  // Drawn under what is typed, as the card will show it.
+  await expect(page.getByTestId('work-preview')).toContainText('Kitchens and living rooms.');
+  await page.getByTestId('work-done').click();
   await expect.poll(async () => (await card()).sections.find((s) => s.type === 'SOCIAL')).toMatchObject({ isVisible: true, content: { title: 'What I do', body: 'Kitchens and living rooms.' } });
   expect(await aside()).toBe(0);
 

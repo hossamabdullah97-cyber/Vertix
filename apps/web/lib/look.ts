@@ -1,5 +1,6 @@
 import { readyCoverOf, readyCoverUrl, type ReadyCover } from './covers';
 import { luminance } from './color';
+import { isTrade, type Trade } from './work';
 
 /**
  * How a card looks, beyond its words: everything the "Look" page of the
@@ -24,8 +25,13 @@ export type PhotoShape = (typeof PHOTO_SHAPES)[number];
 export const BUTTON_STYLES = ['filled', 'outline', 'pill', 'stacked'] as const;
 export type ButtonStyle = (typeof BUTTON_STYLES)[number];
 /** What the card's first button does. */
-export const MAIN_ACTIONS = ['save', 'whatsapp', 'call', 'booking'] as const;
+export const MAIN_ACTIONS = ['save', 'whatsapp', 'call', 'menu', 'booking', 'projects'] as const;
 export type MainAction = (typeof MAIN_ACTIONS)[number];
+/** How the photos of a gallery, and the entries of a menu, are laid out. */
+export const GALLERY_STYLES = ['grid', 'strip', 'hero'] as const;
+export type GalleryStyle = (typeof GALLERY_STYLES)[number];
+export const MENU_STYLES = ['photos', 'cards', 'text'] as const;
+export type MenuStyle = (typeof MENU_STYLES)[number];
 export type ThemeMode = 'light' | 'dark' | 'auto';
 
 export interface Look {
@@ -60,7 +66,14 @@ export interface Look {
   buttons: ButtonStyle;
   /** The corners: 0 sharp, 1 the card's own, a little over 1 rounder. */
   radius: number;
-  cta: MainAction;
+  /** The first button; absent, the one that suits the trade. */
+  cta: MainAction | null;
+  /** What the owner does, which names their sections and picks the first button. */
+  trade: Trade | null;
+  gallery: GalleryStyle;
+  menu: MenuStyle;
+  /** The sections each in a box, or straight on the card. */
+  frame: 'plain' | 'boxed';
   /** What the owner chose by hand, which a ready design leaves alone. */
   own: OwnPart[];
 }
@@ -110,7 +123,11 @@ export function lookOf(theme: Record<string, unknown> | null | undefined, vcard?
     mono: t.mono === true,
     buttons: oneOf(BUTTON_STYLES, t.buttons, 'filled'),
     radius: num(t.radius, 0, 1.2) ?? 1,
-    cta: oneOf(MAIN_ACTIONS, t.cta, 'save'),
+    cta: t.cta == null ? null : oneOf(MAIN_ACTIONS, t.cta, 'save'),
+    trade: isTrade(t.trade) ? t.trade : null,
+    gallery: oneOf(GALLERY_STYLES, t.gallery, 'grid'),
+    menu: oneOf(MENU_STYLES, t.menu, 'photos'),
+    frame: t.frame === 'boxed' ? 'boxed' : 'plain',
     // Cards made before this was kept: what differs from how a card starts was chosen.
     own: Array.isArray(t.own)
       ? OWN_PARTS.filter((k) => (t.own as unknown[]).includes(k))
@@ -123,7 +140,9 @@ export function lookOf(theme: Record<string, unknown> | null | undefined, vcard?
 export const DESIGN_FIELDS = ['company', 'property', 'personal', 'food', 'health', 'sport', 'beauty'] as const;
 export type DesignField = (typeof DESIGN_FIELDS)[number];
 /** What a design sets; the rest of the look goes back to how a card starts. */
-export type DesignLook = Partial<Omit<Look, 'own' | 'logo' | 'logoMark' | 'cta'>>;
+export type DesignLook = Partial<Omit<Look, NotDesign>>;
+/** What is the owner's to say, never a design's. */
+type NotDesign = 'own' | 'logo' | 'logoMark' | 'cta' | 'trade' | 'gallery' | 'menu' | 'frame';
 export interface Design {
   key: string;
   field: DesignField;
@@ -155,7 +174,7 @@ export const DESIGNS: Design[] = [
 ];
 
 /** How a card starts, for the parts a design says nothing about. */
-const START: Omit<Look, 'own' | 'logo' | 'logoMark' | 'cta'> = {
+const START: Omit<Look, NotDesign> = {
   accent: DEFAULT_ACCENT,
   accent2: null,
   bg: null,

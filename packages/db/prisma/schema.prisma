@@ -869,6 +869,16 @@ enum SectionType {
   VIDEO
   CREDENTIALS
   CLIENTS
+  PROJECTS
+  MENU
+  FILE
+  OFFERS
+  HOURS
+  BRANCHES
+  TEAM
+  REVIEWS
+  BEFORE_AFTER
+  FAQ
 }
 
 enum ActionType {

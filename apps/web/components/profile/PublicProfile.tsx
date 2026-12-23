@@ -6,9 +6,11 @@ import { API_URL, type PublicCardAction } from '@/lib/api';
 import { resolveAction } from '@/lib/brandIcons';
 import { appLink, platformOf } from '@/lib/appLinks';
 import { paymentAddress, paymentBrandLine } from '@/lib/paymentBrands';
-import { embedUrl, externalUrl, initials, inkStyle, pick, profileAttrs, profileStyle, type ButtonStyle, type ProfileData, type ProfileSection } from '@/lib/profile';
+import { initials, inkStyle, profileAttrs, profileStyle, type ButtonStyle, type ProfileData } from '@/lib/profile';
+import { amountOf, bookLabel, menuLabel, projectsLabel, safeHref, shownItems, textOf, TRADE_WORK, type WorkKind } from '@/lib/work';
+import { WorkSection } from '@/components/profile/WorkSections';
 import { fill, profileStrings, type ProfileStrings } from '@/lib/profileI18n';
-import { brandInk, shade, textOn } from '@/lib/color';
+import { brandInk, contrast, shade, textOn } from '@/lib/color';
 import { Icon } from '@/components/Icon';
 import { VerifiedBadge } from '@/components/Avatar';
 import { VMark } from '@/components/brand/VMark';
@@ -132,6 +134,13 @@ export function PublicProfile({
     openInItsApp(e, l.href);
   };
 
+  const onSectionLink = (e: React.MouseEvent, href: string, kind: string) => {
+    if (preview) return e.preventDefault();
+    track(profile.slug, 'CLICK', { kind: 'section', type: kind });
+    // A map, a Zoom or a video opens in its app on a phone.
+    openInItsApp(e, href);
+  };
+
   // Under the name: whether they are free now, and where they are.
   const metaItems: MetaItem[] = [];
   if (profile.meta.available) metaItems.push({ key: 'available', label: profile.meta.available === 'now' ? t.available : profile.meta.available, dot: true });
@@ -162,16 +171,29 @@ export function PublicProfile({
   // The other layouts say where the person is under their name; this one, under the cover.
   const metaBelow = profile.layout === 'classic';
   // "Save the number" where there is one to save.
-  const { cta } = profile.look;
-  const booking = profile.sections.find((s) => s.type === 'BOOKING' && pick(s.content, 'bookingUrl'));
+  const cta = profile.look.cta ?? (profile.trade && TRADE_WORK[profile.trade].main) ?? 'save';
+  const holding = (kind: WorkKind) => profile.sections.find((s) => s.type === kind && amountOf(kind, s.content) > 0);
+  const booking = cta === 'booking' ? holding('BOOKING') : undefined;
+  const place = cta === 'menu' ? holding('MENU') : cta === 'projects' ? holding('PROJECTS') : undefined;
   const wanted = cta === 'whatsapp' || cta === 'call' ? links.find((l) => l.a.type === (cta === 'call' ? 'CALL' : 'WHATSAPP')) : undefined;
-  // What the owner put first; saving the number while that has nothing to open yet.
-  const first: MainFirst =
-    cta === 'booking' && booking
-      ? { label: pick(booking.content, 'buttonLabel') || t.labels['Book a meeting']!, href: externalUrl(pick(booking.content, 'bookingUrl')), onClick: (e) => (preview ? e.preventDefault() : track(profile.slug, 'CLICK', { kind: 'link', type: 'BOOKING' })) }
-      : wanted
-        ? { label: cta === 'call' ? t.callMe : t.whatsappMe, href: wanted.href, onClick: (e) => onLink(e, wanted) }
-        : null;
+  // What stands first on the card; saving the number while that has nothing to open yet.
+  let first: MainFirst = null;
+  if (booking) {
+    const button = shownItems('BOOKING', booking.content)[0]!;
+    const href = safeHref(button.url)!;
+    first = { label: textOf(button.label) || bookLabel(profile.trade, profile.lang), href, onClick: (e) => onSectionLink(e, href, 'BOOKING') };
+  } else if (place) {
+    const label = place.type === 'MENU' ? menuLabel(profile.trade, profile.lang) : projectsLabel(profile.trade, profile.lang);
+    first = {
+      label,
+      href: `#${place.type.toLowerCase()}`,
+      // Down to it on the card itself, wherever the card is standing.
+      onClick: (e) => {
+        e.preventDefault();
+        e.currentTarget.closest('[data-card-dir]')?.querySelector(`[data-kind="${place.type}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+    };
+  } else if (wanted) first = { label: cta === 'call' ? t.callMe : t.whatsappMe, href: wanted.href, onClick: (e) => onLink(e, wanted) };
   const saveLabel = links.some((l) => l.a.type === 'CALL' || l.a.type === 'WHATSAPP') ? t.saveNumber : t.save;
 
   const onSave = (e: React.MouseEvent) => {
@@ -311,13 +333,7 @@ export function PublicProfile({
         )}
 
         {profile.sections.map((s) => (
-          <SectionBlock
-            key={s.id}
-            section={s}
-            t={t}
-            guard={guard}
-            onOpenImage={(images, index) => !preview && setGallery({ images, index })}
-          />
+          <WorkSection key={s.id} profile={profile} section={s} t={t} onOpen={onSectionLink} onImage={(images, index) => !preview && setGallery({ images, index })} />
         ))}
 
         {/* At the foot of the screen, however short the card. */}
@@ -1009,7 +1025,8 @@ function Avatar({ profile, size, ring = true, t }: { profile: ProfileData; size:
             : profile.avatar
             ? 'var(--p-elevated)'
             : 'linear-gradient(145deg, rgb(var(--p-accent-ch) / 0.08), rgb(var(--p-accent-ch) / 0.2)), var(--p-surface)',
-          ...(profile.avatar ? {} : inkStyle(profile.accent, profile.mode)),
+          // On a background of the owner's own, their colour only while it can be read there.
+          ...(profile.avatar ? {} : profile.look.bg && contrast(profile.accent, profile.look.bg) < 4.5 ? { color: 'var(--p-fg)' } : inkStyle(profile.accent, profile.mode)),
         }}
       >
         {profile.avatar ? (
@@ -1047,10 +1064,6 @@ function Block({ title, children, edit }: { title?: string; children: React.Reac
 
 function List({ children }: { children: React.ReactNode }) {
   return <ul className="overflow-hidden rounded-[calc(20px*var(--p-r,1))] bg-[var(--p-panel)] py-1">{children}</ul>;
-}
-
-function Tile({ children }: { children: React.ReactNode }) {
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[calc(11px*var(--p-r,1))] bg-[var(--p-surface)]">{children}</span>;
 }
 
 function Row({
@@ -1123,136 +1136,6 @@ function About({ text, details = [], t }: { text: string; details?: MetaItem[]; 
         </ul>
       )}
     </div>
-  );
-}
-
-function SectionBlock({
-  section,
-  t,
-  guard,
-  onOpenImage,
-}: {
-  section: ProfileSection;
-  t: ProfileStrings;
-  guard: (e: React.MouseEvent) => void;
-  onOpenImage: (images: string[], index: number) => void;
-}) {
-  const title = pick(section.content, 'title') || undefined;
-
-  if (section.type === 'VIDEO') {
-    const src = embedUrl(pick(section.content, 'videoUrl'));
-    if (!src) return null;
-    return (
-      <Block title={title} edit="sections">
-        <div className="aspect-video overflow-hidden rounded-[calc(18px*var(--p-r,1))] bg-black ring-1 ring-inset ring-[var(--p-line)]">
-          <iframe src={src} title={title ?? 'Video'} className="h-full w-full" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-        </div>
-      </Block>
-    );
-  }
-
-  if (section.type === 'PORTFOLIO') {
-    const images = Array.isArray(section.content.images) ? (section.content.images as unknown[]).filter((x): x is string => typeof x === 'string' && !!x) : [];
-    if (!images.length) return null;
-    return (
-      <Block title={title} edit="sections">
-        <div className={`grid gap-2.5 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-          {images.map((src, i) => (
-            <button
-              key={`${src}-${i}`}
-              onClick={() => onOpenImage(images, i)}
-              className={`overflow-hidden rounded-[calc(18px*var(--p-r,1))] bg-[var(--p-elevated)] ${images.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} ${images.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : ''}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
-            </button>
-          ))}
-        </div>
-      </Block>
-    );
-  }
-
-  if (section.type === 'CREDENTIALS') {
-    const items = (Array.isArray(section.content.items) ? section.content.items : []).filter(
-      (x): x is { name: string; issuer?: string; year?: string } => !!x && typeof x === 'object' && typeof (x as { name?: unknown }).name === 'string' && !!(x as { name: string }).name.trim(),
-    );
-    if (!items.length) return null;
-    return (
-      <Block title={title ?? t.credentials} edit="sections">
-        <List>
-          {items.map((c, i) => (
-            <li key={`${c.name}-${i}`} className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5">
-              <Tile>
-                <Icon name="award" size={18} className="text-[var(--p-accent)]" />
-              </Tile>
-              <span className="min-w-0 flex-1">
-                <span dir="auto" className="block text-md font-medium leading-snug">{c.name}</span>
-                {(c.issuer || c.year) && (
-                  <span dir="auto" className="block text-sm text-[var(--p-faint)]">
-                    {[c.issuer, c.year].filter(Boolean).join(' · ')}
-                  </span>
-                )}
-              </span>
-            </li>
-          ))}
-        </List>
-      </Block>
-    );
-  }
-
-  if (section.type === 'CLIENTS') {
-    const logos = Array.isArray(section.content.logos) ? (section.content.logos as unknown[]).filter((x): x is string => typeof x === 'string' && !!x) : [];
-    if (!logos.length) return null;
-    return (
-      <Block title={title ?? t.clients} edit="sections">
-        <ul className="grid grid-cols-3 gap-2">
-          {logos.map((src, i) => (
-            <li key={`${src}-${i}`} className="flex aspect-[3/2] items-center justify-center rounded-[calc(12px*var(--p-r,1))] bg-white p-3 ring-1 ring-inset ring-black/[0.06]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
-            </li>
-          ))}
-        </ul>
-      </Block>
-    );
-  }
-
-  if (section.type === 'BOOKING') {
-    const url = pick(section.content, 'bookingUrl');
-    if (!url) return null;
-    const href = externalUrl(url);
-    return (
-      <Block title={title} edit="sections">
-        <List>
-          <Row
-            href={href}
-            onClick={(e) => {
-              guard(e);
-              // A Zoom, Teams or Meet link opens its app on a phone.
-              if (!e.defaultPrevented) openInItsApp(e, href);
-            }}
-            icon={
-              <Tile>
-                <Icon name="calendar" size={18} className="text-[var(--p-accent)]" />
-              </Tile>
-            }
-            label={pick(section.content, 'buttonLabel') || t.labels['Book a meeting']}
-            sub={href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-          />
-        </List>
-      </Block>
-    );
-  }
-
-  const text = pick(section.content, 'body');
-  if (!text) return null;
-  return (
-    <Block title={title} edit="sections">
-      <div>
-        {pick(section.content, 'subtitle') && <p className="mb-1.5 text-md font-medium">{pick(section.content, 'subtitle')}</p>}
-        <p dir="auto" className="whitespace-pre-line text-lg leading-[1.7] text-[var(--p-muted)]">{text}</p>
-      </div>
-    </Block>
   );
 }
 

@@ -7,7 +7,9 @@ import { ImageUpload } from '@/components/ImageUpload';
 import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl } from '@/lib/covers';
 import { kindOf, shortName } from '@/lib/link-kinds';
 import { useLocale } from '@/components/i18n/LanguageProvider';
-import type { CardAction } from '@/lib/client';
+import type { CardAction, Section } from '@/lib/client';
+import { isWorkKind, textOf, workName } from '@/lib/work';
+import { WORK_ICONS } from './WorkPane';
 import {
   BUTTON_STYLES,
   CARD_FONTS,
@@ -15,6 +17,8 @@ import {
   COVER_STYLES,
   DESIGNS,
   DESIGN_FIELDS,
+  GALLERY_STYLES,
+  MENU_STYLES,
   dress,
   LAYOUTS,
   LINK_STYLES,
@@ -36,7 +40,7 @@ import { Colors, Opens, Part, RING, Slide, Swipe, Switch, Word } from './lookPar
 
 export const LOOK_GROUPS = ['ready', 'brand', 'colors', 'details'] as const;
 export type LookGroup = (typeof LOOK_GROUPS)[number];
-export const LOOK_DETAILS = ['cover', 'layout', 'name', 'apps', 'buttons', 'language'] as const;
+export const LOOK_DETAILS = ['cover', 'layout', 'name', 'apps', 'sections', 'buttons', 'language'] as const;
 export type LookDetail = (typeof LOOK_DETAILS)[number];
 
 const BACKGROUNDS = ['#FFFFFF', '#FAF6EF', '#F1F4F9', '#14171C', '#0C1B33', '#201018'] as const;
@@ -58,6 +62,13 @@ export interface LookPaneProps {
   onReorder: (ids: string[]) => void;
   /** Which first buttons have something to open. */
   mainReady: Record<MainAction, boolean>;
+  /** What the first button says, whichever it is. */
+  mainName: (m: MainAction) => string;
+  /** The button that stands first now. */
+  main: MainAction;
+  /** The card's sections, in order. */
+  sections: Section[];
+  onMoveSection: (index: number, dir: -1 | 1) => void;
   /** Colours found in the owner's pictures and logo. */
   offered: string[];
   /** The parts the company keeps to itself, which cannot be changed here. */
@@ -199,7 +210,8 @@ export function Details(props: LookPaneProps) {
     </Opens>
   );
   const layoutOn = look.layout;
-  const main: MainAction = mainReady[look.cta] ? look.cta : 'save';
+  const { main, mainName, sections } = props;
+  const uiLang = locale === 'ar' ? 'ar' : 'en';
   return (
     <div>
       {row('cover', 'image', coverImage ? t(readyCoverOf(coverImage) ? 'look.coverReady' : 'look.coverOwn') : t('look.coverColour', { pattern: t(`design.covers.${look.cover}`) }), () => (
@@ -260,7 +272,63 @@ export function Details(props: LookPaneProps) {
           )}
         </>
       ))}
-      {row('buttons', 'button', t('look.mainNow', { name: t(`look.main.${main}`) }), () => (
+      {sections.length > 0 &&
+        row('sections', 'list', t('look.sectionsNow', { count: sections.length }), () => (
+          <>
+            {sections.length > 1 && (
+              <Part title={t('look.sectionOrder')}>
+                <ul data-testid="section-order">
+                  {sections.map((s, i) => {
+                    const kind = isWorkKind(s.type) ? s.type : 'SOCIAL';
+                    const name = textOf(s.content.title) || workName(kind, look.trade, uiLang);
+                    return (
+                      <li key={s.id} className="flex min-h-[58px] items-center gap-3 border-b border-line last:border-b-0">
+                        <Icon name={WORK_ICONS[kind]} size={19} className="shrink-0 text-muted" />
+                        <span className="min-w-0 flex-1 truncate text-md text-ink">{name}</span>
+                        {([-1, 1] as const).map((dir) => (
+                          <button
+                            key={dir}
+                            type="button"
+                            disabled={dir < 0 ? i === 0 : i === sections.length - 1}
+                            onClick={() => props.onMoveSection(i, dir)}
+                            aria-label={t(dir < 0 ? 'look.moveUp' : 'look.moveDown', { name })}
+                            className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-elevated text-ink hover:bg-line disabled:opacity-35"
+                          >
+                            <Icon name="chevron-down" size={17} className={dir < 0 ? 'rotate-180' : undefined} />
+                          </button>
+                        ))}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Part>
+            )}
+            {sections.some((s) => s.type === 'PORTFOLIO') && (
+              <Part title={t('look.gallery')}>
+                <Swipe label={t('look.gallery')}>
+                  {GALLERY_STYLES.map((g) => (
+                    <Word key={g} on={look.gallery === g} onPick={() => onLook({ gallery: g })} testId={`gallery-${g}`}>
+                      {t(`look.galleries.${g}`)}
+                    </Word>
+                  ))}
+                </Swipe>
+              </Part>
+            )}
+            {sections.some((s) => s.type === 'MENU') && (
+              <Part title={t('look.menuShape', { name: workName('MENU', look.trade, uiLang) })}>
+                <Swipe label={t('look.menuShape', { name: workName('MENU', look.trade, uiLang) })}>
+                  {MENU_STYLES.map((m) => (
+                    <Word key={m} on={look.menu === m} onPick={() => onLook({ menu: m })} testId={`menu-${m}`}>
+                      {t(`look.menus.${m}`)}
+                    </Word>
+                  ))}
+                </Swipe>
+              </Part>
+            )}
+            <Switch on={look.frame === 'boxed'} onChange={() => onLook({ frame: look.frame === 'boxed' ? 'plain' : 'boxed' })} title={t('look.boxed')} hint={t('look.boxedHint')} testId="look-boxed" />
+          </>
+        ))}
+      {row('buttons', 'button', t('look.mainNow', { name: mainName(main) }), () => (
         <>
           <Part title={t('look.mainTitle')} hint={t('look.mainHint')}>
             <Swipe label={t('look.mainTitle')}>
@@ -268,7 +336,7 @@ export function Details(props: LookPaneProps) {
                 .filter((m) => mainReady[m])
                 .map((m) => (
                   <Word key={m} on={main === m} onPick={() => onLook({ cta: m })} testId={`main-${m}`}>
-                    {t(`look.main.${m}`)}
+                    {mainName(m)}
                   </Word>
                 ))}
             </Swipe>
