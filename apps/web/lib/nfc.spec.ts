@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chipDevice, sameUrl, scanProblem, urlOnChip } from './nfc';
+import { chipDevice, inChrome, sameUrl, scanProblem, urlOnChip } from './nfc';
 import en from '../locales/en/nfc.json';
 import ar from '../locales/ar/nfc.json';
 
@@ -15,6 +15,16 @@ describe('where a chip can be read', () => {
     expect(at('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe('iphone');
     expect(at('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', {}, 5)).toBe('iphone');
     expect(at('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('computer');
+  });
+});
+
+describe('a browser that reads no chips', () => {
+  it('is Samsung’s, whatever it claims to have', () => {
+    const samsung = 'Mozilla/5.0 (Linux; Android 15; SM-S938B) AppleWebKit/537.36 SamsungBrowser/29.0 Chrome/136.0 Mobile Safari/537.36';
+    expect(chipDevice({ isSecureContext: true, NDEFReader: class {} }, { userAgent: samsung })).toBe('android');
+  });
+  it('hands the page to Chrome with its address whole', () => {
+    expect(inChrome('https://app.test/link-chip?k=a.b-c_d&l=ar')).toBe('intent://app.test/link-chip?k=a.b-c_d&l=ar#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.android.chrome;end');
   });
 });
 

@@ -13,7 +13,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ChipStage } from '@/components/nfc/ChipStage';
 import { useChipReader } from '@/components/nfc/useChipReader';
 import { Toggle } from '@/components/ui/Toggle';
-import { buzz, sameUrl } from '@/lib/nfc';
+import { buzz, inChrome, isSamsungBrowser, sameUrl } from '@/lib/nfc';
 import { tapUrl } from '@/lib/tap';
 import { Field, Notice, Pills, SearchField, type AdminOrg } from './shared';
 
@@ -379,7 +379,18 @@ function AddChips({ open, orgs, onClose, onAdded }: { open: boolean; orgs: Admin
   const registered = results.filter((r) => r.state !== 'error').length;
   const stage = () => {
     const { device, problem, state, badRead } = reader;
-    if (device && device !== 'ready') return <ChipStage mood="rest" title={t(`nfc:link.${device === 'insecure' ? 'insecure' : 'android'}Title`)} body={t(`nfc:link.${device === 'insecure' ? 'insecure' : 'android'}Body`)} />;
+    if (device && device !== 'ready')
+      return device === 'insecure' ? (
+        <ChipStage mood="rest" title={t('nfc:link.insecureTitle')} body={t('nfc:link.insecureBody')} />
+      ) : (
+        <ChipStage mood="rest" title={t(isSamsungBrowser(navigator.userAgent) ? 'nfc:link.samsungTitle' : 'nfc:link.androidTitle')} body={t('chips.stage.needsChrome')}>
+          {device === 'android' && (
+            <a href={inChrome(`${window.location.origin}/admin?tab=chips`)} className="v-btn mx-auto mt-6 !h-[52px] w-full max-w-[340px] text-md">
+              {t('nfc:link.inChrome')}
+            </a>
+          )}
+        </ChipStage>
+      );
     const press = (label: string, onClick: () => void, quiet = false) => (
       <button type="button" onClick={onClick} className={`v-btn mx-auto mt-6 !h-[52px] w-full max-w-[340px] text-md ${quiet ? 'v-btn-ghost !bg-surface' : ''}`}>
         {label}

@@ -126,3 +126,42 @@ test('a serial typed in is linked to the only card there is', async ({ page, acc
   await expect(page.getByTestId('chip-stage')).toContainText('Your card works');
   await expect(page.getByTestId('chip-stage')).toContainText('It is linked to Mona Adel');
 });
+
+test('in Samsung’s browser the linking goes on in Chrome, with nobody signed in there, and the first page notices', async ({ account, browser }) => {
+  const card = await publishedCard(account, 'Mona Adel');
+  const uid = registeredChip();
+  const samsung = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Linux; Android 15; SAMSUNG SM-S938B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36',
+    viewport: { width: 390, height: 800 },
+  });
+  const page = await samsung.newPage();
+  // It has the feature by name and never reads anything.
+  await withNfc(page);
+  await signIn(page, account);
+  await page.goto(`${WEB}/tags?add=1&card=${card.id}`);
+  const first = page.getByTestId('chip-stage');
+  await expect(first).toContainText('Samsung’s browser can’t read NFC');
+  const go = first.getByRole('link', { name: 'Carry on in Chrome' });
+  await expect(go).toHaveAttribute('href', /^intent:\/\/.*package=com\.android\.chrome/);
+  const path = (await go.getAttribute('href'))!.match(/^intent:\/\/[^/]+(\/[^#]+)#/)![1]!;
+
+  // Chrome, where they never signed in.
+  const chrome = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const there = await chrome.newPage();
+  await withNfc(there);
+  await there.goto(`${WEB}${path}`);
+  await expect(there.getByText('For Mona Adel’s card')).toBeVisible();
+  const stage = there.getByTestId('chip-stage');
+  await stage.getByRole('button', { name: 'Start' }).click();
+  await expect(stage).toContainText('Hold the card');
+  await tap(there, uid);
+  await expect(stage).toContainText('Your card works');
+  expect((await account.api<{ uid: string; cardId: string }[]>('/nfc/tags')).data).toEqual([expect.objectContaining({ uid, cardId: card.id })]);
+  await expect(first).toContainText('Your card works', { timeout: 12_000 });
+
+  // A link that is no ticket opens nothing.
+  await there.goto(`${WEB}/link-chip?k=made-up`);
+  await expect(there.getByTestId('chip-stage')).toContainText('This link no longer works');
+  await samsung.close();
+  await chrome.close();
+});

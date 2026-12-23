@@ -187,6 +187,7 @@ export const AR_MESSAGES: Record<string, string> = {
     'هذه الشريحة غير مسجلة في المنصة. يمكن استخدام الشرائح الصادرة من Vertex Connect فقط.',
   'This chip was issued to another workspace.': 'هذه الشريحة صادرة لمساحة عمل أخرى.',
   'Only the workspace owner can remove a chip. Ask them to remove it.': 'مالك مساحة العمل فقط يمكنه إزالة شريحة. اطلب منه إزالتها.',
+  'This link has expired. Open the linking page again to get a new one.': 'انتهت صلاحية هذا الرابط. افتح صفحة الربط من جديد لتحصل على رابط آخر.',
   'This chip belongs to someone else in your workspace.': 'هذه الشريحة تخص شخصًا آخر في مساحة عملك.',
   'You can only link your own cards to a chip.': 'يمكنك ربط بطاقاتك أنت فقط بالشريحة.',
 

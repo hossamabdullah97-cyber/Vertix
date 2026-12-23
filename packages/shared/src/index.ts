@@ -494,6 +494,17 @@ export const linkChipSchema = z.object({
 });
 export type LinkChipInput = z.infer<typeof linkChipSchema>;
 
+/**
+ * A ticket to link chips to one card from another browser or phone, without
+ * signing in there: for a browser that cannot read them, or a computer.
+ */
+export const chipTicketSchema = z.object({ cardId: z.string().min(1) });
+export type ChipTicketInput = z.infer<typeof chipTicketSchema>;
+export const openChipTicketSchema = z.object({ ticket: z.string().min(1).max(2000) });
+export type OpenChipTicketInput = z.infer<typeof openChipTicketSchema>;
+export const linkByTicketSchema = openChipTicketSchema.extend({ uid: uidField, replace: z.boolean().optional() });
+export type LinkByTicketInput = z.infer<typeof linkByTicketSchema>;
+
 export interface ChipCard {
   id: string;
   slug: string;

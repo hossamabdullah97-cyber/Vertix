@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: ['/', '/c/', '/legal/', '/developers', '/status'],
       disallow: [
         '/accept-invite', '/account', '/admin', '/analytics', '/app-login', '/billing', '/cards', '/dashboard',
-        '/forgot-password', '/help', '/integrations', '/invitations', '/leads', '/login', '/meet', '/notifications',
+        '/forgot-password', '/help', '/integrations', '/invitations', '/leads', '/link-chip', '/login', '/meet', '/notifications',
         '/preview', '/reset-password', '/sso', '/t/', '/tags', '/tap/', '/team', '/unsubscribe', '/verify-email', '/workspace',
       ],
     },
