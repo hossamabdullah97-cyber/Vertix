@@ -21,9 +21,10 @@ const PART_ON_CARD: Record<StagePart, string> = {
 
 /**
  * The live card, as visitors see it, kept beside the tools that change it.
- * On a phone it is `still`: a window on the card that shows the part being
- * worked on, never a second thing to scroll. Beside the tools on a wide
- * screen it scrolls like the real one. A tap on a part says which it was.
+ * Alone on a phone, or beside the tools on a wide screen, it scrolls like the
+ * real one. Above an open tool it is `still`: a window that shows the part
+ * being worked on, never a second thing to scroll. A tap on a part says which
+ * it was.
  */
 export function CardStage({
   card,
@@ -35,6 +36,8 @@ export function CardStage({
   part = 'cover',
   still = false,
   short = false,
+  bare = false,
+  hints = false,
   onEdit,
   className = '',
 }: {
@@ -51,6 +54,10 @@ export function CardStage({
   still?: boolean;
   /** Only a strip of it (the keyboard is up): the part being written, without the card's own buttons. */
   short?: boolean;
+  /** Without the card's own buttons at its foot, which would cover what is looked at in a small window. */
+  bare?: boolean;
+  /** A pencil on each part, so it is plain what a tap changes. */
+  hints?: boolean;
   /** The data-edit of the part tapped: "photo", "cover", "identity", "details", "about", "payments", "sections", "main" or "action:<id>". */
   onEdit?: (part: string) => void;
   className?: string;
@@ -62,23 +69,27 @@ export function CardStage({
   const ref = useRef<HTMLDivElement>(null);
   const z = scale ?? Math.min(1, height / CARD_HEIGHT);
 
-  // Looks at the part being worked on. Measured on screen, so scaled back to the card's own pixels.
+  // Looks at the part being worked on.
   const look = (behavior: ScrollBehavior) => {
     const scroller = ref.current?.querySelector<HTMLElement>('[data-card-scroll]');
     if (!scroller) return;
     const target = scroller.querySelector<HTMLElement>(PART_ON_CARD[part]);
     let top = 0;
     if (target && (part === 'apps' || part === 'content' || short)) {
-      top = (target.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / z + scroller.scrollTop - (short ? 34 : 110);
+      // Counted in the card's own pixels: on screen it may still be on its way to its new size.
+      for (let el: HTMLElement | null = target; el && el !== scroller; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
+      top -= short ? 24 : part === 'apps' ? 60 : 40;
     }
     scroller.scrollTo({ top: Math.max(0, top), behavior });
   };
   const first = useRef(true);
   useLayoutEffect(() => {
+    // Alone on the screen, the card stays where its reader left it.
+    if (hints && !first.current) return;
     look(first.current ? 'auto' : 'smooth');
     first.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [part, short]);
+  }, [part, short, still, z]);
   // Something added to the part in view (an app, a section) is shown as it lands.
   const count = actions.length + sections.length;
   const had = useRef(count);
@@ -100,7 +111,7 @@ export function CardStage({
     <div
       ref={ref}
       data-testid="card-stage"
-      className={`v-stage relative shrink-0 overflow-hidden bg-white shadow-[0_18px_40px_-24px_rgb(15_28_58/0.35)] ${still ? 'v-stage-still' : ''} ${short ? 'v-stage-short' : ''} ${className}`}
+      className={`v-stage relative shrink-0 overflow-hidden bg-white shadow-[0_18px_40px_-24px_rgb(15_28_58/0.35)] ${still ? 'v-stage-still' : ''} ${bare || short ? 'v-stage-bare' : ''} ${hints ? 'v-stage-hints' : ''} ${className}`}
       style={{ width: CARD_WIDTH * z, height, borderRadius: 40 * z }}
       onClickCapture={(e) => {
         const el = e.target as HTMLElement;
@@ -116,7 +127,7 @@ export function CardStage({
         onEdit(picked.dataset.edit);
       }}
     >
-      <div dir="ltr" className="absolute left-0 top-0 origin-top-left" style={{ width: CARD_WIDTH, height: height / z, transform: z === 1 ? undefined : `scale(${z})` }}>
+      <div dir="ltr" className="absolute left-0 top-0 origin-top-left transition-transform duration-200 ease-out" style={{ width: CARD_WIDTH, height: height / z, transform: z === 1 ? undefined : `scale(${z})` }}>
         <PublicProfile profile={profile} preview onLang={setViewLang} />
       </div>
     </div>

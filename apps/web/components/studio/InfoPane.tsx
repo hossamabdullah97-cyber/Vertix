@@ -112,7 +112,7 @@ export function InfoPane({
       <Field label={t('profile.fullName')}>
         <input id="info-fullName" className="v-field" value={vcard.fullName ?? ''} onChange={set('fullName')} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" />
       </Field>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-2.5">
         <Field label={t('profile.jobTitle')}>
           <input className="v-field" value={vcard.title ?? ''} onChange={set('title')} placeholder={t('profile.jobTitlePlaceholder')} autoComplete="organization-title" />
         </Field>

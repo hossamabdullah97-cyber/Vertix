@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -8,6 +8,8 @@ import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl
 
 /** Ten tiles, two rows: the upload, the owner's own photo when there is one, and ready ones. */
 const TILES = 10;
+/** On a phone, everything here is a row to swipe, so it all fits over the keyboard's half of the screen. */
+const ROW = 'no-scrollbar grid grid-cols-9 items-center gap-2 max-lg:-mx-4 max-lg:flex max-lg:gap-2.5 max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1.5 max-lg:[&>*]:w-11 max-lg:[&>*]:shrink-0';
 const RING = 'shadow-[0_0_0_3px_hsl(var(--v-surface)),0_0_0_5px_hsl(var(--v-fg))]';
 
 /**
@@ -87,7 +89,7 @@ export function CoverPicker({
       </div>
 
       {isPhoto && (
-        <div className="grid grid-cols-5 gap-2.5">
+        <div className="no-scrollbar grid grid-cols-5 gap-2.5 max-lg:-mx-4 max-lg:flex max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1.5 max-lg:[&>*]:w-[68px] max-lg:[&>*]:shrink-0">
           <ImageUpload
             label={t('profile.coverLabel')}
             shape="wide"
@@ -117,7 +119,7 @@ export function CoverPicker({
 
       <div>
         <p className="mb-2.5 text-sm text-muted">{t(isPhoto ? 'coverPart.buttonColour' : 'coverPart.cardColour')}</p>
-        <div className="grid grid-cols-9 items-center gap-2" data-testid="cover-colours">
+        <div className={ROW} data-testid="cover-colours">
           {colors.map(swatch)}
           <label
             title={t('coverPart.otherColour')}
@@ -137,7 +139,7 @@ export function CoverPicker({
         {extra.length > 0 && (
           <>
             <p className="mb-2.5 mt-4 text-sm text-muted">{t('designTab.fromPhotos')}</p>
-            <div className="grid grid-cols-9 items-center gap-2" data-testid="photo-colors">
+            <div className={ROW} data-testid="photo-colors">
               {extra.map(swatch)}
             </div>
           </>
@@ -148,8 +150,18 @@ export function CoverPicker({
 }
 
 function PhotoTile({ url, thumb, label, on, onPick, testId }: { url: string; thumb: string; label: string; on: boolean; onPick: (url: string) => void; testId?: string }) {
+  // In a row that is swiped, the one in use is in sight as it opens.
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const row = el?.parentElement;
+    if (on && el && row && row.scrollWidth > row.clientWidth) row.scrollLeft += el.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - el.clientWidth) / 2;
+    // Only as it opens; a tap leaves the row where it is.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <button
+      ref={ref}
       type="button"
       onClick={() => onPick(url)}
       aria-label={label}

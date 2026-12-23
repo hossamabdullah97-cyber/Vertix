@@ -28,6 +28,7 @@ import { useIsPhone, useMediaQuery } from '@/lib/useIsPhone';
 import { contactAfter, sameNumber } from '@/lib/contact-sync';
 import { keptCover, withCover } from '@/lib/covers';
 import { CardStage, type StagePart } from '@/components/studio/CardStage';
+import { PhoneStudio } from '@/components/studio/PhoneStudio';
 import { CoverPicker } from '@/components/studio/CoverPicker';
 import { InfoPane } from '@/components/studio/InfoPane';
 import { AppsPane } from '@/components/studio/AppsPane';
@@ -70,6 +71,7 @@ function tabFromUrl(): TabId {
   const q = new URLSearchParams(window.location.search).get('tab') ?? '';
   return (PARTS as readonly string[]).includes(q) ? (q as TabId) : (LEGACY_TABS[q] ?? 'cover');
 }
+const PART_ICONS: Record<(typeof PARTS)[number], string> = { cover: 'image', info: 'user', apps: 'grid', content: 'list' };
 /** What the card beside the tools shows while a part is open. */
 const PART_SHOWN: Record<TabId, StagePart> = { cover: 'cover', info: 'identity', apps: 'apps', content: 'content', settings: 'cover' };
 
@@ -80,11 +82,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const id = params.id;
 
   // Visual Builder States
-  // Below the desktop layout the preview is not beside the editor; this opens it over the page.
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
-  // Beside the tools on a wide screen, above them on a phone or a tablet, the card is always in sight.
   const isPhone = useIsPhone();
+  // Beside the tools on a wide screen; on a phone or a tablet the card is the screen, and a tool opens over it.
   const wide = useMediaQuery('(min-width: 1024px)', true);
   const [windowHeight, setWindowHeight] = useState(800);
   useEffect(() => {
@@ -105,14 +105,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [openFold, setOpenFold] = useState<'payments' | 'meetings' | null>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('connected') ? 'meetings' : null,
   );
-  useEffect(() => {
-    if (!previewOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPreviewOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [previewOpen]);
   // The part open, kept in the address (?tab=) so a reload or a link comes back to it.
   const [activeTab, setActiveTab] = useState<TabId>(tabFromUrl);
+  // On a phone, whether its tool is open over the card: from the start when the address asks for a part.
+  const [toolOpen, setToolOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tab'));
   const [autoSaveStatus, setAutoSaveStatus] = useState<'Saved' | 'Saving...' | 'Offline'>('Saved');
 
   // Backend States
@@ -580,25 +576,17 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   };
 
   if (!card && !error) {
-    // The studio's own outline while the card loads: the card, its tabs, the first part.
+    // The studio's own outline while the card loads: beside its tools, or alone over them on a phone.
     return (
       <AppShell title={t('shell.loadingTitle')} bleed screen>
-        <div role="status" aria-label={t('shell.loading')} className="flex flex-col bg-surface max-md:min-h-[100dvh] lg:h-[calc(100vh-72px)] lg:flex-row">
-          <div className="flex justify-center bg-elevated pt-[74px] md:pt-5 lg:order-2 lg:flex-1 lg:items-center lg:bg-canvas lg:pt-0">
-            <span className="v-skeleton block h-[42vh] w-[242px] rounded-t-[25px] lg:h-[80%] lg:w-[340px] lg:rounded-[36px]" />
+        <div role="status" aria-label={t('shell.loading')} className="flex h-[100dvh] flex-col bg-surface lg:h-[calc(100vh-72px)] lg:flex-row">
+          <div className="flex min-h-0 flex-1 justify-center pt-14 lg:order-2 lg:items-center lg:bg-canvas lg:pt-0">
+            <span className="v-skeleton block h-full w-full max-w-[640px] lg:h-[80%] lg:w-[340px] lg:rounded-[36px]" />
           </div>
-          <div className="space-y-5 px-4 py-5 lg:w-[430px] lg:shrink-0 lg:border-e lg:border-line lg:px-6">
-            <div className="flex justify-between gap-4">
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className="v-skeleton block h-4 w-16 rounded" />
-              ))}
-            </div>
-            <span className="v-skeleton block h-[52px] w-full rounded-[16px]" />
-            <div className="grid grid-cols-5 gap-2.5">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className="v-skeleton block aspect-square rounded-[15px]" />
-              ))}
-            </div>
+          <div className="flex h-[78px] items-center justify-around px-4 lg:h-auto lg:w-[430px] lg:shrink-0 lg:items-start lg:border-e lg:border-line lg:px-6 lg:pt-6">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="v-skeleton block h-5 w-14 rounded-md" />
+            ))}
           </div>
         </div>
       </AppShell>
@@ -684,6 +672,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     />
   );
   const menu = [
+    // As visitors open it, in a page of its own.
+    ...(wide ? [] : [{ key: 'view', label: t('commandBar.viewProfile'), icon: 'eye', onSelect: () => void window.open(card.isPublished ? `/c/${card.slug}` : `/preview/${id}`, '_blank', 'noopener') }]),
     { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => switchTab('settings') },
     ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),
     { key: 'delete', label: t('settings.deleteCard'), icon: 'trash', onSelect: () => setShowDeleteConfirm(true), danger: true, separated: true },
@@ -723,9 +713,10 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     </div>
   );
 
-  // A new part starts at its top (the tools scroll on a wide screen, the page on a phone), and the address says which part is open.
+  // A new part starts at its top and the address says which part is open.
   const switchTab = (next: TabId, focus?: string) => {
     setActiveTab(next);
+    setToolOpen(true);
     const url = new URL(window.location.href);
     if (next === 'cover') url.searchParams.delete('tab');
     else url.searchParams.set('tab', next);
@@ -739,7 +730,15 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       return;
     }
     if (editorRef.current) editorRef.current.scrollTop = 0;
-    if (!wide) window.scrollTo(0, 0);
+  };
+  /** Puts the tool away, on a phone: the card alone again. */
+  const closeTool = () => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    setToolOpen(false);
+    if (activeTab === 'settings') setActiveTab('cover');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tab');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
   };
   const openContent = (fold: 'payments' | 'meetings') => {
     setOpenFold(fold);
@@ -820,9 +819,6 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   } as CardType;
   const stage = { card: shownCard, sections: shownSections, actions, paymentLinks };
   const settingsOpen = activeTab === 'settings';
-  // Above the tools: enough of the card to follow every change, with room left for the part that is open.
-  const stripHeight = typing && isPhone ? 150 : Math.round(Math.max(230, Math.min(400, windowHeight * 0.42)));
-
   const tabs = (
     <div role="tablist" aria-label={t('tabs.heading')} className="grid grid-cols-4 px-2 lg:px-5">
       {PARTS.map((part) => {
@@ -847,7 +843,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   );
   const settingsBar = (
     <div className="flex min-h-12 items-center gap-1 px-2 lg:px-3">
-      <button type="button" onClick={() => switchTab('cover')} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-elevated hover:text-ink">
+      <button type="button" onClick={() => (wide ? switchTab('cover') : closeTool())} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-elevated hover:text-ink">
         <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
       </button>
       <h2 className="text-lg font-semibold text-ink">{t('settingsPart.title')}</h2>
@@ -856,9 +852,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
   const pane = (
     <div
-      className="px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-5 max-lg:mx-auto max-lg:max-w-[620px] lg:px-6 [&_input]:scroll-mt-72 [&_textarea]:scroll-mt-72"
+      className="px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-5 max-lg:mx-auto max-lg:max-w-[620px] lg:px-6 [&_input]:scroll-mt-12 [&_textarea]:scroll-mt-12"
       data-testid={`pane-${activeTab}`}
-      onFocusCapture={(e) => isPhone && (e.target as HTMLElement).matches('textarea, input:not([type=file]):not([type=color]):not([type=checkbox])') && setTypingSoon(true)}
+      onFocusCapture={(e) => !wide && (e.target as HTMLElement).matches('textarea, input:not([type=file]):not([type=color]):not([type=checkbox])') && setTypingSoon(true)}
       onBlurCapture={() => setTypingSoon(false)}
     >
       {activeTab === 'cover' && (
@@ -1033,17 +1029,19 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     </div>
   );
 
-  return (
-    <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={isPhone} screen>
-      {error && (
-        <div role="alert" className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-2.5 text-sm text-red-700 dark:text-red-300 md:px-8">
+  const problem = error && (
+    <div role="alert" className="flex items-center gap-2 bg-red-50 px-5 py-2.5 text-sm text-red-700 max-lg:rounded-[16px] max-lg:shadow-lg dark:bg-[#3a1717] dark:text-red-200">
           <Icon name="x" size={14} />
           <span className="min-w-0 flex-1">{error}</span>
           <button onClick={() => setError('')} className="v-hit text-xs font-medium hover:underline">
             {t('settings.cancel')}
           </button>
         </div>
-      )}
+  );
+
+  return (
+    <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={!wide} screen>
+      {wide && problem}
 
       {wide ? (
         <div className="flex h-[calc(100vh-72px)]">
@@ -1056,60 +1054,43 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           </aside>
         </div>
       ) : (
-        <div className="bg-surface max-md:min-h-[100dvh]">
-          {/* On a phone, the card's own bar: back, its name and state, sharing, and the rest in a menu. */}
-          <div className="sticky top-0 z-30 flex h-14 items-center gap-1 bg-surface pe-2 ps-1 md:hidden" data-testid="studio-phone-bar">
-            <Link href="/cards" aria-label={t('commandBar.backToCards')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink active:bg-elevated">
-              <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
-            </Link>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-lg font-semibold leading-tight text-ink">{cardName}</span>
-              <span className="flex items-center gap-1.5 text-2xs text-faint" role="status">
-                {saveIcon(11)}
-                {statusLabel}
+        <PhoneStudio
+          notice={problem}
+          bar={
+            <>
+              <Link href="/cards" aria-label={t('commandBar.backToCards')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink active:bg-elevated">
+                <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
+              </Link>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-lg font-semibold leading-tight text-ink">{cardName}</span>
+                <span className="flex items-center gap-1.5 text-xs text-muted" role="status">
+                  {saveIcon(11)}
+                  {statusLabel}
+                </span>
               </span>
-            </span>
-            <button type="button" onClick={share} className="v-btn !h-11 px-5 text-md" data-testid="studio-share">
-              {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
-            </button>
-            <ActionMenu label={t('commandBar.more')} items={menu} />
-          </div>
-          {!settingsOpen ? (
-            <div className="sticky top-14 z-20 md:top-0">
-              <div className="relative flex justify-center overflow-hidden bg-elevated transition-[height] duration-200" style={{ height: stripHeight + 18 }} data-testid="studio-strip">
-                <div className="pt-[18px]">
-                  <CardStage {...stage} height={stripHeight} scale={0.62} part={PART_SHOWN[activeTab]} still short={typing && isPhone} onEdit={editPart} className="rounded-b-none" />
-                </div>
-                {!(typing && isPhone) && (
-                  <button type="button" onClick={() => setPreviewOpen(true)} className="absolute bottom-3.5 end-1.5 flex w-14 flex-col sm:end-3.5 items-center gap-1 text-xs text-ink" data-testid="studio-see">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-surface shadow-sm">
-                      <Icon name="eye" size={20} />
-                    </span>
-                    {t('phonePreview.open')}
-                  </button>
-                )}
-              </div>
-              <div className="border-b border-line bg-surface">{tabs}</div>
-            </div>
-          ) : (
-            <div className="sticky top-14 z-20 border-b border-line bg-surface md:top-0">{settingsBar}</div>
-          )}
+              {/* While a tool is open, the way back to the whole card; then the way to send it. */}
+              {toolOpen && !settingsOpen ? (
+                <button type="button" onClick={closeTool} className="v-btn !h-11 px-6 text-md" data-testid="studio-done">
+                  {t('phoneBar.done')}
+                </button>
+              ) : (
+                <button type="button" onClick={share} className="v-btn !h-11 px-5 text-md" data-testid="studio-share">
+                  {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
+                </button>
+              )}
+              <ActionMenu label={t('commandBar.more')} items={menu} />
+            </>
+          }
+          tools={PARTS.map((id) => ({ id, label: t(`tabs.${id}`), icon: PART_ICONS[id] }))}
+          open={toolOpen ? activeTab : null}
+          onOpen={(part) => switchTab(part as TabId)}
+          onClose={closeTool}
+          alone={toolOpen && settingsOpen ? settingsBar : undefined}
+          typing={typing}
+          stage={{ ...stage, part: PART_SHOWN[activeTab], onEdit: editPart }}
+        >
           {pane}
-        </div>
-      )}
-
-      {previewOpen && !wide && (
-        <div role="dialog" aria-modal="true" aria-label={t('phonePreview.title')} className="fixed inset-0 z-[95] flex flex-col bg-canvas">
-          <div className="flex h-14 shrink-0 items-center justify-between bg-surface px-4">
-            <span className="text-lg font-semibold text-ink">{t('phonePreview.title')}</span>
-            <button type="button" autoFocus onClick={() => setPreviewOpen(false)} className="v-btn v-btn-ghost !h-11">
-              {t('phonePreview.backToEditing')}
-            </button>
-          </div>
-          <div className="flex min-h-0 flex-1 justify-center">
-            <CardStage {...stage} height={windowHeight - 56} scale={isPhone ? window.innerWidth / 390 : 1} className="!rounded-none" />
-          </div>
-        </div>
+        </PhoneStudio>
       )}
 
       <LinkComposer

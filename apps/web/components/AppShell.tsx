@@ -983,7 +983,7 @@ export default function AppShell({
         </Link>
 
         {/* Workspace switcher */}
-        <div ref={switcherRef} className={`relative z-40 mb-2 ${noWorkspace ? 'hidden' : ''}`}>
+        <div ref={switcherRef} className={`relative mb-2 ${focus ? '' : 'z-40'} ${noWorkspace ? 'hidden' : ''}`}>
           <button
             onClick={() => switcherNeeded && setSwitcherOpen(!switcherOpen)}
             aria-expanded={switcherNeeded ? switcherOpen : undefined}

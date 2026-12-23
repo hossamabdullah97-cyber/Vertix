@@ -433,9 +433,7 @@
     }
   },
   "phonePreview": {
-    "title": "المعاينة",
-    "open": "معاينة",
-    "backToEditing": "رجوع للتعديل"
+    "title": "المعاينة"
   },
   "published": {
     "title": "شارك بطاقتك",
@@ -573,7 +571,8 @@
     "use": "استخدمها"
   },
   "phoneBar": {
-    "share": "مشاركة"
+    "share": "مشاركة",
+    "done": "تم"
   },
   "phoneFace": {
     "changePhoto": "غيّر صورتك",

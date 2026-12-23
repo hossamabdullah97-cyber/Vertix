@@ -433,9 +433,7 @@
     }
   },
   "phonePreview": {
-    "title": "Preview",
-    "open": "Preview",
-    "backToEditing": "Back to editing"
+    "title": "Preview"
   },
   "published": {
     "title": "Share your card",
@@ -565,7 +563,8 @@
     "use": "Use this"
   },
   "phoneBar": {
-    "share": "Share"
+    "share": "Share",
+    "done": "Done"
   },
   "phoneFace": {
     "changePhoto": "Change your photo",

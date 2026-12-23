@@ -141,7 +141,8 @@ test('from sign-up to a live card: what the account knows is not asked again', a
     // On into the studio: the welcome does not pop up over it, the card being made.
     await page.getByTestId('quickstart-edit').click();
     // On a phone the studio opens on the card itself.
-    await expect(page.getByTestId('tab-cover')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('card-stage')).toBeVisible();
+    await expect(page.getByTestId('studio-phone-bar').getByTestId('studio-share')).toBeVisible();
     await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
 
     // The card as visitors see it: the name once (a person's own workspace is not a
