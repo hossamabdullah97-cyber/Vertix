@@ -73,6 +73,11 @@ export function formatNumber(
   return new Intl.NumberFormat(localeTag[locale], options).format(value);
 }
 
+/** "Logo, colours and font": a short list as a sentence has it. */
+export function formatList(items: string[], locale: Locale): string {
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+}
+
 export function formatPercent(value: number, locale: Locale, fractionDigits = 0): string {
   return new Intl.NumberFormat(localeTag[locale], {
     style: 'percent',

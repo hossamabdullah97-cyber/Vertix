@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useMemo, use } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { offerUndo } from '@/lib/undo';
 import { problemOf, useChecks } from '@/lib/validate';
@@ -86,7 +86,7 @@ const PLACES: Record<string, Place> = {
   profiles: { page: 'data', settings: true },
   nfc: { page: 'data', settings: true },
 };
-const placeFromUrl = (): Place => (typeof window === 'undefined' ? { page: 'data' } : (PLACES[new URLSearchParams(window.location.search).get('tab') ?? ''] ?? { page: 'data' }));
+const placeOf = (tab: string | null): Place => PLACES[tab ?? ''] ?? { page: 'data' };
 
 export default function CardBuilderStudio(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
@@ -119,7 +119,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('connected') ? 'meetings' : null,
   );
   // The page open, kept in the address (?tab=) so a reload or a link comes back to it.
-  const [start] = useState(placeFromUrl);
+  // Read from the router: on the way here from another page, the window's own address is still that page's.
+  const asked = useSearchParams();
+  const [start] = useState(() => placeOf(asked.get('tab')));
   const [page, setPage] = useState<EditorPage>(start.page);
   const [group, setGroup] = useState<LookGroup>(start.group ?? 'ready');
   const [detail, setDetail] = useState<LookDetail | null>(null);

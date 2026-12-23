@@ -14,11 +14,11 @@ export function ClosingActions() {
   const { t } = useTranslation('landing');
   const signedIn = useSignedIn();
   return (
-    <div className="relative flex flex-wrap gap-3">
-      <Link href={signedIn ? '/dashboard' : REGISTER} className="v-btn !h-11 px-5 text-base">
+    <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+      <Link href={signedIn ? '/dashboard' : REGISTER} className="flex h-[52px] items-center justify-center rounded-[15px] bg-white px-7 text-lg font-medium text-[#14171c] transition-colors hover:bg-white/90">
         {signedIn ? t('nav.dashboard') : t('cta.primary')}
       </Link>
-      <a href={SALES_MAILTO} className="v-btn v-btn-ghost !h-11 px-5 text-base">
+      <a href={SALES_MAILTO} className="flex h-[52px] items-center justify-center rounded-[15px] bg-white/15 px-7 text-lg font-medium text-white transition-colors hover:bg-white/25">
         {t('cta.secondary')}
       </a>
     </div>

@@ -1,36 +1,38 @@
 import { getT, serverLocale } from '@/lib/i18n/server';
-import { formatRelativeTime } from '@/lib/format';
-import { TEMPLATES } from '@/lib/templates';
 import { Icon } from '@/components/Icon';
+import { readyCoverThumb, type ReadyCover } from '@/lib/covers';
 import { ChipCard } from './HeroVisual';
-import { Initials, SectionHead, WRAP } from './shared';
+import { SECTION, SectionHead, WRAP } from './shared';
 
 /**
- * How it works, which is also what it is: a card, a tap, a lead. Each step
- * with a picture drawn from the app's own pieces.
+ * How it works: a card, a tap, a lead. Each step with a picture drawn from
+ * the app's own pieces; on a phone the words are enough.
  */
 export async function How() {
-  const t = getT((await serverLocale()), 'landing');
+  const t = getT(await serverLocale(), 'landing');
   const steps = [
-    { id: 'create', picture: <Templates /> },
+    { id: 'create', picture: <Designs name={t('sample.name')} /> },
     { id: 'share', picture: <Share name={t('sample.name')} title={t('sample.title')} /> },
-    { id: 'follow', picture: <Leads /> },
+    { id: 'follow', picture: <Reached who={t('sample.people.omar')} what={t('sample.lead.what')} via={t('sample.lead.via')} /> },
   ];
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-16 border-t border-line py-10 sm:py-24">
+    <section id="how" aria-labelledby="how-title" className={SECTION}>
       <div className={WRAP}>
         <SectionHead id="how-title" title={t('how.title')} />
-        <ol className="mt-7 grid gap-8 sm:mt-12 md:grid-cols-3 md:gap-8">
+        <ol className="mt-2 grid max-md:divide-y max-md:divide-line md:mt-10 md:grid-cols-3 md:gap-5">
           {steps.map((s, i) => (
-            <li key={s.id} className="flex min-w-0 flex-col">
-              <h3 className="flex items-baseline gap-2.5 text-md font-medium text-ink">
-                <span className="tabular text-sm text-faint">{i + 1}</span>
-                {t(`how.steps.${s.id}.title`)}
-              </h3>
-              <p className="mt-1 text-base leading-relaxed text-muted">{t(`how.steps.${s.id}.body`)}</p>
-              {/* Illustration: read by the text above, not by a screen reader. */}
-              <div aria-hidden className="mt-3.5 flex h-[148px] select-none flex-col justify-center overflow-hidden rounded-xl bg-elevated/70 px-5 sm:mt-5 sm:h-[212px]">
+            <li key={s.id} className="flex min-w-0 gap-3.5 max-md:py-3.5 md:flex-col md:gap-5 md:rounded-[30px] md:bg-elevated md:p-7">
+              {/* Illustration: read by the text beside it, not by a screen reader. */}
+              <div aria-hidden className="flex h-[190px] select-none items-center justify-center max-md:hidden">
                 {s.picture}
+              </div>
+              <span className="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-accent text-lg font-semibold text-white md:hidden">{i + 1}</span>
+              <div className="min-w-0">
+                <h3 className="text-lg font-semibold text-ink md:text-xl">
+                  <span className="tabular max-md:hidden">{i + 1}. </span>
+                  {t(`how.steps.${s.id}.title`)}
+                </h3>
+                <p className="mt-1 text-md leading-relaxed text-muted">{t(`how.steps.${s.id}.body`)}</p>
               </div>
             </li>
           ))}
@@ -40,86 +42,65 @@ export async function How() {
   );
 }
 
-/* --- Templates ----------------------------------------------------------- */
-
-const SHOWN = ['swiss-blue', 'noir-teal', 'swiss-coral', 'carbon', 'swiss-green', 'noir-amber', 'swiss-violet', 'noir-pink', 'swiss-slate'];
-
-function Templates() {
-  const shown = SHOWN.map((id) => TEMPLATES.find((x) => x.id === id)!).filter(Boolean);
+/** Three cards out of the many: a photo, a colour, a pale one. */
+function Designs({ name }: { name: string }) {
+  const cards: { photo?: ReadyCover; color: string; tilt: string }[] = [
+    { color: '#FFC22E', tilt: '-me-6 scale-90' },
+    { photo: 'towers', color: '#1557E6', tilt: 'z-10' },
+    { color: '#1F3D36', tilt: '-ms-6 scale-90' },
+  ];
   return (
-    // Their tops in full; the frame cuts them off below.
-    <div className="-me-5 -ms-1 flex h-full gap-3 overflow-hidden px-1 pt-5 [mask-image:linear-gradient(to_right,black_80%,transparent)] rtl:[mask-image:linear-gradient(to_left,black_80%,transparent)]">
-      {shown.map((tpl, i) => (
-        <MiniCard key={tpl.id} accent={tpl.accent} dark={tpl.mode === 'dark'} active={i === 0} />
+    <div className="flex items-center">
+      {cards.map((c) => (
+        <div key={c.color} className={`relative h-[190px] w-[122px] overflow-hidden rounded-[20px] bg-white ring-4 ring-elevated ${c.tilt}`}>
+          <div
+            className="flex h-[106px] items-end rounded-b-[16px] bg-cover bg-center p-2 text-white"
+            style={c.photo ? { backgroundImage: `url(${readyCoverThumb(c.photo)})`} : { background: c.color }}
+          >
+            {c.photo && <span className="w-full truncate rounded-[10px] bg-[#0f141c]/70 px-2 py-1.5 text-sm font-semibold">{name}</span>}
+          </div>
+          <div className="flex justify-center gap-1.5 pt-3">
+            {(['#14833b', '#25d366', '#0a66c2'] as const).map((x, i) => (
+              <span key={x} className="flex h-6 w-6 items-center justify-center rounded-[8px] text-white" style={{ background: x }}>
+                <Icon name={(['phone', 'whatsapp', 'linkedin'] as const)[i]} size={13} />
+              </span>
+            ))}
+          </div>
+          <div className="mx-3 mt-3 h-6 rounded-[8px]" style={{ background: c.color }} />
+        </div>
       ))}
     </div>
   );
 }
 
-function MiniCard({ accent, dark, active }: { accent: string; dark: boolean; active: boolean }) {
-  const line = dark ? 'bg-white/20' : 'bg-black/10';
-  return (
-    <div
-      className={`relative h-[150px] w-[98px] shrink-0 overflow-hidden rounded-[10px] ring-1 ${dark ? 'bg-[#141416] ring-white/10' : 'bg-white ring-black/[0.08]'} ${active ? 'outline outline-2 outline-offset-2 outline-accent' : ''}`}
-    >
-      <div className="h-9" style={{ background: accent, opacity: dark ? 0.85 : 1 }} />
-      <span className="absolute start-2.5 top-5 h-8 w-8 rounded-full ring-2" style={{ background: accent, ['--tw-ring-color' as string]: dark ? '#141416' : '#fff' }} />
-      <div className="space-y-1.5 px-2.5 pt-8">
-        <span className={`block h-1.5 w-14 rounded-full ${dark ? 'bg-white/70' : 'bg-black/70'}`} />
-        <span className={`block h-1.5 w-10 rounded-full ${line}`} />
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-1.5 px-2.5">
-        <span className="h-4 rounded-[4px]" style={{ background: accent }} />
-        <span className={`h-4 rounded-[4px] ring-1 ring-inset ${dark ? 'ring-white/20' : 'ring-black/10'}`} />
-      </div>
-      <div className="mt-1.5 space-y-1.5 px-2.5">
-        <span className={`block h-4 rounded-[4px] ${dark ? 'bg-white/[0.06]' : 'bg-black/[0.04]'}`} />
-      </div>
-    </div>
-  );
-}
-
-/* --- Chip and QR --------------------------------------------------------- */
-
 function Share({ name, title }: { name: string; title: string }) {
   return (
-    <div className="flex items-center justify-center gap-6">
-      <div className="w-[168px] -rotate-6 rtl:rotate-6">
+    <div className="flex items-center justify-center gap-4">
+      <div className="w-[176px] min-w-0">
         <ChipCard name={name} title={title} />
       </div>
-      <span className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-xl bg-white text-[#17171a] shadow-sm ring-1 ring-line">
+      <span className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[22px] bg-white text-[#14171c]">
         <Icon name="qr" size={62} />
       </span>
     </div>
   );
 }
 
-/* --- Leads --------------------------------------------------------------- */
-
-async function Leads() {
-  const t = getT((await serverLocale()), 'landing');
-  const locale = (await serverLocale());
-  const now = Date.now();
-  const rows = [
-    { name: t('sample.people.omar'), kind: 'MEETING', icon: 'calendar', ago: 2 * 60e3, hue: 215 },
-    { name: t('sample.people.salma'), kind: 'QUOTE', icon: 'quote', ago: 64 * 60e3, hue: 340 },
-    { name: t('sample.people.youssef'), kind: 'CONTACT', icon: 'user-plus', ago: 3 * 3600e3, hue: 150 },
-  ];
+function Reached({ who, what, via }: { who: string; what: string; via: string }) {
   return (
-    <ul className="space-y-2">
-      {rows.map((r, i) => (
-        <li key={r.name} className={`items-center ${i === 2 ? 'hidden sm:flex' : 'flex'} gap-3 rounded-lg bg-surface px-3 py-2.5 ring-1 ring-line`}>
-          <Initials name={r.name} hue={r.hue} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-ink">{r.name}</span>
-            <span className="flex items-center gap-1 text-xs text-muted">
-              <Icon name={r.icon} size={12} />
-              <span className="truncate">{t(`product.leads.kinds.${r.kind}`)}</span>
-            </span>
-          </span>
-          <span className="shrink-0 text-2xs text-faint">{formatRelativeTime(now - r.ago, locale, 'short')}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="w-full max-w-[290px] rounded-[22px] bg-surface p-4">
+      <p className="text-lg font-semibold text-ink">{who}</p>
+      <p className="text-md text-muted">
+        {what}. {via}
+      </p>
+      <div className="mt-3 flex gap-2">
+        <span className="flex h-11 flex-1 items-center justify-center rounded-[14px] bg-[#e7f7ed] text-[#14833b] dark:bg-[#13301f] dark:text-[#86d5a5]">
+          <Icon name="whatsapp" size={21} />
+        </span>
+        <span className="flex h-11 flex-1 items-center justify-center rounded-[14px] bg-elevated text-ink">
+          <Icon name="phone" size={20} />
+        </span>
+      </div>
+    </div>
   );
 }

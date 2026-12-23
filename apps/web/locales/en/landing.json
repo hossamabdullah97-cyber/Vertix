@@ -10,12 +10,13 @@
     "start": "Get started",
     "dashboard": "Open dashboard",
     "dashboardShort": "Dashboard",
-    "startShort": "Start free"
+    "startShort": "Start free",
+    "trades": "Examples"
   },
   "hero": {
     "eyebrow": "NFC business cards with a built-in pipeline",
-    "title": "Share your card with a tap. Keep every lead it brings.",
-    "subtitle": "A digital business card on an NFC chip or a QR code. It opens on any phone with no app, and whoever leaves their details reaches you as a lead.",
+    "title": "One tap, and your card is on their phone",
+    "subtitle": "Your number, your work and your links in one place. It opens with a tap or a QR code, with no app, and whoever leaves their details reaches you as a lead.",
     "primary": "Create your free card",
     "facts": {
       "free": "Free plan, no payment details",
@@ -30,11 +31,9 @@
     "about": "I help brands plan their events and exhibitions across Egypt.",
     "location": "Cairo",
     "lead": {
-      "title": "New lead",
       "name": "Omar Farouk",
       "what": "asked for a meeting",
       "via": "From Mariam's card · NFC tap",
-      "time": "now",
       "viaYours": "From your card · NFC tap"
     },
     "people": {
@@ -61,15 +60,16 @@
       }
     },
     "pipeline": {
-      "title": "One pipeline for the whole team",
-      "body": "Seven stages from New to Won, as a board or a table, with notes, tasks and a score on every lead.",
-      "more": "+{{count}}"
+      "title": "Every lead in one list",
+      "body": "Who left their details, what they asked for and where they stand, with WhatsApp a tap away, and notes and tasks for each."
     },
     "analytics": {
       "title": "Numbers you can act on",
       "body": "Views, taps, saves and clicks for every card, compared with the period before, and a CSV whenever you need one.",
       "views": "Card views",
-      "previous": "Previous period"
+      "previous": "Previous period",
+      "start": "30 days ago",
+      "end": "Today"
     },
     "team": {
       "title": "Made for teams",
@@ -92,7 +92,7 @@
     "steps": {
       "create": {
         "title": "Make your card",
-        "body": "Pick one of 19 templates and add your buttons. Change it any time; the link stays the same."
+        "body": "Choose one of 18 designs, or start from your logo. Change it any time; the link stays the same."
       },
       "share": {
         "title": "Put it on a chip or a QR code",
@@ -105,7 +105,6 @@
     }
   },
   "pricing": {
-    "label": "Pricing",
     "title": "Start free. Pay when your team grows.",
     "subtitle": "Leads, analytics and integrations are in every plan. Plans differ in how many cards, people and chips they include.",
     "start": "Get started",
@@ -117,7 +116,6 @@
     "teamsHeading": "For companies and teams"
   },
   "faq": {
-    "label": "Questions",
     "title": "Questions people ask",
     "items": {
       "app": {
@@ -143,6 +141,14 @@
       "arabic": {
         "q": "Does it work in Arabic?",
         "a": "Yes. Each card can be in Arabic or English, and the whole workspace can be used in either language."
+      },
+      "work": {
+        "q": "Can I show my menu or my projects on the card?",
+        "a": "Yes. Add a menu with photos and prices, a gallery, projects, videos, a PDF file, reviews, opening hours and more, and put them in the order you like."
+      },
+      "brand": {
+        "q": "Can my whole team’s cards look the same?",
+        "a": "Yes. The company’s logo, colours and design apply to every card, and you choose what each person can change."
       }
     }
   },
@@ -153,7 +159,7 @@
     "secondary": "Talk to sales"
   },
   "footer": {
-    "tagline": "NFC business cards, and a pipeline for the leads they bring.",
+    "tagline": "Digital and NFC business cards, and the leads they bring, in one place.",
     "product": "On this page",
     "account": "Account",
     "createAccount": "Create an account",
@@ -172,15 +178,51 @@
     "title": "Try it with your own name",
     "name": "Your name",
     "job": "Your job",
-    "colour": "Card colour",
+    "colour": "Cover",
     "keep": "Keep my card, free",
     "looks": {
-      "swiss-blue": "Blue",
-      "swiss-green": "Green",
-      "swiss-violet": "Violet",
-      "noir-blue": "Dark and blue",
-      "noir-amber": "Dark and gold",
-      "carbon": "Black and white"
+      "towers": "Photo: towers",
+      "dining": "Photo: a restaurant",
+      "home": "Photo: a house",
+      "blue": "Blue",
+      "green": "Green",
+      "wine": "Wine",
+      "yellow": "Yellow"
+    }
+  },
+  "trades": {
+    "title": "A card that shows your work",
+    "subtitle": "Pick what you do, and the sections that suit it are ready for you to fill.",
+    "items": {
+      "food": {
+        "title": "Restaurants and cafés",
+        "body": "Your menu with photos and prices, opening hours, offers and branches."
+      },
+      "property": {
+        "title": "Property",
+        "body": "Your projects with photos, a brochure to download, and viewings to book."
+      },
+      "health": {
+        "title": "Clinics",
+        "body": "Services and prices, certificates, before and after photos, and booking."
+      }
+    },
+    "more": "And for companies, creatives, beauty, shops, gyms, teaching, contracting and law, with galleries, videos and files."
+  },
+  "identity": {
+    "title": "Your company’s identity on every card",
+    "subtitle": "Upload your logo. We read its colours and suggest designs that suit it.",
+    "company": "Nile Studio",
+    "read": "Four colours read from the logo",
+    "points": {
+      "logo": "Your logo and colours on the cover, the buttons and the links.",
+      "team": "One look for the whole team, that a new member’s card starts with.",
+      "own": "You decide what each person can change: the colours, the font or the photo."
+    },
+    "jobs": {
+      "nour": "Sales",
+      "karim": "Projects",
+      "salma": "Design"
     }
   }
 }

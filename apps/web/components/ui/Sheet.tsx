@@ -95,24 +95,24 @@ export function Sheet({
             style={phone ? { bottom: keyboard, maxHeight: `calc(100dvh - ${keyboard}px - 3rem)` } : undefined}
             className={
               phone
-                ? 'fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[20px] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none will-change-transform'
-                : 'fixed inset-y-0 end-0 z-50 flex w-full max-w-[440px] flex-col bg-surface shadow-2xl outline-none sm:inset-y-2 sm:end-2 sm:rounded-[14px] sm:ring-1 sm:ring-line'
+                ? 'fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[26px] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none will-change-transform'
+                : 'fixed inset-y-0 end-0 z-50 flex w-full max-w-[440px] flex-col bg-surface shadow-2xl outline-none sm:inset-y-2 sm:end-2 sm:rounded-[24px]'
             }
           >
             {phone && <span aria-hidden className="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-line-strong" />}
-            <header className={`flex items-start gap-3 border-b border-line px-5 ${phone ? 'pb-3 pt-2' : 'py-4'}`}>
+            <header className={`flex items-start gap-3 px-5 ${phone ? 'pb-2 pt-2' : 'pb-2 pt-5'}`}>
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="text-md font-semibold text-ink">
+                <h2 id={titleId} className="text-xl font-semibold text-ink">
                   {title}
                 </h2>
-                {subtitle && <div className="mt-0.5 text-xs text-faint">{subtitle}</div>}
+                {subtitle && <div className="mt-0.5 text-base font-normal text-muted">{subtitle}</div>}
               </div>
               <button
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-elevated hover:text-ink sm:h-8 sm:w-8"
+                className="-me-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated"
               >
-                <Icon name="x" size={16} />
+                <Icon name="x" size={20} />
               </button>
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>

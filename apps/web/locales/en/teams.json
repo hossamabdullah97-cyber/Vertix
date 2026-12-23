@@ -52,13 +52,6 @@
     "noMatch": "No one matches these filters."
   },
   "table": {
-    "person": "Person",
-    "role": "Role",
-    "team": "Team",
-    "status": "Status",
-    "cards": "Cards",
-    "chips": "Chips",
-    "actions": "Actions",
     "you": "(you)"
   },
   "status": {
@@ -447,5 +440,19 @@
     "assign": "Custom role",
     "assignNone": "None (built-in role only)",
     "assignHint": "Their role becomes the custom role’s base."
+  },
+  "look": {
+    "title": "The company’s look",
+    "kept": "The same on every card: {{parts}}.",
+    "none": "Each card has its own look. Keep the logo, colours, font or cover the same for everyone.",
+    "set": "Make them the same",
+    "change": "Change the look"
+  },
+  "row": {
+    "noCard": "No card yet",
+    "cards_one": "{{value}} card",
+    "cards_other": "{{value}} cards",
+    "chips_one": "{{value}} chip",
+    "chips_other": "{{value}} chips"
   }
 }

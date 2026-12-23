@@ -58,8 +58,8 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
     <section className="space-y-3" data-testid="custom-roles">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-ink">{t('customRoles.title')}</h2>
-          <p className="mt-0.5 max-w-[640px] text-xs leading-relaxed text-muted">{t('customRoles.intro')}</p>
+          <h2 className="text-xl font-semibold text-ink">{t('customRoles.title')}</h2>
+          <p className="mt-0.5 max-w-[640px] text-md leading-relaxed text-muted">{t('customRoles.intro')}</p>
         </div>
         {canEdit && (
           <button type="button" className="v-btn v-btn-primary" onClick={() => setDraft(blank())}>
@@ -68,40 +68,40 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
         )}
       </div>
       {error && !draft && (
-        <p role="alert" className="rounded-lg bg-red-500/[0.07] px-3 py-2.5 text-xs text-red-700 dark:text-red-300">
+        <p role="alert" className="rounded-[14px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
 
       {!roles ? (
-        <div className="v-skeleton h-24 rounded-xl" />
+        <div className="v-skeleton h-24 rounded-[24px]" />
       ) : roles.length === 0 ? (
-        <p className="rounded-xl px-4 py-6 text-center text-sm text-muted ring-1 ring-inset ring-line">{canEdit ? t('customRoles.emptyEdit') : t('customRoles.empty')}</p>
+        <p className="v-card px-6 py-8 text-center text-md text-muted">{canEdit ? t('customRoles.emptyEdit') : t('customRoles.empty')}</p>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {roles.map((r) => (
-            <li key={r.id} className="rounded-xl p-4 ring-1 ring-inset ring-line" data-testid="custom-role">
+            <li key={r.id} className="v-card p-5" data-testid="custom-role">
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink" dir="auto">
+                  <p className="text-lg font-semibold text-ink" dir="auto">
                     {r.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-faint">
+                  <p className="mt-0.5 text-sm text-muted">
                     {t('customRoles.basedOn', { role: t(`roles.${r.base}.name`) })} · {t('rolesView.people', { count: r.members, value: r.members })}
                   </p>
                   {r.description && (
-                    <p className="mt-1 text-xs text-muted" dir="auto">
+                    <p className="mt-1 text-base text-muted" dir="auto">
                       {r.description}
                     </p>
                   )}
                 </div>
                 {canEdit && (
                   <>
-                    <button type="button" className="text-xs font-medium text-accent hover:underline" onClick={() => setDraft({ id: r.id, name: r.name, description: r.description ?? '', base: r.base, capabilities: r.capabilities })}>
+                    <button type="button" className="text-base font-medium text-accent hover:underline" onClick={() => setDraft({ id: r.id, name: r.name, description: r.description ?? '', base: r.base, capabilities: r.capabilities })}>
                       {t('customRoles.edit')}
                     </button>
                     <button type="button" aria-label={t('customRoles.deleteNamed', { name: r.name })} className="v-hit text-muted hover:text-red-600" onClick={() => remove(r)}>
-                      <Icon name="trash" size={13} />
+                      <Icon name="trash" size={17} />
                     </button>
                   </>
                 )}
@@ -115,7 +115,7 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
                     </li>
                   ) : null;
                 })}
-                {r.capabilities.length === 0 && <li className="text-xs text-faint">{t('customRoles.ownWorkOnly')}</li>}
+                {r.capabilities.length === 0 && <li className="text-sm text-muted">{t('customRoles.ownWorkOnly')}</li>}
               </ul>
             </li>
           ))}
@@ -132,21 +132,21 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
         {draft && (
           <form onSubmit={save} className="space-y-5">
             {error && (
-              <p role="alert" className="rounded-lg bg-red-500/[0.07] px-3 py-2.5 text-xs text-red-700 dark:text-red-300">
+              <p role="alert" className="rounded-[14px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
                 {error}
               </p>
             )}
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-ink">{t('customRoles.name')}</span>
+              <span className="mb-1.5 block text-base font-medium text-ink">{t('customRoles.name')}</span>
               <input className="v-field w-full" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('customRoles.namePlaceholder')} dir="auto" />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-ink">{t('customRoles.description')}</span>
+              <span className="mb-1.5 block text-base font-medium text-ink">{t('customRoles.description')}</span>
               <input className="v-field w-full" value={draft.description} maxLength={200} onChange={(e) => setDraft({ ...draft, description: e.target.value })} dir="auto" />
             </label>
             <fieldset>
-              <legend className="mb-1.5 text-xs font-medium text-ink">{t('customRoles.base')}</legend>
-              <p className="mb-2 text-xs leading-relaxed text-muted">{t('customRoles.baseHint')}</p>
+              <legend className="mb-1.5 text-base font-medium text-ink">{t('customRoles.base')}</legend>
+              <p className="mb-2 text-sm leading-relaxed text-muted">{t('customRoles.baseHint')}</p>
               <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('customRoles.base')}>
                 {CUSTOM_ROLE_BASES.map((b) => (
                   <button
@@ -155,7 +155,7 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
                     role="radio"
                     aria-checked={draft.base === b}
                     onClick={() => setDraft({ ...draft, base: b, ...(draft.id ? {} : { capabilities: roleCapabilities(b) }) })}
-                    className={`rounded-lg px-3 py-2 text-sm ring-1 ring-inset ${draft.base === b ? 'bg-accent/10 font-medium text-accent ring-accent/40' : 'text-muted ring-line hover:bg-elevated'}`}
+                    className={`min-h-11 rounded-[13px] px-4 text-md ${draft.base === b ? 'bg-ink font-medium text-surface' : 'bg-elevated text-ink hover:bg-line'}`}
                   >
                     {t(`roles.${b}.name`)}
                   </button>
@@ -163,15 +163,15 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
               </div>
             </fieldset>
             <fieldset>
-              <legend className="mb-1.5 text-xs font-medium text-ink">{t('customRoles.permissions')}</legend>
-              <ul className="divide-y divide-line rounded-xl ring-1 ring-inset ring-line">
+              <legend className="mb-1.5 text-base font-medium text-ink">{t('customRoles.permissions')}</legend>
+              <ul className="divide-y divide-line rounded-[18px] bg-elevated">
                 {PERMISSION_AREAS.map((a) => {
                   const current = levelIn(draft.capabilities, a.id);
                   const options: (PermissionLevel | null)[] = [null, ...(a.levels as readonly PermissionLevel[])];
                   return (
                     <li key={a.id} className="px-3 py-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="min-w-[140px] flex-1 text-sm font-medium text-ink">{t(`customRoles.areas.${a.id}.name`)}</span>
+                        <span className="min-w-[140px] flex-1 text-md font-medium text-ink">{t(`customRoles.areas.${a.id}.name`)}</span>
                         <div className="flex gap-1" role="radiogroup" aria-label={t(`customRoles.areas.${a.id}.name`)}>
                           {options.map((o) => (
                             <button
@@ -180,21 +180,21 @@ export function CustomRoles({ roles, canEdit, onChanged }: { roles: CustomRoleVi
                               role="radio"
                               aria-checked={current === o}
                               onClick={() => setLevel(a.id, o)}
-                              className={`rounded-md px-2.5 py-1 text-xs ring-1 ring-inset ${current === o ? 'bg-accent text-white ring-accent' : 'text-muted ring-line hover:bg-elevated'}`}
+                              className={`min-h-9 rounded-[11px] px-3 text-base ${current === o ? 'bg-ink font-medium text-surface' : 'bg-surface text-ink hover:bg-line'}`}
                             >
                               {t(`customRoles.levels.${o ?? 'none'}`)}
                             </button>
                           ))}
                         </div>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted">
                         {current ? t(`customRoles.areas.${a.id}.${current}`) : t('customRoles.noAccess')}
                       </p>
                     </li>
                   );
                 })}
               </ul>
-              <p className="mt-2 text-xs leading-relaxed text-faint">{t('customRoles.never')}</p>
+              <p className="mt-2 text-sm leading-relaxed text-faint">{t('customRoles.never')}</p>
             </fieldset>
             <div className="flex gap-2">
               <button className="v-btn v-btn-primary disabled:opacity-50" disabled={busy || draft.name.trim().length < 2}>

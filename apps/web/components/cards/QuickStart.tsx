@@ -13,7 +13,7 @@ import ShareCard from '@/components/ShareCard';
 import { InstallInvite } from '@/components/InstallInvite';
 import { ShareButtons } from '@/components/cards/PublishedSheet';
 import type { ReadProgress } from '@/lib/card-reader';
-import { LOOKS, forgetTriedCard, isArabic, triedCard } from '@/lib/try-card';
+import { forgetTriedCard, isArabic, lookPhoto, triedCard, tryLook } from '@/lib/try-card';
 import type { CardFont } from '@/lib/profile';
 import { AppTile, Grid } from '@/components/studio/AppsPane';
 import { CardStage, type StagePart } from '@/components/studio/CardStage';
@@ -120,6 +120,7 @@ export default function QuickStart({
         if (had && had.name === me.name?.trim()) {
           setTitle((v) => v || had.title);
           setPicked((p) => p ?? lookOf(had.look));
+          setCover((c) => (Object.keys(c).length ? c : triedCover(had.look)));
         }
         if (me.email) setApps((v) => (v.EMAIL === undefined ? { ...v, EMAIL: me.email } : v));
       })
@@ -158,9 +159,10 @@ export default function QuickStart({
   const mode = picked?.mode ?? 'light';
   const offered = [...new Set([...cardColors, ...photoColors, ...(workspaceAccent ? [workspaceAccent] : []), ...(tried ? [lookOf(tried.look).accent] : [])])];
   // The cover as the card keeps it: its photo, and what to go back to after a colour.
-  const [cover, setCover] = useState<Record<string, string>>(() =>
-    Object.fromEntries(['coverImage', 'coverPhoto', 'coverOwn'].flatMap((k) => (existing[k] ? [[k, existing[k]]] : []))),
-  );
+  const [cover, setCover] = useState<Record<string, string>>(() => {
+    const kept = Object.fromEntries(['coverImage', 'coverPhoto', 'coverOwn'].flatMap((k) => (existing[k] ? [[k, existing[k]]] : [])));
+    return tried && !Object.keys(kept).length ? triedCover(tried.look) : kept;
+  });
 
   // The workspace's language when it has one; otherwise the script the name is
   // written in, then the language this page is in — so an Arabic card reads right to left.
@@ -676,8 +678,9 @@ export default function QuickStart({
 const BACK = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink active:bg-elevated';
 const EXTRA = 'flex h-full min-h-[60px] w-full items-center gap-2.5 rounded-[15px] bg-elevated px-3.5 py-2.5 text-start text-sm text-ink transition-colors hover:bg-line disabled:opacity-50';
 
-/** The colour and mode of a look tried on the home page. */
-function lookOf(key: string): { accent: string; mode: 'light' | 'dark' } {
-  const l = LOOKS.find((x) => x.key === key) ?? LOOKS[0];
-  return { accent: l.accent, mode: l.mode };
+/** The colour of a look tried on the home page, and its cover photo. */
+const lookOf = (key: string): { accent: string; mode: 'light' | 'dark' } => ({ accent: tryLook(key).accent, mode: 'light' });
+function triedCover(key: string): Record<string, string> {
+  const photo = lookPhoto(tryLook(key));
+  return photo ? withCover({}, photo) : {};
 }

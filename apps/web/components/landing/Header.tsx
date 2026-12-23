@@ -9,6 +9,7 @@ import { LOCALE_LABELS } from '@/lib/i18n/config';
 import { Brand, REGISTER, WRAP } from './shared';
 
 const LINKS = [
+  { href: '#trades', key: 'trades' },
   { href: '#how', key: 'how' },
   { href: '#product', key: 'product' },
   { href: '#pricing', key: 'pricing' },
@@ -33,7 +34,7 @@ function Language() {
       onClick={toggleLocale}
       aria-label={t('toggleLanguage')}
       title={t('toggleLanguage')}
-      className="flex h-10 min-w-10 items-center justify-center rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink"
+      className="flex h-11 min-w-11 items-center justify-center rounded-[13px] px-2.5 text-base text-muted transition-colors hover:bg-elevated hover:text-ink"
     >
       <span className="sm:hidden">{other === 'ar' ? 'عربي' : 'EN'}</span>
       <span className="max-sm:hidden">{LOCALE_LABELS[other]}</span>
@@ -64,12 +65,12 @@ export function Header() {
   }, []);
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-canvas/90 backdrop-blur-md transition-colors ${scrolled ? 'border-line' : 'border-transparent'}`}>
-      <div className={`${WRAP} flex h-14 items-center gap-2 sm:h-16 md:gap-8`}>
+    <header className={`sticky top-0 z-40 border-b bg-surface/95 backdrop-blur-md transition-colors ${scrolled ? 'border-line' : 'border-transparent'}`}>
+      <div className={`${WRAP} flex h-16 items-center gap-2 lg:gap-6`}>
         <Brand />
-        <nav aria-label={t('nav.label')} className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t('nav.label')} className="hidden items-center gap-0.5 lg:flex">
           {LINKS.map((l) => (
-            <a key={l.key} href={l.href} className="rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink">
+            <a key={l.key} href={l.href} className="rounded-[12px] px-3 py-2 text-base text-muted transition-colors hover:text-ink">
               {t(`nav.${l.key}`)}
             </a>
           ))}
@@ -77,15 +78,15 @@ export function Header() {
         <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <Language />
           {signedIn ? (
-            <Link href="/dashboard" className="v-btn !h-10 px-4 text-sm">
+            <Link href="/dashboard" className="v-btn !h-11 px-4 text-base">
               <Fit short={t('nav.dashboardShort')} long={t('nav.dashboard')} />
             </Link>
           ) : (
             <>
-              <Link href="/login" className="flex h-10 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:text-ink max-sm:hidden">
+              <Link href="/login" className="flex h-11 items-center rounded-[13px] px-3 text-base text-muted transition-colors hover:text-ink max-sm:hidden">
                 {t('nav.signIn')}
               </Link>
-              <Link href={REGISTER} className="v-btn !h-10 px-4 text-sm">
+              <Link href={REGISTER} className="v-btn !h-11 px-4 text-base">
                 <Fit short={t('nav.startShort')} long={t('nav.start')} />
               </Link>
             </>

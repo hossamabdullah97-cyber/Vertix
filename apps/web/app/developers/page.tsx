@@ -135,7 +135,7 @@ export default async function DevelopersPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink antialiased">
+    <div className="v-calm min-h-screen bg-surface text-ink antialiased">
       <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
         <div className={`${WRAP} flex h-16 items-center justify-between gap-3`}>
           <Brand />
