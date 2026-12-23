@@ -52,7 +52,7 @@ test.describe('on an Android phone', () => {
     expect(await page.evaluate(() => (window as any).__asked)).toBe(true);
     await expect(invite).toBeHidden();
     await page.reload();
-    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await expect(page.getByTestId('share-first')).toBeVisible();
     await expect(invite).toBeHidden();
   });
 });

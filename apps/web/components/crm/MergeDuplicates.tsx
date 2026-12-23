@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { duplicateGroups, duplicateKey } from '@vertex/shared';
+import { duplicateKey } from '@vertex/shared';
 import { authFetch } from '@/lib/client';
 import { formatDate } from '@/lib/format';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -19,48 +19,35 @@ const groupKey = duplicateKey;
  * workspace said are not (saved for the whole team, so a colleague does not
  * review them again).
  */
-export function useDuplicates(leads: Lead[]) {
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+export function useDuplicates() {
+  const [groups, setGroups] = useState<{ leads: Lead[]; by: ('email' | 'phone')[] }[]>([]);
+  const reload = useCallback(
+    () =>
+      authFetch<{ leads: Lead[]; by: ('email' | 'phone')[] }[]>('/leads/duplicates')
+        .then(setGroups)
+        .catch(() => undefined),
+    [],
+  );
   useEffect(() => {
-    let live = true;
     // What this browser kept on its own before goes to the team's list once.
     let old: string[] = [];
     try {
       old = JSON.parse(localStorage.getItem(OLD_DISMISSED_KEY) || '[]') as string[];
+      localStorage.removeItem(OLD_DISMISSED_KEY);
     } catch {
-      /* nothing kept */
+      /* nothing kept, or a private window */
     }
-    Promise.all(old.map((key) => authFetch('/leads/duplicates/dismiss', { method: 'POST', body: JSON.stringify({ leadIds: key.split(',') }) }).catch(() => undefined)))
-      .then(() => {
-        try {
-          localStorage.removeItem(OLD_DISMISSED_KEY);
-        } catch {
-          /* private mode */
-        }
-        return authFetch<string[]>('/leads/duplicates/dismissed');
-      })
-      .then((keys) => live && setDismissed(new Set(keys)))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
-  const groups = useMemo(() => duplicateGroups(leads).filter((g) => !dismissed.has(groupKey(g.leads))), [leads, dismissed]);
+    void Promise.all(old.map((key) => authFetch('/leads/duplicates/dismiss', { method: 'POST', body: JSON.stringify({ leadIds: key.split(',') }) }).catch(() => undefined))).then(reload);
+  }, [reload]);
   const dismiss = (g: { leads: Lead[] }) => {
     const key = groupKey(g.leads);
-    setDismissed((d) => new Set(d).add(key));
-    authFetch('/leads/duplicates/dismiss', { method: 'POST', body: JSON.stringify({ leadIds: g.leads.map((l) => l.id) }) }).catch(() =>
-      // Not saved: it shows again, rather than looking settled when it is not.
-      setDismissed((d) => {
-        const next = new Set(d);
-        next.delete(key);
-        return next;
-      }),
-    );
+    setGroups((all) => all.filter((x) => groupKey(x.leads) !== key));
+    // Not saved: it shows again, rather than looking settled when it is not.
+    authFetch('/leads/duplicates/dismiss', { method: 'POST', body: JSON.stringify({ leadIds: g.leads.map((l) => l.id) }) }).catch(reload);
   };
   /** The other leads that look like the same person as `id`. */
   const of = (id: string) => groups.find((g) => g.leads.some((l) => l.id === id))?.leads.filter((l) => l.id !== id) ?? [];
-  return { groups, dismiss, of };
+  return { groups, dismiss, of, reload };
 }
 
 const filled = (l: Lead) => [l.name, l.email, l.phone, l.company].filter(Boolean).length;

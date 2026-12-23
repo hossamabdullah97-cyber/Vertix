@@ -1,5 +1,6 @@
 'use client';
 
+import type { LeadSummary } from '@/lib/lead-lists';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -45,12 +46,6 @@ const roleOf = (c: Card) =>
   [(c.vcardData?.title as string) || '', (c.vcardData?.org as string) || ''].filter(Boolean).join(' · ');
 const editedAt = (c: ListCard) => c.updatedAt ?? c.createdAt;
 
-function leadsPerSlug(leads: { card: { slug: string } | null }[]) {
-  const by: Record<string, number> = {};
-  for (const l of leads) if (l.card?.slug) by[l.card.slug] = (by[l.card.slug] ?? 0) + 1;
-  return by;
-}
-
 function chipsPerCard(tags: NfcTag[]) {
   const by: Record<string, number> = {};
   for (const tag of tags) if (tag.cardId && tag.status !== 'DISABLED') by[tag.cardId] = (by[tag.cardId] ?? 0) + 1;
@@ -75,10 +70,7 @@ export default function CardsPage() {
     }
     return known;
   });
-  const [leadsBySlug, setLeadsBySlug] = useState<Record<string, number> | null>(() => {
-    const leads = peek<{ card: { slug: string } | null }[]>('/leads');
-    return leads ? leadsPerSlug(leads) : null;
-  });
+  const [leadsByCard, setLeadsByCard] = useState<Record<string, number> | null>(() => peek<LeadSummary>('/leads/summary')?.byCard ?? null);
   const [chipsByCard, setChipsByCard] = useState<Record<string, number> | null>(() => {
     const tags = peek<NfcTag[]>('/nfc/tags');
     return tags ? chipsPerCard(tags) : null;
@@ -166,9 +158,9 @@ export default function CardsPage() {
 
     // Counts that live elsewhere. Each is optional: a role that cannot read
     // leads or members simply does not see that column.
-    authFetch<{ card: { slug: string } | null }[]>('/leads')
-      .then((leads) => setLeadsBySlug(leadsPerSlug(leads)))
-      .catch(() => setLeadsBySlug(null));
+    authFetch<LeadSummary>('/leads/summary')
+      .then((x) => setLeadsByCard(x.byCard))
+      .catch(() => setLeadsByCard(null));
     authFetch<NfcTag[]>('/nfc/tags')
       .then((tags) => setChipsByCard(chipsPerCard(tags)))
       .catch(() => setChipsByCard(null));
@@ -279,7 +271,7 @@ export default function CardsPage() {
   const rowProps = (card: ListCard): RowProps => ({
     card,
     stats: card.id in stats ? stats[card.id] : undefined,
-    leads: leadsBySlug ? leadsBySlug[card.slug] ?? 0 : null,
+    leads: leadsByCard ? leadsByCard[card.id] ?? 0 : null,
     chips: chipsByCard ? chipsByCard[card.id] ?? 0 : null,
     owner: showOwner ? owners[card.ownerId] ?? null : undefined,
     onCopy: () => copyLink(card),

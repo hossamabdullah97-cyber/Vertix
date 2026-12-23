@@ -88,7 +88,7 @@ test('a card owner connects their Google Calendar: busy times leave the card, an
 
     // 4. The owner sees it held, accepts, and the calendar event is the meeting.
     await page.goto(`/leads?lead=${sent.data.leadId}`);
-    const drawer = page.getByRole('dialog');
+    const drawer = page.getByTestId('lead-panel');
     await expect(drawer.getByTestId('meeting-calendar')).toHaveText('Held on your Google Calendar until you answer');
     await drawer.getByRole('button', { name: 'Accept', exact: true }).click();
     await drawer.getByRole('button', { name: /Accept and/ }).click();

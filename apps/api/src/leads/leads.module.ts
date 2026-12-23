@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { LeadsService } from './leads.service';
 import { LeadTimelineService } from './lead-timeline.service';
 import { LeadFeedService } from './lead-feed.service';
+import { LeadPagesService } from './lead-pages.service';
 import { LeadsController } from './leads.controller';
 import { IntegrationsModule } from '../integrations/integrations.module';
 import { AuthThrottleService } from '../auth/auth-throttle.service';
@@ -15,6 +16,6 @@ import { AuditService } from '../organizations/audit.service';
 @Module({
   imports: [IntegrationsModule],
   controllers: [LeadsController],
-  providers: [LeadsService, AuthThrottleService, FollowUpService, LeadMergeService, LeadImportService, LeadNotesService, LeadTimelineService, LeadFeedService, CustomFieldsService, AuditService],
+  providers: [LeadsService, AuthThrottleService, FollowUpService, LeadMergeService, LeadImportService, LeadNotesService, LeadTimelineService, LeadFeedService, LeadPagesService, CustomFieldsService, AuditService],
 })
 export class LeadsModule {}

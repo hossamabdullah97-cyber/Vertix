@@ -12,10 +12,10 @@ test('on a phone the first lead is near the top, one tap from a call', async ({ 
   const main = page.locator('main');
   const first = main.getByRole('listitem').filter({ hasText: 'Mona Adel' });
   await expect(first).toBeVisible();
-  expect((await first.boundingBox())!.y).toBeLessThan(230);
+  expect((await first.boundingBox())!.y).toBeLessThan(260);
   await expect(first.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', /wa\.me\/201001112223/);
   await expect(main.getByRole('tab')).toHaveCount(2);
-  await expect(page.getByPlaceholder(/Filter by name/)).toHaveCount(0);
+  await expect(page.getByPlaceholder('Search leads')).toHaveCount(0);
   await expect(page.getByRole('radiogroup', { name: 'Stages' })).toHaveCount(0);
 
   // The other views, under More; the one opened takes its place among the tabs.
@@ -35,7 +35,7 @@ test('with more leads, search, filters and the stages in use appear', async ({ p
   }
   await signIn(page, account);
   await page.goto('/leads');
-  await expect(page.getByPlaceholder(/Filter by name/)).toBeVisible();
+  await expect(page.getByPlaceholder('Search leads')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Filters' })).toBeVisible();
   const chips = page.getByRole('radiogroup', { name: 'Stages' }).getByRole('radio');
   await expect(chips).toHaveCount(3);

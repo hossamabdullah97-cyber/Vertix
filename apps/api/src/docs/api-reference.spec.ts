@@ -52,6 +52,9 @@ const NOT_DOCUMENTED = [
   'POST /leads/fields',
   'PATCH /leads/fields/{fieldId}',
   'DELETE /leads/fields/{fieldId}',
+  // The app's own screens; GET /leads is the documented way to read them all.
+  'GET /leads/page',
+  'GET /leads/summary',
   'GET /leads/duplicates',
   'GET /leads/duplicates/dismissed',
   'POST /leads/duplicates/dismiss',

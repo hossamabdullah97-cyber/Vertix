@@ -383,7 +383,7 @@ const en: HelpStrings = {
       body: [
         { p: 'A lead is someone who left their details on one of your cards, asked to meet, was imported from a file, or was added by you. Each one lands in Leads with the card it came from.' },
         { p: 'In a team, each lead belongs to the company. Employees see the leads their cards brought in and those given to them; managers, admins and owners see every lead. New leads that nobody has contacted yet show how long they have been waiting.' },
-        { p: 'Move leads through your stages on the Pipeline board, mark them hot, warm or cold, and give them a value.' },
+        { p: 'Tap a stage on the lead to move them, or show your leads as a board and drag them across. Under Details you can mark them hot, warm or cold, and give them a value.' },
       ],
       action: 'Open leads',
       keywords: 'lead contact pipeline stage crm',
@@ -402,8 +402,8 @@ const en: HelpStrings = {
       title: 'Follow up with a lead',
       summary: 'Message them, set a reminder, and keep the history.',
       body: [
-        { p: 'Open a lead and use Message to write to them on WhatsApp or by email. Pick a ready message or write your own; it opens ready to send, and is saved to the lead’s activity.' },
-        { p: 'Add a task with a date to be reminded. The Activity tab keeps everything that happened with the lead: messages, stage changes, notes and meetings.' },
+        { p: 'Open a lead and tap WhatsApp, or the envelope for an email. Pick a ready message or write your own; it opens ready to send, and is saved to the lead’s activity.' },
+        { p: 'Under “Remind me” choose in an hour, tomorrow, next week or another time, and a notification reaches you when it comes. “What happened” keeps everything about the lead: messages, stage changes, notes and meetings.' },
         { tip: 'Managers, admins and owners can edit the ready messages, so everyone answers in the same voice.' },
       ],
       action: 'Open leads',
@@ -671,7 +671,7 @@ const ar: HelpStrings = {
       body: [
         { p: 'يمنحك Vertex Connect، أو يمنح كل فرد في شركتك، بطاقة أعمال رقمية: صفحة فيها اسمك وصورتك وطرق التواصل معك وروابطك. يفتحها الناس من رابط أو رمز QR أو بلمسة شريحة NFC، ويحفظونك في هواتفهم بلمسة واحدة، ويمكنهم ترك بياناتهم لك.' },
         { p: 'كل من يترك بياناته يصبح عميلًا محتملًا. يصل العملاء إلى مكان واحد ترى فيه من ينتظر الرد، وتراسلهم على واتساب أو بالبريد، وتضيف الملاحظات والمهام، وتنقلهم بين مراحل البيع.' },
-        { p: 'تُظهر التحليلات عدد من فتح كل بطاقة، ومن أين، وكم منهم أصبح عميلًا، لشخص واحد أو للفريق كله.' },
+        { p: 'تُظهر صفحة «الأرقام» عدد من فتح كل بطاقة، ومن أين، وكم منهم أصبح عميلًا، لشخص واحد أو للفريق كله.' },
       ],
       action: 'افتح الرئيسية',
       keywords: 'عن البرنامج مقدمة ما هو نبذة',
@@ -828,9 +828,9 @@ const ar: HelpStrings = {
       title: 'من أين يأتي العملاء',
       summary: 'زوار يتركون بياناتهم، وملفات تستوردها، وأشخاص تقابلهم.',
       body: [
-        { p: 'العميل المحتمل هو من ترك بياناته في إحدى بطاقاتك، أو طلب موعدًا، أو استوردته من ملف، أو أضفته بنفسك. يصل كل عميل إلى «العملاء المحتملون» مع البطاقة التي جاء منها.' },
+        { p: 'العميل المحتمل هو من ترك بياناته في إحدى بطاقاتك، أو طلب موعدًا، أو استوردته من ملف، أو أضفته بنفسك. يصل كل عميل إلى «العملاء» مع البطاقة التي جاء منها.' },
         { p: 'في الفريق، يتبع كل عميل الشركة. يرى الموظف العملاء الذين جلبتهم بطاقاته والمسندين إليه، ويرى المديرون والمسؤولون والمالكون كل العملاء. والعملاء الجدد الذين لم يتواصل معهم أحد بعد يظهر بجانبهم منذ متى ينتظرون.' },
-        { p: 'انقل العملاء بين المراحل على لوحة المراحل، وصنّفهم ساخن أو دافئ أو بارد، وحدّد قيمة لكل منهم.' },
+        { p: 'اضغط المرحلة في صفحة العميل لنقله، أو اعرض العملاء كلوحة واسحبهم بين المراحل. ومن «التفاصيل» صنّفهم ساخن أو دافئ أو بارد، وحدّد قيمة لكل منهم.' },
       ],
       action: 'افتح العملاء',
       keywords: 'عميل عملاء محتملين مراحل crm بيع',
@@ -849,8 +849,8 @@ const ar: HelpStrings = {
       title: 'تابع العميل',
       summary: 'راسله، وضع تذكيرًا، واحتفظ بالسجل.',
       body: [
-        { p: 'افتح العميل واستخدم «رسالة» لمراسلته على واتساب أو بالبريد. اختر رسالة جاهزة أو اكتب رسالتك؛ تُفتح جاهزة للإرسال وتُحفظ في سجل العميل.' },
-        { p: 'أضف مهمة بتاريخ ليصلك تذكير. ويحتفظ تبويب «النشاط» بكل ما حدث مع العميل: الرسائل وتغيير المراحل والملاحظات والمواعيد.' },
+        { p: 'افتح العميل واضغط «واتساب» أو أيقونة البريد لمراسلته. اختر رسالة جاهزة أو اكتب رسالتك؛ تُفتح جاهزة للإرسال وتُحفظ في سجل العميل.' },
+        { p: 'من «ذكّرني» اختر بعد ساعة أو غدًا أو الأسبوع القادم أو وقتًا آخر، ويصلك إشعار في موعده. ويحتفظ «ما حدث» بكل ما جرى مع العميل: الرسائل وتغيير المراحل والملاحظات والمواعيد.' },
         { tip: 'يستطيع المديرون والمسؤولون والمالكون تعديل الرسائل الجاهزة، فيردّ الجميع بالأسلوب نفسه.' },
       ],
       action: 'افتح العملاء',
@@ -908,13 +908,13 @@ const ar: HelpStrings = {
       keywords: 'موعد لقاء حجز تقويم أوقات',
     },
     analytics: {
-      title: 'التحليلات وتقارير الفعاليات',
+      title: 'الأرقام وتقارير الفعاليات',
       summary: 'من فتح بطاقاتك، ومن أين، وماذا نتج عن ذلك.',
       body: [
-        { p: 'تعرض التحليلات المشاهدات والحفظ واللمسات والعملاء لأي فترة، ومصدرها (رابط أو QR أو شريحة)، وأفضل بطاقاتك، وأرقام الفريق. ويمكن تصدير أيٍّ منها CSV.' },
+        { p: 'تعرض صفحة «الأرقام» المشاهدات والحفظ واللمسات والعملاء لأي فترة، ومصدرها (رابط أو QR أو شريحة)، وأفضل بطاقاتك، وأرقام الفريق. ويمكن تصدير أيٍّ منها CSV.' },
         { p: 'لمعرض أو فعالية، افتح تقريرها لترى نتائج تلك الأيام مقارنة بالمعتاد، ساعة بساعة، ولكل شخص ولكل شريحة.' },
       ],
-      action: 'افتح التحليلات',
+      action: 'افتح الأرقام',
       keywords: 'تحليلات إحصائيات مشاهدات تقرير معرض فعالية',
     },
     'weekly-report': {

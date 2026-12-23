@@ -4,7 +4,8 @@ test('a workspace adds its own lead fields and fills them in on a lead', async (
   const lead = await account.api<{ id: string }>('/leads', { body: { name: 'Hana Fathy', company: 'Studio' } });
   await signIn(page, account);
   await page.goto(`/leads?lead=${lead.data.id}`);
-  const drawer = page.getByRole('dialog', { name: 'Lead details' });
+  const drawer = page.getByTestId('lead-panel');
+  await drawer.getByTestId('lead-details').locator('summary').first().click();
 
   // No fields yet: the owner adds two.
   await drawer.getByRole('button', { name: 'Add field' }).click();

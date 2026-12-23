@@ -3,10 +3,14 @@ import type { TenantContext } from '@vertex/db';
 import type { CreateTaskInput, UpdateTaskInput } from '@vertex/shared';
 import { leadsVisibleTo, tasksVisibleTo } from '../leads/lead-visibility';
 import { PrismaService } from '../prisma/prisma.service';
+import { TaskRemindersService } from './task-reminders.service';
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly reminders: TaskRemindersService,
+  ) {}
 
   private get db() {
     return this.prisma.client;
@@ -38,7 +42,7 @@ export class TasksService {
     // is not found — without the check the FK would be stored and the lead's
     // name would surface through the `lead` relation on list().
     if (input.leadId) await this.assertLeadVisible(viewer, input.leadId);
-    return this.db.task.create({
+    const task = await this.db.task.create({
       data: {
         orgId: viewer.orgId,
         // Whoever adds a task has it, so a member keeps seeing the tasks they add.
@@ -51,22 +55,26 @@ export class TasksService {
       },
       select: { id: true, title: true, notes: true, priority: true, dueDate: true, completed: true, completedAt: true, leadId: true, createdAt: true, lead: { select: { id: true, name: true } } },
     });
+    this.reminders.watch(task);
+    return task;
   }
 
   async update(viewer: TenantContext, id: string, input: UpdateTaskInput) {
     const task = await this.db.task.findFirst({ where: { id, ...tasksVisibleTo(viewer) }, select: { id: true } });
     if (!task) throw new NotFoundException('Task not found');
-    return this.db.task.update({
+    const updated = await this.db.task.update({
       where: { id },
       data: {
         ...(input.title !== undefined ? { title: input.title } : {}),
         ...(input.notes !== undefined ? { notes: input.notes } : {}),
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
-        ...(input.dueDate !== undefined ? { dueDate: input.dueDate ? new Date(input.dueDate) : null } : {}),
+        ...(input.dueDate !== undefined ? { dueDate: input.dueDate ? new Date(input.dueDate) : null, remindedAt: null } : {}),
         ...(input.completed !== undefined ? { completed: input.completed, completedAt: input.completed ? new Date() : null } : {}),
       },
       select: { id: true, title: true, notes: true, priority: true, dueDate: true, completed: true, completedAt: true, leadId: true, createdAt: true, lead: { select: { id: true, name: true } } },
     });
+    this.reminders.watch(updated);
+    return updated;
   }
 
   async remove(viewer: TenantContext, id: string) {

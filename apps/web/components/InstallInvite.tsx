@@ -42,9 +42,9 @@ export function InstallInvite({ className = '' }: { className?: string }) {
 
   if (!way && !done) return null;
   return (
-    <section aria-label={t('install.title')} className={`rounded-2xl bg-surface p-4 ring-1 ring-inset ring-line ${className}`} data-testid="install-invite">
+    <section aria-label={t('install.title')} className={`v-panel ${className}`} data-testid="install-invite">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] bg-[#2563eb] text-white shadow-sm" aria-hidden>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] bg-accent text-white" aria-hidden>
           <VMark size={20} />
         </span>
         <div className="min-w-0 flex-1">

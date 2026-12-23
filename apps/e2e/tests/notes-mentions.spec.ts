@@ -12,7 +12,7 @@ test('a note names a teammate with @, and they are told and find it under "Menti
     const lead = await account.api<{ id: string }>('/leads', { body: { name: 'Hana Fathy', company: 'Studio' } });
     await signIn(page, account);
     await page.goto(`/leads?lead=${lead.data.id}`);
-    await page.getByRole('dialog', { name: 'Lead details' }).getByRole('tab', { name: 'Activity' }).click();
+    await page.getByTestId('lead-panel').getByRole('button', { name: 'Write what happened' }).click();
 
     const box = page.getByPlaceholder('Write a note… Type @ to mention a teammate');
     await box.fill('Can you call them tomorrow, @Mo');
@@ -20,7 +20,7 @@ test('a note names a teammate with @, and they are told and find it under "Menti
     await box.press('End');
     await box.pressSequentially('? Thanks');
     await expect(box).toHaveValue('Can you call them tomorrow, @Mona Adel ? Thanks');
-    await page.getByRole('button', { name: 'Log' }).click();
+    await page.getByRole('button', { name: 'Log', exact: true }).click();
 
     const note = page.getByTestId('activity').first();
     await expect(note).toContainText('Note · You');
@@ -38,10 +38,11 @@ test('a note names a teammate with @, and they are told and find it under "Menti
 
     // The team's notes tab lists it, and opens the lead.
     await page.goto('/leads');
-    await page.getByRole('tab', { name: 'Notes' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Notes' }).click();
     await expect(page.getByTestId('team-note')).toHaveCount(1);
     await page.getByTestId('team-note').getByRole('button', { name: 'Hana Fathy' }).click();
-    await expect(page.getByRole('dialog', { name: 'Lead details' })).toContainText('Hana Fathy');
+    await expect(page.getByTestId('lead-panel').getByRole('textbox', { name: 'Name' })).toHaveValue('Hana Fathy');
   } finally {
     await closeAccount(mona);
   }

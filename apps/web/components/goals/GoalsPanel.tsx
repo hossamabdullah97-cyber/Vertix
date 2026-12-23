@@ -52,19 +52,19 @@ export function GoalsPanel() {
   if (!data || (!data.goals.length && !data.canEdit)) return null;
 
   return (
-    <section className="v-card mt-4">
-      <div className="flex items-center gap-2 px-4 pb-2 pt-3.5">
-        <h3 className="text-base font-semibold text-ink">{t('goals.title')}</h3>
+    <section className="v-panel">
+      <div className="flex items-center gap-2">
+        <h3 className="text-xl font-semibold text-ink">{t('goals.title')}</h3>
         {data.canEdit && (
-          <button type="button" onClick={() => setEditing(true)} className="v-btn v-btn-ghost ms-auto !h-11 !px-3 !text-xs sm:!h-8">
+          <button type="button" onClick={() => setEditing(true)} className="v-btn v-btn-ghost ms-auto max-md:bg-surface">
             <Icon name={data.goals.length ? 'settings' : 'plus'} size={13} /> {data.goals.length ? t('goals.edit') : t('goals.set')}
           </button>
         )}
       </div>
       {data.goals.length === 0 ? (
-        <p className="px-4 pb-4 text-sm leading-relaxed text-muted">{t('goals.empty')}</p>
+        <p className="mt-1 text-md leading-relaxed text-muted">{t('goals.empty')}</p>
       ) : (
-        <ul className="grid gap-x-8 gap-y-1 px-4 pb-3 md:grid-cols-2">
+        <ul className="mt-1 grid gap-x-8 gap-y-1 md:grid-cols-2">
           {data.goals.map((g) => (
             <GoalRow key={g.id} goal={g} />
           ))}

@@ -806,6 +806,20 @@ export const leadContactSchema = z.object({
 });
 export type LeadContactInput = z.infer<typeof leadContactSchema>;
 
+/// One screen of the leads list: where to carry on from, and what narrows it.
+export const leadPageSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+  cursor: z.string().max(80).optional(),
+  stage: z.string().max(60).optional(),
+  q: z.string().max(120).optional(),
+  temperature: z.enum(['COLD', 'WARM', 'HOT']).optional(),
+  source: z.string().max(40).optional(),
+  minValue: z.coerce.number().int().min(0).optional(),
+  /// Only those nobody has answered yet.
+  waiting: z.enum(['1']).optional(),
+});
+export type LeadPageQuery = z.infer<typeof leadPageSchema>;
+
 // Ready messages ("message templates")
 export const messageChannel = z.enum(['WHATSAPP', 'EMAIL']);
 export const createMessageTemplateSchema = z.object({

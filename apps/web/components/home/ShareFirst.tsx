@@ -41,7 +41,7 @@ export function ShareFirst({ card, views }: { card: Card; views: string | null }
   };
 
   return (
-    <section data-testid="share-first" className="v-card mt-5 grid overflow-hidden md:grid-cols-[minmax(0,1fr)_340px]">
+    <section data-testid="share-first" className="v-card grid overflow-hidden md:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex flex-col p-5 sm:p-8">
         <h3 className="text-2xl font-semibold tracking-tight text-ink rtl:tracking-normal">{t('shareFirst.title')}</h3>
         <p className="mt-2 max-w-md text-base leading-relaxed text-muted">{t('shareFirst.body')}</p>
@@ -60,8 +60,9 @@ export function ShareFirst({ card, views }: { card: Card; views: string | null }
       </div>
       {/* The top of the real card, fading out; the whole of it is one tap away. */}
       <Link href={`/cards/${card.id}`} aria-label={t('shareFirst.edit')} className="group relative block h-[320px] overflow-hidden border-t border-line bg-elevated px-8 pt-6 md:h-auto md:min-h-[400px] md:border-s md:border-t-0">
-        <div className="absolute inset-x-8 top-6">
-          <div inert aria-hidden className="overflow-clip rounded-t-[22px] shadow-lg ring-1 ring-line transition-transform duration-200 group-hover:-translate-y-1">
+        <div className="absolute inset-x-0 top-6 flex justify-center">
+          {/* Drawn at a phone's width and made smaller, so it breaks its lines as the card does. */}
+          <div inert aria-hidden style={{ width: 390, zoom: 0.7 }} className="shrink-0 overflow-clip rounded-t-[22px] shadow-lg ring-1 ring-line transition-transform duration-200 group-hover:-translate-y-1">
             <CardPreview card={full} />
           </div>
         </div>

@@ -45,10 +45,13 @@ import {
   type UpdateCustomFieldInput,
   reorderCustomFieldsSchema,
   updateLeadSchema,
+  leadPageSchema,
+  type LeadPageQuery,
   type UpdateLeadInput,
 } from '@vertex/shared';
 import { LeadTimelineService } from './lead-timeline.service';
 import { FEED_KINDS, LeadFeedService, type FeedKind } from './lead-feed.service';
+import { LeadPagesService } from './lead-pages.service';
 import { LeadNotesService } from './lead-notes.service';
 import { CustomFieldsService } from './custom-fields.service';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -75,6 +78,7 @@ export class LeadsController {
     private readonly fields: CustomFieldsService,
     private readonly timelines: LeadTimelineService,
     private readonly feeds: LeadFeedService,
+    private readonly pages: LeadPagesService,
   ) {}
 
   /** Public: capture a lead from a card's engagement workflow. */
@@ -92,6 +96,23 @@ export class LeadsController {
   @Get()
   list(@Tenant() tenant: TenantContext) {
     return this.leads.list(tenant);
+  }
+
+  /** The same list a screen at a time, filtered and searched here, with what each lead asked for. */
+  @RequireScopes('crm:read')
+  @UseGuards(RequireTenantGuard)
+  @Get('page')
+  page(@Tenant() tenant: TenantContext, @Query(new ZodValidationPipe(leadPageSchema)) query: LeadPageQuery) {
+    return this.pages.page(tenant, query);
+  }
+
+  /** The list in numbers (all of it, or what came in since `from`): by stage, source, card and warmth, how many wait for an answer, and the next meetings. */
+  @RequireScopes('crm:read')
+  @UseGuards(RequireTenantGuard)
+  @Get('summary')
+  summary(@Tenant() tenant: TenantContext, @Query('from') from?: string) {
+    const at = from ? new Date(from) : null;
+    return this.pages.summary(tenant, at && !Number.isNaN(at.getTime()) ? at : undefined);
   }
 
   /** The workspace's own lead fields, in order. */

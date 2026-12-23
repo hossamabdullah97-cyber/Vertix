@@ -87,22 +87,19 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
   const wa = lead.phone && !lead.email && status !== 'PENDING' ? `https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(waText)}` : null;
 
   return (
-    <section className="mt-4 rounded-xl ring-1 ring-inset ring-line" aria-labelledby="meeting-title">
-      <div className="flex items-start gap-3 p-3.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-elevated text-ink ring-1 ring-inset ring-line">
-          <Icon name="calendar" size={16} />
-        </span>
+    <section className="mt-3.5 rounded-[20px] bg-[#e9efff] text-ink dark:bg-[#172a52] [&_.v-btn-ghost]:bg-surface" aria-labelledby="meeting-title">
+      <div className="px-[18px] pt-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 id="meeting-title" className="text-sm font-semibold text-ink">
+            <h3 id="meeting-title" className="text-md font-semibold text-ink">
               {t('meeting.title')}
             </h3>
             <span className={`v-badge ${BADGE[status]}`}>{t(`meeting.status.${past && status === 'PENDING' ? 'PASSED' : status}`)}</span>
           </div>
-          <p className={`mt-0.5 text-sm ${status === 'DECLINED' ? 'text-faint line-through' : 'text-ink'}`}>{when}</p>
-          {typeof meta.note === 'string' && meta.note.trim() && <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-muted">{meta.note}</p>}
+          <p className={`mt-1 text-lg ${status === 'DECLINED' ? 'text-muted line-through' : 'text-ink'}`}>{when}</p>
+          {typeof meta.note === 'string' && meta.note.trim() && <p className="mt-1.5 whitespace-pre-wrap text-md leading-relaxed text-ink">{meta.note}</p>}
           {cal && cal.status !== 'REMOVED' && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted" data-testid="meeting-calendar">
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted" data-testid="meeting-calendar">
               <Icon name="calendar" size={12} className="shrink-0" />
               {cal.status === 'OUT_OF_DATE' ? (
                 t('meeting.calendar.outOfDate')
@@ -118,8 +115,8 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
             </p>
           )}
           {typeof meta.reply === 'string' && meta.reply && (
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              <span className="text-faint">{t('meeting.yourReply')} </span>
+            <p className="mt-1.5 text-md leading-relaxed text-muted">
+              <span>{t('meeting.yourReply')} </span>
               {meta.reply}
             </p>
           )}
@@ -127,7 +124,7 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
       </div>
 
       {composing ? (
-        <div className="border-t border-line p-3.5">
+        <div className="px-[18px] pb-4 pt-3">
           <label htmlFor="meeting-message" className="block text-xs font-medium text-ink">
             {t('meeting.messageLabel', { name: who })}
           </label>
@@ -151,7 +148,7 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2 border-t border-line p-3.5">
+        <div className="flex flex-wrap items-center gap-2 px-[18px] pb-4 pt-3">
           {status === 'PENDING' && !past && (
             <>
               <button type="button" className="v-btn v-btn-primary" onClick={() => setComposing('ACCEPT')}>
@@ -180,12 +177,12 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
             </a>
           )}
           {status === 'ACCEPTED' && !past && (
-            <button type="button" className="ms-auto text-xs font-medium text-muted hover:text-ink" onClick={() => setComposing('DECLINE')}>
+            <button type="button" className="v-hit ms-auto text-sm font-medium text-muted hover:text-ink" onClick={() => setComposing('DECLINE')}>
               {t('meeting.cancelMeeting')}
             </button>
           )}
           {status === 'DECLINED' && !past && (
-            <button type="button" className="ms-auto text-xs font-medium text-muted hover:text-ink" onClick={() => setComposing('ACCEPT')}>
+            <button type="button" className="v-hit ms-auto text-sm font-medium text-muted hover:text-ink" onClick={() => setComposing('ACCEPT')}>
               {t('meeting.acceptAfterAll')}
             </button>
           )}
@@ -193,7 +190,7 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
       )}
 
       {result && (
-        <p role="status" className={`border-t border-line px-3.5 py-2.5 text-xs ${result.kind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted'}`}>
+        <p role="status" className={`px-[18px] pb-4 text-sm ${result.kind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-muted'}`}>
           {result.text}
         </p>
       )}

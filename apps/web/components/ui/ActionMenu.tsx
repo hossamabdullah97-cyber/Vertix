@@ -23,7 +23,7 @@ export interface ActionItem {
  * viewport so a scrolling table cannot clip it, opens upwards when there is no
  * room below, and is keyboard-navigable (arrows, Escape).
  */
-/** `bordered` gives the button its own outline, where it must be easy to find (a card's own menu). */
+/** `bordered` gives the button its own tile, where it must be easy to find (a card's own menu). */
 /** `text` names it in words instead of the dots, as a tab in a row of tabs. */
 export function ActionMenu({ label, items, bordered = false, text = false }: { label: string; items: ActionItem[]; bordered?: boolean; text?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -111,7 +111,7 @@ export function ActionMenu({ label, items, bordered = false, text = false }: { l
           text
             ? 'flex h-11 items-center gap-1 text-sm font-medium text-muted'
             : bordered
-            ? 'flex h-11 w-11 items-center justify-center rounded-lg text-muted ring-1 ring-inset ring-line-strong transition-colors hover:bg-elevated hover:text-ink sm:h-9 sm:w-9'
+            ? 'flex h-11 w-11 items-center justify-center rounded-[14px] bg-elevated text-muted transition-colors hover:bg-line hover:text-ink md:h-10 md:w-10 md:rounded-[13px] md:bg-surface'
             : 'flex h-11 w-11 items-center justify-center rounded-md text-faint transition-colors hover:bg-elevated hover:text-ink sm:h-7 sm:w-7'
         }
       >

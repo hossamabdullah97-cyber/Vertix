@@ -3,12 +3,12 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import type { Locale } from '@/lib/i18n/config';
-import { formatDate, formatRelativeTime } from '@/lib/format';
-import type { LeadActivity, Task } from '@/lib/crm';
+import { useLocale } from '@/components/i18n/LanguageProvider';
+import { formatDateTime, formatRelativeTime } from '@/lib/format';
+import { dueWhen, leadClock, type LeadActivity, type Task } from '@/lib/crm';
 import { visitActionKey, visitMinutes, type TimelineSummary, type VisitItem } from '@/lib/timeline';
 
 const CONTACTS = new Set(['CALL', 'EMAIL', 'WHATSAPP', 'MEETING']);
-const time = (iso: string, locale: Locale) => formatDate(iso, locale, { hour: 'numeric', minute: '2-digit' });
 
 /**
  * The lead at a glance: how often they came to the card (and came back), how
@@ -42,22 +42,38 @@ export function TimelineSummaryStrip({ summary, activities, tasks, locale }: { s
   return (
     <div className="mt-5 grid grid-cols-3 gap-2" data-testid="timeline-summary">
       {stats.map((s) => (
-        <div key={s.key} className="min-w-0 rounded-[10px] px-3 py-2.5 ring-1 ring-inset ring-line" data-testid={`timeline-stat-${s.key}`}>
-          <p className="flex items-center gap-1.5 text-2xs text-faint">
+        <div key={s.key} className="min-w-0 rounded-[16px] bg-elevated px-3 py-2.5" data-testid={`timeline-stat-${s.key}`}>
+          <p className="flex items-center gap-1.5 text-xs text-muted">
             <Icon name={s.icon} size={11} />
             <span className="truncate">{s.label}</span>
           </p>
           <p className="tabular mt-0.5 text-lg font-semibold text-ink">{s.value}</p>
-          {s.strong && <p className="truncate text-2xs font-medium text-accent">{s.strong}</p>}
-          {s.note && <p className="truncate text-2xs text-faint">{s.note}</p>}
+          {s.strong && <p className="truncate text-xs font-medium text-accent">{s.strong}</p>}
+          {s.note && <p className="truncate text-xs text-muted">{s.note}</p>}
         </div>
       ))}
     </div>
   );
 }
 
+/** One thing that happened: when, and what. */
+export function TimelineLine({ at, title, testId, children }: { at: string; title: string; testId?: string; children?: React.ReactNode }) {
+  const { locale } = useLocale();
+  return (
+    <li className="flex items-start gap-3.5" data-testid={testId}>
+      <time dateTime={at} title={formatDateTime(at, locale)} className="tabular w-[78px] shrink-0 text-md font-medium text-ink">
+        {leadClock(at, locale)}
+      </time>
+      <div className="min-w-0 flex-1">
+        <p className="break-words text-md text-ink">{title}</p>
+        {children}
+      </div>
+    </li>
+  );
+}
+
 /** A visit to the card: when, how they opened it, and what they did there. */
-export function VisitRow({ visit, locale }: { visit: VisitItem; locale: Locale }) {
+export function VisitRow({ visit }: { visit: VisitItem }) {
   const { t } = useTranslation('crm');
   const minutes = visitMinutes(visit);
   const card = visit.card?.name;
@@ -71,33 +87,10 @@ export function VisitRow({ visit, locale }: { visit: VisitItem; locale: Locale }
     did.set(label, (did.get(label) ?? 0) + 1);
   }
   return (
-    <li className="relative flex items-start gap-3" data-testid="timeline-visit">
-      <span
-        className={`z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1 ${
-          visit.returning ? 'bg-accent text-white ring-accent' : 'bg-surface text-muted ring-line'
-        }`}
-      >
-        <Icon name="eye" size={11} />
-      </span>
-      <div className="min-w-0 flex-1 pt-0.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="min-w-0 truncate text-sm font-medium text-ink">{title}</p>
-          <span className="shrink-0 text-xs text-faint">{time(visit.at, locale)}</span>
-        </div>
-        <p className="text-xs text-faint">
-          {[visit.tapped ? t('timeline.byTap') : t('timeline.byLink'), minutes >= 1 ? t('timeline.minutes', { count: minutes }) : ''].filter(Boolean).join(' · ')}
-        </p>
-        {did.size > 0 && (
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
-            {[...did].map(([label, n]) => (
-              <li key={label} className="rounded-full bg-elevated px-2 py-0.5 text-2xs font-medium text-muted ring-1 ring-inset ring-line">
-                {n > 1 ? `${label} ×${n}` : label}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </li>
+    <TimelineLine at={visit.at} title={title} testId="timeline-visit">
+      <p className="text-sm text-muted">{[visit.tapped ? t('timeline.byTap') : t('timeline.byLink'), minutes >= 1 ? t('timeline.minutes', { count: minutes }) : ''].filter(Boolean).join(' · ')}</p>
+      {did.size > 0 && <p className="text-sm text-muted">{[...did].map(([label, n]) => (n > 1 ? `${label} ×${n}` : label)).join(' · ')}</p>}
+    </TimelineLine>
   );
 }
 
@@ -106,22 +99,11 @@ export function TaskRow({ event, task, at, locale }: { event: 'created' | 'compl
   const { t } = useTranslation('crm');
   const done = event === 'completed';
   return (
-    <li className="relative flex items-start gap-3" data-testid="timeline-task">
-      <span className={`z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1 ${done ? 'bg-emerald-500 text-white ring-emerald-500' : 'bg-surface text-muted ring-line'}`}>
-        <Icon name={done ? 'check' : 'plus'} size={11} />
-      </span>
-      <div className="min-w-0 flex-1 pt-0.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="min-w-0 truncate text-sm font-medium text-ink">{done ? t('timeline.taskDone') : t('timeline.taskAdded')}</p>
-          <span className="shrink-0 text-xs text-faint">{time(at, locale)}</span>
-        </div>
-        <p className={`text-xs ${done ? 'text-faint line-through' : 'text-muted'}`} dir="auto">
-          {task.title}
-        </p>
-        {!done && task.dueDate && (
-          <p className="text-2xs text-faint">{t('timeline.due', { date: formatDate(task.dueDate, locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) })}</p>
-        )}
-      </div>
-    </li>
+    <TimelineLine at={at} title={done ? t('timeline.taskDone') : t('timeline.taskAdded')} testId="timeline-task">
+      <p className={`text-sm text-muted ${done ? 'line-through' : ''}`} dir="auto">
+        {task.title}
+        {!done && task.dueDate && ` · ${t('timeline.due', { date: dueWhen(task.dueDate, locale) })}`}
+      </p>
+    </TimelineLine>
   );
 }

@@ -77,6 +77,16 @@ function describe(n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata'>, 
         tag: leadId ? `returned-${leadId}` : 'returned',
       };
     }
+    case 'task.due': {
+      // The task's own words; it was asked for, so nothing is added to them.
+      const [leadId, taskId] = [s(m.leadId), s(m.taskId)];
+      return {
+        title: n.title,
+        body: who,
+        url: leadId ? `/leads?lead=${encodeURIComponent(leadId)}` : '/leads?view=tasks',
+        tag: `task-${taskId}`,
+      };
+    }
     case 'push.test':
       return {
         title: ar ? 'الإشعارات تعمل' : 'Notifications are on',

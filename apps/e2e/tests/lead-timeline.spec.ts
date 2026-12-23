@@ -57,7 +57,7 @@ test('a lead’s whole story is in one place, and its owner hears when they come
   await account.api('/tasks', { body: { title: 'Send the offer', leadId: lead.id } });
   await signIn(page, account);
   await page.goto(`/leads?lead=${lead.id}`);
-  const drawer = page.getByRole('dialog');
+  const drawer = page.getByTestId('lead-panel');
   await drawer.getByTestId('lead-back-on-card').click();
   await expect(drawer.getByTestId('timeline-stat-visits')).toContainText('2');
   await expect(drawer.getByTestId('timeline-stat-visits')).toContainText('Came back once');
@@ -80,7 +80,8 @@ test('a lead’s whole story is in one place, and its owner hears when they come
   const feed = await account.api<{ items: { kind: string; lead: { id: string } }[] }>('/leads/activity');
   expect(feed.data.items.filter((i) => i.lead.id === lead.id).map((i) => i.kind)).toEqual(['activity', 'returned', 'captured']);
   await page.goto('/leads');
-  await page.getByRole('tab', { name: 'Activity' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Activity' }).click();
   const items = page.getByTestId('feed-item');
   await expect(items.filter({ hasText: 'Laila Visitor' })).toHaveCount(3);
   await expect(items.first()).toContainText('Call');
@@ -88,5 +89,5 @@ test('a lead’s whole story is in one place, and its owner hears when they come
   await page.getByRole('button', { name: 'Card visits' }).click();
   await expect(items).toHaveCount(1);
   await items.first().click();
-  await expect(page.getByRole('dialog')).toContainText('Laila Visitor');
+  await expect(page.getByTestId('lead-panel').getByRole('textbox', { name: 'Name' })).toHaveValue('Laila Visitor');
 });

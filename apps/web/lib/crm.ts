@@ -1,5 +1,6 @@
 /** Shared CRM types + presentation helpers (real data only — no fabricated fields). */
 import type { Locale } from '@/lib/i18n/config';
+import { formatDate, formatRelativeTime } from '@/lib/format';
 
 export interface Lead {
   id: string;
@@ -22,6 +23,16 @@ export interface Lead {
   card: { slug: string } | null;
   /** The workspace's own fields, by field id. */
   customFields?: Record<string, string | number | boolean> | null;
+  /** What they asked for when they left their details; only on the lists that carry it. */
+  request?: LeadRequest | null;
+}
+
+/** A lead's own words, and the time they picked if they asked to meet. */
+export interface LeadRequest {
+  note: string | null;
+  intent: string | null;
+  meetingAt: string | null;
+  timezone: string | null;
 }
 
 const HOUR = 3_600_000;
@@ -95,6 +106,48 @@ export function stageKey(name: string): string {
   return `stages.${name.trim().toLowerCase()}`;
 }
 
+/** Which of the five looks a stage's tag takes: waiting, talking, an offer out, won or lost. */
+export function stageTone(stage: Stage, stages: Stage[]): 'new' | 'talking' | 'offer' | 'won' | 'lost' {
+  if (/won/i.test(stage.name)) return 'won';
+  if (/lost/i.test(stage.name)) return 'lost';
+  const open = [...stages].sort((a, b) => a.order - b.order).filter((s) => !/won|lost/i.test(s.name));
+  const i = open.findIndex((s) => s.id === stage.id);
+  if (i <= 0) return 'new';
+  return i > (open.length - 1) / 2 ? 'offer' : 'talking';
+}
+
+/** A meeting's time in words, in the zone it was booked in ("Thursday, 1:30 PM"). */
+export function meetingWhen(at: string, locale: Locale, timeZone?: string | null): string {
+  const near = new Date(at).getTime() - Date.now() < 6 * 24 * HOUR;
+  const opts: Intl.DateTimeFormatOptions = { weekday: near ? 'long' : 'short', ...(near ? {} : { day: 'numeric', month: 'short' }), hour: 'numeric', minute: '2-digit' };
+  try {
+    return formatDate(at, locale, { ...opts, timeZone: timeZone ?? undefined });
+  } catch {
+    return formatDate(at, locale, opts); // an unknown zone name
+  }
+}
+
+/** The line under a lead's name: their own words, else the meeting they asked for, else who they are and where from. */
+export function requestLine(lead: Lead, t: (k: string, o?: Record<string, unknown>) => string, locale: Locale): string {
+  const r = lead.request;
+  if (r?.note) return r.note.replace(/\s+/g, ' ');
+  if (r?.meetingAt) return t('request.meeting', { when: meetingWhen(r.meetingAt, locale, r.timezone) });
+  if (r?.intent === 'QUOTE') return t('request.quote');
+  const from = t(`sources.${lead.source}`, { defaultValue: sourceMeta(lead.source).label });
+  return [lead.company, from].filter(Boolean).join(' · ');
+}
+
+/** When a lead came in, as short as it is clear: today's clock time, "yesterday", a weekday this week, else the date. */
+export function leadClock(iso: string, locale: Locale, now = new Date()): string {
+  const at = new Date(iso);
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(now) - day(at)) / (24 * HOUR));
+  if (days <= 0) return formatDate(at, locale, { hour: 'numeric', minute: '2-digit' });
+  if (days === 1) return formatRelativeTime(now.getTime() - 24 * HOUR, locale);
+  if (days < 7) return formatDate(at, locale, { weekday: 'long' });
+  return formatDate(at, locale, { day: 'numeric', month: at.getFullYear() === now.getFullYear() ? 'long' : 'short', ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+}
+
 export type ActivityType = 'NOTE' | 'CALL' | 'EMAIL' | 'WHATSAPP' | 'MEETING' | 'STAGE_CHANGE' | 'SCORE_CHANGE' | 'SCAN' | 'MERGE';
 
 export interface LeadActivity {
@@ -159,6 +212,17 @@ export function dueMeta(dueDate: string | null): { label: string; tone: 'overdue
   if (dayDiff === 0) return { label: 'Today', tone: 'today' };
   if (dayDiff === 1) return { label: 'Tomorrow', tone: 'upcoming' };
   return { label: due.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), tone: 'upcoming' };
+}
+
+/** When a task is due, in words: an hour if it has one (a day alone is kept as midnight, UTC). */
+export function dueWhen(dueDate: string, locale: Locale): string {
+  const at = new Date(dueDate);
+  const dayOnly = at.getTime() % (24 * HOUR) === 0;
+  const { tone } = dueMeta(dueDate);
+  if (tone === 'today' && !dayOnly) return formatDate(at, locale, { hour: 'numeric', minute: '2-digit' });
+  const days = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / (24 * HOUR));
+  const day = Math.abs(days) <= 1 ? new Intl.RelativeTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { numeric: 'auto' }).format(days, 'day') : days > 0 && days < 7 ? formatDate(at, locale, { weekday: 'long' }) : formatDate(at, locale, { day: 'numeric', month: 'short' });
+  return dayOnly ? day : `${day} ${formatDate(at, locale, { hour: 'numeric', minute: '2-digit' })}`;
 }
 
 export function isOverdue(t: Task): boolean {
@@ -244,40 +308,10 @@ function readableLightness(h: number): number {
   return l;
 }
 
-export function relativeTime(iso: string): string {
-  const then = new Date(iso).getTime();
-  const diff = Date.now() - then;
-  const s = Math.round(diff / 1000);
-  if (s < 60) return 'just now';
-  const m = Math.round(s / 60);
-  if (m < 60) return `${m}m ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.round(h / 24);
-  if (d < 30) return `${d}d ago`;
-  const mo = Math.round(d / 30);
-  if (mo < 12) return `${mo}mo ago`;
-  return `${Math.round(mo / 12)}y ago`;
-}
-
 export function isToday(iso: string): boolean {
   const d = new Date(iso);
   const n = new Date();
   return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
-}
-
-/** Quick-contact links built from whatever contact data the lead has. */
-export function quickLinks(lead: Lead) {
-  const links: { key: string; icon: string; href: string; label: string; color: string }[] = [];
-  if (lead.phone) {
-    links.push({ key: 'call', icon: 'phone', href: `tel:${lead.phone}`, label: 'Call', color: '#0ea5e9' });
-    const wa = whatsappHref(lead.phone);
-    if (wa) links.push({ key: 'whatsapp', icon: 'whatsapp', href: wa, label: 'WhatsApp', color: '#25d366' });
-  }
-  if (lead.email) {
-    links.push({ key: 'email', icon: 'mail', href: `mailto:${lead.email}`, label: 'Email', color: '#ea4335' });
-  }
-  return links;
 }
 
 /** When a lead came back to the card lately (not the visit they left their details on): worth a call. */

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
-import { type Lead, type Temp, sourceMeta } from '@/lib/crm';
+import { type Temp, sourceMeta } from '@/lib/crm';
 
 interface SavedFilter {
   id: string;
@@ -21,7 +21,7 @@ const STORAGE_KEY = 'crm_saved_filters';
  * starting points the user can delete.
  */
 export function SmartFilters({
-  leads,
+  sources,
   tempFilter,
   setTempFilter,
   sourceFilter,
@@ -30,7 +30,8 @@ export function SmartFilters({
   setMinDealValue,
   onClear,
 }: {
-  leads: Lead[];
+  /** The places leads came from, for the menu. */
+  sources: string[];
   tempFilter: Temp | null;
   setTempFilter: (t: Temp | null) => void;
   sourceFilter: string | null;
@@ -115,7 +116,6 @@ export function SmartFilters({
     setOpen(false);
   }
 
-  const sources = useMemo(() => Array.from(new Set(leads.map((l) => l.source))), [leads]);
   const activeCount = (tempFilter ? 1 : 0) + (sourceFilter ? 1 : 0) + (minDealValue > 0 ? 1 : 0);
 
   return (
@@ -124,11 +124,12 @@ export function SmartFilters({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t('filters.smartFilters')}
-        className={`flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ring-1 ring-inset transition-colors sm:h-8 ${
-          activeCount ? 'bg-accent/[0.06] text-accent ring-accent/30' : 'text-muted ring-line hover:bg-elevated hover:text-ink'
+        title={t('filters.smartFilters')}
+        className={`flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-[15px] px-2.5 transition-colors ${
+          activeCount ? 'bg-accent/[0.1] text-accent' : 'bg-elevated text-muted hover:bg-line hover:text-ink'
         }`}
       >
-        <Icon name="filter" size={14} /> <span className="hidden sm:inline">{t('filters.smartFilters')}</span>
+        <Icon name="filter" size={17} />
         {activeCount > 0 && (
           <span className="tabular flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-3xs font-semibold text-white">
             {activeCount}

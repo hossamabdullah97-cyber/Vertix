@@ -76,7 +76,7 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
   return (
     <div
       role="status"
-      className="flex items-center gap-3 border-b border-amber-500/20 bg-amber-500/[0.07] px-5 py-2 text-sm text-amber-950 md:px-8 dark:bg-amber-500/10 dark:text-amber-100"
+      className="mx-5 mt-3 flex items-center gap-3 rounded-[16px] bg-[#fff3cc] px-4 py-2 text-sm text-[#4d3700] md:mx-7 md:mb-3 md:mt-0 dark:bg-[#37300f] dark:text-[#eed58a]"
     >
       <Icon name="mail" size={14} className="shrink-0 opacity-70" />
       <span className="min-w-0 flex-1 sm:truncate">
