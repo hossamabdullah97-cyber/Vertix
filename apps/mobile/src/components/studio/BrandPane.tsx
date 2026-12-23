@@ -48,7 +48,7 @@ export function BrandPane({ read }: { read: (src: string, mark?: boolean) => Pro
       if (!f) return;
       setBusy(true);
       const found = await read(f.data, true);
-      const [url, markUrl] = await Promise.all([uploadImage(f), found.mark ? uploadImage(fileFromData(found.mark, 'mark.png')) : null]);
+      const [url, markUrl] = await Promise.all([uploadImage(f), found.mark ? uploadImage(fileFromData(found.mark, 'mark.png')).catch(() => null) : null]);
       if (company && manages) {
         await saveOrg({ logo: url, logoMark: markUrl, markOf: url });
         onLook({ logo: null, logoMark: null });

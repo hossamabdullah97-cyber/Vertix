@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { pickAndUploadPdf, pickPhotos, uploadImage } from '@/lib/upload';
+import { canPickFiles, pickAndUploadPdf, pickPhotos, uploadImage } from '@/lib/upload';
 import { fonts, radius, useColors } from '@/lib/theme';
 import { embedOf } from '@/web/profile';
 import { bookLabel, CURRENCIES, currencySign, daysOf, imagesOf, isOver, itemsOf, parseMenu, safeHref, textOf, withItems, WEEK, type Day, type Item, type Lang, type Trade, type WorkKind } from '@/web/work';
@@ -185,7 +185,8 @@ function PdfField({ item, onChange }: { item: Item; onChange: (patch: Item) => v
   };
   return (
     <View style={{ gap: 8 }}>
-      <Pressable onPress={() => void take()} disabled={busy} accessibilityRole="button" testID="work-pdf" style={{ borderRadius: radius.md, backgroundColor: fill, padding: 10 }}>
+      {(canPickFiles || own) && (
+      <Pressable onPress={() => void take()} disabled={busy || !canPickFiles} accessibilityRole="button" testID="work-pdf" style={{ borderRadius: radius.md, backgroundColor: fill, padding: 10 }}>
         <Row gap={12}>
           <View style={{ width: 48, height: 48, borderRadius: 13, backgroundColor: c.elevated, alignItems: 'center', justifyContent: 'center' }}>{busy ? <ActivityIndicator color={c.muted} /> : <Icon name="file-text" size={21} />}</View>
           <View style={{ flex: 1 }}>
@@ -198,6 +199,7 @@ function PdfField({ item, onChange }: { item: Item; onChange: (patch: Item) => v
           </View>
         </Row>
       </Pressable>
+      )}
       {!own && <Line label={t('work.pdfLink')} value={raw(item.url)} ltr keyboard="url" onChange={(v) => onChange({ url: v })} />}
       {problem ? (
         <Text size="sm" tone="danger">

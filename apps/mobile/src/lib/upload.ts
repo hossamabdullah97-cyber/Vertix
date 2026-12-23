@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import { requireOptionalNativeModule } from 'expo';
 import * as ImagePicker from 'expo-image-picker';
-import { File, Paths } from 'expo-file-system';
 import i18next from 'i18next';
 import { api } from './api';
 
@@ -71,8 +70,16 @@ export async function pickLogo(): Promise<(Picked & { data: string }) | null> {
 
 const MAX_FILE = 5 * 1024 * 1024;
 
+/**
+ * Whether this build can open the phone's files. Builds made before it was
+ * added get the same code by update, and offer the file's link alone.
+ */
+export const canPickFiles = Platform.OS === 'web' || !!requireOptionalNativeModule('ExpoDocumentPicker');
+
 /** A PDF from the phone's files, uploaded: where it is, and its own name. */
 export async function pickAndUploadPdf(onStart?: () => void): Promise<{ url: string; name: string } | null> {
+  // Loaded only where it is there: loading it is what fails on an older build.
+  const DocumentPicker = require('expo-document-picker') as typeof import('expo-document-picker');
   const got = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
   const f = got.canceled ? null : got.assets[0];
   if (!f) return null;
@@ -86,7 +93,8 @@ export async function pickAndUploadPdf(onStart?: () => void): Promise<{ url: str
 /** Something made on this phone (a data: address) as a file that can be sent. */
 export function fileFromData(data: string, name: string): Picked {
   const type = /^data:([^;,]+)/.exec(data)?.[1] ?? 'image/png';
-  if (Platform.OS === 'web' || !data.startsWith('data:')) return { uri: data, name, type };
+  if (Platform.OS === 'web' || !data.startsWith('data:') || !requireOptionalNativeModule('FileSystem')) return { uri: data, name, type };
+  const { File, Paths } = require('expo-file-system') as typeof import('expo-file-system');
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
   file.write(data.slice(data.indexOf(',') + 1), { encoding: 'base64' });
