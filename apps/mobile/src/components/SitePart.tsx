@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
+import { WebView } from 'react-native-webview';
+import * as WebBrowser from 'expo-web-browser';
+import { WEB_BASE } from '@/lib/config';
+import { useColors } from '@/lib/theme';
+import { sessionScript } from '@/lib/web-session';
+
+export type FromSite = { type: 'edit'; part: string } | { type: 'pick'; key: string } | { type: 'height'; height: number };
+
+export interface SitePartProps {
+  /** Under /preview: the only pages shown this way. */
+  path: string;
+  /** What it draws: handed over before it loads, and again with each change. */
+  live?: unknown;
+  onMessage?: (m: FromSite) => void;
+  scroll?: boolean;
+  /** Whether a finger does anything on it. */
+  touch?: boolean;
+  /** Whether a tapped link opens, in the browser. */
+  follow?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+/**
+ * A piece of the website drawn inside a screen of the app, so the card (and
+ * each look it could have) is exactly what visitors see. The page takes what
+ * it draws from window.__vertexPreview, or __vertexPreviewPending before it
+ * is ready, and answers with messages (apps/web/lib/app-bridge.ts).
+ */
+export function SitePart({ path, live, onMessage, scroll = false, touch = true, follow = false, style }: SitePartProps) {
+  const c = useColors();
+  const ref = useRef<WebView>(null);
+  const [script, setScript] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const payload = live ? JSON.stringify(live) : null;
+  const first = useRef(payload);
+
+  useEffect(() => {
+    void sessionScript().then(setScript);
+  }, []);
+  useEffect(() => {
+    if (loaded && payload) ref.current?.injectJavaScript(`window.__vertexPreviewPending=${payload};window.__vertexPreview&&window.__vertexPreview(${payload});true;`);
+  }, [loaded, payload]);
+
+  return (
+    <View style={[{ overflow: 'hidden' }, style]} pointerEvents={touch ? 'auto' : 'none'}>
+      {script ? (
+        <WebView
+          ref={ref}
+          source={{ uri: `${WEB_BASE}${path}` }}
+          // The first copy goes in before the page loads, so it never shows the card without the edits.
+          injectedJavaScriptBeforeContentLoaded={`${script}\n${first.current ? `window.__vertexPreviewPending=${first.current};` : ''}true;`}
+          onLoadEnd={() => setLoaded(true)}
+          onMessage={(e) => {
+            try {
+              onMessage?.(JSON.parse(e.nativeEvent.data) as FromSite);
+            } catch {
+              // not one of ours
+            }
+          }}
+          // The phone closed the page to save memory: it is opened again.
+          onContentProcessDidTerminate={() => ref.current?.reload()}
+          onRenderProcessGone={() => ref.current?.reload()}
+          scrollEnabled={scroll}
+          nestedScrollEnabled={scroll}
+          showsVerticalScrollIndicator={false}
+          textZoom={100}
+          sharedCookiesEnabled
+          style={{ flex: 1, backgroundColor: 'transparent' }}
+          onShouldStartLoadWithRequest={(req) => {
+            if (req.url === 'about:blank' || req.url.startsWith(`${WEB_BASE}/preview/`)) return true;
+            if (follow) void WebBrowser.openBrowserAsync(req.url);
+            return false;
+          }}
+        />
+      ) : null}
+      {!loaded && <ActivityIndicator style={{ position: 'absolute', top: 40, alignSelf: 'center' }} color={c.accent} />}
+    </View>
+  );
+}

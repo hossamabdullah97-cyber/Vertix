@@ -13,6 +13,8 @@ describe('appRoute', () => {
     expect(appRoute('https://app.example.com/leads/')).toBe('/leads');
     expect(appRoute('/notifications')).toBe('/notifications');
     expect(appRoute('/cards/C1?org=O2')).toBe('/card/C1?org=O2');
+    expect(appRoute('/cards/C1?tab=brand&org=O2')).toBe('/card/edit/C1?open=brand&org=O2');
+    expect(appRoute('/cards/C1/signature')).toBe('/card/signature/C1');
   });
 
   it('opens a page without its own screen in the website view', () => {

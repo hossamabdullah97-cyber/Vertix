@@ -28,7 +28,7 @@ import { currentLang } from '@/lib/i18n';
 /** Whether this is on a grey tile, where a field or a quiet button is white to stand out. */
 export const OnTile = createContext(false);
 /** What a field, a chip or a quiet button is filled with here. */
-function useFill() {
+export function useFill() {
   const c = useColors();
   return useContext(OnTile) ? c.canvas : c.surface;
 }
@@ -187,7 +187,7 @@ export function SearchField({ value, onChange, label, testID }: { value: string;
         accessibilityLabel={label}
         autoCorrect={false}
         returnKeyType="search"
-        style={{ flex: 1, minHeight: 50, color: c.ink, fontFamily: fonts.regular, fontSize: 16, textAlign: 'auto' }}
+        style={{ flex: 1, minWidth: 0, minHeight: 50, color: c.ink, fontFamily: fonts.regular, fontSize: 16, textAlign: 'auto' }}
         testID={testID}
       />
     </Row>
@@ -473,7 +473,7 @@ export function Sheet({
   const c = useColors();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.canvas }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.canvas }}>
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 14 }}>
           <Text size="lg" weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
             {title}

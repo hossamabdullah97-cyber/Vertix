@@ -31,7 +31,12 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
   if (path === '/notifications') return '/notifications';
   if (path === '/cards') return withOrg('/cards');
   const card = /^\/cards\/([^/]+)$/.exec(path);
+  // A link to one part of the editor opens it there; to a card, the card.
+  const tab = url.searchParams.get('tab');
+  if (card && tab) return `/card/edit/${card[1]}?${new URLSearchParams({ open: tab, ...(org ? { org } : {}) })}`;
   if (card) return withOrg(`/card/${card[1]}`);
+  const signature = /^\/cards\/([^/]+)\/signature$/.exec(path);
+  if (signature) return withOrg(`/card/signature/${signature[1]}`);
   // Public pages are for visitors, in the browser.
   if (/^\/(c|t|tap|meet)(\/|$)/.test(path)) return null;
   return `/web?path=${encodeURIComponent(path + url.search)}`;

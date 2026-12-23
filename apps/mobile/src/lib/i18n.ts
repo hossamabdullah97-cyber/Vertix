@@ -5,6 +5,12 @@ import * as Localization from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import en from '../locales/en.json';
 import ar from '../locales/ar.json';
+import cardEditorEn from '../locales/web/en/cardEditor.json';
+import cardEditorAr from '../locales/web/ar/cardEditor.json';
+import webCommonEn from '../locales/web/en/common.json';
+import webCommonAr from '../locales/web/ar/common.json';
+import paymentLinksEn from '../locales/web/en/paymentLinks.json';
+import paymentLinksAr from '../locales/web/ar/paymentLinks.json';
 
 export type Lang = 'en' | 'ar';
 const KEY = 'vertex_locale';
@@ -20,7 +26,11 @@ export async function startI18n(): Promise<Lang> {
   }
   lang ??= Localization.getLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en';
   await i18n.use(initReactI18next).init({
-    resources: { en: { translation: en }, ar: { translation: ar } },
+    // The app's own words, and the website's (scripts/sync-web.mjs) under the names they have there.
+    resources: {
+      en: { translation: en, cardEditor: cardEditorEn, common: webCommonEn, paymentLinks: paymentLinksEn },
+      ar: { translation: ar, cardEditor: cardEditorAr, common: webCommonAr, paymentLinks: paymentLinksAr },
+    },
     lng: lang,
     fallbackLng: 'en',
     interpolation: { escapeValue: false },

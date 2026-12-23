@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { ActionSheetIOS, ActivityIndicator, Alert, Image, Platform, Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { pickPhoto, uploadImage, type ImageSource } from '@/lib/upload';
+import { useColors } from '@/lib/theme';
+import { Icon, Text, useFill } from '../ui';
+
+/** Asks where a photo comes from: the camera, or the phone's photos. */
+export function askSource(title: string, words: { camera: string; library: string; cancel: string }, then: (s: ImageSource) => void) {
+  // A computer's browser has only files to offer.
+  if (Platform.OS === 'web') return then('library');
+  if (Platform.OS === 'ios') return ActionSheetIOS.showActionSheetWithOptions({ title, options: [words.camera, words.library, words.cancel], cancelButtonIndex: 2 }, (i) => i < 2 && then(i ? 'library' : 'camera'));
+  Alert.alert(title, undefined, [
+    { text: words.cancel, style: 'cancel' },
+    { text: words.library, onPress: () => then('library') },
+    { text: words.camera, onPress: () => then('camera') },
+  ]);
+}
+
+/** Picks a photo for a place on the card, uploads it, and hands back its address (and where it is on this phone, for its colours). */
+export function usePhoto(title: string, aspect: [number, number] | undefined, onChange: (url: string, local: string) => void) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const from = async (source: ImageSource) => {
+    setProblem('');
+    try {
+      const f = await pickPhoto(source, aspect);
+      if (!f) return;
+      setBusy(true);
+      onChange(await uploadImage(f), f.uri);
+    } catch (e) {
+      setProblem((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const open = () => !busy && askSource(title, { camera: t('editor.takePhoto'), library: t('editor.choosePhoto'), cancel: t('common.cancel') }, (s) => void from(s));
+  return { busy, problem, open };
+}
+
+/** One picture of an entry: tapped to choose it, or to change it. */
+export function PictureField({ label, value, onChange, size = 92 }: { label: string; value: string; onChange: (url: string) => void; size?: number }) {
+  const { t } = useTranslation('cardEditor');
+  const c = useColors();
+  const fill = useFill();
+  const { busy, problem, open } = usePhoto(label, undefined, onChange);
+  return (
+    <View style={{ width: size }}>
+      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={value ? t('work.changePicture', { name: label }) : label} testID="work-picture" style={{ height: size, borderRadius: size < 60 ? 13 : 15, backgroundColor: fill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+        {busy ? <ActivityIndicator color={c.muted} /> : value ? <Image source={{ uri: value }} style={{ width: '100%', height: '100%' }} /> : <Icon name="camera" size={size < 60 ? 18 : 21} color={c.muted} />}
+        {!value && !busy && size > 60 ? (
+          <Text size="xs" tone="muted">
+            {label}
+          </Text>
+        ) : null}
+      </Pressable>
+      {problem ? (
+        <Text size="xs" tone="danger" style={{ marginTop: 4 }}>
+          {problem}
+        </Text>
+      ) : null}
+    </View>
+  );
+}

@@ -4,7 +4,7 @@
     "slug": "vertex-connect",
     "owner": "vertex-connect",
     "scheme": "vertexconnect",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,8 +14,8 @@
       "bundleIdentifier": "dev.vertex.connect",
       "infoPlist": {
         "NFCReaderUsageDescription": "Vertex Connect uses NFC to program and read your smart business cards.",
-        "NSCameraUsageDescription": "Vertex Connect uses the camera to read paper business cards into new leads.",
-        "NSPhotoLibraryUsageDescription": "Vertex Connect reads a photo of a business card you choose into a new lead.",
+        "NSCameraUsageDescription": "Vertex Connect uses the camera for your card's photos and to read paper business cards into new leads.",
+        "NSPhotoLibraryUsageDescription": "Vertex Connect uses the photos you choose on your card, or reads a business card in them into a new lead.",
         "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": [
           "remote-notification"
@@ -67,8 +67,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Vertex Connect uses the camera to read paper business cards into new leads.",
-          "photosPermission": "Vertex Connect reads a photo of a business card you choose into a new lead."
+          "cameraPermission": "Vertex Connect uses the camera for your card's photos and to read paper business cards into new leads.",
+          "photosPermission": "Vertex Connect uses the photos you choose on your card, or reads a business card in them into a new lead."
         }
       ],
       [

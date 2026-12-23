@@ -12,6 +12,7 @@ import { startI18n } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
 import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
+import { Toasts } from '@/components/Toast';
 import { LockScreen } from '@/components/LockScreen';
 import { notificationUrl, useLastNotificationResponse } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -110,7 +111,8 @@ function Navigator() {
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />
           <Stack.Screen name="card/[id]" options={{ title: t('card.title') }} />
-          <Stack.Screen name="card/edit/[id]" options={{ title: t('editor.title') }} />
+          <Stack.Screen name="card/edit/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="card/signature/[id]" options={{ title: t('card.signature') }} />
           <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
           <Stack.Screen name="workspaces" options={{ title: t('workspaces.title'), presentation: 'modal' }} />
           <Stack.Screen name="web" options={{ title: '' }} />
@@ -122,6 +124,7 @@ function Navigator() {
           <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      <Toasts />
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}
     </>
   );
