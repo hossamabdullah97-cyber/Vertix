@@ -1,0 +1,163 @@
+{
+  "groups": {
+    "overview": "Overview",
+    "workspace": "Workspace",
+    "organization": "Organization",
+    "administration": "Administration",
+    "yours": "Your account"
+  },
+  "items": {
+    "dashboard": "Home",
+    "analytics": "Analytics",
+    "cards": "Cards",
+    "leads": "Leads",
+    "tags": "NFC chips",
+    "team": "Team",
+    "integrations": "Integrations",
+    "adminConsole": "Admin Console",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "help": "Help"
+  },
+  "searchWorkspace": "Search workspace…",
+  "darkMode": "Dark mode",
+  "lightMode": "Light mode",
+  "toggleTheme": "Toggle color theme",
+  "signOut": "Sign out",
+  "notifications": "Notifications",
+  "search": "Search",
+  "skipToContent": "Skip to content",
+  "searchPlaceholder": "Search cards, leads, people…",
+  "searchLoading": "Loading…",
+  "searchEmpty": "No results for “{{query}}”",
+  "searchGroups": {
+    "pages": "Go to",
+    "cards": "Cards",
+    "departments": "Departments",
+    "teams": "Teams",
+    "members": "Members",
+    "leads": "Leads",
+    "tags": "NFC chips",
+    "files": "Files",
+    "notifications": "Notifications",
+    "workspaces": "Workspaces",
+    "help": "Help"
+  },
+  "searchKeys": {
+    "navigate": "Navigate",
+    "open": "Open",
+    "close": "Close"
+  },
+  "teamsCount": "{{count}} teams",
+  "membersCount": "{{count}} members",
+  "unnamedLead": "Unnamed lead",
+  "pendingMember": "Pending invite",
+  "switcher": {
+    "favorites": "Favorites",
+    "recents": "Recent",
+    "workspaces": "Workspaces",
+    "noResults": "No workspaces match",
+    "onlyOne": "This is your only workspace.",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "kindPersonal": "Your personal workspace",
+    "kindTeam": "Company or team",
+    "kindPersonalShort": "Personal",
+    "createPersonal": "Create my personal workspace",
+    "creatingPersonal": "Creating…",
+    "unread_one": "{{count}} unread notification",
+    "unread_other": "{{count}} unread notifications",
+    "unreadElsewhere_one": "{{count}} unread notification in your other workspaces",
+    "unreadElsewhere_other": "{{count}} unread notifications in your other workspaces",
+    "switchTo": "Switch to {{name}}"
+  },
+  "plan": {
+    "cards": "{{used}} of {{limit}} cards",
+    "cardsUnlimited": "{{used}} cards",
+    "compare": "Compare plans"
+  },
+  "account": {
+    "menu": "Account menu",
+    "language": "Language",
+    "theme": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Auto",
+    "security": "Account & security"
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager",
+    "EMPLOYEE": "Member"
+  },
+  "mobile": {
+    "label": "Main sections",
+    "more": "More",
+    "short": {}
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "intro": "Single keys, when you are not typing in a field.",
+    "general": "Anywhere",
+    "goTo": "Go to",
+    "thisPage": "On this page",
+    "search": "Search",
+    "help": "Show these shortcuts",
+    "then": "then",
+    "close": "Close",
+    "newLead": "Add a lead",
+    "newCard": "New card",
+    "invite": "Invite people",
+    "addChips": "Add chips",
+    "workspaces": "Workspaces",
+    "workspaceNumber": "Switch to the workspace with that number in the menu",
+    "workspaceMenu": "Open the workspace menu"
+  },
+  "twoStepGate": {
+    "title": "{{org}} requires two-step verification",
+    "body": "Your workspace asks everyone to sign in with a code from their phone as well as a password. Turn it on below to carry on; it takes a minute."
+  },
+  "noWorkspace": {
+    "title": "You are not in any workspace",
+    "body": "You left your company’s workspace, or it was removed. Create your own to make your card and keep your leads, or ask your company to invite you again.",
+    "create": "Create my personal workspace"
+  },
+  "invitations": {
+    "title": "Invitations",
+    "subtitle": "Workspaces that asked you to join. Nothing changes until you answer: you join only when you accept.",
+    "menuTitle": "Invitations",
+    "badge": "Invitation",
+    "pending_one": "{{count}} invitation waiting",
+    "pending_other": "{{count}} invitations waiting",
+    "as": "As {{role}}",
+    "accept": "Join",
+    "joining": "Joining…",
+    "decline": "Decline",
+    "declining": "Declining…",
+    "failed": "That did not work. Try again.",
+    "emptyTitle": "No invitations",
+    "emptyBody": "When a company or team asks you to join, it shows here, and you choose whether to join.",
+    "home": "Back to the home page"
+  },
+  "noAccess": {
+    "title": "You are not in this workspace",
+    "body": "This link is for a workspace you are not a member of. Ask whoever sent it to invite you.",
+    "invited": "{{name}} invited you. Join to open the link.",
+    "back": "Go to {{name}}"
+  },
+  "searchHelp": "Search help for “{{q}}”",
+  "statusBanner": {
+    "incident": "We’re working on a problem:",
+    "maintenance": "Maintenance under way:",
+    "upcoming": "Planned maintenance:",
+    "details": "Details",
+    "dismiss": "Hide"
+  },
+  "pageNoAccess": {
+    "title": "This page isn’t part of your role",
+    "body": "You’re a {{role}} in {{workspace}}, and this page is for people who manage it. If you need it, ask an owner or admin of the workspace.",
+    "bodyNoName": "You’re a {{role}} in this workspace, and this page is for people who manage it. If you need it, ask an owner or admin of the workspace.",
+    "home": "Go to Home"
+  }
+}

@@ -522,5 +522,30 @@
     "occasionsBody": "Exhibitions and campaigns on your charts",
     "import": "Import and export",
     "importBody": "From an Excel file, or to one"
+  },
+  "account": {
+    "saved": "Saved",
+    "save": "Save",
+    "photo": "Change your photo",
+    "removePhoto": "Remove the photo",
+    "dataOnWeb": "A copy of everything in your account, downloaded from the website",
+    "devices": "Your devices",
+    "keyHint": "Copy this key into the authenticator app on your phone, or scan the code from another device."
+  },
+  "chips": {
+    "byNumber": "Add by serial number",
+    "taps_one": "1 tap",
+    "taps_other": "{{value}} taps",
+    "taps_zero": "Not tapped yet"
+  },
+  "workspace": {
+    "files": "Shared logos and pictures",
+    "sso": "Signing in with the company’s account"
+  },
+  "plan": {
+    "onWeb": "The plan is chosen and paid for on the website."
+  },
+  "team": {
+    "rolesOnWeb": "Roles with the access you choose, and people from a file"
   }
 }

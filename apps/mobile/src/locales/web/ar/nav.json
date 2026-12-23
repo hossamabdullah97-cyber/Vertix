@@ -1,0 +1,177 @@
+{
+  "groups": {
+    "overview": "نظرة عامة",
+    "workspace": "مساحة العمل",
+    "organization": "المؤسسة",
+    "administration": "الإدارة",
+    "yours": "حسابك"
+  },
+  "items": {
+    "dashboard": "الرئيسية",
+    "analytics": "الأرقام",
+    "cards": "البطاقات",
+    "leads": "العملاء",
+    "tags": "شرائح NFC",
+    "team": "الفريق",
+    "integrations": "التكاملات",
+    "adminConsole": "وحدة تحكم الإدارة",
+    "settings": "الإعدادات",
+    "notifications": "الإشعارات",
+    "help": "المساعدة"
+  },
+  "searchWorkspace": "بحث في مساحة العمل…",
+  "darkMode": "الوضع الداكن",
+  "lightMode": "الوضع الفاتح",
+  "toggleTheme": "تبديل مظهر الألوان",
+  "signOut": "تسجيل الخروج",
+  "notifications": "الإشعارات",
+  "search": "بحث",
+  "skipToContent": "تخطَّ إلى المحتوى",
+  "searchPlaceholder": "ابحث في البطاقات والعملاء والأعضاء…",
+  "searchLoading": "جارٍ التحميل…",
+  "searchEmpty": "لا توجد نتائج لـ «{{query}}»",
+  "searchGroups": {
+    "pages": "انتقل إلى",
+    "cards": "البطاقات",
+    "departments": "الأقسام",
+    "teams": "الفرق",
+    "members": "الأعضاء",
+    "leads": "العملاء",
+    "tags": "شرائح NFC",
+    "files": "الملفات",
+    "notifications": "الإشعارات",
+    "workspaces": "مساحات العمل",
+    "help": "المساعدة"
+  },
+  "searchKeys": {
+    "navigate": "تنقّل",
+    "open": "فتح",
+    "close": "إغلاق"
+  },
+  "teamsCount": "{{count}} فرق",
+  "membersCount": "{{count}} أعضاء",
+  "unnamedLead": "عميل بدون اسم",
+  "pendingMember": "دعوة معلّقة",
+  "switcher": {
+    "favorites": "المفضلة",
+    "recents": "الأخيرة",
+    "workspaces": "مساحات العمل",
+    "noResults": "لا توجد مساحات عمل مطابقة",
+    "onlyOne": "هذه مساحة العمل الوحيدة لديك.",
+    "favorite": "إضافة إلى المفضلة",
+    "unfavorite": "إزالة من المفضلة",
+    "kindPersonal": "مساحتك الشخصية",
+    "kindTeam": "شركة أو فريق",
+    "kindPersonalShort": "شخصي",
+    "createPersonal": "أنشئ مساحتي الشخصية",
+    "creatingPersonal": "جارٍ الإنشاء…",
+    "unread_zero": "لا إشعارات غير مقروءة",
+    "unread_one": "إشعار واحد غير مقروء",
+    "unread_two": "إشعاران غير مقروءين",
+    "unread_few": "{{count}} إشعارات غير مقروءة",
+    "unread_many": "{{count}} إشعاراً غير مقروء",
+    "unread_other": "{{count}} إشعار غير مقروء",
+    "unreadElsewhere_zero": "لا إشعارات غير مقروءة في مساحاتك الأخرى",
+    "unreadElsewhere_one": "إشعار واحد غير مقروء في مساحاتك الأخرى",
+    "unreadElsewhere_two": "إشعاران غير مقروءين في مساحاتك الأخرى",
+    "unreadElsewhere_few": "{{count}} إشعارات غير مقروءة في مساحاتك الأخرى",
+    "unreadElsewhere_many": "{{count}} إشعاراً غير مقروء في مساحاتك الأخرى",
+    "unreadElsewhere_other": "{{count}} إشعار غير مقروء في مساحاتك الأخرى",
+    "switchTo": "الانتقال إلى {{name}}"
+  },
+  "plan": {
+    "cards": "{{used}} من {{limit}} بطاقات",
+    "cardsUnlimited": "{{used}} بطاقات",
+    "compare": "قارن الخطط"
+  },
+  "account": {
+    "menu": "قائمة الحساب",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "تلقائي",
+    "security": "الحساب والأمان"
+  },
+  "roles": {
+    "OWNER": "مالك",
+    "ADMIN": "مسؤول",
+    "MANAGER": "مدير",
+    "EMPLOYEE": "عضو"
+  },
+  "mobile": {
+    "label": "الأقسام الرئيسية",
+    "more": "المزيد",
+    "short": {
+      "leads": "العملاء"
+    }
+  },
+  "shortcuts": {
+    "title": "اختصارات لوحة المفاتيح",
+    "intro": "مفاتيح منفردة، حين لا تكتب في خانة.",
+    "general": "في أي مكان",
+    "goTo": "الانتقال إلى",
+    "thisPage": "في هذه الصفحة",
+    "search": "البحث",
+    "help": "عرض هذه الاختصارات",
+    "then": "ثم",
+    "close": "إغلاق",
+    "newLead": "إضافة عميل",
+    "newCard": "بطاقة جديدة",
+    "invite": "دعوة أشخاص",
+    "addChips": "إضافة شرائح",
+    "workspaces": "مساحات العمل",
+    "workspaceNumber": "الانتقال إلى المساحة صاحبة هذا الرقم في القائمة",
+    "workspaceMenu": "فتح قائمة المساحات"
+  },
+  "twoStepGate": {
+    "title": "{{org}} تتطلب التحقق بخطوتين",
+    "body": "مساحة العمل تطلب من الجميع تسجيل الدخول بكود من الهاتف إلى جانب كلمة المرور. فعّله بالأسفل لتكمل؛ يستغرق دقيقة."
+  },
+  "noWorkspace": {
+    "title": "لست في أي مساحة عمل",
+    "body": "غادرت مساحة عمل شركتك أو أُزيلت منها. أنشئ مساحتك الخاصة لتصنع بطاقتك وتحتفظ بعملائك، أو اطلب من شركتك دعوتك مجدداً.",
+    "create": "أنشئ مساحتي الشخصية"
+  },
+  "invitations": {
+    "title": "الدعوات",
+    "subtitle": "مساحات عمل دعتك للانضمام. لا يتغير شيء حتى ترد: تنضم فقط عندما تقبل.",
+    "menuTitle": "الدعوات",
+    "badge": "دعوة",
+    "pending_zero": "لا توجد دعوات",
+    "pending_one": "دعوة واحدة بانتظارك",
+    "pending_two": "دعوتان بانتظارك",
+    "pending_few": "{{count}} دعوات بانتظارك",
+    "pending_many": "{{count}} دعوة بانتظارك",
+    "pending_other": "{{count}} دعوة بانتظارك",
+    "as": "بدور {{role}}",
+    "accept": "انضم",
+    "joining": "جارٍ الانضمام…",
+    "decline": "رفض",
+    "declining": "جارٍ الرفض…",
+    "failed": "لم ينجح ذلك. حاول مرة أخرى.",
+    "emptyTitle": "لا توجد دعوات",
+    "emptyBody": "عندما تدعوك شركة أو فريق للانضمام تظهر الدعوة هنا، وتختار أنت إن كنت تنضم.",
+    "home": "العودة إلى الرئيسية"
+  },
+  "noAccess": {
+    "title": "لست عضواً في مساحة العمل هذه",
+    "body": "هذا الرابط لمساحة عمل لست عضواً فيها. اطلب ممن أرسله أن يدعوك.",
+    "invited": "لديك دعوة من {{name}}. انضم لفتح الرابط.",
+    "back": "الذهاب إلى {{name}}"
+  },
+  "searchHelp": "ابحث في المساعدة عن «{{q}}»",
+  "statusBanner": {
+    "incident": "نعمل على حل مشكلة:",
+    "maintenance": "صيانة جارية:",
+    "upcoming": "صيانة مخطط لها:",
+    "details": "التفاصيل",
+    "dismiss": "إخفاء"
+  },
+  "pageNoAccess": {
+    "title": "هذه الصفحة ليست ضمن دورك",
+    "body": "دورك في {{workspace}} هو {{role}}، وهذه الصفحة لمن يديرون مساحة العمل. إن احتجتها، اطلبها من مالك أو مسؤول مساحة العمل.",
+    "bodyNoName": "دورك في مساحة العمل هذه هو {{role}}، وهذه الصفحة لمن يديرونها. إن احتجتها، اطلبها من مالك أو مسؤول مساحة العمل.",
+    "home": "الذهاب إلى الرئيسية"
+  }
+}

@@ -12,14 +12,20 @@ describe('appRoute', () => {
     expect(appRoute('https://app.example.com/dashboard')).toBe('/');
     expect(appRoute('https://app.example.com/leads/')).toBe('/leads');
     expect(appRoute('/notifications')).toBe('/notifications');
+    expect(appRoute('/notifications?settings=1')).toBe('/account/notifications');
+    expect(appRoute('/leads?view=tasks')).toBe('/tasks');
+    expect(appRoute('/analytics?view=chips&org=O1')).toBe('/stats/chips?org=O1');
+    expect(appRoute('/tags')).toBe('/chips');
+    expect(appRoute('/invitations')).toBe('/invitations');
+    expect(appRoute('/help/create-card')).toBe('/help/create-card');
     expect(appRoute('/cards/C1?org=O2')).toBe('/card/C1?org=O2');
     expect(appRoute('/cards/C1?tab=brand&org=O2')).toBe('/card/edit/C1?open=brand&org=O2');
     expect(appRoute('/cards/C1/signature')).toBe('/card/signature/C1');
   });
 
   it('opens a page without its own screen in the website view', () => {
-    expect(appRoute('/invitations')).toBe('/web?path=%2Finvitations');
-    expect(appRoute('/leads?view=tasks')).toBe('/web?path=%2Fleads%3Fview%3Dtasks');
+    expect(appRoute('/integrations?tab=webhooks')).toBe('/web?path=%2Fintegrations%3Ftab%3Dwebhooks');
+    expect(appRoute('/workspace?section=sso')).toBe('/web?path=%2Fworkspace%3Fsection%3Dsso');
   });
 
   it("leaves visitors' pages and other sites alone", () => {

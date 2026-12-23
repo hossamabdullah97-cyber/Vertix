@@ -28,8 +28,20 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
   if (path === '/leads' && lead) return withOrg(`/lead/${encodeURIComponent(lead)}`);
   if (path === '/leads' && !url.searchParams.get('view')) return withOrg('/leads');
   if (path === '/dashboard' || path === '/') return withOrg('/');
-  if (path === '/notifications') return '/notifications';
-  if (path === '/cards') return withOrg('/cards');
+  if (path === '/notifications') return url.searchParams.get('settings') ? '/account/notifications' : '/notifications';
+  if (path === '/cards') return url.searchParams.get('new') ? '/cards?new=1' : withOrg('/cards');
+  if (path === '/leads' && url.searchParams.get('view') === 'tasks') return withOrg('/tasks');
+  if (path === '/analytics') {
+    const view = url.searchParams.get('view');
+    return withOrg(view === 'cards' || view === 'chips' || view === 'team' || view === 'leads' ? `/stats/${view}` : '/stats');
+  }
+  if (path === '/tags') return withOrg('/chips');
+  if (path === '/team') return withOrg('/team');
+  if (path === '/workspace' && !url.searchParams.get('section')) return withOrg('/workspace');
+  if (path === '/billing') return withOrg('/billing');
+  if (path === '/account' || path === '/invitations' || path === '/help') return path;
+  const help = /^\/help\/([^/]+)$/.exec(path);
+  if (help) return `/help/${help[1]}`;
   const card = /^\/cards\/([^/]+)$/.exec(path);
   // A link to one part of the editor opens it there; to a card, the card.
   const tab = url.searchParams.get('tab');
