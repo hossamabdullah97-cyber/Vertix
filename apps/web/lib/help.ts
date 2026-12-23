@@ -274,14 +274,14 @@ const en: HelpStrings = {
       keywords: 'buttons whatsapp linkedin instagram website social',
     },
     'card-sections': {
-      title: 'Sections: about, gallery, video and more',
+      title: 'Sections: menu, gallery, offers and more',
       summary: 'Longer content below the buttons.',
       body: [
-        { p: 'Sections add more to your card below its buttons: a Gallery of your work, a Video from YouTube or Vimeo, a Booking button, your Certifications, and the logos of Clients you have worked with.' },
-        { p: 'Add them from the card’s My details page, under Show your work, with a switch for each. Switch one off to hide it without deleting it; open it to move it up or down.' },
+        { p: 'Sections show your work below the card’s apps: a gallery, your projects, videos from YouTube, TikTok or Instagram, a menu or price list, a PDF, offers, opening hours, branches, booking, reviews, before and after, your team, clients, certificates and common questions.' },
+        { p: 'On the card’s My details page, under Show your work, choose what you do: the sections your trade needs come first, under the names it uses. Open one and fill it in; it shows once there is something in it. A menu can be pasted whole, each item and its price on a line. To hide a section without deleting it, use its switch; to change the order, open Card look → Details → Sections of your work.' },
       ],
       action: 'Open your cards',
-      keywords: 'bio about gallery portfolio video booking certifications clients logos',
+      keywords: 'bio about gallery portfolio video booking certifications clients logos menu prices offers hours branches pdf reviews team faq',
     },
     'card-design': {
       title: 'Your card’s look',
@@ -721,14 +721,14 @@ const ar: HelpStrings = {
       keywords: 'أزرار روابط واتساب لينكدإن انستجرام إنستجرام موقع سوشيال',
     },
     'card-sections': {
-      title: 'الأقسام: نبذة ومعرض وفيديو والمزيد',
+      title: 'الأقسام: قائمة ومعرض وعروض والمزيد',
       summary: 'محتوى أطول أسفل الأزرار.',
       body: [
-        { p: 'تضيف الأقسام المزيد إلى بطاقتك أسفل أزرارها: معرض لأعمالك، وفيديو من يوتيوب أو فيميو، وزر حجز، وشهاداتك، وشعارات العملاء الذين عملت معهم.' },
-        { p: 'أضفها من صفحة «بياناتي» في البطاقة، تحت «اعرض عملك»، ولكل قسم مفتاح. أغلق المفتاح لإخفاء القسم دون حذفه، وافتح القسم لتحريكه لأعلى أو لأسفل.' },
+        { p: 'تعرض الأقسام عملك أسفل تطبيقات البطاقة: معرض صور، وأعمالك، وفيديوهات من يوتيوب أو تيك توك أو إنستجرام، وقائمة أو أسعار، وملف PDF، وعروض، ومواعيد العمل، والفروع، والحجز، وآراء العملاء، وقبل وبعد، وفريقك، وعملاؤك، وشهاداتك، والأسئلة المتكررة.' },
+        { p: 'في صفحة «بياناتي» من البطاقة، تحت «اعرض عملك»، اختر مجالك فتظهر أولًا الأقسام التي يحتاجها وبأسمائها المعتادة. افتح القسم واملأه، ولا يظهر إلا إن كان فيه شيء. ويمكنك لصق القائمة كلها مرة واحدة، كل صنف وسعره في سطر. لإخفاء قسم دون حذفه استخدم مفتاحه، ولتغيير الترتيب افتح «شكل البطاقة» ← «التفاصيل» ← «أقسام عملك».' },
       ],
       action: 'افتح بطاقاتك',
-      keywords: 'نبذة معرض أعمال فيديو حجز شهادات عملاء شعارات أقسام',
+      keywords: 'نبذة معرض أعمال فيديو حجز شهادات عملاء شعارات أقسام منيو قائمة أسعار عروض مواعيد فروع ملف آراء فريق أسئلة',
     },
     'card-design': {
       title: 'شكل بطاقتك',

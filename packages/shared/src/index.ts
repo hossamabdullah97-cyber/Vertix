@@ -134,6 +134,16 @@ export const SectionType = z.enum([
   'VIDEO',
   'CREDENTIALS',
   'CLIENTS',
+  'PROJECTS',
+  'MENU',
+  'FILE',
+  'OFFERS',
+  'HOURS',
+  'BRANCHES',
+  'TEAM',
+  'REVIEWS',
+  'BEFORE_AFTER',
+  'FAQ',
 ]);
 export type SectionType = z.infer<typeof SectionType>;
 

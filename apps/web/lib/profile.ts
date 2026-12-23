@@ -86,6 +86,8 @@ export interface ProfileData {
   meta: { available: string; location: string; languages: string; responseTime: string };
   /** The active profile variant's name, when one is being served. */
   profileName: string | null;
+  /** What the owner does, which names the sections. */
+  trade: Look['trade'];
   actions: PublicCardAction[];
   paymentLinks: PublicPaymentLink[];
   /** Everything but the bio, in order. */
@@ -168,6 +170,7 @@ export function buildProfile(input: {
       responseTime: pick(v, 'responseTime'),
     },
     profileName: input.profileName ?? null,
+    trade: look.trade,
     actions: [...input.actions].sort((a, b) => a.order - b.order),
     paymentLinks: [...input.paymentLinks].sort((a, b) => a.order - b.order),
     sections: input.sections
@@ -198,6 +201,20 @@ export function embedUrl(raw: string): string | null {
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
   const vimeo = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/);
   if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return null;
+}
+
+/**
+ * How a video plays on a card, whichever site it is on, and whether it stands
+ * tall as phones film; null for a site whose player cannot be put here.
+ */
+export function embedOf(raw: string): { src: string; tall: boolean } | null {
+  const src = embedUrl(raw);
+  if (src) return { src, tall: /youtube\.com\/shorts\//.test(raw) };
+  const tiktok = raw.match(/tiktok\.com\/(?:@[\w.-]+\/video|embed(?:\/v2)?)\/(\d{8,})/);
+  if (tiktok) return { src: `https://www.tiktok.com/player/v1/${tiktok[1]}`, tall: true };
+  const instagram = raw.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]{5,})/);
+  if (instagram) return { src: `https://www.instagram.com/${instagram[1] === 'reels' ? 'reel' : instagram[1]}/${instagram[2]}/embed`, tall: true };
   return null;
 }
 

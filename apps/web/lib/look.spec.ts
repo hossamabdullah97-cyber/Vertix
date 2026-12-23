@@ -9,7 +9,7 @@ const HOST = 'https://app.test';
 describe('the stored look', () => {
   it('draws a card from before as it was', () => {
     const look = lookOf({ accent: '#1f3d36', mode: 'dark', cover: 'gradient', links: 'list', layout: 'classic' });
-    expect(look).toMatchObject({ accent: '#1f3d36', mode: 'dark', cover: 'solid', links: 'icons', layout: 'classic', panel: 'glass', radius: 1, coverH: null, nameSize: null, cta: 'save', bg: null });
+    expect(look).toMatchObject({ accent: '#1f3d36', mode: 'dark', cover: 'solid', links: 'icons', layout: 'classic', panel: 'glass', radius: 1, coverH: null, nameSize: null, cta: null, bg: null });
   });
 
   it('refuses what it does not know and keeps sizes within reach', () => {

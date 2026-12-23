@@ -73,6 +73,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
       openInApp: false,
       meta: { available: 'now', location: mine ? '' : t('sample.location'), languages: '', responseTime: '' },
       profileName: null,
+      trade: null,
       actions: [
         { id: 'call', type: 'CALL', order: 0, config: { phone: '+20 100 000 0000' } },
         { id: 'whatsapp', type: 'WHATSAPP', order: 1, config: { phone: '+201000000000' } },

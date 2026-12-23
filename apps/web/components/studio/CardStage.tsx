@@ -16,7 +16,7 @@ const PART_ON_CARD: Record<StagePart, string> = {
   cover: '[data-edit="cover"]',
   identity: '[data-edit="identity"]',
   apps: '[data-edit^="action:"]',
-  content: '[data-edit="about"], [data-edit="payments"], [data-edit="sections"]',
+  content: '[data-edit="about"], [data-edit="payments"], [data-edit^="section:"]',
 };
 
 /**
@@ -34,6 +34,7 @@ export function CardStage({
   height,
   scale,
   part = 'cover',
+  section = null,
   still = false,
   short = false,
   bare = false,
@@ -51,6 +52,8 @@ export function CardStage({
   /** How large the card is drawn, 1 being a phone's own size; by default, as large as fits. */
   scale?: number;
   part?: StagePart;
+  /** The section being written, brought into view rather than the part. */
+  section?: string | null;
   still?: boolean;
   /** Only a strip of it (the keyboard is up): the part being written, without the card's own buttons. */
   short?: boolean;
@@ -58,7 +61,7 @@ export function CardStage({
   bare?: boolean;
   /** A pencil on each part, so it is plain what a tap changes. */
   hints?: boolean;
-  /** The data-edit of the part tapped: "photo", "cover", "identity", "details", "about", "payments", "sections", "main" or "action:<id>". */
+  /** The data-edit of the part tapped: "photo", "cover", "identity", "details", "about", "payments", "main", "section:<id>" or "action:<id>". */
   onEdit?: (part: string) => void;
   className?: string;
 }) {
@@ -73,9 +76,9 @@ export function CardStage({
   const look = (behavior: ScrollBehavior) => {
     const scroller = ref.current?.querySelector<HTMLElement>('[data-card-scroll]');
     if (!scroller) return;
-    const target = scroller.querySelector<HTMLElement>(PART_ON_CARD[part]);
+    const target = scroller.querySelector<HTMLElement>(section ? `[data-edit="section:${CSS.escape(section)}"]` : PART_ON_CARD[part]);
     let top = 0;
-    if (target && (part === 'apps' || part === 'content' || short)) {
+    if (target && (section || part === 'apps' || part === 'content' || short)) {
       // Counted in the card's own pixels: on screen it may still be on its way to its new size.
       for (let el: HTMLElement | null = target; el && el !== scroller; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
       top -= short ? 24 : part === 'apps' ? 60 : 40;
@@ -89,7 +92,7 @@ export function CardStage({
     look(first.current ? 'auto' : 'smooth');
     first.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [part, short, still, z]);
+  }, [part, section, short, still, z]);
   // Something added to the part in view (an app, a section) is shown as it lands.
   const count = actions.length + sections.length;
   const had = useRef(count);

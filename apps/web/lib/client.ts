@@ -1,6 +1,6 @@
 'use client';
 
-import type { Plan, SsoCallbackResult, SsoConnectionInput, SsoSettingsInput, SsoView } from '@vertex/shared';
+import type { SectionType, Plan, SsoCallbackResult, SsoConnectionInput, SsoSettingsInput, SsoView } from '@vertex/shared';
 import { API_URL } from './api';
 import enCommon from '@/locales/en/common.json';
 import arCommon from '@/locales/ar/common.json';
@@ -425,11 +425,15 @@ export async function authPostFile<T>(path: string, file: Blob, filename: string
  * Sends multipart/form-data with the auth token — do NOT set Content-Type
  * manually; the browser adds the multipart boundary.
  */
-export async function uploadImage(file: File): Promise<string> {
+export const uploadImage = (file: File): Promise<string> => upload('/uploads', file);
+/** A PDF for a card to open; its address. */
+export const uploadPdf = (file: File): Promise<string> => upload('/uploads/files', file);
+
+async function upload(path: string, file: File): Promise<string> {
   const form = new FormData();
   form.append('file', file);
   const res = await withSession((token) =>
-    fetch(`${API_URL}/uploads`, {
+    fetch(`${API_URL}${path}`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: form,
@@ -736,7 +740,7 @@ export interface Card {
 
 export interface Section {
   id: string;
-  type: 'BIO' | 'SOCIAL' | 'PORTFOLIO' | 'BOOKING' | 'VIDEO' | 'CREDENTIALS' | 'CLIENTS';
+  type: SectionType;
   order: number;
   isVisible: boolean;
   content: Record<string, unknown>;
