@@ -14,7 +14,7 @@ export async function Trades() {
         <SectionHead id="trades-title" title={t('trades.title')} subtitle={t('trades.subtitle')} />
         <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:-mx-6 sm:mt-10 sm:scroll-px-6 sm:gap-5 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
           {SAMPLE_TRADES.map((trade) => (
-            <li key={trade} className={`${TILE} flex h-[464px] w-[min(310px,82vw)] shrink-0 snap-start flex-col overflow-hidden px-5 pt-5 sm:h-[620px] sm:w-[340px] sm:px-7 sm:pt-7 lg:w-auto`}>
+            <li key={trade} className={`${TILE} flex h-[544px] w-[min(310px,82vw)] shrink-0 snap-start flex-col overflow-hidden px-5 pt-5 sm:h-[620px] sm:w-[340px] sm:px-7 sm:pt-7 lg:w-auto`}>
               <h3 className="text-xl font-semibold text-ink">{t(`trades.items.${trade}.title`)}</h3>
               <p className="mt-1 min-h-[3.2em] text-md leading-relaxed text-muted">{t(`trades.items.${trade}.body`)}</p>
               <div className="mt-5 flex justify-center sm:mt-6">
