@@ -1,0 +1,530 @@
+{
+  "title": "الفريق",
+  "summary": {
+    "people_zero": "لا أحد",
+    "people_one": "شخص واحد",
+    "people_two": "شخصان",
+    "people_few": "{{value}} أشخاص",
+    "people_many": "{{value}} شخصاً",
+    "people_other": "{{value}} شخص",
+    "active_zero": "لا أحد نشط",
+    "active_one": "واحد نشط",
+    "active_two": "اثنان نشطان",
+    "active_few": "{{value}} نشطون",
+    "active_many": "{{value}} نشطاً",
+    "active_other": "{{value}} نشط",
+    "invited_zero": "لا دعوات",
+    "invited_one": "دعوة واحدة معلّقة",
+    "invited_two": "دعوتان معلّقتان",
+    "invited_few": "{{value}} دعوات معلّقة",
+    "invited_many": "{{value}} دعوة معلّقة",
+    "invited_other": "{{value}} دعوة معلّقة",
+    "teams_zero": "لا فرق",
+    "teams_one": "فريق واحد",
+    "teams_two": "فريقان",
+    "teams_few": "{{value}} فرق",
+    "teams_many": "{{value}} فريقاً",
+    "teams_other": "{{value}} فريق"
+  },
+  "forbidden": {
+    "title": "الفريق يديره المسؤولون",
+    "body": "قائمة الأعضاء متاحة للملاك والمسؤولين والمديرين فقط. اطلب من أحدهم أي تغيير تحتاجه."
+  },
+  "views": {
+    "label": "أقسام الفريق",
+    "members": "الأعضاء",
+    "teams": "الفرق",
+    "roles": "الأدوار",
+    "activity": "السجل"
+  },
+  "actions": {
+    "more": "إجراءات أخرى",
+    "details": "التفاصيل",
+    "reactivate": "إعادة التفعيل",
+    "suspend": "إيقاف",
+    "remove": "إزالة",
+    "removing": "جارٍ الإزالة…",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "dismiss": "إخفاء",
+    "delete": "حذف",
+    "deleting": "جارٍ الحذف…",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…"
+  },
+  "filters": {
+    "search": "ابحث بالاسم أو البريد",
+    "role": "الدور",
+    "allRoles": "كل الأدوار",
+    "team": "الفريق",
+    "allTeams": "كل الفرق",
+    "noTeam": "بلا فريق",
+    "results_zero": "لا نتائج",
+    "results_one": "نتيجة واحدة",
+    "results_two": "نتيجتان",
+    "results_few": "{{count}} نتائج",
+    "results_many": "{{count}} نتيجة",
+    "results_other": "{{count}} نتيجة",
+    "clear": "مسح الفلاتر"
+  },
+  "empty": {
+    "alone": "أنت الوحيد هنا. ادعُ الأشخاص الذين سيحملون البطاقات والشرائح.",
+    "noMatch": "لا أحد يطابق هذه الفلاتر."
+  },
+  "table": {
+    "you": "(أنت)"
+  },
+  "status": {
+    "ACTIVE": "نشط",
+    "INVITED": "مدعو",
+    "SUSPENDED": "موقوف"
+  },
+  "roles": {
+    "OWNER": {
+      "name": "مالك",
+      "summary": "كل شيء، بما في ذلك الفوترة ونقل الملكية وحذف مساحة العمل."
+    },
+    "ADMIN": {
+      "name": "مسؤول",
+      "summary": "يدير مساحة العمل: الأشخاص والفرق والهوية والفوترة وسجل النشاط."
+    },
+    "MANAGER": {
+      "name": "مدير",
+      "summary": "يرى الفريق ويدير شرائح NFC، دون تغيير الأشخاص أو الإعدادات."
+    },
+    "EMPLOYEE": {
+      "name": "عضو",
+      "summary": "يعمل على بطاقاته وشرائحه وعملائه فقط."
+    }
+  },
+  "remove": {
+    "title": "إزالة {{name}}؟",
+    "body": "سيفقد الوصول إلى مساحة العمل فوراً. بطاقاته وعملاؤه يبقون في مساحة العمل."
+  },
+  "toasts": {
+    "roleUpdated": "تم تحديث الدور.",
+    "teamUpdated": "تم تحديث الفريق.",
+    "suspended": "أُوقف الوصول.",
+    "reactivated": "أُعيد الوصول.",
+    "removed": "أُزيل من مساحة العمل.",
+    "teamCreated": "أُنشئ فريق «{{name}}».",
+    "teamDeleted": "حُذف الفريق.",
+    "teamRenamed": "تغيّر اسم الفريق.",
+    "teamMoved": "تم تحديث القسم.",
+    "teamLeadUpdated": "تم تحديث قائد الفريق.",
+    "removedFromTeam": "خرج {{name}} من الفريق.",
+    "addedToTeam": "أُضيف إلى الفريق.",
+    "departmentSaved": "حُفظ القسم.",
+    "departmentCreated": "أُنشئ قسم «{{name}}».",
+    "departmentDeleted": "حُذف القسم."
+  },
+  "details": {
+    "invited": "دُعي {{when}}",
+    "joined": "انضم {{when}}",
+    "invitedNote": "لم يُرد على الدعوة بعد. ينضم عند قبولها، من البريد أو من داخل التطبيق إن كان لديه حساب.",
+    "suspendedNote": "لا يستطيع دخول مساحة العمل حتى يُعاد وصوله.",
+    "selfNote": "هذا أنت. يغيّر دورك مالك أو مسؤول آخر.",
+    "role": "الدور",
+    "team": "الفريق",
+    "noTeam": "بلا فريق",
+    "cards": "البطاقات",
+    "noCards": "لا توجد بطاقات بعد.",
+    "live": "منشورة",
+    "draft": "مسودة",
+    "chips": "الشرائح التي يحملها"
+  },
+  "import": {
+    "button": "استيراد من Excel",
+    "title": "استيراد الأشخاص",
+    "subtitle": "ادعُ فريقاً كاملاً من ملف Excel أو CSV.",
+    "pick": "اختر ملف Excel أو CSV",
+    "pickHint": "أو أفلته هنا. حتى {{max}} شخص في المرة.",
+    "columnsTitle": "ما يحتاجه الملف",
+    "required": "مطلوب",
+    "columns": {
+      "email": "عمود البريد الإلكتروني",
+      "others": "يُستخدم الاسم والمسمى الوظيفي والهاتف والفريق إن وُجدت. تُنشأ الفرق غير الموجودة.",
+      "role": "الدور يمكن أن يكون مسؤول أو مدير أو موظف؛ ومن بلا دور ينضم كموظف."
+    },
+    "template": "تنزيل نموذج",
+    "tooMany": "يظهر أول {{max}} صف فقط. استورد الباقي في ملف آخر.",
+    "createCards": "إنشاء بطاقة لكل شخص",
+    "createCardsHint": "تُملأ باسمه ومسماه وشركته وهاتفه وبريده، وتكون جاهزة ليضيف صورته وينشرها.",
+    "noEmail": "بلا بريد",
+    "problems": {
+      "missingEmail": "بلا بريد",
+      "badEmail": "راجع البريد",
+      "owner": "لا يمكن استيراد مالك",
+      "duplicate": "مكرر"
+    },
+    "back": "رجوع",
+    "finish": "تم",
+    "done": {
+      "title": "اكتمل الاستيراد",
+      "invited": "تمت دعوتهم",
+      "cards": "بطاقات أُنشئت",
+      "already": "موجودون بالفعل",
+      "next": "يصل كل شخص بريد للانضمام. بطاقاتهم مسودات حتى ينشروها.",
+      "notInvited": "لم تتم الدعوة: {{reason}}",
+      "noCard": "تمت الدعوة بدون بطاقة: {{reason}}",
+      "emailFailed": "تمت الدعوة لكن البريد لم يُرسل. أعد إرساله من ملفه.",
+      "problems_zero": "لا صفوف تحتاج مراجعة",
+      "problems_one": "صف واحد يحتاج مراجعة",
+      "problems_two": "صفان يحتاجان مراجعة",
+      "problems_few": "{{value}} صفوف تحتاج مراجعة",
+      "problems_many": "{{value}} صفاً يحتاج مراجعة",
+      "problems_other": "{{value}} صف يحتاج مراجعة",
+      "nobody": "لم تتم إضافة أحد",
+      "planLimit": "خطتك ممتلئة"
+    },
+    "errors": {
+      "type": "اختر ملف ‎.xlsx أو ‎.csv.",
+      "noEmail": "لا يوجد عمود للبريد الإلكتروني. أضف عموداً عنوانه \"البريد الإلكتروني\" وحاول مرة أخرى.",
+      "empty": "لا يوجد أحد في هذا الملف.",
+      "read": "تعذرت قراءة الملف. احفظه بصيغة ‎.xlsx أو ‎.csv وحاول مرة أخرى.",
+      "send": "لم يتم الاستيراد. حاول مرة أخرى."
+    },
+    "ready_zero": "لا أحد جاهز",
+    "ready_one": "شخص واحد جاهز",
+    "ready_two": "شخصان جاهزان",
+    "ready_few": "{{value}} أشخاص جاهزون",
+    "ready_many": "{{value}} شخصاً جاهزاً",
+    "ready_other": "{{value}} شخص جاهز",
+    "skipped_zero": "لم يُتخطَّ أي صف",
+    "skipped_one": "تم تخطي صف واحد",
+    "skipped_two": "تم تخطي صفين",
+    "skipped_few": "تم تخطي {{value}} صفوف",
+    "skipped_many": "تم تخطي {{value}} صفاً",
+    "skipped_other": "تم تخطي {{value}} صف",
+    "send_zero": "لا أحد للدعوة",
+    "send_one": "دعوة شخص واحد",
+    "send_two": "دعوة شخصين",
+    "send_few": "دعوة {{value}} أشخاص",
+    "send_many": "دعوة {{value}} شخصاً",
+    "send_other": "دعوة {{value}} شخص",
+    "sending_zero": "جارٍ الدعوة…",
+    "sending_one": "جارٍ الدعوة…",
+    "sending_two": "جارٍ دعوة شخصين…",
+    "sending_few": "جارٍ دعوة {{value}} أشخاص…",
+    "sending_many": "جارٍ دعوة {{value}} شخصاً…",
+    "sending_other": "جارٍ دعوة {{value}} شخص…",
+    "planFull": "لا توجد أماكن في خطتك لأشخاص آخرين، فلن تتم دعوة أحد هنا.",
+    "planRoom_zero": "لا توجد أماكن في خطتك لأشخاص آخرين.",
+    "planRoom_one": "في خطتك مكان لشخص واحد فقط؛ ولن تتم دعوة الباقين.",
+    "planRoom_two": "في خطتك مكان لشخصين فقط؛ ولن تتم دعوة الباقين.",
+    "planRoom_few": "في خطتك مكان لـ{{value}} أشخاص فقط؛ ولن تتم دعوة الباقين.",
+    "planRoom_many": "في خطتك مكان لـ{{value}} شخصاً فقط؛ ولن تتم دعوة الباقين.",
+    "planRoom_other": "في خطتك مكان لـ{{value}} شخص فقط؛ ولن تتم دعوة الباقين.",
+    "upgrade": "ترقية الخطة"
+  },
+  "invite": {
+    "button": "دعوة أشخاص",
+    "title": "دعوة أشخاص",
+    "subtitle": "سيصلهم بريد للانضمام إلى مساحة العمل، ولا ينضمون إلا إذا قبلوا.",
+    "email": "البريد الإلكتروني",
+    "name": "الاسم",
+    "optional": "اختياري",
+    "send": "إرسال الدعوة",
+    "sending": "جارٍ الإرسال…",
+    "sent": "أُرسلت الدعوة إلى {{email}}.",
+    "emailFailed": "أُضيف {{email}} لكن البريد لم يُرسل. أعد دعوته لاحقاً."
+  },
+  "personal": {
+    "title": "هذه مساحتك الشخصية",
+    "body": "لدعوة أشخاص وتكوين فرق، حوّلها إلى مساحة عمل لشركة أو فريق. تبقى بطاقاتك وعملاؤك وشرائحك كما هي.",
+    "convert": "حوّلها إلى مساحة فريق"
+  },
+  "teams": {
+    "newTeam": "فريق جديد",
+    "newDepartment": "قسم جديد",
+    "emptyTitle": "لا توجد فرق بعد",
+    "emptyBody": "جمّع الأشخاص في فرق، والفرق في أقسام، لترى من يجلب العملاء.",
+    "noDepartment": "بلا قسم",
+    "allTeams": "الفرق",
+    "ledBy": "يقوده {{name}}",
+    "editDepartment": "تعديل القسم",
+    "deleteDepartment": "حذف القسم",
+    "deptEmpty": "لا توجد فرق في هذا القسم بعد.",
+    "noLead": "بلا قائد",
+    "people_zero": "لا أحد",
+    "people_one": "شخص واحد",
+    "people_two": "شخصان",
+    "people_few": "{{value}} أشخاص",
+    "people_many": "{{value}} شخصاً",
+    "people_other": "{{value}} شخص",
+    "leads_zero": "بلا عملاء",
+    "leads_one": "عميل واحد",
+    "leads_two": "عميلان",
+    "leads_few": "{{value}} عملاء",
+    "leads_many": "{{value}} عميلاً",
+    "leads_other": "{{value}} عميل",
+    "name": "الاسم",
+    "namePlaceholder": "مثال: مبيعات القاهرة",
+    "department": "القسم",
+    "lead": "القائد",
+    "create": "إنشاء الفريق",
+    "tasksValue": "{{done}} من {{total}}",
+    "viewsLabel": "مشاهدات البطاقات",
+    "leadsLabel": "العملاء",
+    "tasksLabel": "المهام المنجزة",
+    "statsNote": "محسوبة من بطاقات كل أعضاء الفريق منذ البداية.",
+    "deleteTeam": "حذف الفريق",
+    "members": "الأشخاص",
+    "noMembers": "لا أحد في هذا الفريق بعد.",
+    "removeFromTeam": "إخراج {{name}} من الفريق",
+    "addPerson": "إضافة شخص…",
+    "add": "إضافة",
+    "moveNote": "من كان في فريق آخر ينتقل إلى هذا الفريق.",
+    "departmentHint": "القسم يجمع عدة فرق.",
+    "deptPlaceholder": "مثال: القطاع التجاري",
+    "createDepartment": "إنشاء القسم",
+    "deleteTeamTitle": "حذف «{{name}}»؟",
+    "deleteTeamBody": "يبقى أعضاؤه في مساحة العمل بلا فريق.",
+    "deleteDeptTitle": "حذف «{{name}}»؟",
+    "deleteDeptBody": "تبقى فرقه بلا قسم.",
+    "teamsCount_zero": "لا فرق",
+    "teamsCount_one": "فريق واحد",
+    "teamsCount_two": "فريقان",
+    "teamsCount_few": "{{value}} فرق",
+    "teamsCount_many": "{{value}} فريقاً",
+    "teamsCount_other": "{{value}} فريق"
+  },
+  "rolesView": {
+    "yours": "دورك",
+    "people_zero": "لا أحد",
+    "people_one": "شخص واحد",
+    "people_two": "شخصان",
+    "people_few": "{{value}} أشخاص",
+    "people_many": "{{value}} شخصاً",
+    "people_other": "{{value}} شخص",
+    "capability": "ما يمكنهم فعله",
+    "notAllowed": "غير مسموح",
+    "note": "هذه هي الأدوار الأساسية، ويطبقها الخادم. أنشئ أدوارك الخاصة بالأسفل.",
+    "groups": {
+      "people": "الأشخاص",
+      "teams": "الفرق",
+      "workspace": "مساحة العمل",
+      "own": "عملهم الخاص"
+    },
+    "perms": {
+      "viewMembers": {
+        "label": "رؤية الأعضاء",
+        "desc": "قائمة الأعضاء وتفاصيل كل شخص"
+      },
+      "invite": {
+        "label": "دعوة أشخاص",
+        "desc": "إرسال دعوات للانضمام"
+      },
+      "changeRoles": {
+        "label": "تغيير الأدوار والوصول",
+        "desc": "تغيير الدور، وإيقاف الوصول أو إعادته"
+      },
+      "remove": {
+        "label": "إزالة أشخاص",
+        "desc": "سحب الوصول إلى مساحة العمل"
+      },
+      "viewTeams": {
+        "label": "رؤية الفرق",
+        "desc": "الفرق والأقسام"
+      },
+      "manageTeams": {
+        "label": "إدارة الفرق",
+        "desc": "إنشاء الفرق والأقسام وإعادة تسميتها وحذفها"
+      },
+      "chips": {
+        "label": "إدارة شرائح NFC",
+        "desc": "إضافة الشرائح وربطها وتسليمها"
+      },
+      "branding": {
+        "label": "تغيير الهوية",
+        "desc": "الشعار والألوان والإعدادات الافتراضية"
+      },
+      "activity": {
+        "label": "رؤية سجل النشاط",
+        "desc": "من غيّر ماذا ومتى"
+      },
+      "billing": {
+        "label": "إدارة الفوترة",
+        "desc": "الخطة والفواتير والمقاعد"
+      },
+      "ownership": {
+        "label": "نقل مساحة العمل أو حذفها",
+        "desc": "إجراءات للمالك فقط"
+      },
+      "ownCards": {
+        "label": "بطاقاتهم",
+        "desc": "إنشاء بطاقاتهم وتعديلها"
+      },
+      "ownLeads": {
+        "label": "عملاؤهم",
+        "desc": "متابعة العملاء الذين تجلبهم بطاقاتهم"
+      }
+    }
+  },
+  "activity": {
+    "empty": "لم يُسجَّل أي نشاط بعد.",
+    "system": "النظام",
+    "actions": {
+      "member_invited": "دعا",
+      "member_added": "أضاف",
+      "member_role_changed": "غيّر دور",
+      "member_team_changed": "نقل",
+      "member_suspended": "أوقف",
+      "member_reactivated": "أعاد الوصول لـ",
+      "member_removed": "أزال",
+      "team_created": "أنشأ الفريق",
+      "team_updated": "عدّل الفريق",
+      "team_deleted": "حذف الفريق",
+      "department_created": "أنشأ القسم",
+      "department_updated": "عدّل القسم",
+      "department_deleted": "حذف القسم",
+      "org_branding_updated": "حدّث هوية مساحة العمل",
+      "approval_requested": "طلب الموافقة على",
+      "apikey_created": "أنشأ مفتاح API",
+      "apikey_revoked": "ألغى مفتاح API",
+      "apikey_rotated": "جدّد مفتاح API",
+      "webhook_created": "أضاف Webhook",
+      "webhook_deleted": "حذف Webhook",
+      "webhook_secret_rotated": "جدّد سر Webhook",
+      "integration_disconnected": "فصل تكاملاً",
+      "integration_oauth_app_configured": "أعدّ تطبيق تكامل",
+      "integration_oauth_app_removed": "أزال تطبيق تكامل",
+      "automation_created": "أنشأ أتمتة",
+      "automation_updated": "عدّل أتمتة",
+      "automation_deleted": "حذف أتمتة",
+      "crm_sync_config_updated": "غيّر إعدادات مزامنة CRM",
+      "crm_sync_now": "شغّل مزامنة CRM",
+      "occasion_created": "أضاف المناسبة",
+      "occasion_updated": "عدّل المناسبة",
+      "occasion_deleted": "حذف المناسبة",
+      "members_imported": "استورد أشخاصاً من ملف",
+      "card_moved_in": "نقل بطاقة إلى مساحة العمل هذه",
+      "card_moved_out": "نقل بطاقة إلى مساحة عمل أخرى",
+      "integration_connected": "ربط تطبيقًا",
+      "integration_settings_changed": "غيّر إعدادات تطبيق",
+      "leads_imported": "استورد عملاء محتملين",
+      "member_declined": "رفض الدعوة",
+      "member_joined": "انضم إلى مساحة العمل",
+      "org_converted_to_team": "حوّل مساحة العمل إلى مساحة شركة",
+      "org_exported": "صدّر بيانات مساحة العمل",
+      "role_created": "أنشأ دورًا",
+      "role_updated": "عدّل دورًا",
+      "role_deleted": "حذف دورًا",
+      "sso_created": "أعدّ الدخول الموحّد",
+      "sso_updated": "غيّر تطبيق الدخول الموحّد",
+      "sso_tested": "اختبر الدخول الموحّد",
+      "sso_removed": "أوقف الدخول الموحّد",
+      "sso_settings_changed": "غيّر على من يُطبَّق الدخول الموحّد",
+      "sso_domain_added": "أضاف نطاق بريد",
+      "sso_domain_removed": "أزال نطاق بريد",
+      "sso_domain_verified": "وثّق نطاق بريد",
+      "org_two_step_required": "ألزم التحقق بخطوتين",
+      "org_two_step_optional": "جعل التحقق بخطوتين اختياريًا"
+    }
+  },
+  "customRoles": {
+    "title": "أدوار مساحة عملك",
+    "intro": "أدوار تناسب طريقة عمل شركتك. ابدأ من دور أساسي (يحدد هل يرى الشخص كل العملاء أم عملاءه فقط)، ثم اختر ما يستطيع تغييره.",
+    "new": "دور جديد",
+    "newTitle": "دور جديد",
+    "editTitle": "تعديل الدور",
+    "sheetHint": "يحصل أصحاب هذا الدور على ما تختاره هنا بالضبط، لا أكثر.",
+    "close": "إغلاق",
+    "empty": "لا أدوار خاصة بعد.",
+    "emptyEdit": "لا أدوار خاصة بعد. أنشئ دورًا لوظيفة لا تناسبها الأدوار الأساسية، مثل شخص يتولى الفوترة فقط.",
+    "basedOn": "مبني على {{role}}",
+    "edit": "تعديل",
+    "deleteNamed": "حذف {{name}}",
+    "confirmDelete_zero": "حذف «{{name}}»؟",
+    "confirmDelete_one": "حذف «{{name}}»؟ يحتفظ صاحبه بدوره الأساسي.",
+    "confirmDelete_two": "حذف «{{name}}»؟ يحتفظ صاحباه بدورهما الأساسي.",
+    "confirmDelete_few": "حذف «{{name}}»؟ يحتفظ أصحابه الـ{{count}} بدورهم الأساسي.",
+    "confirmDelete_many": "حذف «{{name}}»؟ يحتفظ أصحابه الـ{{count}} بدورهم الأساسي.",
+    "confirmDelete_other": "حذف «{{name}}»؟ يحتفظ أصحابه بدورهم الأساسي.",
+    "ownWorkOnly": "بطاقاتهم وعملاؤهم فقط",
+    "name": "الاسم",
+    "namePlaceholder": "مثل: الفوترة، فريق المعارض، قائد المبيعات",
+    "description": "الغرض منه (اختياري)",
+    "base": "مبني على",
+    "baseHint": "يحدد البيانات التي يرونها: المسؤولون والمديرون يرون كل العملاء والبطاقات، والموظفون ما يخصهم. اختيار دور يملأ صلاحياته، ويمكنك تغييرها بعد ذلك.",
+    "permissions": "ما الذي يستطيعونه",
+    "noAccess": "لا صلاحيات أبعد من عملهم الخاص.",
+    "never": "تغيير الأدوار والوصول، ونقل الملكية، وحذف مساحة العمل تبقى للمالكين والمسؤولين الأساسيين.",
+    "save": "احفظ الدور",
+    "cancel": "إلغاء",
+    "levels": {
+      "none": "لا شيء",
+      "basic": "أساسي",
+      "full": "كامل"
+    },
+    "areas": {
+      "people": {
+        "name": "الأشخاص",
+        "basic": "رؤية الأعضاء وتفاصيلهم.",
+        "full": "رؤية الأعضاء ودعوة الأشخاص وإزالتهم."
+      },
+      "teams": {
+        "name": "الفرق والأقسام",
+        "basic": "رؤية الفرق والأقسام.",
+        "full": "وأيضًا إنشاؤها وإعادة تسميتها وحذفها."
+      },
+      "cards": {
+        "name": "اعتماد البطاقات",
+        "basic": "رؤية البطاقات التي تنتظر الاعتماد.",
+        "full": "وأيضًا اعتمادها أو رفضها."
+      },
+      "leads": {
+        "name": "إعداد العملاء",
+        "basic": "تعديل الرسائل الجاهزة التي يستخدمها الجميع.",
+        "full": "وأيضًا إضافة حقول العملاء وتغييرها."
+      },
+      "chips": {
+        "name": "شرائح NFC",
+        "basic": "إضافة الشرائح وربطها بالبطاقات وتوزيعها."
+      },
+      "analytics": {
+        "name": "التقارير",
+        "basic": "تقارير الفعاليات وتقويم الفعاليات والتقرير الأسبوعي."
+      },
+      "workspace": {
+        "name": "مساحة العمل",
+        "basic": "رفع ملفات مساحة العمل وإدارتها.",
+        "full": "وأيضًا الإعدادات والهوية والأمان وسجل النشاط."
+      },
+      "integrations": {
+        "name": "التكاملات",
+        "basic": "رؤية التطبيقات المربوطة والأتمتة والـ Webhooks.",
+        "full": "وأيضًا ربط التطبيقات وإدارة الأتمتة والـ Webhooks ومفاتيح الـ API."
+      },
+      "billing": {
+        "name": "الفوترة",
+        "full": "الخطة والمدفوعات والفواتير وبيانات الفوترة."
+      }
+    },
+    "assign": "دور خاص",
+    "assignNone": "لا يوجد (الدور الأساسي فقط)",
+    "assignHint": "يصبح دوره الدور الأساسي للدور الخاص."
+  },
+  "look": {
+    "title": "هوية الشركة",
+    "kept": "موحّد على كل البطاقات: {{parts}}.",
+    "none": "لكل بطاقة شكلها الآن. وحّد الشعار أو الألوان أو الخط أو الغلاف للجميع.",
+    "set": "وحّد الشكل",
+    "change": "غيّر الشكل"
+  },
+  "row": {
+    "noCard": "لا بطاقة بعد",
+    "cards_zero": "لا بطاقات",
+    "cards_one": "بطاقة واحدة",
+    "cards_two": "بطاقتان",
+    "cards_few": "{{value}} بطاقات",
+    "cards_many": "{{value}} بطاقة",
+    "cards_other": "{{value}} بطاقة",
+    "chips_zero": "لا شرائح",
+    "chips_one": "شريحة واحدة",
+    "chips_two": "شريحتان",
+    "chips_few": "{{value}} شرائح",
+    "chips_many": "{{value}} شريحة",
+    "chips_other": "{{value}} شريحة"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "title": "Billing",
+  "personal": "Plans belong to an organization. Switch to one from the menu at the top of the sidebar.",
+  "readOnly": "Only owners and admins can change the plan.",
+  "dismiss": "Dismiss",
+  "notices": {
+    "success": "Payment received. Your new plan shows here as soon as Paymob confirms it.",
+    "successDone": "You're on {{plan}} now.",
+    "disabled": "Online payment isn't connected on this server yet, so the plan can't be changed from here. Your plan's limits still apply.",
+    "failed": "The payment did not go through, so nothing changed. You can try again with another card.",
+    "cancelled": "Renewals are cancelled. You keep your plan until {{date}}, then the workspace moves to Free."
+  },
+  "current": {
+    "label": "Your plan",
+    "free": "No payment needed",
+    "perMonth": "{{price}} per month",
+    "contract": "Custom contract",
+    "pastDue": "The last renewal didn’t go through. Paymob will try again over the next few days; if it keeps failing, the workspace moves back to Free.",
+    "renews": "Renews on {{date}}",
+    "endsOn": "Ends on {{date}}, then Free",
+    "cancel": "Cancel subscription"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "TRIALING": "Trial",
+    "PAST_DUE": "Payment due",
+    "CANCELED": "Canceled"
+  },
+  "usage": {
+    "cards": "Cards",
+    "members": "Members",
+    "nfcTags": "NFC chips",
+    "of": "{{used}} of {{limit}}",
+    "unlimited": "{{used}} · no limit",
+    "left": "{{count}} left",
+    "full": "Limit reached",
+    "open": "Open {{page}}"
+  },
+  "nudge": {
+    "cards": "You've reached your plan's card limit.",
+    "members": "You've reached your plan's member limit.",
+    "nfcTags": "You've reached your plan's NFC chip limit.",
+    "upTo": "{{plan}} allows up to {{count}}.",
+    "noLimit": "{{plan}} has no limit."
+  },
+  "plansTitle": "Plans",
+  "plansHint": "Prices are in Egyptian pounds, per month. A new plan applies as soon as the payment is confirmed.",
+  "plans": {
+    "FREE": "Free",
+    "PERSONAL": "Personal",
+    "PRO": "Pro",
+    "BUSINESS": "Business",
+    "ENTERPRISE": "Enterprise"
+  },
+  "taglines": {
+    "FREE": "One card, to try it out.",
+    "PERSONAL": "Your own card and leads, with more room to grow.",
+    "PRO": "For a small team.",
+    "BUSINESS": "For teams handing out many cards.",
+    "ENTERPRISE": "For large organizations, on contract."
+  },
+  "plan": {
+    "currentPlan": "Current plan",
+    "custom": "Custom",
+    "perMonth": "/ month",
+    "upgrade": "Upgrade to {{plan}}",
+    "switchTo": "Switch to {{plan}}",
+    "redirecting": "Redirecting…",
+    "contactSales": "Contact sales",
+    "resume": "Subscribe to {{plan}} again",
+    "priceSoon": "Price coming soon"
+  },
+  "features": {
+    "cards_one": "One card",
+    "cards_other": "{{count}} cards",
+    "cardsUnlimited": "Unlimited cards",
+    "members_one": "One member",
+    "members_other": "{{count}} members",
+    "membersUnlimited": "Unlimited members",
+    "nfcTags_one": "One NFC chip",
+    "nfcTags_other": "{{count}} NFC chips",
+    "nfcTagsUnlimited": "Unlimited NFC chips",
+    "verified": "Verified badge on your cards"
+  },
+  "secure": "Payments are handled by Paymob, a licensed Egyptian payment provider. Card details never reach Vertex Connect.",
+  "phone": {
+    "title": "Subscribe to {{plan}}",
+    "hint": "{{price}} a month, renewed automatically on the card you pay with. You can cancel any time.",
+    "hintNoPrice": "Renewed automatically every month on the card you pay with. You can cancel any time.",
+    "label": "Mobile number",
+    "back": "Back",
+    "continue": "Continue to payment"
+  },
+  "cancel": {
+    "title": "Cancel the subscription?",
+    "body": "Renewals stop now. You keep {{plan}} until {{date}}, then the workspace moves to Free and anything over the Free limits becomes read-only.",
+    "bodyNoDate": "Renewals stop now, and the workspace moves to Free at the end of the paid period.",
+    "keep": "Keep subscription",
+    "confirm": "Cancel subscription",
+    "cancelling": "Cancelling…"
+  },
+  "invoices": {
+    "title": "Invoices",
+    "hint": "One for each payment, the first month and every renewal. Open one to print it or save it as a PDF.",
+    "empty": "No invoices yet. Each payment adds one here.",
+    "date": "Date",
+    "number": "Invoice",
+    "plan": "Plan",
+    "amount": "Amount",
+    "view": "View"
+  },
+  "details": {
+    "title": "Billing details",
+    "hint": "Who invoices are made out to. Changes apply to the next invoice; ones already issued keep theirs.",
+    "legalName": "Legal business name",
+    "taxId": "Tax registration number",
+    "address": "Billing address",
+    "email": "Email for invoices",
+    "save": "Save details",
+    "saving": "Saving…",
+    "saved": "Saved. The next invoice will use these details."
+  },
+  "invoice": {
+    "title": "Invoice",
+    "back": "Billing",
+    "print": "Print or save as PDF",
+    "paid": "Paid",
+    "billedTo": "Billed to",
+    "issued": "Issued",
+    "period": "Service period",
+    "paidWith": "Paid with",
+    "item": "Description",
+    "amount": "Amount",
+    "line": "Vertex Connect {{plan}} plan, monthly",
+    "subtotal": "Subtotal",
+    "vat": "VAT ({{percent}}%)",
+    "total": "Total",
+    "amountPaid": "Amount paid",
+    "taxId": "Tax ID",
+    "vatNote": "Prices include VAT at {{percent}}%.",
+    "noVatNote": "Amounts are in Egyptian pounds.",
+    "thanks": "Thank you for your business."
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "title": "البطاقات",
+  "newCard": "بطاقة جديدة",
+  "untitled": "بطاقة بلا اسم",
+  "summary": {
+    "cards_zero": "لا توجد بطاقات",
+    "cards_one": "بطاقة واحدة",
+    "cards_two": "بطاقتان",
+    "cards_few": "{{count}} بطاقات",
+    "cards_many": "{{count}} بطاقة",
+    "cards_other": "{{count}} بطاقة",
+    "live_zero": "لا توجد بطاقات منشورة",
+    "live_one": "واحدة منشورة",
+    "live_two": "اثنتان منشورتان",
+    "live_few": "{{count}} منشورة",
+    "live_many": "{{count}} منشورة",
+    "live_other": "{{count}} منشورة",
+    "views_zero": "لا مشاهدات حتى الآن",
+    "views_one": "مشاهدة واحدة منذ البداية",
+    "views_two": "مشاهدتان منذ البداية",
+    "views_few": "{{value}} مشاهدات منذ البداية",
+    "views_many": "{{value}} مشاهدة منذ البداية",
+    "views_other": "{{value}} مشاهدة منذ البداية"
+  },
+  "filters": {
+    "status": "التصفية حسب الحالة",
+    "all": "الكل",
+    "live": "منشورة",
+    "draft": "مسودات"
+  },
+  "search": "ابحث في البطاقات",
+  "sort": {
+    "label": "الترتيب",
+    "updated": "آخر تعديل",
+    "created": "الأحدث",
+    "name": "الاسم",
+    "views": "الأكثر مشاهدة"
+  },
+  "layout": {
+    "label": "طريقة العرض",
+    "grid": "شبكة",
+    "table": "جدول"
+  },
+  "results_zero": "لا نتائج",
+  "results_one": "نتيجة واحدة",
+  "results_two": "نتيجتان",
+  "results_few": "{{count}} نتائج",
+  "results_many": "{{count}} نتيجة",
+  "results_other": "{{count}} نتيجة",
+  "clearFilters": "مسح الفلاتر",
+  "status": {
+    "live": "منشورة",
+    "draft": "مسودة"
+  },
+  "metrics": {
+    "views": "المشاهدات",
+    "taps": "اللمسات",
+    "leads": "العملاء"
+  },
+  "edited": "عُدّلت {{when}}",
+  "chips_zero": "بلا شرائح",
+  "chips_one": "شريحة واحدة",
+  "chips_two": "شريحتان",
+  "chips_few": "{{count}} شرائح",
+  "chips_many": "{{count}} شريحة",
+  "chips_other": "{{count}} شريحة",
+  "table": {
+    "card": "البطاقة",
+    "status": "الحالة",
+    "owner": "المالك",
+    "chips": "الشرائح",
+    "edited": "آخر تعديل",
+    "actions": "الإجراءات"
+  },
+  "actions": {
+    "more": "إجراءات أخرى",
+    "openNamed": "تعديل {{name}}",
+    "edit": "تعديل",
+    "view": "عرض البطاقة المنشورة",
+    "copyLink": "نسخ الرابط",
+    "signature": "توقيع البريد",
+    "linkChip": "ربط بطاقة NFC",
+    "publish": "نشر",
+    "unpublish": "إلغاء النشر",
+    "delete": "حذف",
+    "cancel": "إلغاء",
+    "dismiss": "إخفاء"
+  },
+  "empty": {
+    "noMatch": "لا توجد بطاقات تطابق هذه الفلاتر.",
+    "noMatchFor": "لا توجد بطاقات تطابق «{{query}}»."
+  },
+  "first": {
+    "title": "أنشئ بطاقتك الأولى",
+    "body": "البطاقة هي صفحة التواصل الخاصة بك: رابط واحد ولمسة واحدة على شريحة تفتح بياناتك وروابطك وطريقة الوصول إليك.",
+    "steps": {
+      "details": "أضف بياناتك",
+      "look": "اختر الشكل",
+      "share": "شارك الرابط أو المس شريحة"
+    }
+  },
+  "toasts": {
+    "linkCopied": "نُسخ الرابط.",
+    "copyFailed": "تعذّر نسخ الرابط.",
+    "published": "نُشرت البطاقة.",
+    "unpublished": "أُلغي نشر البطاقة.",
+    "deletedNamed": "حُذفت «{{name}}»"
+  },
+  "notFound": {
+    "title": "البطاقة غير موجودة",
+    "body": "قد تكون هذه البطاقة غير منشورة، أو أن الرابط غير صحيح.",
+    "hint": "إذا شاركك أحدهم هذا الرابط، اطلب منه نشر البطاقة."
+  },
+  "starting": "جارٍ إنشاء بطاقتك…",
+  "unavailable": {
+    "title": "ستعود البطاقة خلال لحظات",
+    "body": "تعذّر تحميلها الآن. ستحاول هذه الصفحة مجدداً تلقائياً.",
+    "retry": "أعد المحاولة"
+  }
+}

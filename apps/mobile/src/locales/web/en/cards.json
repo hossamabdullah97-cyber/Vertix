@@ -1,0 +1,100 @@
+{
+  "title": "Cards",
+  "newCard": "New card",
+  "untitled": "Untitled card",
+  "summary": {
+    "cards_one": "1 card",
+    "cards_other": "{{count}} cards",
+    "live_one": "1 live",
+    "live_other": "{{count}} live",
+    "views_one": "1 view all time",
+    "views_other": "{{value}} views all time"
+  },
+  "filters": {
+    "status": "Filter by status",
+    "all": "All",
+    "live": "Live",
+    "draft": "Drafts"
+  },
+  "search": "Search cards",
+  "sort": {
+    "label": "Sort",
+    "updated": "Last edited",
+    "created": "Newest",
+    "name": "Name",
+    "views": "Most viewed"
+  },
+  "layout": {
+    "label": "Layout",
+    "grid": "Grid",
+    "table": "Table"
+  },
+  "results_one": "1 result",
+  "results_other": "{{count}} results",
+  "clearFilters": "Clear filters",
+  "status": {
+    "live": "Live",
+    "draft": "Draft"
+  },
+  "metrics": {
+    "views": "Views",
+    "taps": "Taps",
+    "leads": "Leads"
+  },
+  "edited": "Edited {{when}}",
+  "chips_one": "1 chip",
+  "chips_other": "{{count}} chips",
+  "table": {
+    "card": "Card",
+    "status": "Status",
+    "owner": "Owner",
+    "chips": "Chips",
+    "edited": "Edited",
+    "actions": "Actions"
+  },
+  "actions": {
+    "more": "More actions",
+    "openNamed": "Edit {{name}}",
+    "edit": "Edit",
+    "view": "View live card",
+    "copyLink": "Copy link",
+    "signature": "Email signature",
+    "linkChip": "Link an NFC card",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss"
+  },
+  "empty": {
+    "noMatch": "No cards match these filters.",
+    "noMatchFor": "No cards match “{{query}}”."
+  },
+  "first": {
+    "title": "Make your first card",
+    "body": "A card is your contact page: one link and one tap on a chip that opens your details, links and a way to reach you.",
+    "steps": {
+      "details": "Add your details",
+      "look": "Pick a look",
+      "share": "Share the link or tap a chip"
+    }
+  },
+  "toasts": {
+    "linkCopied": "Link copied.",
+    "copyFailed": "Couldn’t copy the link.",
+    "published": "Card published.",
+    "unpublished": "Card unpublished.",
+    "deletedNamed": "“{{name}}” deleted"
+  },
+  "notFound": {
+    "title": "Card not found",
+    "body": "This card may be unpublished, or the link is incorrect.",
+    "hint": "If someone shared this link with you, ask them to publish the card."
+  },
+  "starting": "Making your card…",
+  "unavailable": {
+    "title": "This card will be back in a moment",
+    "body": "It could not be loaded just now. This page tries again by itself.",
+    "retry": "Try again"
+  }
+}

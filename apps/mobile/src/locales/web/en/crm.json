@@ -1,0 +1,647 @@
+{
+  "title": "Leads",
+  "tabs": {
+    "pipeline": "Pipeline",
+    "contacts": "Contacts",
+    "companies": "Companies",
+    "tasks": "Tasks",
+    "timeline": "Activity",
+    "notes": "Notes",
+    "reports": "Reports",
+    "more": "More",
+    "leads": "Leads",
+    "actions": "More actions"
+  },
+  "emptyStateTitle": "No leads yet",
+  "emptyStateDesc": "Every time someone saves your contact, taps your NFC card, or submits a form on your public profile, they land here automatically.",
+  "openCards": "Open my cards",
+  "stages": {
+    "new": "New",
+    "contacted": "Contacted",
+    "qualified": "Qualified",
+    "proposal": "Proposal",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost"
+  },
+  "temperature": {
+    "hot": "Hot",
+    "warm": "Warm",
+    "cold": "Cold"
+  },
+  "toasts": {
+    "taskAdded": "Task added",
+    "leadUpdated": "Lead updated",
+    "movedTo": "Moved to {{stage}}"
+  },
+  "board": {
+    "releaseToDrop": "Drop here",
+    "noLeads": "No leads"
+  },
+  "table": {
+    "unknownLead": "Unknown lead",
+    "noMatch": "No leads match your filters.",
+    "added": "Added"
+  },
+  "contacts": {
+    "headers": {
+      "contact": "Contact",
+      "companyTitle": "Company & Title",
+      "phoneEmail": "Phone & Email",
+      "source": "Source",
+      "status": "Status",
+      "pipelineValue": "Pipeline Value",
+      "lastSeen": "Last seen"
+    },
+    "unknownContact": "Unknown contact",
+    "card": "Card:",
+    "emptyTitle": "No contacts match",
+    "emptyDesc": "Contacts are created from every lead captured through your cards, NFC taps, QR codes, and forms.",
+    "viaCard": "via"
+  },
+  "companies": {
+    "pipelineValue": "Pipeline value",
+    "noCompany": "No company",
+    "individualLeads": "Individual leads",
+    "wonSummary": "{{won}} won · {{contacts}}",
+    "contact_one": "{{count}} contact",
+    "contact_other": "{{count}} contacts",
+    "emptyTitle": "No companies yet",
+    "emptyDesc": "Companies appear automatically once your captured leads include a company name."
+  },
+  "filters": {
+    "smartFilters": "Filters",
+    "dashboard": "Filters",
+    "priority": "Temperature",
+    "allPriorities": "Any temperature",
+    "captureSource": "Source",
+    "allSources": "Any source",
+    "minDealValue": "Minimum value",
+    "valuePlaceholder": "e.g. 5000",
+    "clearValue": "Clear value filter",
+    "savedFilters": "Saved filters",
+    "nameFilter": "Name this filter…",
+    "save": "Save",
+    "clearAll": "Clear all filters",
+    "defaults": {
+      "hot": "Hot leads",
+      "highValue": "Worth EGP 100k or more",
+      "nfc": "From NFC taps"
+    },
+    "remove": "Remove “{{name}}”"
+  },
+  "drawer": {
+    "ariaLabel": "Lead details",
+    "close": "Close",
+    "unassigned": "Unassigned",
+    "tabs": {
+      "info": "Details"
+    },
+    "stageLabel": "Stage",
+    "tempLabel": "Temperature",
+    "dealValue": "Value",
+    "email": "Email",
+    "phone": "Phone",
+    "company": "Company",
+    "leadScore": "Score",
+    "sourceLink": "Source",
+    "emailPlaceholder": "email@address.com",
+    "phonePlaceholder": "+20 10 0000 0000",
+    "companyPlaceholder": "Company name",
+    "saving": "Saving…",
+    "log": "Log",
+    "leadCreated": "Lead created",
+    "addTaskPlaceholder": "Add a task for this lead…",
+    "addTask": "Add Task",
+    "card": "Card",
+    "actions": {
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "story": "What happened",
+    "write": "Write what happened",
+    "whatHappened": "What happened?",
+    "wholeStory": "Everything ({{n}})",
+    "leftDetails": "Left their details"
+  },
+  "notes": {
+    "heading": "Team notes",
+    "intro": "Notes the team wrote on its leads, newest first. Write one on a lead, and name a teammate with @ to tell them.",
+    "filters": {
+      "all": "All",
+      "mentions": "Mentioning me",
+      "mine": "Mine"
+    },
+    "empty": {
+      "all": "No notes yet. Open a lead and write one under “What happened”.",
+      "mentions": "Nobody has mentioned you yet.",
+      "mine": "You haven't written any notes yet."
+    },
+    "placeholder": "Write a note… Type @ to mention a teammate",
+    "you": "You",
+    "someone": "Someone",
+    "unnamedLead": "A lead",
+    "edited": "edited",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete this note? This can't be undone.",
+    "local": {
+      "title": "Saved in this browser only",
+      "body": "These were written in the old Notes tab, which kept them on this device where your team couldn't see them. Copy what you need onto the lead it belongs to, then delete it here.",
+      "delete": "Delete"
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "Follow-ups and reminders, on their own or tied to a lead.",
+    "add": "Add task",
+    "searchPlaceholder": "Search task title or contact…",
+    "tabs": {
+      "pending": "Open",
+      "completed": "Done",
+      "all": "All"
+    },
+    "filter": {
+      "allPriorities": "Any priority",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "emptyTitle": "No tasks match your filters",
+    "emptyDesc": "Try clearing search text or check your active tab.",
+    "priorityTitle": "{{priority}} priority",
+    "create": "New task",
+    "description": "Task",
+    "descPlaceholder": "e.g. Call client to verify invoice template",
+    "linkToLead": "Lead",
+    "noLink": "None (internal task)",
+    "unknown": "Unknown",
+    "noCompany": "No Company",
+    "priority": "Priority",
+    "dueDate": "Due date",
+    "cancel": "Cancel",
+    "priorityOptions": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    }
+  },
+  "activity": {
+    "title": "Activity",
+    "subtitle": "What happened across your leads, newest first.",
+    "noMatch": "No matching activities",
+    "noMatchDesc": "Try changing your activity filter or engage with your contacts.",
+    "fallback": "Activity",
+    "types": {
+      "NOTE": "Note",
+      "CALL": "Call",
+      "EMAIL": "Email",
+      "MEETING": "Meeting",
+      "STAGE_CHANGE": "Stage change",
+      "SCAN": "Scan",
+      "WHATSAPP": "WhatsApp",
+      "MERGE": "Merged"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Funnel, growth and sources, from your pipeline.",
+    "totalLeads": "Total leads",
+    "pipelineValue": "Pipeline value",
+    "wonDeals": "Won deals",
+    "conversion": "Conversion",
+    "growth6m": "New leads · last 6 months",
+    "funnel": "Pipeline funnel",
+    "sourcePerformance": "Sources",
+    "noSources": "No lead sources recorded yet."
+  },
+  "view": {
+    "board": "Show as a board",
+    "list": "Show as a list"
+  },
+  "summary": {
+    "open_one": "{{count}} open lead",
+    "open_other": "{{count}} open leads",
+    "won": "{{pct}} won"
+  },
+  "toolbar": {
+    "search": "Search leads",
+    "clear": "Clear"
+  },
+  "sources": {
+    "card_form": "Card form",
+    "nfc_scan": "NFC tap",
+    "meeting": "Meeting request",
+    "quote": "Quote request",
+    "share": "Shared link",
+    "view": "Profile view",
+    "card_scan": "Paper card",
+    "manual": "Added by hand",
+    "in_person": "Met in person",
+    "import": "Imported",
+    "zapier": "Zapier"
+  },
+  "meeting": {
+    "title": "Meeting request",
+    "status": {
+      "PENDING": "Waiting for you",
+      "PASSED": "Time passed",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined"
+    },
+    "accept": "Accept",
+    "decline": "Decline",
+    "addToCalendar": "Add to my calendar",
+    "tellOnWhatsapp": "Tell them on WhatsApp",
+    "cancelMeeting": "Cancel meeting",
+    "acceptAfterAll": "Accept after all",
+    "yourReply": "Your reply:",
+    "messageLabel": "A message for {{name}} (optional)",
+    "acceptPlaceholder": "e.g. See you at our office, second floor.",
+    "declinePlaceholder": "e.g. I'm travelling that day. Any time next week works.",
+    "noEmailHint": "No email on this lead, so nothing is sent. You can tell them on WhatsApp after.",
+    "confirmAccept": "Accept and send",
+    "confirmDecline": "Decline and send",
+    "cancel": "Back",
+    "sending": "Sending…",
+    "acceptedEmailed": "Accepted. A confirmation and calendar invite went to {{email}}.",
+    "acceptedNoEmail": "Accepted. This lead left no email, so let them know yourself.",
+    "declinedEmailed": "Declined. {{email}} got a note with a link to choose another time.",
+    "declinedNoEmail": "Declined. This lead left no email, so let them know yourself.",
+    "waAccepted": "Hi {{name}}, your meeting on {{when}} is confirmed. See you then.",
+    "waDeclined": "Hi {{name}}, I can't make {{when}}. Could you pick another time from my card?",
+    "errors": {
+      "passed": "This time has already passed.",
+      "taken": "Someone else asked for this time since you declined it.",
+      "generic": "That didn't go through. Try again."
+    },
+    "calendar": {
+      "held": "Held on your Google Calendar until you answer",
+      "confirmed": "On your Google Calendar",
+      "outOfDate": "Your Google Calendar could not be updated: change the event there."
+    }
+  },
+  "export": {
+    "button": "Export",
+    "filtered": "Export the {{count}} shown",
+    "file": "leads",
+    "headers": {
+      "name": "Name",
+      "company": "Company",
+      "email": "Email",
+      "phone": "Phone",
+      "stage": "Stage",
+      "temperature": "Temperature",
+      "value": "Value",
+      "source": "Source",
+      "card": "Card",
+      "added": "Added"
+    }
+  },
+  "import": {
+    "button": "Import",
+    "title": "Import leads",
+    "subtitle": "From Excel or a CSV file, such as an export from another CRM or a list from an event.",
+    "close": "Close",
+    "pick": "Choose an Excel or CSV file",
+    "pickHint": "Or drop it here · up to {{max}} rows",
+    "columnsTitle": "What the file needs",
+    "columns": {
+      "who": "A header row, and for each lead a name, an email or a phone number.",
+      "others": "Optional: company, job title, stage, temperature, value, owner (a teammate's email), date added, notes. Column names can be in English or Arabic, in any order.",
+      "export": "A file exported from this page imports as it is."
+    },
+    "template": "Download a starter file",
+    "checking": "Checking {{file}}…",
+    "counts": {
+      "new": "To import",
+      "duplicates": "Already here",
+      "problems": "Can't import"
+    },
+    "tooMany": "Only the first {{max}} rows are taken. Split the file to import the rest.",
+    "duplicates": {
+      "title": "Leads already here (same email or phone)",
+      "skip": "Leave them as they are",
+      "skipHint": "Those rows are skipped.",
+      "fill": "Fill in what they're missing",
+      "fillHint": "Empty fields are filled from the file, and its notes are added. Nothing they already have changes."
+    },
+    "rows": "Rows in the file",
+    "outcome": {
+      "create": "New",
+      "fill": "Will fill in",
+      "duplicate": "Already here"
+    },
+    "problems": {
+      "empty": "No name, email or phone",
+      "badEmail": "Email isn't valid",
+      "badDate": "Date can't be read"
+    },
+    "notices": {
+      "unknownOwner": "Owner isn't a member here: assigned to you",
+      "unknownStage": "Stage isn't in your pipeline: put in the first stage",
+      "badField": "A value didn't fit its field and was left out"
+    },
+    "more_one": "And {{value}} more row",
+    "more_other": "And {{value}} more rows",
+    "back": "Choose another file",
+    "go_one": "Import {{value}} lead",
+    "go_other": "Import {{value}} leads",
+    "importing": "Importing… {{done}} of {{total}}",
+    "done": {
+      "title": "Import finished",
+      "created": "Added",
+      "filled": "Filled in",
+      "skipped": "Skipped",
+      "next": "Imported leads are marked “Imported” as their source, so you can filter them."
+    },
+    "finish": "Done",
+    "errors": {
+      "type": "Choose an Excel (.xlsx) or CSV file.",
+      "read": "That file can't be read. Save it again as .xlsx or CSV and try again.",
+      "noColumns": "No column for a name, email or phone was found. Check the file's first row.",
+      "empty": "The file has no rows under its header.",
+      "send": "The file couldn't be checked. Try again.",
+      "partway": "The import stopped partway ({{reason}}). Rows already imported are kept; importing again skips them."
+    }
+  },
+  "add": {
+    "button": "Add lead",
+    "title": "Add a lead",
+    "subtitleScan": "Photograph their business card, or type the details in.",
+    "scan": "Scan a business card",
+    "scanHint": "Take a photo of a paper card and the details fill themselves in. It reads the card's QR code too.",
+    "photoAlt": "The business card",
+    "reading": "Reading the card…",
+    "retake": "Take another",
+    "fields": {
+      "name": "Name",
+      "title": "Job title",
+      "company": "Company",
+      "email": "Email",
+      "phone": "Phone",
+      "website": "Website",
+      "address": "Address",
+      "note": "Notes"
+    },
+    "cancel": "Cancel",
+    "save": "Save lead",
+    "saving": "Saving…",
+    "errors": {
+      "notCard": "No business card found in that photo. Try again with the card filling the frame.",
+      "tooMany": "Too many cards read in the last hour. Type this one in, or try again later.",
+      "read": "The card couldn't be read right now. Type the details in instead.",
+      "empty": "Add at least a name, an email or a phone number.",
+      "email": "Check the email address.",
+      "save": "The lead wasn't saved. Try again."
+    },
+    "preparing": "Getting ready to read (first time only)…",
+    "readingPct": "Reading the card… {{pct}}%",
+    "readBy": {
+      "qr": "Read from the card's QR code, exactly as its owner saved it.",
+      "ai": "Read by AI. Check the details before saving; the photo isn't kept.",
+      "device": "Read on this phone; the photo never left it. Check the name, title and company before saving.",
+      "deviceArabic": "Read on this phone; the photo never left it. Arabic is harder to read this way: check every field, the phone number above all, before saving."
+    },
+    "quickTitle": "Their details"
+  },
+  "list": {
+    "allStages": "All",
+    "stages": "Stages"
+  },
+  "showMore": {
+    "button": "Show {{n}} more",
+    "of": "{{shown}} of {{total}}"
+  },
+  "waiting": {
+    "underHour": "less than an hour",
+    "hours_one": "an hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "a day",
+    "days_other": "{{count}} days",
+    "badge": "Waiting · {{span}}",
+    "banner": "Nobody has reached out yet · waiting {{span}}",
+    "lastContact": "Last contact {{when}}"
+  },
+  "compose": {
+    "title": "Message",
+    "to": "Message {{name}}",
+    "back": "Back",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "noPhone": "This lead has no phone number that WhatsApp can use.",
+    "noEmail": "This lead has no email address.",
+    "ready": "Ready messages",
+    "blank": "Blank",
+    "subject": "Subject",
+    "message": "Message",
+    "hint": "Edit it as you like. It opens ready to send, and is saved to this lead's activity.",
+    "openWhatsapp": "Open in WhatsApp",
+    "openEmail": "Open in email",
+    "logFailed": "The message opened, but it couldn't be saved to the lead.",
+    "manage": "Edit ready messages",
+    "manageTitle": "Ready messages",
+    "manageHint": "The messages your team sends leads. Fields such as the lead's first name are filled in for each lead when a message is opened.",
+    "add": "New message",
+    "name": "Name",
+    "fields": "Insert a field",
+    "field": {
+      "first_name": "First name",
+      "name": "Full name",
+      "company": "Company",
+      "my_name": "My name",
+      "my_company": "My company",
+      "my_phone": "My phone",
+      "card_link": "Card link"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "saveFailed": "Couldn't save the message."
+  },
+  "meet": {
+    "title": "Met someone",
+    "back": "Back",
+    "qrHint": "Let them scan this with their phone camera. Your card opens, and they can save you or send you their details.",
+    "whichCard": "Which card",
+    "shareLink": "Share the link instead",
+    "shareText": "Here's my card",
+    "noCard": "You don't have a published card yet. Make one, and it shows here as a QR code to scan.",
+    "makeCard": "Go to Cards",
+    "modes": {
+      "qr": "My QR",
+      "card": "Their card",
+      "number": "Their number"
+    },
+    "metAt": "Met at {{name}}",
+    "greeting": "Nice to meet you! Here's my card, so you have my details: {{url}}",
+    "mailSubject": "Nice to meet you",
+    "saved": "{{name}} is in your leads",
+    "sendNow": "Send them your card now, while you're still together.",
+    "savedNoContact": "Add a phone number or email later to follow up.",
+    "sendWhatsapp": "Send my card on WhatsApp",
+    "sendEmail": "Send my card by email",
+    "openLead": "Open the lead",
+    "next": "Next person",
+    "waiting": "No signal: saved on this phone, and added to your leads as soon as you're back online."
+  },
+  "duplicates": {
+    "title": "Possible duplicates",
+    "subtitle": "Leads with the same email or phone number are usually one person entered twice.",
+    "none": "No duplicates left to review.",
+    "by": {
+      "email": "Same email",
+      "phone": "Same phone"
+    },
+    "pickKeep": "Choose the lead to keep",
+    "kept": "Keep",
+    "how": "The kept lead's empty details are filled from the others, and their history and tasks move to it. Other emails and numbers are noted on it. The rest are deleted.",
+    "merge_one": "Merge into one",
+    "merge_other": "Merge {{count}} into one",
+    "merging": "Merging…",
+    "different": "Not the same person",
+    "banner_one": "{{count}} lead looks like a duplicate",
+    "banner_other": "{{count}} leads look like duplicates",
+    "review": "Review",
+    "hint": "Looks like the same person as {{names}}.",
+    "done_one": "Merged",
+    "done_other": "{{count}} leads merged into one",
+    "mergedWith_one": "Merged with {{count}} other lead: {{names}}",
+    "mergedWith_other": "Merged with {{count}} other leads: {{names}}",
+    "alsoKnown": "Also had: {{values}}"
+  },
+  "mentions": {
+    "suggestions": "Teammates",
+    "none": "No teammate who can see this lead matches."
+  },
+  "fields": {
+    "title": "Fields",
+    "manage": "Manage fields",
+    "add": "Add field",
+    "emptyDrawer": "Add your own fields to every lead, like Budget, City or Industry.",
+    "manageTitle": "Lead fields",
+    "manageSubtitle": "Your own fields on every lead: what your team needs to know that the standard ones don't cover.",
+    "emptyManager": "No fields yet. Add the first one below.",
+    "newTitle": "New field",
+    "label": "Name",
+    "labelPlaceholder": "e.g. Budget, City, Industry",
+    "type": "Kind",
+    "types": {
+      "TEXT": "Text",
+      "NUMBER": "Number",
+      "DATE": "Date",
+      "SELECT": "Choice",
+      "CHECKBOX": "Yes / no",
+      "URL": "Link"
+    },
+    "options": "Choices",
+    "optionsPlaceholder": "Retail\nReal estate\nHealthcare",
+    "optionsHint": "One per line, or separated by commas.",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "up": "Move {{label}} up",
+    "down": "Move {{label}} down",
+    "deleteNamed": "Delete {{label}}",
+    "confirmDelete": "Delete the field “{{label}}”? Its value is removed from every lead.",
+    "full": "A workspace can have up to {{max}} fields.",
+    "none": "—",
+    "open": "Open link",
+    "yes": "Yes",
+    "no": "No",
+    "placeholders": {
+      "TEXT": "Add…",
+      "NUMBER": "0",
+      "URL": "https://…"
+    },
+    "invalid": {
+      "TEXT": "Too long.",
+      "NUMBER": "Enter a number.",
+      "URL": "Enter a web address, like nile.com.",
+      "DATE": "Pick a date.",
+      "SELECT": "Pick one of the choices.",
+      "CHECKBOX": ""
+    }
+  },
+  "timeline": {
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "conversations": "Conversations",
+      "notes": "Notes",
+      "visits": "Card visits",
+      "tasks": "Tasks",
+      "changes": "Changes"
+    },
+    "empty": "Nothing here yet.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "summary": {
+      "visits": "Card visits",
+      "contacts": "Times reached",
+      "openTasks": "Open tasks",
+      "lastSeen": "Last seen {{when}}",
+      "noVisits": "No visits seen",
+      "returns_one": "Came back once",
+      "returns_other": "Came back {{count}} times",
+      "overdue_one": "1 overdue",
+      "overdue_other": "{{count}} overdue"
+    },
+    "viewed": "Viewed {{card}}’s card",
+    "cameBack": "Came back to {{card}}’s card",
+    "onCard": "on {{card}}’s card",
+    "byTap": "Tapped a chip",
+    "byLink": "Opened the link",
+    "minutes_one": "1 minute",
+    "minutes_other": "{{count}} minutes",
+    "did": {
+      "save": "Saved your contact",
+      "share": "Shared the card",
+      "payment": "Opened {{platform}}",
+      "link": "Opened a link",
+      "WHATSAPP": "Opened WhatsApp",
+      "LINKEDIN": "Opened LinkedIn",
+      "CALL": "Tapped call",
+      "EMAIL": "Tapped email",
+      "MAPS": "Opened the map",
+      "WEBSITE": "Opened the website",
+      "FILE": "Opened the file",
+      "BOOK_MEETING": "Looked at booking",
+      "REQUEST_QUOTE": "Looked at a quote",
+      "SAVE_CONTACT": "Saved your contact"
+    },
+    "taskAdded": "Task added",
+    "taskDone": "Task done",
+    "due": "Due {{date}}",
+    "backOnCard": "Back on your card {{when}}",
+    "viewedYours": "Viewed your card",
+    "cameBackYours": "Came back to your card"
+  },
+  "feed": {
+    "moved": "Moved from {{from}} to {{to}}",
+    "noStage": "no stage",
+    "captured": "New lead via {{source}}",
+    "more": "Show earlier",
+    "loading": "Loading…",
+    "failed": "The activity could not be loaded. Try again in a moment."
+  },
+  "request": {
+    "meeting": "Asked to meet {{when}}",
+    "quote": "Asked for a quote",
+    "left": "Written on your card {{when}}"
+  },
+  "remind": {
+    "title": "Remind me",
+    "hour": "In an hour",
+    "tomorrow": "Tomorrow at 10",
+    "week": "Next week",
+    "other": "Another time",
+    "task": "Get back to {{name}}"
+  },
+  "emptyShare": "Share your card"
+}

@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react';
-import { Linking, Pressable, RefreshControl, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Linking, Pressable, RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { GlassButton, Hero } from '@/components/hero';
 import { leave } from '@/components/Blue';
-import { Rise } from '@/components/motion';
+import { Compose } from '@/components/lead/Compose';
+import { LeadFields } from '@/components/lead/Fields';
+import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
+import { Story } from '@/components/lead/Story';
+import { Press, Rise } from '@/components/motion';
 import { leadName, Ring, RoundAction, Score, useSign } from '@/components/people';
 import { TimeField } from '@/components/studio/TimeField';
 import { Avatar, Button, Card, Divider, Icon, Loading, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
@@ -14,25 +18,17 @@ import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type 
 import { identityOf, type FullCard } from '@/lib/card-editor';
 import { useReturn } from '@/lib/leads';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
-import { date, relative, time } from '@/lib/format';
-import { fonts, useColors, useShadow } from '@/lib/theme';
+import { date, relative } from '@/lib/format';
+import { useColors, useShadow } from '@/lib/theme';
 import { remindAt } from '@/lib/tasks';
 import { currentLang } from '@/lib/i18n';
 import { useApi } from '@/lib/use-api';
 import { useSession, useWorkspaceFromLink } from '@/lib/session';
-
-type Item =
-  | { kind: 'visit'; id: string; at: string; card: { name: string } | null; returning: boolean; tapped: boolean; actions: { type: string; action?: string }[] }
-  | { kind: 'created'; id: string; at: string; source: string | null; card: { name: string } | null }
-  | { kind: 'activity'; id: string; at: string; type: string; metadata: Record<string, unknown> | null; author: { name: string } | null }
-  | { kind: 'task'; id: string; at: string; event: 'created' | 'completed'; title: string };
-
-interface Timeline {
-  items: Item[];
-  summary: { visits: number; returns: number; lastVisitAt: string | null; contacts: number; openTasks: number };
-}
-
-const CONTACT_ICON: Record<string, string> = { CALL: 'phone', WHATSAPP: 'whatsapp', EMAIL: 'mail', MEETING: 'calendar', NOTE: 'file-text', STAGE_CHANGE: 'chart-bar', MERGE: 'users' };
+import type { LeadActivity, Task as WebTask } from '@/web/crm';
+import { can } from '@/web/permissions';
+import type { CustomFieldValue } from '@/web/shared';
+import { activitiesOf, type CreatedItem, type TimelineResponse, type VisitItem } from '@/web/timeline';
+import type { Group } from '../crm/duplicates';
 
 /** One lead: reach them in a tap, write down what happened, and see the whole story. */
 export default function LeadScreen() {
@@ -41,7 +37,7 @@ export default function LeadScreen() {
   const { t } = useTranslation();
   const c = useColors();
   const lead = useApi<Lead & { stageId: string | null }>(`/leads/${id}`);
-  const timeline = useApi<Timeline>(`/leads/${id}/timeline`);
+  const timeline = useApi<TimelineResponse>(`/leads/${id}/timeline`);
   const stages = useApi<Stage[]>('/leads/stages');
   const tasks = useApi<Task[]>(`/tasks?leadId=${encodeURIComponent(id)}`);
   const interest = useApi<Interest[]>(`/leads/interest?id=${encodeURIComponent(id)}`);
@@ -61,19 +57,17 @@ export default function LeadScreen() {
       tasks.setData((list) => list?.map((x) => (x.id === task.id ? task : x)) ?? null);
     }
   }
-  const [note, setNote] = useState('');
   const [reminding, setReminding] = useState(false);
   /** When the reminder just set comes. */
   const [reminded, setReminded] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Something written here waits on the phone for a connection. */
   const [kept, setKept] = useState(false);
 
+  const [writing, setWriting] = useState(false);
   const [meeting, setMeeting] = useState<string | null>(null);
 
   const l = lead.data;
-  const stageName = (sid: unknown) => stages.data?.find((s) => s.id === sid)?.name ?? '—';
 
   async function reach(channel: 'CALL' | 'WHATSAPP' | 'EMAIL', text?: string) {
     if (!l) return;
@@ -86,22 +80,6 @@ export default function LeadScreen() {
       })
       .catch(() => undefined);
     await Linking.openURL(url).catch(() => setError(t('lead.cannotOpen')));
-  }
-
-  async function addNote() {
-    if (!note.trim()) return;
-    setSaving(true);
-    setError(null);
-    try {
-      const r = await write(`/leads/${id}/activities`, { method: 'POST', json: { type: 'NOTE', note: note.trim() } });
-      setNote('');
-      if (r.queued) setKept(true);
-      else await timeline.reload();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSaving(false);
-    }
   }
 
   /** A task with an hour to it: it reaches the phone when it comes. */
@@ -121,19 +99,26 @@ export default function LeadScreen() {
     }
   }
 
-  async function moveTo(stageId: string) {
-    if (!l || stageId === l.stageId) return;
-    lead.setData({ ...l, stageId });
+  async function patch(change: { stageId?: string; customFields?: Record<string, CustomFieldValue | null> }) {
+    if (!l) return;
+    const customFields = { ...l.customFields, ...change.customFields } as Lead['customFields'];
+    lead.setData({ ...l, stageId: change.stageId ?? l.stageId, customFields });
     try {
-      const r = await write(`/leads/${id}`, { method: 'PATCH', json: { stageId } });
-      if (!r.queued) void timeline.reload();
+      const r = await write(`/leads/${id}`, { method: 'PATCH', json: change });
+      if (r.queued) setKept(true);
+      else if (change.stageId) void timeline.reload();
     } catch (e) {
       lead.setData(l);
       setError((e as Error).message);
     }
   }
 
-  const items = useMemo(() => (timeline.data?.items ?? []).filter((i) => !(i.kind === 'activity' && i.type === 'NOTE' && !i.metadata?.note)), [timeline.data]);
+  const fixed = useMemo(() => (timeline.data?.items ?? []).filter((i): i is VisitItem | CreatedItem => i.kind === 'visit' || i.kind === 'created'), [timeline.data]);
+  // Kept here as they change; read again with the timeline.
+  const [activities, setActivities] = useState<LeadActivity[]>([]);
+  useEffect(() => setActivities(timeline.data ? activitiesOf(timeline.data) : []), [timeline.data]);
+  const twins = useApi<Group[]>('/leads/duplicates');
+  const twin = twins.data?.find((g) => g.leads.some((x) => x.id === id));
 
   if (!inWorkspace || (lead.loading && !l)) return <Loading />;
   if (!l)
@@ -159,6 +144,9 @@ export default function LeadScreen() {
     from ? t(company ? 'lead.say.meFrom' : 'lead.say.me', { me: from, company }) : '',
     t(`lead.say.${kind === 'met' ? 'met' : kind === 'left' ? 'left' : kind === 'added' || !kind ? 'added' : 'interest'}`),
   ].filter(Boolean).join(' ');
+
+  const request = meetingAsked(activities);
+  const asked = request ? null : activities.map(wroteItself).find(Boolean) ?? null;
 
   const hero = (
     <Hero lap={74}>
@@ -207,12 +195,28 @@ export default function LeadScreen() {
                 <Text size="sm">{message}</Text>
               </View>
               <Button label={t('lead.ready')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
+              <Button label={t('lead.otherMessages')} kind="ghost" small onPress={() => setWriting(true)} testID="lead-compose" style={{ marginTop: -6, marginBottom: -8 }} />
             </>
           ) : (
             <Button label={t('lead.addNumber')} icon="phone" onPress={() => router.push(`/lead/edit/${id}`)} />
           )}
         </Card>
       </Rise>
+      {request ? <MeetingRequest lead={l} request={request} onChange={(a) => setActivities((list) => list.map((x) => (x.id === a.id ? a : x)))} /> : null}
+      {asked ? <TheirWords text={asked} when={relative(l.createdAt)} /> : null}
+      {twin ? (
+        <Press onPress={() => router.push({ pathname: '/crm/duplicates', params: { lead: id } })} testID="lead-twins" style={{ backgroundColor: c.warningSoft, borderRadius: 20, padding: 15 }}>
+          <Row gap={12}>
+            <Icon name="users" size={21} color={c.warning} />
+            <Text style={{ flex: 1, color: c.warning }} weight="medium">
+              {t('crm:duplicates.hint', { names: twin.leads.filter((x) => x.id !== id).map((x) => leadName(x, t('leads.unknown'))).join(currentLang() === 'ar' ? '، ' : ', ') })}
+            </Text>
+            <Text weight="semibold" style={{ color: c.warning }}>
+              {t('crm:duplicates.review')}
+            </Text>
+          </Row>
+        </Press>
+      ) : null}
       <ConnectionBar savedAt={lead.savedAt} />
       {kept ? <Notice>{t('offline.kept')}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
@@ -228,7 +232,7 @@ export default function LeadScreen() {
                   key={s.id}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  onPress={() => moveTo(s.id)}
+                  onPress={() => s.id !== l.stageId && void patch({ stageId: s.id })}
                   style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : c.surface, boxShadow: on ? undefined : shadow }}
                 >
                   <Text style={{ color: on ? c.canvas : c.ink, fontSize: 14 }} weight={on ? 'medium' : 'regular'}>
@@ -252,22 +256,6 @@ export default function LeadScreen() {
         </Row>
         {reminded ? <Notice tone="success">{t('lead.remind.done', { when: reminded })}</Notice> : null}
       </View>
-
-      <Card>
-        <TextInput
-          value={note}
-          onChangeText={setNote}
-          placeholder={t('lead.notePlaceholder')}
-          placeholderTextColor={c.faint}
-          multiline
-          accessibilityLabel={t('lead.notePlaceholder')}
-          style={{ minHeight: 64, color: c.ink, fontFamily: fonts.regular, fontSize: 15, textAlignVertical: 'top', textAlign: 'auto' }}
-          testID="lead-note"
-        />
-        <Row style={{ justifyContent: 'flex-end', marginTop: 8 }}>
-          <Button label={t('lead.addNote')} small onPress={addNote} busy={saving} disabled={!note.trim()} testID="lead-add-note" />
-        </Row>
-      </Card>
 
       <View style={{ gap: 8 }}>
         <SectionTitle>{t('tasks.title')}</SectionTitle>
@@ -301,16 +289,11 @@ export default function LeadScreen() {
         </Row>
       )}
 
-      <View style={{ gap: 8 }}>
-        <SectionTitle>{t('lead.history')}</SectionTitle>
-        <Card style={{ paddingVertical: 10 }}>
-          {items.map((it, i) => (
-            <HistoryRow key={it.id} item={it} stageName={stageName} first={i === 0} last={i === items.length - 1} />
-          ))}
-        </Card>
-      </View>
+      <Story leadId={id} fixed={fixed} activities={asked ? activities.filter((a) => !wroteItself(a)) : activities} setActivities={setActivities} tasks={(tasks.data ?? []) as WebTask[]} stages={stages.data ?? []} onKept={() => setKept(true)} />
 
-      <Button label={t('lead.openOnWeb')} kind="secondary" icon="external-link" onPress={() => router.push({ pathname: '/web', params: { path: `/leads?lead=${id}` } })} />
+      <LeadFields values={l.customFields} onChange={(field, value) => void patch({ customFields: { [field]: value } })} canManage={can(me, 'leads', 'full')} />
+
+      <Compose open={writing} lead={l} first={message} onClose={() => setWriting(false)} onSent={() => void timeline.reload()} />
 
       <Sheet visible={!!meeting} title={t('lead.meet.heading', { name })} onClose={() => setMeeting(null)} closeLabel={t('common.close')}>
         <Text tone="muted">{t('lead.meet.body')}</Text>
@@ -346,60 +329,5 @@ function Mini({ label, value }: { label: string; value: number }) {
         {label}
       </Text>
     </View>
-  );
-}
-
-/** One thing that happened, on the line that joins it to the ones around it. */
-function HistoryRow({ item, stageName, first, last }: { item: Item; stageName: (id: unknown) => string; first: boolean; last: boolean }) {
-  const { t } = useTranslation();
-  const c = useColors();
-  let icon = 'sparkle';
-  let title = '';
-  let body = '';
-  switch (item.kind) {
-    case 'visit':
-      icon = 'eye';
-      title = item.returning ? t('history.cameBack') : t('history.viewed');
-      body = [item.tapped ? t('history.byTap') : t('history.byLink'), ...item.actions.map((a) => t(`history.did.${a.type === 'CLICK' ? a.action ?? 'link' : a.type}`, { defaultValue: t('history.did.link') }))].join(' · ');
-      break;
-    case 'created':
-      icon = 'user-plus';
-      title = t('history.created');
-      body = [t(`sources.${item.source}`, { defaultValue: item.source ?? '' }), item.card?.name].filter(Boolean).join(' · ');
-      break;
-    case 'activity':
-      icon = CONTACT_ICON[item.type] ?? 'sparkle';
-      title = item.type === 'STAGE_CHANGE' ? t('history.moved', { from: stageName(item.metadata?.from), to: stageName(item.metadata?.to) }) : t(`history.types.${item.type}`, { defaultValue: item.type });
-      body = [typeof item.metadata?.note === 'string' ? item.metadata.note : '', item.author?.name].filter(Boolean).join(' · ');
-      break;
-    case 'task':
-      icon = item.event === 'completed' ? 'check' : 'plus';
-      title = item.event === 'completed' ? t('history.taskDone') : t('history.taskAdded');
-      body = item.title;
-      break;
-  }
-  const theirs = item.kind === 'visit' || item.kind === 'created';
-  return (
-    <Row gap={13} align="flex-start" style={{ paddingVertical: 10 }}>
-      {!(first && last) && <View style={{ position: 'absolute', start: 16, width: 2, top: first ? 24 : 0, bottom: last ? undefined : 0, height: last ? 24 : undefined, backgroundColor: c.line }} />}
-      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: theirs ? c.accentSoft : c.elevated, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={17} color={theirs ? c.accentText : c.muted} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Row style={{ justifyContent: 'space-between' }} gap={8}>
-          <Text weight="medium" style={{ flex: 1 }}>
-            {title}
-          </Text>
-          <Text size="xs" tone="faint">
-            {date(item.at, { day: 'numeric', month: 'short' })} {time(item.at)}
-          </Text>
-        </Row>
-        {body ? (
-          <Text size="sm" tone="muted">
-            {body}
-          </Text>
-        ) : null}
-      </View>
-    </Row>
   );
 }

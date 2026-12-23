@@ -120,7 +120,7 @@ export function BarRow({ lead, label, value, share, onPress }: { lead?: ReactNod
             <Text weight="semibold">{value}</Text>
           </Row>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: c.canvas, overflow: 'hidden', marginTop: 5 }}>
-            <View style={{ width: `${Math.max(2, Math.round(share * 100))}%`, height: '100%', borderRadius: 4, backgroundColor: c.accent }} />
+            <View style={{ width: `${share > 0 ? Math.max(2, Math.round(share * 100)) : 0}%`, height: '100%', borderRadius: 4, backgroundColor: c.accent }} />
           </View>
         </View>
       </Row>

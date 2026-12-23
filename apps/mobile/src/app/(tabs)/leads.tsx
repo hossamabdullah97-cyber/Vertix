@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ConnectionBar } from '@/components/ConnectionBar';
+import { FilterSheet, NOTHING, ToolsSheet, type Narrow } from '@/components/lead/Tools';
 import { LeadCard } from '@/components/people';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Button, Empty, Ghost, Icon, Notice, Row, SearchField, Segmented, Text } from '@/components/ui';
@@ -19,23 +20,32 @@ const FILTERS = ['all', 'hot', 'warm', 'cold', 'waiting', 'back'] as const;
 export default function Leads() {
   const { t } = useTranslation();
   const c = useColors();
-  const params = useLocalSearchParams<{ filter?: LeadFilter }>();
+  const params = useLocalSearchParams<{ filter?: LeadFilter; q?: string }>();
   const [filter, setFilter] = useState<LeadFilter>(params.filter ?? 'all');
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(params.q ?? '');
+  const [narrow, setNarrow] = useState<Narrow>(NOTHING);
+  const [open, setOpen] = useState<'filter' | 'tools' | null>(null);
   const { data, by, error, loading, refreshing, reload, savedAt } = useLeads();
 
   useEffect(() => {
     if (params.filter) setFilter(params.filter);
   }, [params.filter]);
+  useEffect(() => {
+    if (params.q) {
+      setQ(params.q);
+      setFilter('all');
+    }
+  }, [params.q]);
   // Back from a lead that was changed, or one just added.
   useReturn(reload);
 
   const shown = useMemo(() => {
-    const list = search(filterLeads(data ?? [], filter, Date.now(), (l) => by.get(l.id)?.warmth ?? l.temperature), q);
+    const list = search(filterLeads(data ?? [], filter, Date.now(), (l) => by.get(l.id)?.warmth ?? l.temperature), q).filter((l) => (!narrow.source || l.source === narrow.source) && l.value >= narrow.minValue);
     // Newest first, as they came; narrowed to some, the most interested of them first.
     return filter === 'all' ? list : [...list].sort((a, b) => (by.get(b.id)?.score ?? 0) - (by.get(a.id)?.score ?? 0));
-  }, [data, by, filter, q]);
-  const narrowed = !!q || filter !== 'all';
+  }, [data, by, filter, q, narrow]);
+  const narrows = Number(!!narrow.source) + Number(narrow.minValue > 0);
+  const narrowed = !!q || filter !== 'all' || narrows > 0;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.canvas }}>
@@ -59,15 +69,22 @@ export default function Leads() {
                   </Text>
                 ) : null}
               </Row>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('home.scan')} onPress={() => router.push('/scan')} testID="leads-scan" style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 15, backgroundColor: pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
-                <Icon name="scan" size={23} />
+              <Pressable accessibilityRole="button" accessibilityLabel={t('tools.title')} onPress={() => setOpen('tools')} testID="leads-tools" style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 15, backgroundColor: pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
+                <Icon name="layers" size={22} />
               </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={t('home.meet')} onPress={() => router.push('/lead/new')} testID="leads-add" style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 15, backgroundColor: c.accent, opacity: pressed ? 0.8 : 1, alignItems: 'center', justifyContent: 'center' })}>
                 <Icon name="plus" size={24} color={c.onAccent} />
               </Pressable>
             </Row>
             <ConnectionBar savedAt={savedAt} />
-            <SearchField value={q} onChange={setQ} label={t('leads.search')} testID="leads-search" />
+            <Row gap={10}>
+              <View style={{ flex: 1 }}>
+                <SearchField value={q} onChange={setQ} label={t('leads.search')} testID="leads-search" />
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('crm:filters.smartFilters')} onPress={() => setOpen('filter')} testID="leads-filter" style={({ pressed }) => ({ width: 50, height: 50, borderRadius: 15, backgroundColor: narrows ? c.accent : pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
+                <Icon name="filter" size={21} color={narrows ? c.onAccent : c.ink} />
+              </Pressable>
+            </Row>
             <Segmented
               value={filter}
               onChange={(v) => {
@@ -97,6 +114,8 @@ export default function Leads() {
         }
         renderItem={({ item }) => <LeadCard lead={item} interest={by.get(item.id)} />}
       />
+      <FilterSheet open={open === 'filter'} value={narrow} onChange={setNarrow} onClose={() => setOpen(null)} />
+      <ToolsSheet open={open === 'tools'} onClose={() => setOpen(null)} />
     </SafeAreaView>
   );
 }

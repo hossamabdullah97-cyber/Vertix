@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { CardTile } from '@/components/CardTile';
 import { NumberTile } from '@/components/charts';
 import { ConnectionBar } from '@/components/ConnectionBar';
+import { GoalsPanel, type Goals } from '@/components/Goals';
 import { GlassButton, Hero } from '@/components/hero';
 import { Press, Rise } from '@/components/motion';
 import { LeadCard, RoundAction } from '@/components/people';
@@ -35,6 +36,7 @@ export default function Home() {
   const leads = useLeads();
   const tasks = useApi<Task[]>('/tasks');
   const week = useNumbers(7);
+  const goals = useApi<Goals>('/goals');
   const unread = useApi<{ count: number }>('/notifications/unread-count');
 
   const reload = () => {
@@ -43,6 +45,7 @@ export default function Home() {
     void tasks.reload();
     void week.reload();
     void unread.reload();
+    void goals.reload();
   };
   useReturn(reload);
 
@@ -182,12 +185,15 @@ export default function Home() {
         </Rise>
       )}
 
+      <GoalsPanel data={goals.data} />
+
       <Rise index={4} style={{ gap: 10 }}>
         <SectionTitle action={<More label={t('home.details')} to="/stats" />}>{t('home.weekTitle')}</SectionTitle>
         <Row gap={12}>
           <NumberTile icon="eye" label={cap(t('analytics:did.VIEW'))} value={number(views.total)} pct={views.pct} values={views.values} onPress={() => router.push('/stats')} />
           <NumberTile icon="bookmark" label={cap(t('analytics:did.SAVE'))} value={number(saves.total)} pct={saves.pct} values={saves.values} onPress={() => router.push('/stats?metric=SAVE')} />
         </Row>
+        {goals.data?.canEdit && !goals.data.goals.length ? <Button label={t('dashboard:goals.set')} icon="plus" kind="secondary" onPress={() => router.push('/crm/goals')} testID="goals-set" /> : null}
       </Rise>
     </Screen>
   );

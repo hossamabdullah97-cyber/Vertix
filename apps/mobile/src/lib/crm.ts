@@ -16,6 +16,10 @@ export interface Lead {
   lastVisitAt?: string | null;
   createdAt: string;
   card: { slug: string } | null;
+  /** The workspace's own fields, by field id. */
+  customFields?: Record<string, string | number | boolean> | null;
+  /** What they asked for when they left their details; only on the lists that carry it. */
+  request?: { note: string | null; intent: string | null; meetingAt: string | null; timezone: string | null } | null;
 }
 
 /** How interested a lead looks, and the last sign of it (GET /leads/interest; the rule is in apps/api/src/leads/interest.ts). */

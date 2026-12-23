@@ -1,0 +1,543 @@
+{
+  "title": "Integrations",
+  "personal": "Integrations belong to an organization. Switch to one from the menu at the top of the sidebar.",
+  "readOnly": "Only owners and admins can change integrations.",
+  "dismiss": "Dismiss",
+  "close": "Close",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saving": "Saving…",
+  "copy": "Copy",
+  "copied": "Copied",
+  "never": "Never",
+  "more": "More actions",
+  "tabs": {
+    "apps": "Apps",
+    "automations": "Automations",
+    "webhooks": "Webhooks",
+    "keys": "API keys"
+  },
+  "categories": {
+    "all": "All",
+    "crm": "CRM",
+    "marketing": "Marketing",
+    "communication": "Communication",
+    "calendar": "Calendar",
+    "productivity": "Productivity",
+    "storage": "Storage",
+    "automation": "Automation",
+    "analytics": "Analytics",
+    "payments": "Payments"
+  },
+  "apps": {
+    "search": "Search apps",
+    "connected": "Connected",
+    "noMatch": "No apps match “{{q}}”.",
+    "state": {
+      "connected": "Connected",
+      "attention": "Needs attention",
+      "ready": "Ready to connect",
+      "ownApp": "Connect with your own app",
+      "soon": "Coming soon"
+    },
+    "returned": {
+      "connected": "{{name}} is connected.",
+      "failed": "The connection didn't go through: {{error}}"
+    },
+    "account": "Connected as {{account}}",
+    "lastSync": "Last synced {{time}}",
+    "expired": "The connection expired. Reconnect to keep it working.",
+    "soonBody": "A direct connection to {{name}} is on the way.",
+    "viaWebhook": "You can already send events to {{name}} with a webhook.",
+    "viaAutomation": "You can already post new leads to a {{name}} channel with an automation.",
+    "addWebhook": "Add a webhook",
+    "createAutomation": "Create the automation",
+    "access": "What it can access",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect {{name}}?",
+    "disconnectBody": "Vertex Connect stops sending data to {{name}}. What was already sent stays there.",
+    "disconnecting": "Disconnecting…",
+    "ownApp": {
+      "title": "Use your own {{name}} app",
+      "body": "Create an app in {{name}}'s developer settings, add this redirect URL to it, then paste its client ID and secret here.",
+      "redirect": "Redirect URL",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Saved. Enter a new one to replace it.",
+      "saved": "App saved. You can connect now.",
+      "remove": "Remove app",
+      "removeTitle": "Remove your {{name}} app?",
+      "removeBody": "Vertex Connect will no longer be able to connect to {{name}} through it.",
+      "removing": "Removing…",
+      "both": "Enter both the client ID and the secret."
+    },
+    "sync": {
+      "title": "Send leads to {{name}}",
+      "auto": "Send each new lead automatically",
+      "mapping": "Fields",
+      "mappingHint": "Which {{name}} property each lead field fills. Leave one empty to skip it.",
+      "notMapped": "Not sent",
+      "now": "Send existing leads now",
+      "running": "Sending…",
+      "result": "Sent {{synced}}, failed {{failed}}.",
+      "recent": "Recent",
+      "none": "Nothing sent yet.",
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "fullName": "Full name",
+        "email": "Email",
+        "phone": "Phone",
+        "company": "Company",
+        "source": "Source",
+        "temperature": "Temperature"
+      },
+      "chooseAudience": "Choose the audience leads join first.",
+      "choose": "Choose",
+      "resultSkipped": "Sent {{synced}}, skipped {{skipped}} without an email, failed {{failed}}.",
+      "noEmail": "Skipped: no email address"
+    },
+    "descriptions": {
+      "hubspot": "Send new leads to HubSpot as contacts.",
+      "salesforce": "Send new leads to Salesforce as Leads.",
+      "zoho_crm": "Send new leads to Zoho CRM as Leads.",
+      "pipedrive": "Send new leads to Pipedrive as people, under their organization.",
+      "dynamics": "Send new leads to Dynamics 365 Sales as Leads.",
+      "mailchimp": "Add new leads to a Mailchimp audience.",
+      "brevo": "Add new leads to a Brevo contact list.",
+      "klaviyo": "Add new leads as profiles on a Klaviyo list.",
+      "activecampaign": "Add new leads as contacts on an ActiveCampaign list.",
+      "slack": "Send lead and event notifications to a Slack channel.",
+      "ms_teams": "Post new leads and workspace events to a Microsoft Teams channel.",
+      "whatsapp_business": "Notify and message contacts via WhatsApp Business.",
+      "telegram": "Post new leads and workspace events to a Telegram group or channel through your own bot.",
+      "google_calendar": "Each person connects their own calendar, from their card’s meeting hours: requests are held on it, and its busy times are never offered on their card.",
+      "outlook_calendar": "Create events in Microsoft Outlook Calendar.",
+      "calendly": "Link Calendly bookings to leads.",
+      "google_workspace": "Connect Google Workspace directory and contacts.",
+      "microsoft_365": "Connect Microsoft 365 directory and contacts.",
+      "notion": "Log leads into a Notion database.",
+      "trello": "Create Trello cards from new leads.",
+      "asana": "Turn leads into Asana tasks.",
+      "clickup": "Create ClickUp tasks from workspace events.",
+      "google_drive": "Store exported assets in Google Drive.",
+      "onedrive": "Store exported assets in OneDrive.",
+      "dropbox": "Store exported assets in Dropbox.",
+      "zapier": "Start Zaps from new leads, meeting and quote requests, saved contacts and card views, and let Zaps add leads, notes and tasks.",
+      "make": "Trigger Make scenarios from workspace events.",
+      "n8n": "Trigger n8n workflows from workspace events.",
+      "google_analytics": "Forward card and profile events to GA4.",
+      "google_tag_manager": "Manage tags for public card pages.",
+      "meta_pixel": "Send card events to the Meta Pixel.",
+      "linkedin_insight": "Track card visits with the LinkedIn Insight Tag."
+    },
+    "scopes": {
+      "Contacts": "Contacts",
+      "Companies": "Companies",
+      "Deals": "Deals",
+      "Leads": "Leads",
+      "Events": "Events",
+      "Persons": "People",
+      "Audiences": "Audiences",
+      "Lists": "Lists",
+      "Profiles": "Profiles",
+      "Post messages": "Post messages",
+      "Send messages": "Send messages",
+      "Calendar events": "Calendar events",
+      "Scheduled events": "Scheduled events",
+      "Directory": "Directory",
+      "Databases": "Databases",
+      "Pages": "Pages",
+      "Boards": "Boards",
+      "Cards": "Cards",
+      "Projects": "Projects",
+      "Tasks": "Tasks",
+      "Spaces": "Spaces",
+      "Files": "Files",
+      "Receive events": "Receive events",
+      "Measurement": "Measurement",
+      "Containers": "Containers",
+      "Organizations": "Organizations"
+    },
+    "channel": {
+      "setUp": "Connect {{name}}",
+      "events": "What to post",
+      "lang": "Messages in",
+      "langs": {
+        "ar": "العربية",
+        "en": "English"
+      },
+      "connect": "Send a test message and connect",
+      "connecting": "Sending a test message…",
+      "settings": "What it posts",
+      "test": "Send a test message",
+      "testing": "Sending…",
+      "testSent": "A test message was sent. Check the chat.",
+      "telegram": {
+        "step1": "In Telegram, open @BotFather, send /newbot and follow its questions to make a bot for your team.",
+        "step2": "Copy the token it gives you (it looks like 123456789:AA…) and paste it here.",
+        "openBotFather": "Open @BotFather",
+        "token": "Bot token",
+        "tokenHint": "It is kept encrypted, and only used to post your messages.",
+        "check": "Check the token",
+        "checking": "Checking…",
+        "refresh": "Look for chats again",
+        "addBot": "Add {{bot}} to the group (or make it an admin of the channel), send any message there, then look for chats again.",
+        "chat": "Post to",
+        "noChats": "The bot has not seen any chat yet. Add it to your group, send a message there, then look for chats again.",
+        "types": {
+          "private": "Private chat",
+          "group": "Group",
+          "supergroup": "Group",
+          "channel": "Channel"
+        }
+      },
+      "teams": {
+        "step1": "In Teams, open the channel, choose ••• then Workflows.",
+        "step2": "Pick “Post to a channel when a webhook request is received” and follow its steps.",
+        "step3": "Copy the link it shows at the end and paste it here.",
+        "url": "Workflow link",
+        "urlHint": "It is kept encrypted, and only used to post your messages."
+      },
+      "postsTo": "Posts to {{account}}",
+      "lastSent": "Last message {{time}}"
+    },
+    "audience": {
+      "setUp": "Connect {{name}}",
+      "where": {
+        "brevo": "In Brevo, open SMTP & API → API keys, create a key and paste it here.",
+        "activecampaign": "In ActiveCampaign, open Settings → Developer. Copy the API URL and the API key, and paste both here.",
+        "klaviyo": "In Klaviyo, open Settings → API keys and create a private key with full access to Profiles and Lists. Paste it here."
+      },
+      "openKeys": "Open {{name}}",
+      "accountUrl": "API URL",
+      "key": "API key",
+      "keyHint": "It is kept encrypted, and only used to add your leads.",
+      "check": "Check the key",
+      "recheck": "Check again",
+      "checking": "Checking…",
+      "account": "Connected to {{account}}",
+      "list": "Add leads to",
+      "noLists": "This account has no lists yet. Make one in the tool, then check again.",
+      "autoSync": "Add each new lead as it arrives",
+      "consent": "Leads are added to the list, not subscribed to your campaigns. Email only the people who agreed to hear from you.",
+      "connect": "Connect",
+      "connecting": "Connecting…",
+      "settings": "Your leads in this tool",
+      "addsTo": "Adds leads to {{list}}",
+      "change": "Change list",
+      "counts": {
+        "synced": "Added",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      },
+      "skippedWhy": "Leads without an email address are skipped: this tool needs one.",
+      "syncRecent": "Add recent leads now",
+      "syncing": "Adding…",
+      "synced": "Added {{synced}}, skipped {{skipped}}, failed {{failed}}."
+    },
+    "dynamics": {
+      "title": "Your Dynamics 365",
+      "hint": "The address you open Dynamics 365 Sales at. Leads are created there.",
+      "address": "Dynamics 365 address",
+      "azure": "Register an app in Microsoft Entra (Azure), add the redirect address below to it, and give it the Dynamics CRM permission user_impersonation. Then enter its client ID and secret here."
+    },
+    "zapier": {
+      "listening": "Zaps listening now",
+      "none": "No Zap is listening yet.",
+      "test": "Send an example",
+      "sending": "Sending…",
+      "remove": "Remove",
+      "testSent": "An example was sent. In Zapier, press “Test trigger” to see it.",
+      "testFailed": "Zapier did not take the example (answer {{status}}). Check the hook address in your Zap.",
+      "addTitle": "Start a Zap from Vertex",
+      "addHint": "Works today with Zapier’s own “Webhooks by Zapier” app.",
+      "step1": "In Zapier, make a Zap and choose “Webhooks by Zapier” › “Catch Hook” as its trigger.",
+      "step2": "Copy the webhook address Zapier shows you and paste it below.",
+      "step3": "Choose when the Zap starts, connect, and an example is sent straight away for you to map fields from.",
+      "when": "Start the Zap when",
+      "hookUrl": "Zapier webhook address",
+      "notZapier": "Paste the address from Zapier (it starts with https://hooks.zapier.com).",
+      "connect": "Connect and send an example",
+      "connecting": "Connecting…",
+      "actTitle": "Let Zaps add to Vertex",
+      "actHint": "A Zap can add leads, notes and tasks with an API key: in the Vertex Connect app in Zapier, or with “Webhooks by Zapier” calling the Vertex API.",
+      "openApp": "Open the Vertex Connect app in Zapier",
+      "makeKey": "Create an API key"
+    }
+  },
+  "events": {
+    "all": "All events",
+    "groups": {
+      "leads": "Leads",
+      "cards": "Cards",
+      "nfc": "NFC chips",
+      "team": "Team"
+    },
+    "lead": {
+      "created": "Lead captured",
+      "updated": "Lead updated"
+    },
+    "meeting": {
+      "requested": "Meeting requested"
+    },
+    "quote": {
+      "requested": "Quote requested"
+    },
+    "card": {
+      "viewed": "Card viewed"
+    },
+    "contact": {
+      "saved": "Contact saved"
+    },
+    "nfc": {
+      "tapped": "NFC chip tapped"
+    },
+    "member": {
+      "added": "Member added"
+    }
+  },
+  "automations": {
+    "intro": "When something happens, check your conditions and act: tell your admins, add a task, or send it to another tool.",
+    "new": "New automation",
+    "edit": "Edit automation",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It stops running. Its past runs stay in the log.",
+    "deleting": "Deleting…",
+    "on": "On",
+    "off": "Off",
+    "toggle": "Turn {{name}} on or off",
+    "runs_one": "Ran once",
+    "runs_other": "Ran {{count}} times",
+    "neverRan": "Hasn't run yet",
+    "lastRun": "last {{time}}",
+    "conditions_one": "one condition",
+    "conditions_other": "{{count}} conditions",
+    "emptyTitle": "Automate the follow-up",
+    "emptyBody": "Start from one of these, then adjust it to fit.",
+    "templates": "Start from a template",
+    "templateNames": {
+      "new-lead-notify": "New lead → tell the admins",
+      "new-lead-slack": "New lead → Slack or Zapier",
+      "hot-lead-task": "Hot lead → follow-up task",
+      "nfc-tap-forward": "Chip tapped → your server",
+      "meeting-request-notify": "Meeting requested → tell the admins",
+      "new-member-forward": "New member → your server"
+    },
+    "templateBodies": {
+      "new-lead-notify": "An in-app notification for owners and admins whenever a lead comes in.",
+      "new-lead-slack": "Post each new lead to a Slack channel, or pass it to Zapier, Make or n8n.",
+      "hot-lead-task": "A task due tomorrow whenever a lead arrives marked hot.",
+      "nfc-tap-forward": "Send every chip tap to a URL you choose.",
+      "meeting-request-notify": "Tell your admins as soon as someone asks for a meeting.",
+      "new-member-forward": "Let another system know when someone joins the workspace."
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Route hot leads",
+      "when": "When",
+      "if": "Only if",
+      "ifHint": "Optional. Without conditions it runs every time.",
+      "match": {
+        "ALL": "All match",
+        "ANY": "Any matches"
+      },
+      "field": "Field",
+      "otherField": "Other field…",
+      "fieldPath": "data.field",
+      "value": "Value",
+      "addCondition": "Add condition",
+      "then": "Then",
+      "addAction": "Add another action",
+      "remove": "Remove",
+      "title": "Title",
+      "message": "Message (optional)",
+      "dueIn": "Due in (days)",
+      "url": "URL",
+      "urlHint": "Slack incoming webhooks get a readable message. Any other URL gets the event as JSON.",
+      "needName": "Give it a name.",
+      "needAction": "Add at least one action.",
+      "needUrl": "Each “Send to a URL” action needs an https address.",
+      "operator": "Comparison"
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "company": "Company",
+      "source": "Source",
+      "intent": "Intent",
+      "temperature": "Temperature",
+      "cardSlug": "Card",
+      "slug": "Card",
+      "tagUid": "Chip",
+      "role": "Role",
+      "value": "Deal value",
+      "stageChanged": "Stage changed"
+    },
+    "operators": {
+      "equals": "is",
+      "not_equals": "is not",
+      "contains": "contains",
+      "not_contains": "doesn't contain",
+      "exists": "is filled in",
+      "not_exists": "is empty",
+      "gt": "is more than",
+      "lt": "is less than"
+    },
+    "actions": {
+      "notify": "Notify admins",
+      "task": "Create a task",
+      "webhook": "Send to a URL"
+    },
+    "recent": "Recent runs",
+    "run": {
+      "SUCCESS": "Done",
+      "PARTIAL": "Partly done",
+      "FAILED": "Failed"
+    },
+    "columns": {
+      "automation": "Automation",
+      "event": "Event",
+      "result": "Result",
+      "when": "When"
+    },
+    "removed": "Deleted automation",
+    "actionsShort": {
+      "notify": "Notify",
+      "task": "Task",
+      "webhook": "Send to URL"
+    }
+  },
+  "webhooks": {
+    "intro": "Send signed events to your own server, or to tools like Zapier, Make and n8n.",
+    "add": "Add endpoint",
+    "edit": "Edit endpoint",
+    "stats": {
+      "deliveries": "Deliveries, last 7 days",
+      "success": "Delivered",
+      "failed": "Failed"
+    },
+    "health": {
+      "healthy": "Healthy",
+      "warning": "Some failures",
+      "degraded": "Failing often",
+      "error": "Failing",
+      "idle": "No deliveries yet"
+    },
+    "events_one": "one event",
+    "events_other": "{{count}} events",
+    "allEvents": "all events",
+    "secret": "secret {{hint}}",
+    "enabled": "Sending",
+    "paused": "Paused",
+    "toggle": "Send to {{url}}",
+    "deliveries": "Deliveries",
+    "rotate": "New signing secret",
+    "rotateTitle": "Create a new signing secret?",
+    "rotateBody": "The current secret stops working right away. Update your server with the new one.",
+    "rotating": "Creating…",
+    "delete": "Delete",
+    "deleteTitle": "Delete this endpoint?",
+    "deleteBody": "Events stop going to {{url}}.",
+    "deleting": "Deleting…",
+    "emptyTitle": "No endpoints yet",
+    "emptyBody": "Add a URL and choose the events it should receive.",
+    "form": {
+      "url": "Endpoint URL",
+      "urlHint": "https only; http://localhost works for testing.",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "Production server",
+      "events": "Events",
+      "needUrl": "Enter the endpoint's URL.",
+      "needEvents": "Choose at least one event."
+    },
+    "log": {
+      "title": "Deliveries",
+      "empty": "Nothing delivered yet.",
+      "replay": "Send again",
+      "replaying": "Sending…",
+      "attempts_one": "1 attempt",
+      "attempts_other": "{{count}} attempts",
+      "status": {
+        "SUCCESS": "Delivered",
+        "FAILED": "Failed",
+        "PENDING": "Pending"
+      }
+    },
+    "verify": {
+      "title": "Verifying requests",
+      "body": "Each request carries an X-Vertex-Signature header of the form t=<time>,v1=<signature>. The signature is an HMAC-SHA256, made with your signing secret, of the time, a dot, and the raw body."
+    },
+    "docs": "How deliveries are signed"
+  },
+  "keys": {
+    "intro": "Keys let your own software work with this workspace. Each key can only do what you allow it.",
+    "new": "New key",
+    "columns": {
+      "name": "Name",
+      "key": "Key",
+      "access": "Access",
+      "lastUsed": "Last used"
+    },
+    "createdBy": "By {{name}} · {{date}}",
+    "expires": "Expires {{date}}",
+    "status": {
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "rotate": "Replace key",
+    "rotateTitle": "Replace “{{name}}”?",
+    "rotateBody": "The current key stops working right away and a new one is shown once.",
+    "rotating": "Replacing…",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke “{{name}}”?",
+    "revokeBody": "Anything using this key loses access right away. This can't be undone.",
+    "revoking": "Revoking…",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "The key is removed from the list.",
+    "deleting": "Deleting…",
+    "emptyTitle": "No keys yet",
+    "emptyBody": "Create one for each program that needs access, so you can revoke it alone.",
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Website sync",
+      "access": "Access",
+      "expires": "Expires",
+      "never": "Never",
+      "days": "In {{count}} days",
+      "year": "In a year",
+      "needName": "Give the key a name.",
+      "needAccess": "Allow at least one kind of access."
+    },
+    "resources": {
+      "cards": "Cards",
+      "crm": "Leads and CRM",
+      "analytics": "Analytics",
+      "nfc": "NFC chips",
+      "qr": "QR codes",
+      "integration": "Integrations"
+    },
+    "levels": {
+      "none": "None",
+      "read": "Read",
+      "write": "Read and write"
+    },
+    "use": {
+      "title": "Using a key",
+      "body": "Send it as a Bearer token in the Authorization header:"
+    },
+    "docs": "Read the API documentation"
+  },
+  "secretDialog": {
+    "keyTitle": "Copy your new key",
+    "secretTitle": "Copy the signing secret",
+    "body": "It's shown only this once. Keep it somewhere safe; if it's lost, replace it.",
+    "done": "I've copied it"
+  }
+}
