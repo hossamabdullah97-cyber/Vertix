@@ -6,18 +6,25 @@ signed in.
 
 **Native screens**
 
-- **Sign in** — email and password, then the six-digit code when two-step
-  verification is on. The session is kept in the phone's secure storage
+- **Sign in, sign up, forgotten password** — email and password, then the
+  six-digit code when two-step verification is on; a new account for oneself
+  or a company. The session is kept in the phone's secure storage
   (`expo-secure-store`).
-- **Today** — who is waiting for a reply, who came back to a card, today's
-  tasks, and the notifications bell. Switch workspaces from here.
+- **Home** — the person's own card with how many opened and saved it, who is
+  waiting for a reply (WhatsApp in one tap), who came back to a card, and
+  today's tasks. Switch workspaces from the name on top.
 - **Leads** — search, filters (waiting, came back, hot), and each lead's page:
-  call, WhatsApp or email (each one logged), stage, a note, and the history.
-- **Add** — the details of someone just met, or read from their paper card
-  with the camera (when the server has card reading on).
-- **Cards** — each card as it looks (cover, photo, name, in its colours), its
-  QR code to show across a table, its link to share, and NFC: program a chip
-  with a card, or read which card a chip opens. A new card is made here.
+  WhatsApp, call or email (each one logged), stage, a reminder in one tap, a
+  note, and the history.
+- **Share** — meeting someone: one's own QR code, their paper card read by the
+  camera (when the server has card reading on), or their details typed in.
+- **Cards** — each card as it looks, its QR code and its link to send. A new
+  card is made here.
+- **NFC card** — links a physical card to a digital one, saying every step
+  (hold it, read, linking, setting up, done, or what went wrong), on Android
+  and iPhone; or says which card a chip opens. The same request as the website
+  (`POST /nfc/tags/link`): linked first, written second, so a refused chip
+  keeps what it carries.
 - **Card editor** — the card at the top as visitors see it (drawn by the
   website's `/preview/<id>?live=1`, sent every change as it is typed), how
   complete it is and what to add next, then four parts, each on its own page:
@@ -31,6 +38,10 @@ signed in.
   it). Everything is saved as it changes, as on the website. A second
   language, meeting hours, payment links, sections and card profiles stay on
   the website for now.
+
+**The look** is the website's on a phone: a white page, soft grey tiles with no
+outline, Readex Pro, one blue (`src/lib/theme.ts`, `src/components/ui.tsx`).
+Fields and quiet buttons turn white by themselves on a tile (`OnTile`).
 
 **One account, one session.** The app signs in through the same API as the
 website and hands its session to the website pages it opens, so nobody signs in

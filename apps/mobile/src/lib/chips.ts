@@ -12,28 +12,32 @@ export function normalizeUid(raw: string): string {
 /** What a chip with this serial carries: the same address the web's chip programmer writes. */
 export const tapUrl = (uid: string) => `${TAP_BASE}/t/${normalizeUid(uid).replace(/:/g, '')}`;
 
-interface Tag {
+export interface ChipCard {
   id: string;
-  uid: string;
+  slug: string;
+  name: string;
+  isPublished: boolean;
+}
+export interface LinkResult {
+  /** linked: done now · already: it opened this card before · other: nothing done, it opens `other`. */
+  state: 'linked' | 'already' | 'other';
+  card: ChipCard;
+  other?: ChipCard;
 }
 
-/** Registers a chip (already registered is fine) and gives it to a card. */
-export async function registerAndAssign(uid: string, cardId: string) {
-  try {
-    await api('/nfc/tags', { method: 'POST', json: { uid } });
-  } catch {
-    // Already this workspace's: it is found below.
-  }
-  const tags = await api<Tag[]>('/nfc/tags');
-  const tag = tags.find((t) => normalizeUid(t.uid) === normalizeUid(uid));
-  if (!tag) throw new Error('CHIP_NOT_FOUND');
-  await api(`/nfc/tags/${tag.id}/assign`, { method: 'POST', json: { cardId } });
+/** Adds the chip if it is new here and points it at the card; one that opens another card is left until `replace`. */
+export function linkChip(uid: string, cardId: string, replace = false) {
+  return api<LinkResult>('/nfc/tags/link', { method: 'POST', json: { uid: normalizeUid(uid), cardId, ...(replace ? { replace } : {}) } });
 }
+
+/** Two spellings of one address: a chip may hold it with another case or a last slash. */
+export const sameUrl = (a: string | null, b: string) => !!a && a.replace(/\/+$/, '').toLowerCase() === b.replace(/\/+$/, '').toLowerCase();
 
 export interface Resolution {
   tagUid: string;
   cardSlug: string;
   redirectUrl: string;
+  state?: 'ok' | 'new' | 'unassigned';
 }
 
 /** Which card a chip opens, as anyone tapping it would see. */

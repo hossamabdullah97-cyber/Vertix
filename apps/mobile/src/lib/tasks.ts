@@ -18,6 +18,15 @@ export function dueAt(choice: DueChoice, now = new Date()): Date | null {
   return at;
 }
 
+/** When a reminder about a lead comes: in an hour, or at 10 in the morning of the day (as the website's). */
+export function remindAt(when: 'hour' | 'tomorrow' | 'week', now = new Date()): Date {
+  if (when === 'hour') return new Date(now.getTime() + 60 * 60_000);
+  const at = new Date(now);
+  at.setDate(at.getDate() + (when === 'tomorrow' ? 1 : 7));
+  at.setHours(10, 0, 0, 0);
+  return at;
+}
+
 export interface TaskGroups<T> {
   overdue: T[];
   today: T[];

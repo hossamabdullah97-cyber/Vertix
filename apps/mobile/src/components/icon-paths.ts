@@ -2,6 +2,7 @@
 export const PATHS: Record<string, string> = {
   // Forward, in the reading direction (flipped for Arabic where used).
   'chevron-right': 'M9 6l6 6-6 6',
+  card: 'M6.5 3h11A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3M8.5 17h7M8.5 13.5h4',
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   whatsapp:
     'M3 21l1.65-4.95A8 8 0 1 1 8 19.5L3 21zM8.5 8.5c0 4 3 6 6.5 6.5M9.5 9c-.3-.7.2-1 .8-1 .4 0 .7.4 1 1l.5 1c.2.4 0 .7-.3 1-.4.4-.4.6 0 1.2.4.6 1 .9 1.6 1.1.3.1.6 0 .8-.3l.5-.6c.3-.3.6-.3 1-.1l1.2.6c.4.2.6.5.5 1',

@@ -1,38 +1,73 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Card, Divider, Empty, Icon, ListItem, Loading, Row, Screen, SectionTitle, Text } from '@/components/ui';
-import { awaitsReply, returnedAt, waitingHours, type Lead, type Task } from '@/lib/crm';
-import { relative } from '@/lib/format';
+import { CardTile } from '@/components/CardTile';
+import { ConnectionBar } from '@/components/ConnectionBar';
+import { LeadRow, RowLine } from '@/components/LeadRow';
+import { setDone, TaskRow } from '@/components/Tasks';
+import { TopBar } from '@/components/TopBar';
+import { Button, Card, Divider, Icon, Loading, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import type { FullCard } from '@/lib/card-editor';
+import { returnedAt, waitingHours, type Lead, type Task } from '@/lib/crm';
+import { number, relative } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { radius, useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
-import { setDone, TaskRow } from '@/components/Tasks';
-import { ConnectionBar } from '@/components/ConnectionBar';
 
 const DAY = 86_400_000;
+/** As many as are read at a glance; the rest are a tap away. */
+const ROWS = 4;
+/** Whole UTC days, the last two weeks: the same range as the website's home. */
+function twoWeeks() {
+  const from = new Date();
+  from.setUTCHours(0, 0, 0, 0);
+  from.setUTCDate(from.getUTCDate() - 13);
+  return `?from=${encodeURIComponent(from.toISOString())}`;
+}
 
-/** What needs doing today: who waits for a reply, who came back to a card, which tasks are due. */
+/** The person's own card and how it does, then what needs them today. */
 export default function Home() {
   const { t } = useTranslation();
   const c = useColors();
-  const { me, workspace, workspaces } = useSession();
+  const { me } = useSession();
+  const [range] = useState(twoWeeks);
+  const cards = useApi<FullCard[]>('/cards');
+  const numbers = useApi<{ totals: Record<string, number> }>(`/analytics/overview${range}`);
   const leads = useApi<Lead[]>('/leads');
   const tasks = useApi<Task[]>('/tasks');
-  const unread = useApi<{ count: number; byWorkspace: Record<string, number> }>('/notifications/unread-count');
+
+  // Back from a card, a lead or a task: read again what may have changed there.
+  const reload = () => {
+    void cards.reload();
+    void numbers.reload();
+    void leads.reload();
+    void tasks.reload();
+  };
+  const reloadRef = useRef(reload);
+  reloadRef.current = reload;
+  const seen = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (seen.current) reloadRef.current();
+      seen.current = true;
+    }, []),
+  );
 
   const now = Date.now();
   const view = useMemo(() => {
     const list = leads.data ?? [];
     const endOfDay = new Date();
     endOfDay.setHours(23, 59, 59, 999);
+    const waiting = list.filter((l) => {
+      const h = waitingHours(l, now);
+      return h !== null && h <= 14 * 24;
+    });
     return {
-      waiting: list.filter((l) => awaitsReply(l, now)),
-      back: list.filter((l) => returnedAt(l, now)),
-      week: list.filter((l) => now - new Date(l.createdAt).getTime() < 7 * DAY).length,
-      // Ticked off today stays in sight, struck through, until the next visit.
-      due: (tasks.data ?? []).filter((x) => x.dueDate && new Date(x.dueDate).getTime() <= endOfDay.getTime() && (!x.completed || Date.now() - new Date(x.completedAt ?? 0).getTime() < 60 * 60_000)),
+      waiting,
+      back: list.filter((l) => returnedAt(l, now) && !waiting.includes(l)),
+      // Ticked off just now stays in sight, struck through, until the next visit.
+      due: (tasks.data ?? []).filter((x) => x.dueDate && new Date(x.dueDate).getTime() <= endOfDay.getTime() && (!x.completed || now - new Date(x.completedAt ?? 0).getTime() < DAY / 24)),
     };
   }, [leads.data, tasks.data, now]);
 
@@ -42,136 +77,154 @@ export default function Home() {
     await setDone(task, completed).catch(() => tasks.setData((list) => list?.map((x) => (x.id === task.id ? task : x)) ?? null));
   }
 
-  const reload = () => {
-    void leads.reload();
-    void tasks.reload();
-    void unread.reload();
-  };
-  const first = (me?.name ?? me?.email ?? '').split(/[\s@]/)[0];
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? t('home.morning', { name: first }) : hour < 18 ? t('home.afternoon', { name: first }) : t('home.evening', { name: first });
+  const mine = cards.data?.find((x) => x.ownerId === me?.id) ?? cards.data?.[0];
+  const totals = numbers.data?.totals;
+  const calm = !view.waiting.length && !view.back.length && !view.due.length;
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={leads.refreshing} onRefresh={reload} tintColor={c.accent} />}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Pressable accessibilityRole="button" onPress={() => workspaces.length > 1 && router.push('/workspaces')} style={{ flexShrink: 1 }} testID="workspace-switch">
-          <Row gap={6}>
-            <Text size="sm" tone="muted" weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : workspace?.org.name}
-            </Text>
-            {workspaces.length > 1 && <Icon name="chevron-down" size={14} color={c.muted} />}
-          </Row>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('notifications.title')} onPress={() => router.push('/notifications')} style={{ padding: 6 }} testID="open-notifications">
-          <Icon name="bell" size={22} />
-          {!!unread.data?.count && (
-            <View style={{ position: 'absolute', top: 2, end: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
-              <Text size="xs" tone="onAccent" weight="semibold" style={{ fontSize: 10, lineHeight: 14 }}>
-                {unread.data.count > 99 ? '99+' : unread.data.count}
-              </Text>
-            </View>
-          )}
-        </Pressable>
-      </Row>
-
+      <TopBar />
       <ConnectionBar savedAt={leads.savedAt} />
-      <Text size="xl" weight="bold" testID="home-greeting">
-        {greeting}
-      </Text>
+
+      {cards.loading && !cards.data ? (
+        <View style={{ height: 268, borderRadius: radius.xl, backgroundColor: c.surface }} />
+      ) : mine ? (
+        <CardTile
+          testID="my-card"
+          card={mine}
+          height={268}
+          onPress={() => router.push(`/card/${mine.id}`)}
+          footer={
+            <Row gap={20}>
+              {mine.isPublished ? (
+                <>
+                  <Number value={totals ? number(totals.VIEW ?? 0) : '…'} label={t('home.opened')} />
+                  <Number value={totals ? number(totals.SAVE ?? 0) : '…'} label={t('home.saved')} />
+                </>
+              ) : (
+                <Text weight="medium" style={{ color: '#fff', flex: 1 }}>
+                  {t('home.draft')}
+                </Text>
+              )}
+              {mine.isPublished && <View style={{ flex: 1 }} />}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => (mine.isPublished ? router.push('/add') : router.push(`/card/edit/${mine.id}`))}
+                style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 22, borderRadius: radius.md, backgroundColor: '#fff', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}
+                testID="home-share"
+              >
+                <Text weight="semibold" style={{ color: '#14171C' }}>
+                  {t(mine.isPublished ? 'home.share' : 'home.finish')}
+                </Text>
+              </Pressable>
+            </Row>
+          }
+        />
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/cards?new=1')} style={{ height: 200, borderRadius: radius.xl, backgroundColor: c.accent, padding: 22, justifyContent: 'space-between' }}>
+          <Icon name="plus" size={28} color="#fff" />
+          <View>
+            <Text size="xl" weight="semibold" tone="onAccent">
+              {t('cards.newFirst')}
+            </Text>
+            <Text tone="onAccent" style={{ opacity: 0.9 }}>
+              {t('home.makeBody')}
+            </Text>
+          </View>
+        </Pressable>
+      )}
+
+      <Row gap={10}>
+        <Button label={t('home.meet')} icon="user-plus" kind="secondary" onPress={() => router.push({ pathname: '/add', params: { mode: 'number' } })} style={{ flex: 1 }} testID="home-meet" />
+        <Button label={t('home.chip')} icon="nfc" kind="secondary" onPress={() => router.push(mine ? { pathname: '/chip', params: { cardId: mine.id } } : '/chip')} style={{ flex: 1 }} />
+      </Row>
 
       {leads.loading && !leads.data ? (
         <Loading />
       ) : (
         <>
-          <Row gap={10}>
-            <Stat label={t('home.waiting')} value={view.waiting.length} tone={view.waiting.length ? 'warning' : 'ink'} onPress={() => router.push({ pathname: '/leads', params: { filter: 'waiting' } })} />
-            <Stat label={t('home.back')} value={view.back.length} tone={view.back.length ? 'accent' : 'ink'} onPress={() => router.push({ pathname: '/leads', params: { filter: 'back' } })} />
-            <Stat label={t('home.thisWeek')} value={view.week} onPress={() => router.push('/leads')} />
-          </Row>
+          {view.waiting.length > 0 && (
+            <View>
+              <SectionTitle action={<More label={t('home.allLeads')} onPress={() => router.push('/leads')} />}>{t('home.waitingTitle', { count: view.waiting.length })}</SectionTitle>
+              {view.waiting.slice(0, ROWS).map((l, i) => (
+                <View key={l.id}>
+                  {i > 0 && <RowLine />}
+                  <LeadRow lead={l} testID="home-waiting-lead" onReached={() => void leads.reload()} />
+                </View>
+              ))}
+            </View>
+          )}
 
           {view.back.length > 0 && (
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: 10 }}>
               <SectionTitle>{t('home.backTitle')}</SectionTitle>
               <Card padded={false}>
                 {view.back.slice(0, 3).map((l, i) => (
                   <View key={l.id}>
                     {i > 0 && <Divider />}
-                    <ListItem
-                      title={l.name || l.email || t('leads.unknown')}
-                      subtitle={t('home.backOn', { when: relative(returnedAt(l)!) })}
-                      leading={<Avatar name={l.name || l.email} size={36} />}
-                      trailing={<Icon name="eye" size={18} color={c.accentText} />}
-                      onPress={() => router.push(`/lead/${l.id}`)}
-                    />
+                    <Pressable accessibilityRole="button" onPress={() => router.push(`/lead/${l.id}`)} style={{ paddingHorizontal: 18, paddingVertical: 13 }}>
+                      <Text weight="medium" numberOfLines={1}>
+                        {l.name || l.email || t('leads.unknown')}
+                      </Text>
+                      <Text size="sm" tone="muted">
+                        {t('home.backOn', { when: relative(returnedAt(l)!) })}
+                      </Text>
+                    </Pressable>
                   </View>
                 ))}
               </Card>
             </View>
           )}
 
-          <View style={{ gap: 8 }}>
-            <SectionTitle>{t('home.waitingTitle')}</SectionTitle>
-            <Card padded={false}>
-              {view.waiting.length === 0 ? (
-                <Empty icon="check" title={t('home.noneWaiting')} body={t('home.noneWaitingBody')} />
-              ) : (
-                view.waiting.slice(0, 5).map((l, i) => (
-                  <View key={l.id}>
-                    {i > 0 && <Divider />}
-                    <ListItem
-                      testID="home-waiting-lead"
-                      title={l.name || l.email || t('leads.unknown')}
-                      subtitle={[l.company, t('leads.waitingFor', { count: Math.floor((waitingHours(l) ?? 0) / 24) })].filter(Boolean).join(' · ')}
-                      leading={<Avatar name={l.name || l.email} size={36} />}
-                      onPress={() => router.push(`/lead/${l.id}`)}
-                    />
-                  </View>
-                ))
-              )}
-            </Card>
-          </View>
-
-          <View style={{ gap: 8 }}>
-            <SectionTitle
-              action={
-                <Pressable accessibilityRole="link" onPress={() => router.push('/tasks')} hitSlop={8} testID="home-all-tasks">
-                  <Text size="sm" tone="accent" weight="medium">
-                    {t('home.allTasks')}
-                  </Text>
-                </Pressable>
-              }
-            >
-              {t('home.dueTitle')}
-            </SectionTitle>
-            <Card padded={false}>
-              {view.due.length === 0 ? (
-                <Empty icon="calendar" title={t('home.noneDue')} />
-              ) : (
-                view.due.slice(0, 5).map((task, i) => (
+          {view.due.length > 0 && (
+            <View style={{ gap: 10 }}>
+              <SectionTitle action={<More label={t('home.allTasks')} onPress={() => router.push('/tasks')} testID="home-all-tasks" />}>{t('home.dueTitle')}</SectionTitle>
+              <Card padded={false}>
+                {view.due.slice(0, 5).map((task, i) => (
                   <View key={task.id}>
                     {i > 0 && <Divider />}
                     <TaskRow task={task} onToggle={toggleTask} />
                   </View>
-                ))
-              )}
+                ))}
+              </Card>
+            </View>
+          )}
+
+          {calm && (
+            <Card style={{ gap: 4 }}>
+              <Text size="lg" weight="semibold">
+                {t('home.calmTitle')}
+              </Text>
+              <Text tone="muted">{t('home.calmBody')}</Text>
+              <Row gap={10} style={{ marginTop: 12 }}>
+                <Button label={t('home.allTasks')} kind="secondary" small onPress={() => router.push('/tasks')} testID="home-all-tasks" />
+                <Button label={t('home.allLeads')} kind="secondary" small onPress={() => router.push('/leads')} />
+              </Row>
             </Card>
-          </View>
+          )}
         </>
       )}
     </Screen>
   );
 }
 
-function Stat({ label, value, tone = 'ink', onPress }: { label: string; value: number; tone?: 'ink' | 'warning' | 'accent'; onPress: () => void }) {
-  const c = useColors();
+function Number({ value, label }: { value: string; label: string }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={{ flex: 1, backgroundColor: c.surface, borderRadius: radius.lg, padding: 12, borderWidth: 0.5, borderColor: c.lineStrong, gap: 2 }}>
-      <Text size="xl" weight="bold" tone={tone}>
+    <View>
+      <Text size="xl" weight="semibold" style={{ color: '#fff', lineHeight: 30 }}>
         {value}
       </Text>
-      <Text size="xs" tone="muted" numberOfLines={2}>
+      <Text size="sm" style={{ color: 'rgba(255,255,255,0.86)' }}>
         {label}
       </Text>
+    </View>
+  );
+}
+
+function More({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={12} testID={testID}>
+      <Text tone="accent">{label}</Text>
     </Pressable>
   );
 }

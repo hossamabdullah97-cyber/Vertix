@@ -78,7 +78,7 @@ export default function Notifications() {
           keyExtractor={(n) => n.id}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} />}
           ItemSeparatorComponent={Divider}
-          contentContainerStyle={data?.length ? { backgroundColor: c.surface } : undefined}
+          contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 36 }}
           ListEmptyComponent={<Empty icon="bell" title={t('notifications.empty')} body={t('notifications.emptyBody')} />}
           renderItem={({ item: n }) => {
             const d = describe(n, t);
@@ -88,7 +88,7 @@ export default function Notifications() {
                 title={d.title}
                 subtitle={[d.body, relative(n.createdAt)].filter(Boolean).join(' · ')}
                 leading={
-                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: n.readAt ? c.elevated : c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: n.readAt ? c.surface : c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={ICON[n.type] ?? 'bell'} size={17} color={n.readAt ? c.muted : c.accentText} />
                   </View>
                 }

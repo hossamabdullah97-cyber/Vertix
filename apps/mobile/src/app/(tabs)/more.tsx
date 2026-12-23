@@ -3,7 +3,8 @@ import { Alert, Linking, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Button, Card, Divider, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Face } from '@/components/TopBar';
+import { Button, Card, Divider, Icon, ListItem, Notice, PageTitle, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
@@ -75,9 +76,10 @@ export default function More() {
 
   return (
     <Screen>
+      <PageTitle title={t('tabs.more')} />
       <Card>
         <Row gap={14}>
-          <Avatar name={me?.name || me?.email} size={52} />
+          <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text size="lg" weight="semibold" numberOfLines={1}>
               {me?.name || me?.email}
@@ -93,12 +95,12 @@ export default function More() {
         <ListItem
           title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : workspace?.org.name ?? ''}
           subtitle={role ? t(`roles.${role}`) : null}
-          leading={<Icon name="briefcase" size={20} color={c.muted} />}
+          leading={<Icon name="briefcase" size={20} color={c.accentText} />}
           onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
         />
       </Card>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 10 }}>
         <SectionTitle>{t('more.sections')}</SectionTitle>
         <Card padded={false}>
           {SECTIONS.filter((s) => !s.roles || (role && (s.roles.includes(role) || (s.key === 'team' && isManager(role))))).map((s, i) => (
@@ -107,7 +109,7 @@ export default function More() {
               <ListItem
                 testID={`more-${s.key}`}
                 title={t(`more.items.${s.key}`)}
-                leading={<Icon name={s.icon} size={20} color={c.muted} />}
+                leading={<Icon name={s.icon} size={20} color={c.accentText} />}
                 onPress={() =>
                   s.key === 'tasks' ? router.push('/tasks') : router.push({ pathname: '/web', params: { path: s.path, title: t(`more.items.${s.key}`) } })
                 }
@@ -117,7 +119,7 @@ export default function More() {
         </Card>
       </View>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 10 }}>
         <SectionTitle>{t('more.app')}</SectionTitle>
         <Card padded={false}>
           {push !== 'unavailable' && (
@@ -125,7 +127,7 @@ export default function More() {
               <ListItem
                 title={t('more.push.title')}
                 subtitle={t(`more.push.${push}`)}
-                leading={<Icon name="bell" size={20} color={c.muted} />}
+                leading={<Icon name="bell" size={20} color={c.accentText} />}
                 trailing={
                   push === 'on' ? undefined : (
                     <Text tone="accent" size="sm" weight="medium">
@@ -144,7 +146,7 @@ export default function More() {
               <ListItem
                 title={t('lock.setting')}
                 subtitle={lock ? t('lock.on') : t('lock.off')}
-                leading={<Icon name="lock" size={20} color={c.muted} />}
+                leading={<Icon name="lock" size={20} color={c.accentText} />}
                 trailing={
                   <Text tone="accent" size="sm" weight="medium">
                     {lock ? t('lock.turnOff') : t('lock.turnOn')}
@@ -156,11 +158,11 @@ export default function More() {
               <Divider />
             </>
           )}
-          <ListItem title={t('more.language')} subtitle={lang === 'ar' ? 'العربية' : 'English'} leading={<Icon name="globe" size={20} color={c.muted} />} trailing={<Text tone="accent" size="sm" weight="medium">{lang === 'ar' ? 'English' : 'العربية'}</Text>} onPress={switchLang} testID="more-language" />
+          <ListItem title={t('more.language')} subtitle={lang === 'ar' ? 'العربية' : 'English'} leading={<Icon name="globe" size={20} color={c.accentText} />} trailing={<Text tone="accent" size="sm" weight="medium">{lang === 'ar' ? 'English' : 'العربية'}</Text>} onPress={switchLang} testID="more-language" />
           <Divider />
-          <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.muted} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/help`)} />
+          <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/help`)} />
           <Divider />
-          <ListItem title={t('more.privacy')} leading={<Icon name="shield" size={20} color={c.muted} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
+          <ListItem title={t('more.privacy')} leading={<Icon name="shield" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
         </Card>
         {restart && <Notice>{t('more.restart')}</Notice>}
       </View>

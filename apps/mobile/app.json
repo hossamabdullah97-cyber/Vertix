@@ -8,7 +8,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F4F3EF",
+    "backgroundColor": "#FFFFFF",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.vertex.connect",
@@ -74,13 +74,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F4F3EF",
+          "backgroundColor": "#1557E6",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 96,
-          "dark": {
-            "backgroundColor": "#0E0E11",
-            "image": "./assets/splash-icon.png"
-          }
+          "imageWidth": 200
         }
       ],
       [
