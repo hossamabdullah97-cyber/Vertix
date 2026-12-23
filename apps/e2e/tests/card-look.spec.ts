@@ -42,6 +42,8 @@ test.describe('the public card', () => {
   }
 
   test('every way to reach them is its own logo, four in a row, by name', async ({ page }) => {
+    // Measured still: the parts rise in as the card opens.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/c/${slug}`);
     await expect(page.getByRole('heading', { name: 'Karim Mansour' })).toBeVisible();
