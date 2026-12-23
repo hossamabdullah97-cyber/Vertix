@@ -45,11 +45,12 @@ test.describe('the home page on a phone', () => {
     await expect(page.getByLabel('Full name')).toHaveValue('Hoda Samir');
     await expect(page.getByLabel('Job title')).toHaveValue('Architect');
     await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('textbox', { name: 'Mobile' }).fill('01001234567');
     const made = page.waitForRequest((r) => r.method() === 'PATCH' && /\/api\/cards\/[^/]+$/.test(r.url()) && !!r.postDataJSON()?.theme);
     await page.getByRole('button', { name: 'Create my card' }).click();
     expect((await made).postDataJSON().theme.accent).toBe('#15803d');
-    await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Your card is ready/ })).toBeVisible();
     // Used once: the next person on this browser starts with an empty one.
     expect(await page.evaluate(() => localStorage.getItem('vertex_tried_card'))).toBeNull();
   });

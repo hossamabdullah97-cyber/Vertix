@@ -1,15 +1,13 @@
-import { configFor, detectLink, kindByKey, type LinkKind } from './link-kinds';
+import { configFor, detectLink, detectMany, inputOf, kindByKey, type LinkKind } from './link-kinds';
 
 /**
- * The accounts in the card's form: one row per network most cards carry, each
- * filled by typing the username or pasting the link copied from the app
- * itself, and checked by opening what was entered. The rules for each are here, apart
- * from the screen, so they can be tested.
+ * The networks most cards carry: each is filled by typing the username or
+ * pasting the link copied from the app itself, and checked by opening what
+ * was entered. The rules for each are here, apart from the screen, so they
+ * can be tested.
  */
 export const ACCOUNT_KEYS = ['INSTAGRAM', 'FACEBOOK', 'LINKEDIN', 'TIKTOK', 'WEBSITE', 'TWITTER', 'SNAPCHAT', 'YOUTUBE'] as const;
 export type AccountKey = (typeof ACCOUNT_KEYS)[number];
-/** Shown at once; the others are a tap away, or there already when the card has them. */
-export const FIRST_ACCOUNTS: readonly AccountKey[] = ACCOUNT_KEYS.slice(0, 5);
 export const accountKind = (key: AccountKey): LinkKind => kindByKey(key)!;
 
 /** Why what was typed cannot be right yet; null when it can. */
@@ -55,3 +53,18 @@ export const APP_HOME: Partial<Record<AccountKey, string>> = {
   SNAPCHAT: 'https://www.snapchat.com/',
   YOUTUBE: 'https://www.youtube.com/',
 };
+
+/** Whether a kind is one of the networks above, with its rules and its app. */
+export const isAccount = (key: string): key is AccountKey => (ACCOUNT_KEYS as readonly string[]).includes(key);
+
+/**
+ * What a paste means for one app: its own link out of whatever was copied
+ * ("Check out my profile https://…"), down to the username, without the
+ * tracking an app adds to it (?igsh=…); anything else as it is.
+ */
+export function valueFromPaste(kind: LinkKind, text: string): string {
+  const v = text.trim();
+  const mine = detectMany(v).find((f) => f.kind.key === kind.key);
+  if (!mine) return v;
+  return inputOf(kind) === 'handle' && !/profile\.php/i.test(mine.value) ? mine.value.replace(/[?#].*$/, '').replace(/\/+$/, '') : mine.value;
+}

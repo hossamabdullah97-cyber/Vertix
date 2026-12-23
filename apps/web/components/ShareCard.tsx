@@ -28,34 +28,22 @@ export default function ShareCard({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="v-card p-5">
-      <h2 className="mb-1 text-base font-semibold">{t('share.title')}</h2>
-      <p className="mb-4 text-xs text-muted">
-        {t('share.subtitle')}
-      </p>
-
-      <div className="flex flex-col items-center">
-        <div className="rounded-[14px] border border-line bg-white p-3">
-          <QRCode value={url || 'https://vertex.dev'} size={168} />
+    <div className="space-y-3">
+      <div className="flex justify-center rounded-[26px] bg-elevated p-6">
+        <div className="rounded-[18px] bg-white p-3.5">
+          <QRCode value={url || 'https://vertex.dev'} size={196} />
         </div>
-
-        <div className="mt-4 w-full">
-          <div className="flex items-center gap-2 rounded-[var(--v-radius)] border border-line bg-canvas px-3 py-2">
-            <span dir="ltr" className="min-w-0 flex-1 truncate text-xs text-muted">{url || '…'}</span>
-            <button onClick={copy} className="flex h-11 w-11 sm:h-auto sm:w-auto shrink-0 items-center justify-center text-muted transition-colors hover:text-ink" aria-label={t('share.copyLink')} title={t('share.copyLink')}>
-              <Icon name={copied ? 'check' : 'copy'} size={16} />
-            </button>
-          </div>
-
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <button onClick={() => downloadQrPng(url, `${slug}-qr.png`)} className="v-btn v-btn-ghost !h-11 sm:!h-auto">
-              <Icon name="download" size={15} /> PNG
-            </button>
-            <a href={url} target="_blank" rel="noreferrer" className="v-btn v-btn-ghost !h-11 sm:!h-auto">
-              <Icon name="external-link" size={15} /> {t('share.open')}
-            </a>
-          </div>
-        </div>
+      </div>
+      <div className="flex min-h-[52px] items-center gap-1 rounded-[15px] bg-elevated pe-1 ps-4">
+        <span dir="ltr" className="min-w-0 flex-1 truncate text-start text-sm text-ink rtl:text-right">
+          {url.replace(/^https?:\/\//, '') || '…'}
+        </span>
+        <button type="button" onClick={copy} aria-label={t('share.copyLink')} title={t('share.copyLink')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-accent">
+          <Icon name={copied ? 'check' : 'copy'} size={18} />
+        </button>
+        <button type="button" onClick={() => downloadQrPng(url, `${slug}-qr.png`)} aria-label={t('share.download')} title={t('share.download')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-accent">
+          <Icon name="download" size={18} />
+        </button>
       </div>
     </div>
   );

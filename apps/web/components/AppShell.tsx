@@ -950,7 +950,7 @@ export default function AppShell({
   return (
     <div
       data-theme={theme}
-      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
+      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] ${screen ? 'v-calm max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
       style={embedded ? ({ '--v-dock': '0px', '--v-bar': '0px' } as React.CSSProperties) : undefined}
     >
       <a href="#main" className="v-skip">

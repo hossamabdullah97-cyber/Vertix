@@ -54,8 +54,8 @@
   },
   "actions": {
     "more": "More actions",
-    "openNamed": "Open {{name}} in the studio",
-    "edit": "Edit in studio",
+    "openNamed": "Edit {{name}}",
+    "edit": "Edit",
     "view": "View live card",
     "copyLink": "Copy link",
     "publish": "Publish",

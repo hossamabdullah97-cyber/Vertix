@@ -13,31 +13,49 @@ test('the Studio preview shows payment links and the verified badge on every tab
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, account);
-  await page.goto(`/cards/${id}?tab=profile`);
-  const preview = page.locator('aside');
+  await page.goto(`/cards/${id}?tab=info`);
+  const preview = page.getByTestId('card-stage');
   await expect(preview.getByText('My InstaPay')).toBeVisible();
   await expect(preview.getByText('preview@instapay')).toBeVisible();
   await expect(preview.getByRole('img', { name: 'Verified account' }).first()).toBeVisible();
 });
 
-// On a phone the preview opens from a floating button; at the end of a part
-// it must not sit on the button that goes to the next one.
-test('on a phone, the floating Preview button leaves the Next button clear', async ({ page, account }) => {
-  const created = await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-indigo', fullName: 'Phone Person' } });
-  await page.setViewportSize({ width: 412, height: 915 });
+// The card beside the tools is a way in too: a tap on a part opens where it is changed.
+test('a tap on the card opens the part it is changed in', async ({ page, account }) => {
+  const created = await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-indigo', fullName: 'Tap Person', title: 'Owner' } });
+  const id = created.data.id;
+  await account.api(`/cards/${id}/actions`, { body: { type: 'WHATSAPP', config: { phone: '01001112223', isQuick: true } } });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, account);
-  await page.goto(`/cards/${created.data.id}?tab=profile`);
-  const next = page.getByRole('button', { name: /Next: contact and links/ });
-  const fab = page.getByRole('button', { name: 'Preview', exact: true });
-  await expect(next).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(fab).toBeVisible();
-  await expect
-    .poll(async () => {
-      const [a, b] = await Promise.all([next.boundingBox(), fab.boundingBox()]);
-      if (!a || !b) return 'missing';
-      const apart = a.y + a.height <= b.y || b.y + b.height <= a.y || a.x + a.width <= b.x || b.x + b.width <= a.x;
-      return apart ? 'clear' : 'covered';
-    })
-    .toBe('clear');
+  await page.goto(`/cards/${id}`);
+  const stage = page.getByTestId('card-stage');
+
+  await stage.locator('h1[data-edit="identity"]').click();
+  await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel('Full name')).toBeFocused();
+  // Typed there, seen on the card at once.
+  await page.getByLabel('Job title').fill('Managing Director');
+  await expect(stage).toContainText('Managing Director');
+
+  await stage.locator('[data-edit^="action:"]').click();
+  await expect(page.getByRole('dialog').getByLabel('Phone number')).toHaveValue('01001112223');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tab', { name: 'Apps' })).toHaveAttribute('aria-selected', 'true');
+});
+
+// The number is written once: the apps that carry it follow when it is changed.
+test('a number changed in the details changes in the apps that carry it', async ({ page, account }) => {
+  const id = (await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-blue', fullName: 'Number Person' } })).data.id;
+  await account.api(`/cards/${id}`, { method: 'PATCH', body: { vcardData: { fullName: 'Number Person', phone: '01001112223' } } });
+  for (const [type, phone] of [['CALL', '+20 100 111 2223'], ['WHATSAPP', '01001112223'], ['CALL', '0223334444']]) await account.api(`/cards/${id}/actions`, { body: { type, config: { phone } } });
+  await signIn(page, account);
+  await page.goto(`/cards/${id}?tab=info`);
+  await page.getByLabel('Mobile number').fill('01222233344');
+  await page.getByLabel('Full name').click();
+  const phones = async () => (await account.api<{ actions: { config: { phone: string } }[] }>(`/cards/${id}`)).data.actions.map((a) => a.config.phone);
+  // What is typed while that is being saved stays, and is saved in its turn.
+  await page.getByLabel('Job title').pressSequentially('Head of Interior Design', { delay: 25 });
+  await expect.poll(phones).toEqual(['01222233344', '01222233344', '0223334444']);
+  await expect.poll(async () => (await account.api<{ vcardData: Record<string, string> }>(`/cards/${id}`)).data.vcardData).toMatchObject({ phone: '01222233344', title: 'Head of Interior Design' });
+  await expect(page.getByLabel('Job title')).toHaveValue('Head of Interior Design');
 });

@@ -66,9 +66,10 @@ test.describe('on an iPhone', () => {
     await page.goto(`/cards/${made.data.id}`);
     await page.getByLabel('Full name').fill('iPhone Person');
     await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('textbox', { name: 'Mobile' }).fill('01001234567');
     await page.getByRole('button', { name: 'Create my card' }).click();
-    await expect(page.getByRole('heading', { name: /Your card is live/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Your card is ready/ })).toBeVisible();
     const invite = page.getByTestId('install-invite');
     await expect(invite).toContainText('Tap Share in your browser');
     await expect(invite).toContainText('Add to Home Screen');

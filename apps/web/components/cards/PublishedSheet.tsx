@@ -27,16 +27,16 @@ export function ShareButtons({ slug, name }: { slug: string; name: string }) {
         href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
         target="_blank"
         rel="noreferrer"
-        className="v-btn !h-11 !bg-[#25d366] !text-white !shadow-none"
+        className="v-btn !h-[52px] !bg-[#25d366] text-md !text-[#0b2e18] !shadow-none"
       >
         <Icon name="whatsapp" size={16} /> {t('published.whatsapp')}
       </a>
       {canShare ? (
-        <button onClick={share} className="v-btn v-btn-ghost !h-11">
+        <button onClick={share} className="v-btn v-btn-ghost !h-[52px] text-md">
           <Icon name="share" size={16} /> {t('published.more')}
         </button>
       ) : (
-        <a href={`mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(`${text} ${url}`)}`} className="v-btn v-btn-ghost !h-11">
+        <a href={`mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(`${text} ${url}`)}`} className="v-btn v-btn-ghost !h-[52px] text-md">
           <Icon name="mail" size={16} /> {t('published.email')}
         </a>
       )}
@@ -58,14 +58,14 @@ export function PublishedSheet({ open, onClose, slug, name }: { open: boolean; o
       title={t('published.title')}
       subtitle={t('published.subtitle')}
       footer={
-        <button onClick={onClose} className="v-btn v-btn-ghost !h-11 w-full">
+        <button onClick={onClose} className="v-btn v-btn-ghost !h-[52px] w-full text-md">
           {t('published.done')}
         </button>
       }
     >
       <div className="space-y-4">
-        <ShareButtons slug={slug} name={name} />
         <ShareCard slug={slug} />
+        <ShareButtons slug={slug} name={name} />
       </div>
     </Sheet>
   );

@@ -15,14 +15,15 @@ test('a button is added in one step, with its value asked for first', async ({ p
   await signIn(page, account);
   await page.goto(`/cards/${id}`);
 
-  // About is written in Profile and saved as the card's About section.
+  await page.getByRole('tab', { name: 'Details' }).click();
+  // About is written with the details and saved as the card's About section.
   await page.getByLabel('About').fill('I make brand identities.');
   await page.getByLabel('Job title').click();
   await expect.poll(async () => (await card()).sections.find((s) => s.type === 'BIO')?.content.body).toBe('I make brand identities.');
 
   // The part open is kept in the address.
-  await page.getByRole('tab', { name: 'Links' }).click();
-  await expect(page).toHaveURL(/[?&]tab=links/);
+  await page.getByRole('tab', { name: 'Apps' }).click();
+  await expect(page).toHaveURL(/[?&]tab=apps/);
 
   // Nothing is added until the value is there and makes sense.
   await page.getByTestId('quick-add-WHATSAPP').click();
@@ -48,16 +49,29 @@ test('a button is added in one step, with its value asked for first', async ({ p
   await expect(dialog).toBeHidden();
   await expect.poll(async () => (await card()).actions.map((a) => a.config.url).filter(Boolean)).toEqual(['https://instagram.com/studio.person']);
 
-  // Changed from its row: moved to the round buttons, the username kept.
-  await page.getByRole('button', { name: 'Change Instagram' }).first().click();
+  // Changed from its logo, which now has a tick: the username is there to correct.
+  await page.getByRole('button', { name: 'Change Instagram' }).click();
   await expect(dialog.getByLabel('Username')).toHaveValue('studio.person');
-  await dialog.getByTestId('composer-more').click();
-  await dialog.getByRole('radio', { name: /Round button/ }).click();
+  await dialog.getByLabel('Username').fill('studio.people');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
-  await expect
-    .poll(async () => (await card()).actions.find((a) => a.type === 'WEBSITE')?.config)
-    .toEqual({ url: 'https://instagram.com/studio.person', isQuick: true });
+  await expect.poll(async () => (await card()).actions.find((a) => a.type === 'WEBSITE')?.config.url).toBe('https://instagram.com/studio.people');
+  // Hidden and shown again without losing it.
+  await page.getByRole('button', { name: 'Change Instagram' }).click();
+  await dialog.getByRole('button', { name: 'Hide from the card' }).click();
+  await expect.poll(async () => (await card()).actions.find((a) => a.type === 'WEBSITE')?.isActive).toBe(false);
+  await page.getByRole('button', { name: 'Change Instagram' }).click();
+  await dialog.getByRole('button', { name: 'Show on the card' }).click();
+  await expect.poll(async () => (await card()).actions.find((a) => a.type === 'WEBSITE')?.isActive).toBe(true);
+
+  // The number is known by now: Phone goes on with one tap, nothing asked.
+  await page.getByTestId('quick-add-CALL').click();
+  await expect.poll(async () => (await card()).actions.find((a) => a.type === 'CALL')?.config.phone).toBe('+20 100 555 0142');
+  // An app is found by its name too.
+  await page.getByTestId('link-paste').fill('tele');
+  await page.getByTestId('quick-add-TELEGRAM').click();
+  await expect(dialog.getByRole('heading', { name: 'Add Telegram' })).toBeVisible();
+  await page.keyboard.press('Escape');
 
   // Anything pasted into the one box is recognised: a LinkedIn address opens LinkedIn, username filled in.
   await page.getByTestId('link-paste').fill('https://www.linkedin.com/in/studio-person');
@@ -72,12 +86,22 @@ test('a button is added in one step, with its value asked for first', async ({ p
   await page.getByRole('status').filter({ hasText: 'Add this number as' }).getByRole('button', { name: 'Phone' }).click();
   await expect(dialog.getByLabel('Phone number')).toHaveValue('+20 122 333 4444');
   await dialog.getByRole('button', { name: 'Add to card' }).click();
-  await expect.poll(async () => (await card()).actions.find((a) => a.type === 'CALL')?.config.phone).toBe('+20 122 333 4444');
+  await expect.poll(async () => (await card()).actions.filter((a) => a.type === 'CALL').map((a) => a.config.phone)).toEqual(['+20 100 555 0142', '+20 122 333 4444']);
 
-  // A ready-made design is one tap, and a font another.
-  await page.getByRole('tab', { name: 'Design' }).click();
-  await page.getByTestId('template-noir-teal').click();
-  await expect.poll(async () => (await account.api<{ templateId: string }>(`/cards/${id}`)).data.templateId).toBe('noir-teal');
+  // The cover: a colour with one tap, a ready photo with another, and back to the colour with the photo remembered.
+  const look = async () => (await account.api<{ vcardData: Record<string, string>; theme: { accent: string } | null }>(`/cards/${id}`)).data;
+  await page.getByRole('tab', { name: 'Cover' }).click();
+  await page.getByRole('button', { name: '#5A1F2E' }).click();
+  await expect.poll(async () => (await look()).theme?.accent.toLowerCase()).toBe('#5a1f2e');
+  await page.getByTestId('cover-photo').click();
+  await page.getByTestId('cover-towers').click();
+  await expect.poll(async () => (await look()).vcardData.coverImage).toMatch(/\/covers\/towers\.jpg$/);
+  await page.getByTestId('cover-colour').click();
+  await expect.poll(async () => (await look()).vcardData.coverImage).toBe('');
+  await page.getByTestId('cover-photo').click();
+  await expect.poll(async () => (await look()).vcardData.coverImage).toMatch(/\/covers\/towers\.jpg$/);
+  // The finer choices are folded under it.
+  await page.getByTestId('look-more').locator('summary').click();
   await page.getByTestId('font-cairo').click();
   await expect.poll(async () => (await account.api<{ theme: { font?: string } }>(`/cards/${id}`)).data.theme.font).toBe('cairo');
 });
@@ -96,7 +120,7 @@ test('a card is deleted from the studio or from its menu in the list, and a phot
   const first = await make('First To Go');
 
   // A photo is uploaded and served from where it is kept (the database here, as in production).
-  await page.goto(`/cards/${first}`);
+  await page.goto(`/cards/${first}?tab=info`);
   await page.locator('input[type=file]').first().setInputFiles(join(__dirname, '../fixtures/paper-card-qr.png'));
   await page.getByTestId('crop-done').click();
   await expect.poll(async () => (await account.api<{ vcardData: { avatar?: string } }>(`/cards/${first}`)).data.vcardData.avatar ?? '').toMatch(/\/uploads\/[\w-]+\.png$/);
