@@ -9,10 +9,10 @@ import { tapUrl } from '@/lib/tap';
 import { normalizeUid } from '@vertex/shared';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatDate, formatNumber, formatRelativeTime } from '@/lib/format';
-import { useNfcScanner } from '@/components/nfc/useNfcScanner';
+import { AddChips, cardName, Field } from '@/components/nfc/AddChips';
 import AppShell from '@/components/AppShell';
 import { useIsPhone } from '@/lib/useIsPhone';
-import { ErrorBar, FirstOne, SearchField, Segments, Tabs } from '@/components/ui/Page';
+import { ErrorBar, FirstOne, SearchField, Tabs } from '@/components/ui/Page';
 import { Icon } from '@/components/Icon';
 import { CardThumb } from '@/components/cards/CardThumb';
 import { ActionMenu, type ActionItem } from '@/components/ui/ActionMenu';
@@ -21,12 +21,9 @@ import { Sheet } from '@/components/ui/Sheet';
 import { useShortcut } from '@/lib/shortcuts';
 import { can } from '@/lib/permissions';
 
-const HARDWARE = ['CARD', 'STICKER', 'KEYCHAIN', 'WRISTBAND', 'OTHER'] as const;
-type Hardware = (typeof HARDWARE)[number];
 type StatusFilter = 'all' | NfcTag['status'];
 const STATUSES: StatusFilter[] = ['all', 'ACTIVE', 'UNASSIGNED', 'DISABLED'];
 
-const cardName = (c: Card) => ((c.vcardData?.fullName as string) || '').trim() || `/c/${c.slug}`;
 
 export default function TagsPage() {
   const router = useRouter();
@@ -49,6 +46,8 @@ export default function TagsPage() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  /** What the add panel was opened for: a chip just tapped, or a card. */
+  const [opened, setOpened] = useState<{ tapped?: string; cardId?: string }>({});
   useShortcut('n', t('nav:shortcuts.addChips'), () => setAdding(true));
   const [deleting, setDeleting] = useState<NfcTag | null>(null);
 
@@ -134,7 +133,16 @@ export default function TagsPage() {
   // open it, ready to be given a card.
   const wanted = useRef<string | null>(null);
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('q');
+    const search = new URLSearchParams(window.location.search);
+    // A chip tapped by whoever holds it (/tap), or "add a chip" for one card.
+    const tapped = search.get('link');
+    if (tapped || search.get('add')) {
+      setOpened({ tapped: tapped ? normalizeUid(tapped) : undefined, cardId: search.get('card') ?? undefined });
+      setAdding(true);
+      // Closed and opened again, or reloaded, the page is itself.
+      window.history.replaceState(null, '', '/tags');
+    }
+    const q = search.get('q');
     if (q) {
       wanted.current = normalizeUid(q);
       setQuery(wanted.current);
@@ -148,7 +156,10 @@ export default function TagsPage() {
   }, [tags]);
 
   const closeDetails = useCallback(() => setSelectedId(null), []);
-  const closeAdd = useCallback(() => setAdding(false), []);
+  const closeAdd = useCallback(() => {
+    setAdding(false);
+    setOpened({});
+  }, []);
   const closeDelete = useCallback(() => setDeleting(null), []);
 
   async function copyLink(tg: NfcTag) {
@@ -412,7 +423,7 @@ export default function TagsPage() {
         onTestTap={afterTestTap}
       />
 
-      <AddChips open={adding} onClose={closeAdd} members={members} isEmployee={isEmployee} onAdded={() => load().catch(() => {})} />
+      <AddChips open={adding} onClose={closeAdd} cards={tags === null ? null : cards} {...opened} members={members} isEmployee={isEmployee} onAdded={() => load().catch(() => {})} />
 
       <ConfirmDialog
         open={deleting !== null}
@@ -485,16 +496,6 @@ function StatusBadge({ status }: { status: NfcTag['status'] }) {
       {status === 'ACTIVE' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
       {t(`status.${status.toLowerCase()}`)}
     </span>
-  );
-}
-
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-base text-muted">{label}</span>
-      {children}
-      {hint && <span className="mt-1.5 block text-sm leading-relaxed text-muted">{hint}</span>}
-    </label>
   );
 }
 
@@ -649,258 +650,6 @@ function ChipDetails({
           </div>
         </div>
       )}
-    </Sheet>
-  );
-}
-
-/* ---------------------------------------------------------------------------
- * Bringing chips in: tap them on an Android phone, type a serial, or paste a
- * delivery list. Only chips the platform issued to this workspace are accepted.
- * ------------------------------------------------------------------------- */
-function AddChips({
-  open,
-  onClose,
-  members,
-  isEmployee,
-  onAdded,
-}: {
-  open: boolean;
-  onClose: () => void;
-  members: Member[];
-  isEmployee: boolean;
-  onAdded: () => void;
-}) {
-  const { t } = useTranslation('nfc');
-  const [mode, setMode] = useState<'tap' | 'type' | 'paste'>('tap');
-  const [hardware, setHardware] = useState<Hardware>('CARD');
-  const [batchId, setBatchId] = useState('');
-  const [holder, setHolder] = useState('');
-  const [uid, setUid] = useState('');
-  const [uids, setUids] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [result, setResult] = useState<{ created: number; requested: number; rejected: { uid: string; reason: string }[] } | null>(null);
-  const [log, setLog] = useState<{ uid: string; ok: boolean; message?: string }[]>([]);
-
-  // The reader keeps running between taps, so it reads settings through a ref.
-  const settings = useRef({ hardware, batchId, holder });
-  settings.current = { hardware, batchId, holder };
-
-  const claim = useCallback(
-    async (serial: string) => {
-      try {
-        await authFetch('/nfc/tags', {
-          method: 'POST',
-          body: JSON.stringify({
-            uid: serial,
-            hardwareType: settings.current.hardware,
-            batchId: settings.current.batchId || undefined,
-            assignedUserId: settings.current.holder || undefined,
-          }),
-        });
-        setLog((prev) => [{ uid: serial, ok: true }, ...prev]);
-        onAdded();
-      } catch (e) {
-        setLog((prev) => [{ uid: serial, ok: false, message: (e as Error).message }, ...prev]);
-      }
-    },
-    [onAdded],
-  );
-  const scanner = useNfcScanner((serial) => void claim(serial));
-
-  // Where a phone cannot read chips, open on typing instead of a dead end.
-  useEffect(() => {
-    if (open && scanner.blocker !== 'none' && mode === 'tap') setMode('type');
-    // Only when the panel opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-  useEffect(() => {
-    if (!open && scanner.scanning) scanner.stop();
-  }, [open, scanner]);
-
-  async function addOne(e: React.FormEvent) {
-    e.preventDefault();
-    if (!uid.trim()) return;
-    setBusy(true);
-    setError('');
-    try {
-      await authFetch('/nfc/tags', {
-        method: 'POST',
-        body: JSON.stringify({ uid: uid.trim(), hardwareType: hardware, batchId: batchId || undefined, assignedUserId: holder || undefined }),
-      });
-      setLog((prev) => [{ uid: uid.trim(), ok: true }, ...prev]);
-      setUid('');
-      onAdded();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function addMany(e: React.FormEvent) {
-    e.preventDefault();
-    const list = uids.split(/\s*\n\s*/).map((s) => s.trim()).filter(Boolean);
-    if (!list.length) return;
-    setBusy(true);
-    setError('');
-    setResult(null);
-    try {
-      const res = await authFetch<{ created: number; requested: number; rejected?: { uid: string; reason: string }[] }>('/nfc/tags/batch', {
-        method: 'POST',
-        body: JSON.stringify({ uids: list, hardwareType: hardware, batchId: batchId || undefined, assignedUserId: holder || undefined }),
-      });
-      setResult({ created: res.created, requested: res.requested, rejected: res.rejected ?? [] });
-      if (res.created > 0) {
-        setUids('');
-        onAdded();
-      }
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const modes = (['tap', 'type', 'paste'] as const).filter((m) => m !== 'paste' || !isEmployee);
-
-  return (
-    <Sheet open={open} onClose={onClose} closeLabel={t('actions.close')} title={t('addSheet.title')} subtitle={t('addSheet.subtitle')}>
-      <div className="space-y-5">
-        <Segments
-          full
-          label={t('addSheet.how')}
-          options={modes.map((id) => ({ id, label: t(`addSheet.modes.${id}`) }))}
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
-            setError('');
-          }}
-        />
-
-        {/* Shared details for whatever comes in next. */}
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('addSheet.hardware')}>
-            <select className="v-field" value={hardware} onChange={(e) => setHardware(e.target.value as Hardware)}>
-              {HARDWARE.map((h) => (
-                <option key={h} value={h}>
-                  {t(`hardwareType.${h.toLowerCase()}`)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('addSheet.batch')}>
-            <input dir="ltr" className="v-field rtl:text-right" value={batchId} onChange={(e) => setBatchId(e.target.value)} placeholder={t('addSheet.batchPlaceholder')} />
-          </Field>
-        </div>
-        {!isEmployee && members.length > 0 && (
-          <Field label={t('addSheet.holder')}>
-            <select className="v-field" value={holder} onChange={(e) => setHolder(e.target.value)}>
-              <option value="">{t('details.noHolder')}</option>
-              {members.map((m) => (
-                <option key={m.user.id} value={m.user.id}>
-                  {m.user.name || m.user.email}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-
-        <div className="border-t border-line pt-5">
-          {mode === 'tap' &&
-            (scanner.blocker !== 'none' ? (
-              <p className="rounded-[14px] bg-elevated px-3.5 py-3 text-md leading-relaxed text-muted">
-                {scanner.blocker === 'insecure' ? t('addSheet.tap.insecure') : t('addSheet.tap.unsupported')}
-              </p>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-md leading-relaxed text-muted">{t('addSheet.tap.hint')}</p>
-                {scanner.scanning ? (
-                  <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-2 text-md font-medium text-accent">
-                      <Icon name="loader" size={16} className="animate-spin" /> {t('addSheet.tap.listening')}
-                    </span>
-                    <button onClick={scanner.stop} className="v-btn v-btn-ghost ms-auto">
-                      {t('addSheet.tap.stop')}
-                    </button>
-                  </div>
-                ) : (
-                  <button onClick={scanner.start} className="v-btn w-full">
-                    {t('addSheet.tap.start')}
-                  </button>
-                )}
-                {scanner.error && scanner.error !== 'read' && <p className="text-base text-red-600 dark:text-red-400">{scanner.error}</p>}
-              </div>
-            ))}
-
-          {mode === 'type' && (
-            <form onSubmit={addOne} className="space-y-3">
-              <Field label={t('addSheet.type.uid')} hint={t('addSheet.type.hint')}>
-                <input dir="ltr" className="v-field font-mono rtl:text-right" value={uid} onChange={(e) => setUid(e.target.value)} placeholder="04:A1:B2:C3:D4:E5:F6" required />
-              </Field>
-              <button disabled={busy || !uid.trim()} className="v-btn w-full disabled:opacity-60">
-                {busy ? t('addSheet.adding') : t('addSheet.type.add')}
-              </button>
-            </form>
-          )}
-
-          {mode === 'paste' && (
-            <form onSubmit={addMany} className="space-y-3">
-              <Field label={t('addSheet.paste.uids')} hint={t('addSheet.paste.hint')}>
-                <textarea
-                  dir="ltr"
-                  rows={6}
-                  className="v-field !h-auto py-2 font-mono rtl:text-right"
-                  value={uids}
-                  onChange={(e) => setUids(e.target.value)}
-                  placeholder={'04:A1:B2:C3:D4:E5:01\n04:A1:B2:C3:D4:E5:02'}
-                />
-              </Field>
-              <button disabled={busy || !uids.trim()} className="v-btn w-full disabled:opacity-60">
-                {busy ? t('addSheet.adding') : t('addSheet.paste.add')}
-              </button>
-              {result && (
-                <div className="rounded-[14px] bg-elevated px-3.5 py-3 text-md">
-                  <p className="text-ink">{t('addSheet.paste.result', { created: result.created, requested: result.requested })}</p>
-                  {result.rejected.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-base text-muted">
-                      {result.rejected.map((r) => (
-                        <li key={r.uid} className="flex flex-wrap gap-x-2">
-                          <span dir="ltr" className="font-mono text-ink">
-                            {r.uid}
-                          </span>
-                          <span>{t(`addSheet.paste.reasons.${r.reason}`, r.reason)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </form>
-          )}
-
-          {error && <p role="alert" className="mt-3 text-base text-red-600 dark:text-red-400">{error}</p>}
-        </div>
-
-        {log.length > 0 && mode !== 'paste' && (
-          <div>
-            <p className="mb-2 text-base font-medium text-ink">{t('addSheet.log')}</p>
-            <ul className="max-h-48 space-y-1.5 overflow-y-auto">
-              {log.map((x, i) => (
-                <li key={`${x.uid}-${i}`} className="flex items-start gap-2 text-base">
-                  <Icon name={x.ok ? 'check' : 'x'} size={16} className={`mt-0.5 shrink-0 ${x.ok ? 'text-emerald-600' : 'text-red-600'}`} />
-                  <span className="min-w-0">
-                    <span dir="ltr" className="font-mono text-ink">
-                      {x.uid}
-                    </span>
-                    <span className="ms-2 text-muted">{x.ok ? t('addSheet.added') : x.message}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
     </Sheet>
   );
 }

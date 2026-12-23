@@ -45,18 +45,26 @@ export function ShareButtons({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-/** The way to the card's email signature, from wherever the card is sent on. */
-export function SignatureLink({ id }: { id: string }) {
+/** Where else a card goes from here: under every email, and on an NFC card. */
+export function MoreWays({ id }: { id: string }) {
   const { t } = useTranslation('cardEditor');
+  const ways = [
+    { href: `/tags?add=1&card=${id}`, icon: 'tag', label: t('nfc.link'), hint: t('nfc.linkHint') },
+    { href: `/cards/${id}/signature`, icon: 'mail', label: t('signature.open'), hint: t('signature.linkHint') },
+  ];
   return (
-    <Link href={`/cards/${id}/signature`} className="flex min-h-[60px] items-center gap-3 rounded-[15px] bg-elevated px-4 py-2.5 transition-colors hover:bg-line">
-      <Icon name="mail" size={20} className="shrink-0 text-accent" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-md font-medium text-ink">{t('signature.open')}</span>
-        <span className="block text-sm text-muted">{t('signature.linkHint')}</span>
-      </span>
-      <Icon name="chevron-down" size={16} className="shrink-0 -rotate-90 text-muted rtl:rotate-90" />
-    </Link>
+    <div className="space-y-2">
+      {ways.map((w) => (
+        <Link key={w.icon} href={w.href} className="flex min-h-[60px] items-center gap-3 rounded-[15px] bg-elevated px-4 py-2.5 transition-colors hover:bg-line">
+          <Icon name={w.icon} size={20} className="shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-md font-medium text-ink">{w.label}</span>
+            <span className="block text-sm text-muted">{w.hint}</span>
+          </span>
+          <Icon name="chevron-down" size={16} className="shrink-0 -rotate-90 text-muted rtl:rotate-90" />
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -82,7 +90,7 @@ export function PublishedSheet({ open, onClose, id, slug, name }: { open: boolea
       <div className="space-y-4">
         <ShareCard slug={slug} />
         <ShareButtons slug={slug} name={name} />
-        <SignatureLink id={id} />
+        <MoreWays id={id} />
       </div>
     </Sheet>
   );

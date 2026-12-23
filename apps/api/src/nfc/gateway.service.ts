@@ -60,7 +60,10 @@ export class GatewayService {
     // saying so rather than an error the visitor's browser shows as raw JSON.
     const tag = await this.db.nfcTag.findFirst({ where: { uid, ...LIVE_ORG } });
     if (!tag || tag.status === 'DISABLED') {
-      const state = tag ? 'disabled' : 'unknown';
+      // One of ours that nobody added yet is in the hands of whoever just got
+      // it: they are shown the way to link it, not told it is unknown.
+      const issued = tag ? null : await this.db.nfcChip.findUnique({ where: { uid }, select: { status: true } });
+      const state = tag ? 'disabled' : issued?.status === 'AVAILABLE' ? 'new' : 'unknown';
       return { tagUid: uid, cardSlug: '', action: null, redirectUrl: tapPage(state), visitorId: ctx.visitorId ?? '', state };
     }
 

@@ -15,7 +15,7 @@ import PaymentLinksManager, { type PaymentLinkRow } from '@/components/cards/Pay
 import { LinkComposer, type LinkDraft } from '@/components/cards/LinkComposer';
 import { configFor, kindOf, isQuickAction, quickByDefault, valueProblem, type Found, type LinkKind } from '@/lib/link-kinds';
 import QuickStart from '@/components/cards/QuickStart';
-import NfcProgrammer from '@/components/nfc/NfcProgrammer';
+import { LinkChip } from '@/components/nfc/LinkChip';
 import AppShell from '@/components/AppShell';
 import { PublishedSheet } from '@/components/cards/PublishedSheet';
 import { lookOf, type Look, type MainAction, type OwnPart } from '@/lib/look';
@@ -728,6 +728,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     // As visitors open it, in a page of its own.
     ...(wide ? [] : [{ key: 'view', label: t('commandBar.viewProfile'), icon: 'eye', onSelect: () => void window.open(card.isPublished ? `/c/${card.slug}` : `/preview/${id}`, '_blank', 'noopener') }]),
     { key: 'signature', label: t('signature.open'), icon: 'mail', href: `/cards/${id}/signature` },
+    { key: 'chip', label: t('nfc.link'), icon: 'tag', href: `/tags?add=1&card=${id}` },
     { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => openPlace({ page, settings: true }) },
     ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),
     { key: 'delete', label: t('settings.deleteCard'), icon: 'trash', onSelect: () => setShowDeleteConfirm(true), danger: true, separated: true },
@@ -936,9 +937,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
           <div className="space-y-2.5">
             <Fold title={t('nfc.provisioning')} hint={t('nfc.subtitle')} icon="tag">
-              {/* Write a blank tag from this phone — Chromium on Android only,
-                  and the component says so itself everywhere else. */}
-              <NfcProgrammer cardId={id} onProgrammed={() => void load()} />
+              <LinkChip cardId={id} onLinked={() => void load()} />
 
               <div className="mb-2 mt-6 flex items-center justify-between gap-3">
                 <h3 className="text-md font-medium text-ink">{t('nfc.title')}</h3>

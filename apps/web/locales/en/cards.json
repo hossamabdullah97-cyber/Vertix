@@ -59,6 +59,7 @@
     "view": "View live card",
     "copyLink": "Copy link",
     "signature": "Email signature",
+    "linkChip": "Link an NFC card",
     "publish": "Publish",
     "unpublish": "Unpublish",
     "delete": "Delete",

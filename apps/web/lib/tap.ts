@@ -14,8 +14,5 @@ export function tapUrl(uid: string): string {
   return `${base.replace(/\/+$/, '')}/t/${normalizeUid(uid).replace(/:/g, '')}`;
 }
 
-/** Whether chips point at a dedicated tap domain (safe to lock for good). */
-export const HAS_TAP_DOMAIN = !!process.env.NEXT_PUBLIC_TAP_URL;
-
 /** The visitor id the public card and the /t route share, as a first-party cookie. */
 export const VISITOR_COOKIE = 'vertex_visitor';

@@ -102,7 +102,7 @@
     "tapLinkHint": "This is the address written on the chip. It stays the same whichever card the chip opens."
   },
   "addSheet": {
-    "title": "Add chips",
+    "title": "Link an NFC card",
     "subtitle": "Only chips issued to your workspace can be added.",
     "how": "How to add",
     "modes": {
@@ -115,19 +115,9 @@
     "batchPlaceholder": "Optional",
     "holder": "Give to",
     "adding": "Adding…",
-    "added": "Added",
-    "log": "This session",
-    "tap": {
-      "insecure": "Reading chips needs a secure (HTTPS) page.",
-      "unsupported": "This browser can’t read chips. It works in Chrome on Android; iPhone doesn’t allow it in any browser, so type the serial instead.",
-      "hint": "Hold each chip to the back of the phone. Its serial is read and added; nothing is written to the chip.",
-      "listening": "Hold a chip to the phone…",
-      "stop": "Stop",
-      "start": "Start reading chips"
-    },
     "type": {
       "uid": "Serial (UID)",
-      "hint": "Printed on the chip’s packaging or its delivery sheet.",
+      "hint": "Printed on its packaging or in the delivery list.",
       "add": "Add chip"
     },
     "paste": {
@@ -140,7 +130,8 @@
         "BLOCKED": "Blocked",
         "ISSUED_TO_ANOTHER_WORKSPACE": "Issued to another workspace"
       }
-    }
+    },
+    "more": "Kind and batch"
   },
   "first": {
     "title": "Add your first chips",
@@ -150,5 +141,100 @@
       "link": "Link each one to a card",
       "tap": "Hand them out and tap"
     }
+  },
+  "link": {
+    "subtitle": "Hold it to your phone and it opens your card.",
+    "opens": "It will open",
+    "choose": "Choose a card",
+    "later": "Add it now, link it later",
+    "chooseFirst": "Choose the card it should open first.",
+    "restTitle": "Link your NFC card",
+    "restBody": "Have the card in your hand, press the button, then hold it to the back of your phone.",
+    "start": "Start",
+    "askingTitle": "Allow NFC",
+    "askingBody": "Your browser is asking to use NFC. Press “Allow”.",
+    "holdTitle": "Hold the card to the back of your phone",
+    "holdBody": "Near the top, by the camera. Your phone buzzes when it feels it.",
+    "tips": {
+      "on": "Check that NFC is on in your phone’s settings.",
+      "place": "Move the card slowly over the upper back of the phone.",
+      "cover": "Take off a thick or metal case."
+    },
+    "badTitle": "It couldn’t be read",
+    "badBody": "Lift the card, then hold it still for two seconds.",
+    "readTitle": "Card read",
+    "linkingTitle": "Linking it to your card…",
+    "addingTitle": "Adding it…",
+    "writingTitle": "Setting it up…",
+    "keepHolding": "Keep it where it is.",
+    "steps": {
+      "read": "Read the card",
+      "link": "Link it",
+      "add": "Add it",
+      "write": "Set it up"
+    },
+    "againTitle": "One more time",
+    "againBody": "The card moved away before we finished. Hold it again and keep it still.",
+    "doneTitle": "Your card works",
+    "doneBody": "Hold it to any phone and it opens {{name}}. Try it on a friend’s phone.",
+    "alreadyTitle": "It was already linked",
+    "checkedTitle": "Checked, it works",
+    "checkedBody": "The link is on the card. Any phone will open it.",
+    "tryBody": "It is linked to {{name}}. Hold it to a phone now to see that it opens.",
+    "draftTitle": "Linked, but your card isn’t published",
+    "draftBody": "Whoever taps it won’t see {{name}} until you publish it.",
+    "publish": "Publish the card",
+    "publishing": "Publishing…",
+    "unwrittenTitle": "Linked, but it won’t open yet",
+    "unwrittenBody": "We couldn’t write the link on this card; it may be locked. Try again, or contact us for another.",
+    "addedTitle": "Added",
+    "addedBody_one": "One added so far. Hold the next one to the phone.",
+    "addedBody_other": "{{count}} added so far. Hold the next one to the phone.",
+    "see": "See the card",
+    "another": "Link another one",
+    "finish": "Done",
+    "otherTitle": "This one opens {{name}}",
+    "otherBody": "Do you want it to open {{name}} instead?",
+    "change": "Yes, change it",
+    "keep": "No, leave it",
+    "refusedTitle": "We couldn’t link it",
+    "retry": "Try again",
+    "anotherChip": "Try another card",
+    "help": "Get help",
+    "stop": "Stop",
+    "tappedTitle": "We know your NFC card",
+    "tappedBody": "Press the button and it opens your card from the next tap.",
+    "linkIt": "Link it",
+    "problems": {
+      "permission": {
+        "title": "NFC isn’t allowed",
+        "body": "Press the icon beside the address at the top of the browser, open Permissions, allow NFC, then try again."
+      },
+      "off": {
+        "title": "NFC is off",
+        "body": "Turn it on in your phone’s settings, under Connections, then try again."
+      },
+      "none": {
+        "title": "This phone has no NFC",
+        "body": "Use another Android phone, or choose “Type” below."
+      },
+      "failed": {
+        "title": "We couldn’t start NFC",
+        "body": "Close other apps that use NFC, then try again."
+      }
+    },
+    "computerTitle": "Open this on your phone",
+    "computerBody": "A computer can’t read the card. Scan this code with your phone and carry on there.",
+    "iphoneTitle": "Hold the card to the top of your iPhone",
+    "iphoneBody": "Unlock it and hold the card there. Press the notification that appears, then “Link it”.",
+    "iphoneElse": "No notification? Type the serial instead, below.",
+    "androidTitle": "Open this page in Chrome",
+    "androidBody": "This browser can’t read NFC. Open the same page in Chrome on this phone.",
+    "insecureTitle": "This address isn’t secure",
+    "insecureBody": "NFC needs a page that starts with https.",
+    "noCardTitle": "Make your card first",
+    "noCardBody": "The NFC card opens your digital card, so make that one first.",
+    "noCardTapped": "It takes a minute. Then hold the NFC card to your phone again and link it.",
+    "makeCard": "Make my card"
   }
 }

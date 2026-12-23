@@ -265,15 +265,10 @@
   },
   "chips": {
     "tapTitle": "Register by tapping",
-    "tapHint": "Hold each chip to the back of the phone. Its serial number is read and recorded as platform stock — nothing is written to the chip. Only registered chips can be used by a customer.",
     "batchLabel": "Batch",
     "batchPlaceholder": "e.g. BATCH-2026-04",
     "start": "Start reading chips",
     "stop": "Stop reading",
-    "holdChip": "Hold a chip to the phone…",
-    "readError": "Could not read that chip. Move it and try again.",
-    "insecure": "Reading chips needs a secure (HTTPS) page. Open the console over HTTPS, or on localhost, to register by tapping.",
-    "unsupported": "This browser can't read NFC. Use Chrome on Android, or switch to “Paste a list”.",
     "result": {
       "registered": "Registered",
       "duplicate": "Already on file"
@@ -326,7 +321,22 @@
     "blocked": "Blocked chips can't be claimed or used.",
     "more": "Chip actions",
     "noMatch": "No chips match.",
-    "statusCol": "Status"
+    "statusCol": "Status",
+    "stage": {
+      "rest": "Ready for the stock",
+      "restBody": "Press start, then hold the chips to the phone one after another.",
+      "hold": "Hold the next one to the phone",
+      "held_one": "One done so far.",
+      "held_other": "{{count}} done so far.",
+      "working": "Registering it…",
+      "registered": "Registered",
+      "duplicate": "Already registered",
+      "written": "Its link is written: the customer links it with one tap.",
+      "unwritten": "The link was not written. Hold it again.",
+      "refused": "It couldn’t be registered"
+    },
+    "write": "Write the link on the chip",
+    "writeHint": "So a customer with any phone, iPhone included, taps it and is shown how to link it."
   },
   "support": {
     "intro": "What people wrote from the help page, newest first. Reply by email (it goes straight to them), then mark it answered. Articles shows which help articles people say didn't help.",

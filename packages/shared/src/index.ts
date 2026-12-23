@@ -483,6 +483,31 @@ export const assignTagSchema = z.object({
 });
 export type AssignTagInput = z.infer<typeof assignTagSchema>;
 
+/** A chip held to a phone, and the card it should open: added if it is new here, then linked. */
+export const linkChipSchema = z.object({
+  uid: uidField,
+  cardId: z.string().min(1),
+  hardwareType: HardwareType.optional(),
+  batchId: z.string().max(120).optional(),
+  /// Set once the person said yes to a chip that opens another card leaving it.
+  replace: z.boolean().optional(),
+});
+export type LinkChipInput = z.infer<typeof linkChipSchema>;
+
+export interface ChipCard {
+  id: string;
+  slug: string;
+  name: string;
+  isPublished: boolean;
+}
+export interface LinkChipResult {
+  /** linked: done now · already: it opened this card before · other: nothing done, it opens `other`. */
+  state: 'linked' | 'already' | 'other';
+  tagId: string;
+  card: ChipCard;
+  other?: ChipCard;
+}
+
 /**
  * The pipeline a new workspace starts with.
  *
@@ -929,8 +954,8 @@ export interface NfcResolution {
   action: { type: ActionType; target: string } | null;
   redirectUrl: string;
   visitorId: string;
-  /** ok: a card to open · unassigned: no card yet · disabled / unknown: not a working chip. */
-  state: 'ok' | 'unassigned' | 'disabled' | 'unknown';
+  /** ok: a card to open · new: ours, waiting for its owner · unassigned: no card yet · disabled / unknown: not a working chip. */
+  state: 'ok' | 'new' | 'unassigned' | 'disabled' | 'unknown';
 }
 
 // Departments
