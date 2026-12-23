@@ -36,7 +36,9 @@
     "title": "Where visitors come from",
     "empty": "No visits in this period.",
     "direct": "Direct or from an app",
-    "note": "Location and device aren’t recorded yet."
+    "note": "Location and device aren’t recorded yet.",
+    "qr": "QR code in person",
+    "signature": "Email signature"
   },
   "topCards": {
     "title": "Most active cards",

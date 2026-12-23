@@ -8,7 +8,7 @@ import { textOn } from '@/lib/color';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import ShareCard from '@/components/ShareCard';
-import { ShareButtons } from '@/components/cards/PublishedSheet';
+import { ShareButtons, SignatureLink } from '@/components/cards/PublishedSheet';
 
 /**
  * The owner's card as Home shows it: its own cover, with how it is doing and
@@ -66,6 +66,7 @@ export function MyCard({ card, opened, saved }: { card: Card; opened: string | n
         <div className="space-y-4 text-ink">
           <ShareCard slug={card.slug} />
           <ShareButtons slug={card.slug} name={name} />
+          <SignatureLink id={card.id} />
         </div>
       </Sheet>
     </section>

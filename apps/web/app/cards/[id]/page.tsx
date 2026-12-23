@@ -727,6 +727,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     ...(wide ? [] : [{ key: 'share', label: card.isPublished ? t('phoneBar.share') : t('commandBar.publish'), icon: 'share', onSelect: share }]),
     // As visitors open it, in a page of its own.
     ...(wide ? [] : [{ key: 'view', label: t('commandBar.viewProfile'), icon: 'eye', onSelect: () => void window.open(card.isPublished ? `/c/${card.slug}` : `/preview/${id}`, '_blank', 'noopener') }]),
+    { key: 'signature', label: t('signature.open'), icon: 'mail', href: `/cards/${id}/signature` },
     { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => openPlace({ page, settings: true }) },
     ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),
     { key: 'delete', label: t('settings.deleteCard'), icon: 'trash', onSelect: () => setShowDeleteConfirm(true), danger: true, separated: true },
@@ -1133,7 +1134,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           onHide={
             composer?.action &&
             (() => {
-              const a = composer.action!;
+              // As it is now, which is what the button said: the copy picked may be older.
+              const a = actions.find((x) => x.id === composer.action!.id) ?? composer.action!;
               setComposer(null);
               void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {});
             })
@@ -1309,7 +1311,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
         onCancel={() => setShowDeleteConfirm(false)}
       />
 
-      <PublishedSheet open={justPublished} onClose={() => setJustPublished(false)} slug={card.slug} name={cardName} />
+      <PublishedSheet open={justPublished} onClose={() => setJustPublished(false)} id={id} slug={card.slug} name={cardName} />
     </AppShell>
   );
 }

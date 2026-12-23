@@ -167,7 +167,7 @@ export function EditorFrame({
   return (
     <>
       <div ref={box} onScroll={look ? follow : undefined} className="fixed inset-x-0 top-0 z-30 h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-surface" style={{ '--ed-top': `${TABS + 1 + tall / 2 + 24 + 66}px` } as React.CSSProperties} data-testid="editor">
-        <header className={`z-20 border-b border-line bg-surface ${look || typing ? '' : 'sticky top-0'}`} style={{ height: BAR }}>
+        <header className={`z-[35] border-b border-line bg-surface ${look || typing ? '' : 'sticky top-0'}`} style={{ height: BAR }}>
           <div className="mx-auto flex h-full max-w-[640px] items-center gap-1 pe-2 ps-1" data-testid="studio-phone-bar">
             {bar}
           </div>

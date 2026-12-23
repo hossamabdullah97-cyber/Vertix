@@ -960,5 +960,76 @@
     "count_other": "{{count}} on the card",
     "days_one": "Open {{count}} day a week",
     "days_other": "Open {{count}} days a week"
+  },
+  "signature": {
+    "open": "Email signature",
+    "title": "Email signature",
+    "back": "Back to the card",
+    "intro": "Your name and contacts under every email you send, with a way to your card.",
+    "preview": "How it looks in an email",
+    "copy": "Copy signature",
+    "copied": "Copied. Now paste it in your email",
+    "copyFailed": "Couldn’t copy. Select the signature above and copy it yourself.",
+    "layout": "Shape",
+    "layouts": {
+      "side": "Side",
+      "card": "Stacked",
+      "line": "Short"
+    },
+    "language": "Language",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "show": "What it shows",
+    "parts": {
+      "photo": "Photo",
+      "logo": "Company logo",
+      "phone": "Phone",
+      "email": "Email",
+      "website": "Website",
+      "socials": "WhatsApp and social links",
+      "button": "Link to the card"
+    },
+    "team": "The logo and colours come from your company’s look.",
+    "draftTitle": "This card isn’t published yet",
+    "draftBody": "The signature opens your card, so publish it first.",
+    "publish": "Publish the card",
+    "publishing": "Publishing…",
+    "how": "Put it in your email",
+    "apps": {
+      "gmail": "Gmail",
+      "outlook": "Outlook",
+      "iphone": "iPhone"
+    },
+    "steps": {
+      "gmail": {
+        "1": "Copy the signature.",
+        "2": "In Gmail on a computer, open Settings, then “See all settings”.",
+        "3": "Under “Signature”, choose “Create new” and give it a name.",
+        "4": "Paste it in the box, choose it for new messages, then “Save Changes” at the bottom."
+      },
+      "outlook": {
+        "1": "Copy the signature.",
+        "2": "In Outlook, open Settings, then “Accounts”, then “Signatures”.",
+        "3": "Choose “New signature” and give it a name.",
+        "4": "Paste it in the box, set it as the default for new messages, then “Save”."
+      },
+      "iphone": {
+        "1": "Copy the signature on the iPhone.",
+        "2": "Open Settings, then “Apps”, then “Mail”, then “Signature”.",
+        "3": "Clear what is there, then touch and hold and choose “Paste”.",
+        "4": "If the pictures or colours don’t appear, choose the “Short” shape: iPhone keeps words better than pictures."
+      }
+    },
+    "openGmail": "Open Gmail settings",
+    "openOutlook": "Open Outlook on the web",
+    "phoneTitle": "Easier on a computer",
+    "phoneBody": "Gmail and Outlook take a signature with pictures from their computer version. Send yourself this page and open it there.",
+    "send": "Send me the link",
+    "linkCopied": "Link copied",
+    "changes": "If your details change, copy it again and replace the old one. Visits that come from it show in Analytics as “Email signature”.",
+    "linkHint": "Your name and contacts under every email.",
+    "addContacts": "Add your phone and email to the card, and they show here."
   }
 }

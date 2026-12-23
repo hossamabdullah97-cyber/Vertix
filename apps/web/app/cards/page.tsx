@@ -640,6 +640,7 @@ function RowMenu({
     { key: 'edit', label: t('actions.edit'), icon: 'settings', href: `/cards/${card.id}` },
     ...(card.isPublished ? [{ key: 'view', label: t('actions.view'), icon: 'external-link', externalHref: `/c/${card.slug}` }] : []),
     { key: 'copy', label: t('actions.copyLink'), icon: 'copy', onSelect: onCopy },
+    { key: 'signature', label: t('actions.signature'), icon: 'mail', href: `/cards/${card.id}/signature` },
     {
       key: 'publish',
       label: card.isPublished ? t('actions.unpublish') : t('actions.publish'),

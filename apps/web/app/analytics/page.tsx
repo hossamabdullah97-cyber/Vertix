@@ -358,7 +358,7 @@ function OverviewView({
             <BarList
               rows={data.refs.map((r) => ({
                 key: r.referrer,
-                label: r.referrer === 'direct' ? t('sources.direct') : <span dir="ltr">{referrerHost(r.referrer)}</span>,
+                label: r.referrer === 'direct' || r.referrer === 'qr' || r.referrer === 'signature' ? t(`sources.${r.referrer}`) : <span dir="ltr">{referrerHost(r.referrer)}</span>,
                 value: r.events,
                 aside: `${fmt(Math.round(shareOf(r.events, refTotal)))}%`,
               }))}

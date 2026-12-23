@@ -89,8 +89,8 @@ export class AnalyticsController {
   }
 
   @Get('referrers')
-  referrers(@Tenant() tenant: TenantContext, @Query('from') from?: string, @Query('to') to?: string) {
+  referrers(@Tenant() tenant: TenantContext, @OrgId() orgId: string, @Query('from') from?: string, @Query('to') to?: string) {
     const { f, t } = range(from, to);
-    return this.analytics.referrers(f, t, 6, AnalyticsService.ownerOf(tenant));
+    return this.analytics.referrers(orgId, f, t, 6, AnalyticsService.ownerOf(tenant));
   }
 }
