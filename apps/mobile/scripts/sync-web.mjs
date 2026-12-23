@@ -12,8 +12,8 @@ import ts from 'typescript';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const web = join(app, '../web');
-const RULES = ['accounts', 'actions', 'analytics', 'brandIcons', 'card-preview', 'color', 'contact-sync', 'covers', 'link-kinds', 'look', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'signature', 'templates', 'work'];
-const WORDS = ['analytics', 'cardEditor', 'common', 'paymentLinks'];
+const RULES = ['accounts', 'actions', 'analytics', 'brandIcons', 'card-preview', 'color', 'contact-sync', 'covers', 'crm', 'format', 'lead-lists', 'link-kinds', 'look', 'mentions', 'notifications', 'occasions', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'signature', 'templates', 'timeline', 'work'];
+const WORDS = ['analytics', 'billing', 'cardEditor', 'cards', 'common', 'crm', 'dashboard', 'integrations', 'nfc', 'notifications', 'organizations', 'paymentLinks', 'settings', 'teams'];
 
 /** The same file, reading its neighbours here and the website's address from the app's settings. */
 const adapt = (from, text) =>
@@ -51,6 +51,8 @@ function copies() {
     [join(app, 'src/web/team-look.ts'), adapt('packages/shared/src/team-look.ts', read(join(app, '../../packages/shared/src/team-look.ts')))],
     [join(app, 'src/web/work-days.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'const SUN_THU_ZONES', 'export function defaultWorkDays'))],
     [join(app, 'src/web/capabilities.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'export const PERMISSION_AREAS', 'export function capabilitiesOf'))],
+    [join(app, 'src/web/ready-messages.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'export const TEMPLATE_FIELDS', 'export function renderTemplate'))],
+    [join(app, 'src/web/field-values.ts'), adapt('packages/shared/src/index.ts', `import type { CustomFieldDef, CustomFieldValue } from './shared';\n\n${part(read(join(app, '../../packages/shared/src/index.ts')), 'export function coerceFieldValue', 'export function coerceFieldValue')}`)],
     [join(app, 'src/web/logo-script.ts'), logoScript(read)],
     ...['en', 'ar'].flatMap((l) => WORDS.map((n) => [join(app, 'src/locales/web', l, `${n}.json`), read(join(web, 'locales', l, `${n}.json`))])),
   ];

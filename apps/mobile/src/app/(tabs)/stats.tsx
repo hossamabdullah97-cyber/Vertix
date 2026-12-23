@@ -12,6 +12,7 @@ import { tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
 import { useReturn } from '@/lib/leads';
 import { useNumbers, type Metric } from '@/lib/numbers';
+import { isManager, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 import { byWeek } from '@/web/analytics';
@@ -38,6 +39,7 @@ const METRICS: { key: Metric; icon: string }[] = [
 export default function Stats() {
   const { t } = useTranslation('analytics');
   const c = useColors();
+  const { workspace } = useSession();
   const params = useLocalSearchParams<{ metric?: Metric }>();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('7');
   const [metric, setMetric] = useState<Metric>('VIEW');
@@ -182,10 +184,10 @@ export default function Stats() {
       </Rise>
 
       <Card padded={false}>
-        {(['cards', 'chips'] as const).map((v, i) => (
+        {([['cards', 'id-card'], ['leads', 'people'], ['chips', 'nfc'], ...(workspace && isManager(workspace.role) ? [['team', 'briefcase'] as const] : [])] as const).map(([v, icon], i) => (
           <View key={v}>
             {i > 0 && <Divider />}
-            <ListItem title={t(`${v}.title`)} leading={<Icon name={v === 'cards' ? 'id-card' : 'nfc'} size={22} color={c.accentText} />} onPress={() => router.push({ pathname: '/web', params: { path: `/analytics?view=${v}`, title: t(`views.${v}`) } })} />
+            <ListItem title={t(`${v}.title`)} testID={`stats-open-${v}`} leading={<Icon name={icon} size={22} color={c.accentText} />} onPress={() => router.push({ pathname: '/stats/[view]', params: { view: v, days: period } })} />
           </View>
         ))}
       </Card>

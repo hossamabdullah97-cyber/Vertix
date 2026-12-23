@@ -116,6 +116,9 @@ function Navigator() {
           <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
           <Stack.Screen name="more" options={{ title: t('more.title') }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
+          {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]'].map((name) => (
+            <Stack.Screen key={name} name={name} options={{ title: '' }} />
+          ))}
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />
           <Stack.Screen name="card/[id]" options={{ title: t('card.title') }} />
           <Stack.Screen name="card/edit/[id]" options={{ headerShown: false }} />

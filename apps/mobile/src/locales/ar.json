@@ -90,13 +90,9 @@
     "waiting_many": "لم يتواصل معه أحد منذ {{count}} يومًا.",
     "waiting_zero": "لم يتواصل معه أحد بعد.",
     "stage": "المرحلة",
-    "notePlaceholder": "اكتب ملاحظة…",
-    "addNote": "أضف ملاحظة",
     "visits": "زيارات البطاقة",
     "contacts": "مرات التواصل",
     "openTasks": "مهام مفتوحة",
-    "history": "السجل",
-    "openOnWeb": "كل تفاصيل العميل",
     "whatsapp": "واتساب",
     "remind": {
       "title": "ذكّرني",
@@ -132,39 +128,9 @@
       "when": "اليوم والساعة",
       "save": "احفظ الموعد",
       "task": "موعد مع {{name}}"
-    }
-  },
-  "history": {
-    "viewed": "شاهد البطاقة",
-    "cameBack": "رجع إلى البطاقة",
-    "byTap": "لمس الشريحة",
-    "byLink": "فتح الرابط",
-    "created": "أُنشئ العميل",
-    "moved": "انتقل من {{from}} إلى {{to}}",
-    "taskAdded": "أضيفت مهمة",
-    "taskDone": "أُنجزت مهمة",
-    "types": {
-      "NOTE": "ملاحظة",
-      "CALL": "مكالمة",
-      "EMAIL": "بريد",
-      "WHATSAPP": "واتساب",
-      "MEETING": "اجتماع",
-      "MERGE": "دُمج",
-      "SCORE_CHANGE": "تغيّر التقييم",
-      "SCAN": "مسح"
     },
-    "did": {
-      "SAVE": "حفظ جهة اتصالك",
-      "SHARE": "شارك البطاقة",
-      "link": "فتح رابطًا",
-      "WHATSAPP": "فتح واتساب",
-      "CALL": "ضغط اتصال",
-      "EMAIL": "ضغط البريد",
-      "MAPS": "فتح الخريطة",
-      "WEBSITE": "فتح الموقع",
-      "LINKEDIN": "فتح لينكدإن",
-      "FILE": "فتح الملف"
-    }
+    "suggested": "المقترحة",
+    "otherMessages": "رسائل أخرى"
   },
   "add": {
     "title": "أضف عميلًا",
@@ -319,21 +285,6 @@
   },
   "notifications": {
     "title": "الإشعارات",
-    "readAll": "قراءة الكل",
-    "empty": "لا جديد",
-    "emptyBody": "العملاء الجدد وطلبات الاجتماعات ورجوع العملاء تظهر هنا.",
-    "types": {
-      "captured": {
-        "CONTACT": "عميل جديد",
-        "MEETING": "طلب اجتماع جديد",
-        "QUOTE": "طلب عرض سعر جديد"
-      },
-      "returned": "{{name}} رجع لبطاقتك",
-      "returnedNoName": "عميل رجع لبطاقتك",
-      "followUp": "{{name}} ينتظر ردك",
-      "followUpNoName": "عميل ينتظر ردك",
-      "mentioned": "تمت الإشارة إليك على {{lead}}"
-    },
     "unread": "الإشعارات، {{count}} غير مقروءة"
   },
   "workspaces": {
@@ -581,5 +532,23 @@
     "draftTitle": "بطاقتك لم تُنشر بعد",
     "noneTitle": "لا بطاقة بعد",
     "noneBody": "انشر بطاقتك ليظهر رمزها هنا."
+  },
+  "tools": {
+    "title": "أدوات العملاء",
+    "show": "اعرض العملاء",
+    "duplicates": "عملاء مكررون",
+    "duplicatesBody": "ادمج من سُجّل مرتين",
+    "notes": "ملاحظات الفريق",
+    "notesBody": "كل ما كُتب على العملاء",
+    "companies": "الشركات",
+    "companiesBody": "العملاء مجمّعون حسب شركاتهم",
+    "numbers": "تقرير العملاء",
+    "numbersBody": "المراحل والمصادر والقيمة",
+    "tasks": "المهام",
+    "tasksBody": "ما عليك مع كل عميل",
+    "occasions": "المناسبات",
+    "occasionsBody": "المعارض والحملات على رسوم الأداء",
+    "import": "استيراد وتصدير",
+    "importBody": "من ملف Excel أو إليه"
   }
 }

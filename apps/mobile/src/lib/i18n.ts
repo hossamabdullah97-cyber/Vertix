@@ -7,12 +7,32 @@ import en from '../locales/en.json';
 import ar from '../locales/ar.json';
 import analyticsEn from '../locales/web/en/analytics.json';
 import analyticsAr from '../locales/web/ar/analytics.json';
+import billingEn from '../locales/web/en/billing.json';
+import billingAr from '../locales/web/ar/billing.json';
 import cardEditorEn from '../locales/web/en/cardEditor.json';
 import cardEditorAr from '../locales/web/ar/cardEditor.json';
-import webCommonEn from '../locales/web/en/common.json';
-import webCommonAr from '../locales/web/ar/common.json';
+import cardsEn from '../locales/web/en/cards.json';
+import cardsAr from '../locales/web/ar/cards.json';
+import commonEn from '../locales/web/en/common.json';
+import commonAr from '../locales/web/ar/common.json';
+import crmEn from '../locales/web/en/crm.json';
+import crmAr from '../locales/web/ar/crm.json';
+import dashboardEn from '../locales/web/en/dashboard.json';
+import dashboardAr from '../locales/web/ar/dashboard.json';
+import integrationsEn from '../locales/web/en/integrations.json';
+import integrationsAr from '../locales/web/ar/integrations.json';
+import nfcEn from '../locales/web/en/nfc.json';
+import nfcAr from '../locales/web/ar/nfc.json';
+import notificationsEn from '../locales/web/en/notifications.json';
+import notificationsAr from '../locales/web/ar/notifications.json';
+import organizationsEn from '../locales/web/en/organizations.json';
+import organizationsAr from '../locales/web/ar/organizations.json';
 import paymentLinksEn from '../locales/web/en/paymentLinks.json';
 import paymentLinksAr from '../locales/web/ar/paymentLinks.json';
+import settingsEn from '../locales/web/en/settings.json';
+import settingsAr from '../locales/web/ar/settings.json';
+import teamsEn from '../locales/web/en/teams.json';
+import teamsAr from '../locales/web/ar/teams.json';
 
 export type Lang = 'en' | 'ar';
 const KEY = 'vertex_locale';
@@ -30,8 +50,8 @@ export async function startI18n(): Promise<Lang> {
   await i18n.use(initReactI18next).init({
     // The app's own words, and the website's (scripts/sync-web.mjs) under the names they have there.
     resources: {
-      en: { translation: en, analytics: analyticsEn, cardEditor: cardEditorEn, common: webCommonEn, paymentLinks: paymentLinksEn },
-      ar: { translation: ar, analytics: analyticsAr, cardEditor: cardEditorAr, common: webCommonAr, paymentLinks: paymentLinksAr },
+      en: { translation: en, analytics: analyticsEn, billing: billingEn, cardEditor: cardEditorEn, cards: cardsEn, common: commonEn, crm: crmEn, dashboard: dashboardEn, integrations: integrationsEn, nfc: nfcEn, notifications: notificationsEn, organizations: organizationsEn, paymentLinks: paymentLinksEn, settings: settingsEn, teams: teamsEn },
+      ar: { translation: ar, analytics: analyticsAr, billing: billingAr, cardEditor: cardEditorAr, cards: cardsAr, common: commonAr, crm: crmAr, dashboard: dashboardAr, integrations: integrationsAr, nfc: nfcAr, notifications: notificationsAr, organizations: organizationsAr, paymentLinks: paymentLinksAr, settings: settingsAr, teams: teamsAr },
     },
     lng: lang,
     fallbackLng: 'en',

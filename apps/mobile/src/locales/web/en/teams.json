@@ -1,0 +1,458 @@
+{
+  "title": "Team",
+  "summary": {
+    "people_one": "1 person",
+    "people_other": "{{value}} people",
+    "active_one": "1 active",
+    "active_other": "{{value}} active",
+    "invited_one": "1 invited",
+    "invited_other": "{{value}} invited",
+    "teams_one": "1 team",
+    "teams_other": "{{value}} teams"
+  },
+  "forbidden": {
+    "title": "The team is managed by your admins",
+    "body": "Only owners, admins and managers can see the member list. Ask one of them if you need a change."
+  },
+  "views": {
+    "label": "Team sections",
+    "members": "Members",
+    "teams": "Teams",
+    "roles": "Roles",
+    "activity": "Activity"
+  },
+  "actions": {
+    "more": "More actions",
+    "details": "Details",
+    "reactivate": "Reactivate",
+    "suspend": "Suspend",
+    "remove": "Remove",
+    "removing": "Removing…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "filters": {
+    "search": "Search name or email",
+    "role": "Role",
+    "allRoles": "All roles",
+    "team": "Team",
+    "allTeams": "All teams",
+    "noTeam": "No team",
+    "results_one": "1 result",
+    "results_other": "{{count}} results",
+    "clear": "Clear filters"
+  },
+  "empty": {
+    "alone": "You're the only one here. Invite the people who'll carry cards and chips.",
+    "noMatch": "No one matches these filters."
+  },
+  "table": {
+    "you": "(you)"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "INVITED": "Invited",
+    "SUSPENDED": "Suspended"
+  },
+  "roles": {
+    "OWNER": {
+      "name": "Owner",
+      "summary": "Everything, including billing, ownership and deleting the workspace."
+    },
+    "ADMIN": {
+      "name": "Admin",
+      "summary": "Runs the workspace: people, teams, branding, billing and the activity log."
+    },
+    "MANAGER": {
+      "name": "Manager",
+      "summary": "Sees the team and handles NFC chips, without changing people or settings."
+    },
+    "EMPLOYEE": {
+      "name": "Member",
+      "summary": "Works on their own cards, chips and leads."
+    }
+  },
+  "remove": {
+    "title": "Remove {{name}}?",
+    "body": "They lose access to this workspace right away. Their cards and leads stay with the workspace."
+  },
+  "toasts": {
+    "roleUpdated": "Role updated.",
+    "teamUpdated": "Team updated.",
+    "suspended": "Access suspended.",
+    "reactivated": "Access restored.",
+    "removed": "Removed from the workspace.",
+    "teamCreated": "Team “{{name}}” created.",
+    "teamDeleted": "Team deleted.",
+    "teamRenamed": "Team renamed.",
+    "teamMoved": "Department updated.",
+    "teamLeadUpdated": "Team lead updated.",
+    "removedFromTeam": "{{name}} left the team.",
+    "addedToTeam": "Added to the team.",
+    "departmentSaved": "Department saved.",
+    "departmentCreated": "Department “{{name}}” created.",
+    "departmentDeleted": "Department deleted."
+  },
+  "details": {
+    "invited": "Invited {{when}}",
+    "joined": "Joined {{when}}",
+    "invitedNote": "They haven't answered the invitation yet. They join once they accept it, from the email or from the app if they already have an account.",
+    "suspendedNote": "They can't sign in to this workspace until access is restored.",
+    "selfNote": "This is you. Another owner or admin changes your role.",
+    "role": "Role",
+    "team": "Team",
+    "noTeam": "No team",
+    "cards": "Cards",
+    "noCards": "No cards yet.",
+    "live": "Live",
+    "draft": "Draft",
+    "chips": "Chips they carry"
+  },
+  "import": {
+    "button": "Import from Excel",
+    "title": "Import people",
+    "subtitle": "Invite a whole team from an Excel or CSV file.",
+    "pick": "Choose an Excel or CSV file",
+    "pickHint": "Or drop it here. Up to {{max}} people at a time.",
+    "columnsTitle": "What the file needs",
+    "required": "required",
+    "columns": {
+      "email": "An Email column",
+      "others": "Name, Job title, Phone and Team are used when they're there. Teams that don't exist yet are created.",
+      "role": "Role can be Admin, Manager or Employee; anyone without one joins as an Employee."
+    },
+    "template": "Download a template",
+    "ready_one": "one person ready",
+    "ready_other": "{{value}} people ready",
+    "skipped_one": "one row skipped",
+    "skipped_other": "{{value}} rows skipped",
+    "tooMany": "Only the first {{max}} rows are shown. Import the rest in another file.",
+    "createCards": "Create a card for each person",
+    "createCardsHint": "Filled in with their name, title, company, phone and email, ready for them to add a photo and publish.",
+    "noEmail": "No email",
+    "problems": {
+      "missingEmail": "No email",
+      "badEmail": "Check email",
+      "owner": "Can't import owners",
+      "duplicate": "Repeated"
+    },
+    "back": "Back",
+    "send_one": "Invite one person",
+    "send_other": "Invite {{value}} people",
+    "sending_one": "Inviting…",
+    "sending_other": "Inviting {{value}} people…",
+    "finish": "Done",
+    "done": {
+      "title": "Import finished",
+      "invited": "Invited",
+      "cards": "Cards made",
+      "already": "Already here",
+      "next": "Each person gets an email to join. Their cards are drafts until they publish them.",
+      "problems_one": "One row needs a look",
+      "problems_other": "{{value}} rows need a look",
+      "notInvited": "Not invited: {{reason}}",
+      "noCard": "Invited, but no card: {{reason}}",
+      "emailFailed": "Invited, but the email didn't send. Resend it from their profile.",
+      "nobody": "No one was added",
+      "planLimit": "your plan is full"
+    },
+    "errors": {
+      "type": "Choose an .xlsx or .csv file.",
+      "noEmail": "No Email column found. Add a column headed \"Email\" and try again.",
+      "empty": "There's no one in this file.",
+      "read": "This file couldn't be read. Save it as .xlsx or .csv and try again.",
+      "send": "The import didn't go through. Try again."
+    },
+    "planFull": "Your plan has no room for more people, so no one here will be invited.",
+    "planRoom_one": "Your plan has room for one more person; the rest won't be invited.",
+    "planRoom_other": "Your plan has room for {{value}} more people; the rest won't be invited.",
+    "upgrade": "Upgrade"
+  },
+  "invite": {
+    "button": "Invite people",
+    "title": "Invite people",
+    "subtitle": "They get an email to join this workspace, and join only if they accept.",
+    "email": "Email",
+    "name": "Name",
+    "optional": "optional",
+    "send": "Send invitation",
+    "sending": "Sending…",
+    "sent": "Invitation sent to {{email}}.",
+    "emailFailed": "{{email}} was added, but the email didn't go out. Try inviting them again later."
+  },
+  "personal": {
+    "title": "This is your personal workspace",
+    "body": "To invite people and make teams, make it a company or team workspace. Your cards, leads and chips stay as they are.",
+    "convert": "Make it a team workspace"
+  },
+  "teams": {
+    "newTeam": "New team",
+    "newDepartment": "New department",
+    "emptyTitle": "No teams yet",
+    "emptyBody": "Group people into teams, and teams into departments, to see who brings clients in.",
+    "noDepartment": "No department",
+    "allTeams": "Teams",
+    "ledBy": "Led by {{name}}",
+    "editDepartment": "Edit department",
+    "deleteDepartment": "Delete department",
+    "deptEmpty": "No teams in this department yet.",
+    "noLead": "No lead",
+    "people_one": "1 person",
+    "people_other": "{{value}} people",
+    "leads_one": "1 lead",
+    "leads_other": "{{value}} leads",
+    "name": "Name",
+    "namePlaceholder": "e.g. Sales Cairo",
+    "department": "Department",
+    "lead": "Lead",
+    "create": "Create team",
+    "tasksValue": "{{done}} of {{total}}",
+    "viewsLabel": "Card views",
+    "leadsLabel": "Leads",
+    "tasksLabel": "Tasks done",
+    "statsNote": "Counted across the cards of everyone in the team, all time.",
+    "deleteTeam": "Delete team",
+    "members": "People",
+    "noMembers": "Nobody is in this team yet.",
+    "removeFromTeam": "Remove {{name}} from the team",
+    "addPerson": "Add someone…",
+    "add": "Add",
+    "moveNote": "Someone already in another team moves to this one.",
+    "departmentHint": "A department groups several teams.",
+    "deptPlaceholder": "e.g. Commercial",
+    "createDepartment": "Create department",
+    "deleteTeamTitle": "Delete “{{name}}”?",
+    "deleteTeamBody": "Its people stay in the workspace without a team.",
+    "deleteDeptTitle": "Delete “{{name}}”?",
+    "deleteDeptBody": "Its teams stay, without a department.",
+    "teamsCount_one": "1 team",
+    "teamsCount_other": "{{value}} teams"
+  },
+  "rolesView": {
+    "yours": "Your role",
+    "people_one": "1 person",
+    "people_other": "{{value}} people",
+    "capability": "What they can do",
+    "notAllowed": "Not allowed",
+    "note": "These are the built-in roles, enforced by the server. Make your own below.",
+    "groups": {
+      "people": "People",
+      "teams": "Teams",
+      "workspace": "Workspace",
+      "own": "Their own work"
+    },
+    "perms": {
+      "viewMembers": {
+        "label": "See members",
+        "desc": "The member list and each person's details"
+      },
+      "invite": {
+        "label": "Invite people",
+        "desc": "Send invitations to join"
+      },
+      "changeRoles": {
+        "label": "Change roles and access",
+        "desc": "Change a role, suspend or restore access"
+      },
+      "remove": {
+        "label": "Remove people",
+        "desc": "Take away access to the workspace"
+      },
+      "viewTeams": {
+        "label": "See teams",
+        "desc": "Teams and departments"
+      },
+      "manageTeams": {
+        "label": "Manage teams",
+        "desc": "Create, rename and delete teams and departments"
+      },
+      "chips": {
+        "label": "Manage NFC chips",
+        "desc": "Add chips, link them, hand them out"
+      },
+      "branding": {
+        "label": "Change branding",
+        "desc": "Logo, colours and defaults"
+      },
+      "activity": {
+        "label": "See the activity log",
+        "desc": "Who changed what, and when"
+      },
+      "billing": {
+        "label": "Manage billing",
+        "desc": "Plan, invoices and seats"
+      },
+      "ownership": {
+        "label": "Transfer or delete the workspace",
+        "desc": "Owner-only actions"
+      },
+      "ownCards": {
+        "label": "Their own cards",
+        "desc": "Create and edit their cards"
+      },
+      "ownLeads": {
+        "label": "Their own leads",
+        "desc": "Work the leads their cards bring in"
+      }
+    }
+  },
+  "activity": {
+    "empty": "Nothing has been logged yet.",
+    "system": "The system",
+    "actions": {
+      "member_invited": "invited",
+      "member_added": "added",
+      "member_role_changed": "changed the role of",
+      "member_team_changed": "moved",
+      "member_suspended": "suspended",
+      "member_reactivated": "restored access for",
+      "member_removed": "removed",
+      "team_created": "created the team",
+      "team_updated": "updated the team",
+      "team_deleted": "deleted the team",
+      "department_created": "created the department",
+      "department_updated": "updated the department",
+      "department_deleted": "deleted the department",
+      "org_branding_updated": "updated the workspace branding",
+      "approval_requested": "requested approval for",
+      "apikey_created": "created an API key",
+      "apikey_revoked": "revoked an API key",
+      "apikey_rotated": "rotated an API key",
+      "webhook_created": "added a webhook",
+      "webhook_deleted": "removed a webhook",
+      "webhook_secret_rotated": "rotated a webhook secret",
+      "integration_disconnected": "disconnected an integration",
+      "integration_oauth_app_configured": "set up an integration app",
+      "integration_oauth_app_removed": "removed an integration app",
+      "automation_created": "created an automation",
+      "automation_updated": "updated an automation",
+      "automation_deleted": "deleted an automation",
+      "crm_sync_config_updated": "changed CRM sync settings",
+      "crm_sync_now": "ran a CRM sync",
+      "occasion_created": "added the occasion",
+      "occasion_updated": "changed the occasion",
+      "occasion_deleted": "deleted the occasion",
+      "members_imported": "imported people from a file",
+      "card_moved_in": "moved a card into this workspace",
+      "card_moved_out": "moved a card to another workspace",
+      "integration_connected": "connected an app",
+      "integration_settings_changed": "changed an app’s settings",
+      "leads_imported": "imported leads",
+      "member_declined": "declined the invitation",
+      "member_joined": "joined the workspace",
+      "org_converted_to_team": "made this a company workspace",
+      "org_exported": "exported the workspace’s data",
+      "role_created": "created a role",
+      "role_updated": "edited a role",
+      "role_deleted": "deleted a role",
+      "sso_created": "set up single sign-on",
+      "sso_updated": "changed the single sign-on app",
+      "sso_tested": "tested single sign-on",
+      "sso_removed": "turned off single sign-on",
+      "sso_settings_changed": "changed who single sign-on applies to",
+      "sso_domain_added": "added an email domain",
+      "sso_domain_removed": "removed an email domain",
+      "sso_domain_verified": "verified an email domain",
+      "org_two_step_required": "required two-step verification",
+      "org_two_step_optional": "made two-step verification optional"
+    }
+  },
+  "customRoles": {
+    "title": "Your workspace’s roles",
+    "intro": "Roles that fit how your company works. Start from a built-in role (it decides whether people see every lead or only theirs), then choose what they can change.",
+    "new": "New role",
+    "newTitle": "New role",
+    "editTitle": "Edit role",
+    "sheetHint": "People with this role get exactly what you choose here, nothing more.",
+    "close": "Close",
+    "empty": "No roles of your own yet.",
+    "emptyEdit": "No roles of your own yet. Make one for a job the built-in roles don’t fit, like someone who handles billing only.",
+    "basedOn": "Based on {{role}}",
+    "edit": "Edit",
+    "deleteNamed": "Delete {{name}}",
+    "confirmDelete_one": "Delete “{{name}}”? The person holding it keeps its base role.",
+    "confirmDelete_other": "Delete “{{name}}”? The {{count}} people holding it keep its base role.",
+    "ownWorkOnly": "Their own cards and leads only",
+    "name": "Name",
+    "namePlaceholder": "e.g. Billing, Event staff, Sales lead",
+    "description": "What it’s for (optional)",
+    "base": "Based on",
+    "baseHint": "Decides what data they see: admins and managers see every lead and card; employees their own. Choosing one fills in its permissions, which you can then change.",
+    "permissions": "What they can do",
+    "noAccess": "No access beyond their own work.",
+    "never": "Changing roles and access, transferring ownership and deleting the workspace stay with built-in owners and admins.",
+    "save": "Save role",
+    "cancel": "Cancel",
+    "levels": {
+      "none": "None",
+      "basic": "Basic",
+      "full": "Full"
+    },
+    "areas": {
+      "people": {
+        "name": "People",
+        "basic": "See the members and their details.",
+        "full": "See members, invite people and remove them."
+      },
+      "teams": {
+        "name": "Teams and departments",
+        "basic": "See teams and departments.",
+        "full": "Also create, rename and delete them."
+      },
+      "cards": {
+        "name": "Card approvals",
+        "basic": "See cards waiting for approval.",
+        "full": "Also approve or turn them down."
+      },
+      "leads": {
+        "name": "Leads setup",
+        "basic": "Edit the ready messages everyone uses.",
+        "full": "Also add and change the workspace’s lead fields."
+      },
+      "chips": {
+        "name": "NFC chips",
+        "basic": "Add chips, link them to cards and hand them out."
+      },
+      "analytics": {
+        "name": "Reports",
+        "basic": "Event reports, the events calendar and the weekly report."
+      },
+      "workspace": {
+        "name": "Workspace",
+        "basic": "Upload and manage workspace files.",
+        "full": "Also settings, brand, security and the activity log."
+      },
+      "integrations": {
+        "name": "Integrations",
+        "basic": "See connected apps, automations and webhooks.",
+        "full": "Also connect apps, and manage automations, webhooks and API keys."
+      },
+      "billing": {
+        "name": "Billing",
+        "full": "Plan, payments, invoices and billing details."
+      }
+    },
+    "assign": "Custom role",
+    "assignNone": "None (built-in role only)",
+    "assignHint": "Their role becomes the custom role’s base."
+  },
+  "look": {
+    "title": "The company’s look",
+    "kept": "The same on every card: {{parts}}.",
+    "none": "Each card has its own look. Keep the logo, colours, font or cover the same for everyone.",
+    "set": "Make them the same",
+    "change": "Change the look"
+  },
+  "row": {
+    "noCard": "No card yet",
+    "cards_one": "{{value}} card",
+    "cards_other": "{{value}} cards",
+    "chips_one": "{{value}} chip",
+    "chips_other": "{{value}} chips"
+  }
+}

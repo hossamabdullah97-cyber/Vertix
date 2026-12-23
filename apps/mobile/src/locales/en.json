@@ -82,13 +82,9 @@
     "waiting_one": "Nobody has reached out for a day.",
     "waiting_other": "Nobody has reached out for {{count}} days.",
     "stage": "Stage",
-    "notePlaceholder": "Write a note…",
-    "addNote": "Add note",
     "visits": "Card visits",
     "contacts": "Times reached",
     "openTasks": "Open tasks",
-    "history": "History",
-    "openOnWeb": "Everything about this lead",
     "whatsapp": "WhatsApp",
     "remind": {
       "title": "Remind me",
@@ -124,39 +120,9 @@
       "when": "Day and time",
       "save": "Save the meeting",
       "task": "Meeting with {{name}}"
-    }
-  },
-  "history": {
-    "viewed": "Viewed the card",
-    "cameBack": "Came back to the card",
-    "byTap": "Tapped a chip",
-    "byLink": "Opened the link",
-    "created": "Lead created",
-    "moved": "Moved from {{from}} to {{to}}",
-    "taskAdded": "Task added",
-    "taskDone": "Task done",
-    "types": {
-      "NOTE": "Note",
-      "CALL": "Call",
-      "EMAIL": "Email",
-      "WHATSAPP": "WhatsApp",
-      "MEETING": "Meeting",
-      "MERGE": "Merged",
-      "SCORE_CHANGE": "Score changed",
-      "SCAN": "Scan"
     },
-    "did": {
-      "SAVE": "Saved your contact",
-      "SHARE": "Shared the card",
-      "link": "Opened a link",
-      "WHATSAPP": "Opened WhatsApp",
-      "CALL": "Tapped call",
-      "EMAIL": "Tapped email",
-      "MAPS": "Opened the map",
-      "WEBSITE": "Opened the website",
-      "LINKEDIN": "Opened LinkedIn",
-      "FILE": "Opened the file"
-    }
+    "suggested": "Suggested",
+    "otherMessages": "Other messages"
   },
   "add": {
     "title": "Add a lead",
@@ -311,21 +277,6 @@
   },
   "notifications": {
     "title": "Notifications",
-    "readAll": "Read all",
-    "empty": "Nothing new",
-    "emptyBody": "New leads, meeting requests and leads coming back appear here.",
-    "types": {
-      "captured": {
-        "CONTACT": "New lead",
-        "MEETING": "New meeting request",
-        "QUOTE": "New quote request"
-      },
-      "returned": "{{name}} is back on your card",
-      "returnedNoName": "A lead is back on your card",
-      "followUp": "{{name}} is waiting for a reply",
-      "followUpNoName": "A lead is waiting for a reply",
-      "mentioned": "You were mentioned on {{lead}}"
-    },
     "unread": "Notifications, {{count}} unread"
   },
   "workspaces": {
@@ -553,5 +504,23 @@
     "draftTitle": "Your card isn’t published yet",
     "noneTitle": "No card yet",
     "noneBody": "Publish your card and its code shows here."
+  },
+  "tools": {
+    "title": "Lead tools",
+    "show": "Show the leads",
+    "duplicates": "Duplicate leads",
+    "duplicatesBody": "Merge anyone saved twice",
+    "notes": "Team notes",
+    "notesBody": "Everything written on leads",
+    "companies": "Companies",
+    "companiesBody": "Leads gathered by where they work",
+    "numbers": "Leads report",
+    "numbersBody": "Stages, sources and value",
+    "tasks": "Tasks",
+    "tasksBody": "What you owe each lead",
+    "occasions": "Occasions",
+    "occasionsBody": "Exhibitions and campaigns on your charts",
+    "import": "Import and export",
+    "importBody": "From an Excel file, or to one"
   }
 }
