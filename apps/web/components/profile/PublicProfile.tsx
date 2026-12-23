@@ -992,17 +992,21 @@ function LangSwitch({ lang, className }: { lang: LangLink; className: string }) 
 function Avatar({ profile, size, ring = true, t }: { profile: ProfileData; size: number; ring?: boolean; t: ProfileStrings }) {
   const shape = profile.circle ? 'rounded-full' : profile.look.photoShape === 'square' ? 'rounded-[6px]' : size > 80 ? 'rounded-[calc(24px*var(--p-r,1))]' : 'rounded-[calc(20px*var(--p-r,1))]';
   const text = initials(profile.name);
+  // Without a photo of their own, the company's logo, as on the cover; else their initials.
+  const logo = !profile.avatar && profile.layout === 'centered' ? profile.brand?.logo : null;
   // A round photo's corner is further in than a square one's.
   const inset = profile.circle ? Math.round(size * 0.02) : -Math.round(size * 0.04);
   return (
     <span className="relative inline-flex shrink-0" data-edit="photo">
       <span
-        className={`relative flex shrink-0 items-center justify-center overflow-hidden font-semibold tracking-[-0.02em] ${profile.avatar ? '' : 'p-ink'} ${ring ? 'ring-4 ring-[var(--p-surface)]' : ''} ${shape}`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden font-semibold tracking-[-0.02em] ${profile.avatar || logo ? '' : 'p-ink'} ${ring ? 'ring-4 ring-[var(--p-surface)]' : ''} ${shape}`}
         style={{
           width: size,
           height: size,
           fontSize: Math.round(size * (text.length > 1 ? 0.34 : 0.4)),
-          background: profile.avatar
+          background: logo
+            ? '#ffffff'
+            : profile.avatar
             ? 'var(--p-elevated)'
             : 'linear-gradient(145deg, rgb(var(--p-accent-ch) / 0.08), rgb(var(--p-accent-ch) / 0.2)), var(--p-surface)',
           ...(profile.avatar ? {} : inkStyle(profile.accent, profile.mode)),
@@ -1011,6 +1015,9 @@ function Avatar({ profile, size, ring = true, t }: { profile: ProfileData; size:
         {profile.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={profile.avatar} alt={profile.name} className="h-full w-full object-cover" />
+        ) : logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logo} alt="" className="h-full w-full object-contain p-[16%]" />
         ) : (
           text
         )}
