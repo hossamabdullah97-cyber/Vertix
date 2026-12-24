@@ -115,7 +115,7 @@ export default function MyCard() {
             <Ghost height={56} style={{ borderRadius: radius.pill }} />
             <Ghost height={86} />
           </>
-        ) : error && !data ? null : (
+        ) : !data ? null : (
           <Card>
             <Empty icon="id-card" title={t('cards.empty')} body={t('cards.emptyBody')} action={<Button label={t('cards.newFirst')} icon="plus" onPress={() => void newCard()} busy={creating} testID="cards-new" style={{ marginTop: 8 }} />} />
           </Card>

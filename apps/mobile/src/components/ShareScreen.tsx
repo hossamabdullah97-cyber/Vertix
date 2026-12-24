@@ -16,7 +16,7 @@ import { Blue } from './Blue';
 import { ChipFlow } from './ChipFlow';
 import { Rise } from './motion';
 import { RoundAction } from './people';
-import { Avatar, Button, Icon, Loading, Row, Text } from './ui';
+import { Avatar, Button, Icon, Loading, Notice, Row, Text } from './ui';
 
 /** The company's logo on a card, when it has its own. */
 const logoOf = (card: Pick<FullCard, 'theme'>) => (typeof card.theme?.logo === 'string' ? card.theme.logo : '');
@@ -68,6 +68,8 @@ export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?:
 
       {cards.loading && !cards.data ? (
         <Loading />
+      ) : cards.error && !cards.data ? (
+        <Notice tone="danger">{cards.error}</Notice>
       ) : !card ? (
         <Rise style={{ alignItems: 'center', gap: 10, paddingVertical: 48 }}>
           <Icon name="qr" size={54} color="#FFFFFF" />
