@@ -1,11 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { pictures } from './pictures';
+import { pictures, why } from './pictures';
 
 describe('the library that cuts pictures', () => {
   it('works here, and says which it is', async () => {
     const { sharp, is } = await pictures();
     expect(sharp).not.toBeNull();
     expect(['native', 'wasm']).toContain(is);
+  });
+
+  it('says what failed without the folders it was in', () => {
+    const e = Object.assign(new Error("Cannot find module 'sharp'\nRequire stack:\n- /home/u1234/app/dist/uploads/pictures.js"), { code: 'MODULE_NOT_FOUND' });
+    expect(why(e)).toBe("MODULE_NOT_FOUND | Cannot find module 'sharp' | Require stack: | - pictures.js");
   });
 
   it('still reads, cuts and writes where its own program may not run', () => {

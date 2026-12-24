@@ -1,5 +1,14 @@
 type Sharp = (typeof import('sharp'))['default'];
 
+/** What failed, for someone who cannot see this machine: its code and first lines, without folders. */
+export const why = (e: Error & { code?: string }): string =>
+  [e.code, ...String(e.message).split('\n').slice(0, 6)]
+    .filter(Boolean)
+    .join(' | ')
+    .replace(/(?:\/[^\s/:'"`]+)+\//g, '')
+    .replace(/\s+/g, ' ')
+    .slice(0, 400);
+
 let library: Promise<{ sharp: Sharp | null; is: string }> | undefined;
 
 /**
@@ -11,8 +20,7 @@ let library: Promise<{ sharp: Sharp | null; is: string }> | undefined;
 export function pictures() {
   library ??= import('sharp').then(
     ({ default: sharp }) => ({ sharp, is: 'emscripten' in sharp.versions ? 'wasm' : 'native' }),
-    // The codes of what failed, without folders.
-    (e: Error) => ({ sharp: null, is: `off: ${[...new Set(String(e.message).match(/\b(?:ERR_\w+|E[A-Z]{4,}|GLIBC\w*_[\d.]+|Requires [^\n/]{0,40})/g) ?? ['unknown'])].slice(0, 4).join(', ')}` }),
+    (e: Error & { code?: string }) => ({ sharp: null, is: `off: ${why(e)}` }),
   );
   return library;
 }
