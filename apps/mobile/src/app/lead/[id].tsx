@@ -13,6 +13,7 @@ import { leadName, Ring, RoundAction, Score, useSign } from '@/components/people
 import { TimeField } from '@/components/studio/TimeField';
 import { Avatar, Button, Card, Divider, Icon, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
+import { reachOut, type Channel } from '@/lib/reach';
 import { ConnectionBar } from '@/components/ConnectionBar';
 import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type Task } from '@/lib/crm';
 import { identityOf, type FullCard } from '@/lib/card-editor';
@@ -69,17 +70,9 @@ export default function LeadScreen() {
 
   const l = lead.data;
 
-  async function reach(channel: 'CALL' | 'WHATSAPP' | 'EMAIL', text?: string) {
+  async function reach(channel: Channel, text?: string) {
     if (!l) return;
-    const url = channel === 'CALL' ? `tel:${l.phone}` : channel === 'EMAIL' ? `mailto:${l.email}${text ? `?body=${encodeURIComponent(text)}` : ''}` : whatsappHref(l.phone ?? '', text);
-    if (!url) return;
-    // Reaching out is logged on the lead: the follow-up reminders wait for it.
-    void write(`/leads/${id}/contact`, { method: 'POST', json: { channel } })
-      .then((r) => {
-        if (!r.queued) void timeline.reload();
-      })
-      .catch(() => undefined);
-    await Linking.openURL(url).catch(() => setError(t('lead.cannotOpen')));
+    await reachOut(l, channel, text, (r) => !r.queued && void timeline.reload()).catch(() => setError(t('lead.cannotOpen')));
   }
 
   /** A task with an hour to it: it reaches the phone when it comes. */

@@ -8,8 +8,8 @@ import { FilterSheet, NOTHING, ToolsSheet, type Narrow } from '@/components/lead
 import { LeadCard } from '@/components/people';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Button, Empty, Ghost, Icon, Notice, Row, SearchField, Segmented, Text } from '@/components/ui';
-import { filterLeads, search, type LeadFilter } from '@/lib/crm';
-import { number } from '@/lib/format';
+import { filterLeads, partOf, search, type Lead, type LeadFilter } from '@/lib/crm';
+import { cap, date, number } from '@/lib/format';
 import { tick } from '@/lib/haptic';
 import { useLeads, useReturn } from '@/lib/leads';
 import { useColors } from '@/lib/theme';
@@ -44,14 +44,27 @@ export default function Leads() {
     // Newest first, as they came; narrowed to some, the most interested of them first.
     return filter === 'all' ? list : [...list].sort((a, b) => (by.get(b.id)?.score ?? 0) - (by.get(a.id)?.score ?? 0));
   }, [data, by, filter, q, narrow]);
+  // As they came, under the day or the month they came in; a search or a filter is one list.
+  const parted = filter === 'all' && !q.trim();
+  const rows = useMemo(() => {
+    const out: (Lead | string)[] = [];
+    let last = '';
+    for (const l of shown) {
+      const part = parted ? partOf(l.createdAt) : last;
+      if (part !== last) out.push((last = part));
+      out.push(l);
+    }
+    return out;
+  }, [shown, parted]);
+  const partName = (p: string) => (/^\d/.test(p) ? cap(date(`${p}-15T12:00:00`, { month: 'long', year: p.startsWith(String(new Date().getFullYear())) ? undefined : 'numeric' })) : t(`leads.parts.${p}`));
   const narrows = Number(!!narrow.source) + Number(narrow.minValue > 0);
   const narrowed = !!q || filter !== 'all' || narrows > 0;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.canvas }}>
       <FlatList
-        data={shown}
-        keyExtractor={(l) => l.id}
+        data={rows}
+        keyExtractor={(x) => (typeof x === 'string' ? x : x.id)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}
@@ -112,7 +125,15 @@ export default function Leads() {
             />
           )
         }
-        renderItem={({ item }) => <LeadCard lead={item} interest={by.get(item.id)} />}
+        renderItem={({ item }) =>
+          typeof item === 'string' ? (
+            <Text size="sm" weight="semibold" tone="muted" accessibilityRole="header" style={{ marginTop: 8, paddingHorizontal: 4 }}>
+              {partName(item)}
+            </Text>
+          ) : (
+            <LeadCard lead={item} interest={by.get(item.id)} />
+          )
+        }
       />
       <FilterSheet open={open === 'filter'} value={narrow} onChange={setNarrow} onClose={() => setOpen(null)} />
       <ToolsSheet open={open === 'tools'} onClose={() => setOpen(null)} />

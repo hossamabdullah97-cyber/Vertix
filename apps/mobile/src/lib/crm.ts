@@ -130,3 +130,19 @@ export function today<T extends Lead>(leads: T[], interest: Map<string, Interest
   const score = (l: T) => interest.get(l.id)?.score ?? 0;
   return due.sort((a, b) => score(b) - score(a));
 }
+
+export type When = 'today' | 'yesterday' | 'week' | string;
+
+/** Which part of the list a lead stands in, by when they came: today, yesterday, the last seven days, then month by month ("2026-11"). */
+export function partOf(createdAt: string, now = Date.now()): When {
+  const day = (t: number) => {
+    const d = new Date(t);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  };
+  const at = new Date(createdAt);
+  const ago = day(now) - day(at.getTime());
+  if (ago <= 0) return 'today';
+  if (ago === 1) return 'yesterday';
+  if (ago < 7) return 'week';
+  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}`;
+}

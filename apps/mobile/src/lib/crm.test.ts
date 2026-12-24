@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { awaitsReply, filterLeads, returnedAt, search, today, waitingHours, whatsappHref, type Interest, type Lead } from './crm';
+import { awaitsReply, filterLeads, partOf, returnedAt, search, today, waitingHours, whatsappHref, type Interest, type Lead } from './crm';
 
 const NOW = Date.parse('2026-10-07T12:00:00Z');
 const H = 3_600_000;
@@ -81,5 +81,17 @@ describe('who to talk to today', () => {
     ];
     const interest = new Map([look('new', 45, 'WARM'), look('hot', 80, 'HOT'), look('cold', 10, 'COLD'), look('reached', 90, 'HOT')]);
     expect(today(leads, interest, NOW).map((l) => l.id)).toEqual(['hot', 'new']);
+  });
+});
+
+describe('partOf', () => {
+  const now = new Date(2026, 11, 24, 9).getTime();
+  const on = (m: number, d: number, h = 23) => partOf(new Date(2026, m, d, h).toISOString(), now);
+  it('goes by calendar day, then by month', () => {
+    expect(on(11, 24, 1)).toBe('today');
+    expect(on(11, 23)).toBe('yesterday');
+    expect(on(11, 18)).toBe('week');
+    expect(on(11, 17)).toBe('2026-12');
+    expect(on(10, 2)).toBe('2026-11');
   });
 });

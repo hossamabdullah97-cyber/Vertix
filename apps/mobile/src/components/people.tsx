@@ -5,9 +5,11 @@ import { useTranslation } from 'react-i18next';
 import Svg, { Circle } from 'react-native-svg';
 import type { Interest, Lead } from '@/lib/crm';
 import { dayAgo, relative } from '@/lib/format';
+import { channelsOf, reachOut } from '@/lib/reach';
 import { radius, useColors, useShadow } from '@/lib/theme';
 import { Press } from './motion';
-import { Avatar, Row, Text } from './ui';
+import { toast } from './Toast';
+import { Avatar, Icon, Row, Text } from './ui';
 
 export function useWarmth() {
   const c = useColors();
@@ -53,8 +55,8 @@ export function useSign() {
   return (s: Interest['sign']) => (s.kind === 'visits' ? t('signs.visits', { count: s.count ?? 1 }) : s.kind === 'click' ? t(`signs.click.${s.action ?? 'link'}`, { defaultValue: t('signs.click.link') }) : t(`signs.${s.kind}`));
 }
 
-/** One person in a list: their face, who they are, what they last did, and how interested they look. */
-export function LeadCard({ lead: l, interest, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; testID?: string }) {
+/** One person in a list: their face, who they are, what they last did, and how interested they look. With `reach`, a tap calls or writes to them from here. */
+export function LeadCard({ lead: l, interest, reach = false, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; testID?: string }) {
   const { t } = useTranslation();
   const c = useColors();
   const shadow = useShadow();
@@ -78,7 +80,40 @@ export function LeadCard({ lead: l, interest, testID = 'lead-row' }: { lead: Lea
         </View>
         {interest ? <Score interest={interest} /> : null}
       </Row>
+      {reach ? <Reach lead={l} /> : null}
     </Press>
+  );
+}
+
+const MARKS = { WHATSAPP: { icon: 'whatsapp', word: 'lead.whatsapp' }, CALL: { icon: 'phone', word: 'lead.call' }, EMAIL: { icon: 'mail', word: 'lead.email' } } as const;
+
+/** Writing to someone or calling them, without opening their page first. */
+function Reach({ lead }: { lead: Lead }) {
+  const { t } = useTranslation();
+  const c = useColors();
+  const ways = channelsOf(lead).slice(0, 2);
+  if (!ways.length) return null;
+  return (
+    <Row gap={8} style={{ marginTop: 12 }}>
+      {ways.map((w) => {
+        const green = w === 'WHATSAPP';
+        const ink = green ? c.success : c.ink;
+        return (
+          <Pressable
+            key={w}
+            accessibilityRole="button"
+            testID={`reach-${w}`}
+            onPress={() => void reachOut(lead, w).catch(() => toast(t('lead.cannotOpen')))}
+            style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: green ? c.successSoft : c.canvas, opacity: pressed ? 0.7 : 1 })}
+          >
+            <Icon name={MARKS[w].icon} size={18} color={ink} />
+            <Text size="sm" weight="semibold" style={{ color: ink }}>
+              {t(MARKS[w].word)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </Row>
   );
 }
 

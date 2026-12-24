@@ -73,7 +73,12 @@
     "empty": "No leads yet",
     "emptyBody": "People who leave their details on your card appear here.",
     "noMatch": "No leads match",
-    "unknown": "No name"
+    "unknown": "No name",
+    "parts": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "The last 7 days"
+    }
   },
   "lead": {
     "notFound": "This lead is not here any more.",
@@ -573,5 +578,35 @@
     "looking": "Checking…",
     "latest": "You have the latest version",
     "failed": "Could not check for an update. Check your connection and try again."
+  },
+  "welcome": {
+    "card": {
+      "title": "Your card in one code",
+      "body": "Your name, numbers and links, given by a scan or a tap. Nobody has to install an app."
+    },
+    "people": {
+      "title": "Know who is interested",
+      "body": "Who opened your card, who came back to it, and who to talk to first."
+    },
+    "numbers": {
+      "title": "See what it brings, day by day",
+      "body": "How many opened it, what they tapped, and who saved your number."
+    },
+    "start": "Make your card for free",
+    "have": "I have an account",
+    "example": {
+      "name": "Sara Mahmoud",
+      "title": "Interior designer",
+      "p0": "Karim Adel",
+      "p1": "Mona Samy",
+      "p2": "Yasser Hassan",
+      "c0": "Nile Group",
+      "c1": "Design House",
+      "c2": "Ofok Real Estate",
+      "opened": "Opened your card",
+      "saved": "Saved your number",
+      "clicked": "Tapped a link",
+      "tapped": "Tapped a chip"
+    }
   }
 }
