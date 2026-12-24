@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: A new build, or an update to the builds already installed
+        description: A new build, an update to the builds already installed, or where the last builds and updates stand
         type: choice
-        options: [build, update]
+        options: [build, update, status]
         default: build
       message:
         description: For an update, what changed (shown on expo.dev)
@@ -88,7 +88,7 @@ jobs:
           set_var EXPO_PUBLIC_WEB_URL "$WEB_URL"
 
       - name: Start the build
-        if: inputs.what != 'update'
+        if: inputs.what == 'build'
         env:
           PROFILE: ${{ inputs.profile }}
           PLATFORM: ${{ inputs.platform }}
@@ -102,3 +102,12 @@ jobs:
           MESSAGE: ${{ inputs.message || 'Update' }}
         # The profile's channel (eas.json) and its EAS environment, as its builds were made.
         run: $EAS update --channel "$PROFILE" --environment "$PROFILE" --platform "$PLATFORM" --message "$MESSAGE" --non-interactive
+
+      - name: Say where the last builds and updates stand
+        if: inputs.what == 'status'
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          $EAS build:list --limit 6 --json --non-interactive > /tmp/builds.json
+          jq -r '.[] | [.id, .platform, .buildProfile, .status, (.gitCommitHash // "")[0:7], .createdAt, (.artifacts.applicationArchiveUrl // "-"), (.error.message // "")] | @tsv' /tmp/builds.json
+          $EAS channel:view "$PROFILE" --non-interactive

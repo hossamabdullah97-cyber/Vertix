@@ -547,5 +547,16 @@
   },
   "team": {
     "rolesOnWeb": "Roles with the access you choose, and people from a file"
+  },
+  "update": {
+    "ready": "A new version of the app is ready",
+    "now": "Update now",
+    "later": "Later",
+    "version": "App version",
+    "made": "{{version}}, from {{date}}",
+    "look": "Check for an update",
+    "looking": "Checking…",
+    "latest": "You have the latest version",
+    "failed": "Could not check for an update. Check your connection and try again."
   }
 }

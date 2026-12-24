@@ -103,7 +103,9 @@ again instead of going blank.
 
 **Fixes without a store review.** Builds check for an update when they open
 (`eas update`), for the same app version: GitHub › Actions › *Phone app
-build* with "update" sends one to the phones with that profile's build.
+build* with "update" sends one to the phones with that profile's build. The app also looks
+when someone comes back to it, says when a version is ready (*Update now*), and
+shows its version, with a way to check, at the foot of *Account and workspace*.
 
 ## Setup
 
@@ -202,7 +204,8 @@ servers, with the profile and platform chosen there; it can also set
 the repository secret `EXPO_TOKEN` (expo.dev › Account settings › Access
 tokens) and the Expo project in app.json (`owner`, `extra.eas.projectId`,
 which `eas init` writes). The build page on expo.dev has the result. With
-"update" instead of "build", it runs `eas update` on the profile's channel.
+"update" instead of "build", it runs `eas update` on the profile's channel. With "status" it prints where the last builds stand (with the
+APK's address) and what the channel sends.
 
 What the stores need beyond the build (accounts, listing texts in Arabic and
 English, privacy answers, review notes): [STORE.md](STORE.md).
