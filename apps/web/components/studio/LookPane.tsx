@@ -292,7 +292,7 @@ export function Details(props: LookPaneProps) {
                             disabled={dir < 0 ? i === 0 : i === sections.length - 1}
                             onClick={() => props.onMoveSection(i, dir)}
                             aria-label={t(dir < 0 ? 'look.moveUp' : 'look.moveDown', { name })}
-                            className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-elevated text-ink hover:bg-line disabled:opacity-35"
+                            className="flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-ink hover:bg-line disabled:opacity-35"
                           >
                             <Icon name="chevron-down" size={17} className={dir < 0 ? 'rotate-180' : undefined} />
                           </button>

@@ -65,7 +65,7 @@ export function UndoToast() {
                 type="button"
                 onClick={dismissUndo}
                 aria-label={t('actions.close')}
-                className="flex h-11 w-11 items-center justify-center rounded-[11px] text-white/60 transition-colors hover:bg-white/10 hover:text-white sm:h-10 sm:w-10"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white sm:h-10 sm:w-10"
               >
                 <Icon name="x" size={16} />
               </button>

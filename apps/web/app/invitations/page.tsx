@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,9 +30,7 @@ export default function InvitationsPage() {
           <InvitationList invites={invites} />
         ) : (
           <div className="v-card px-6 py-10 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-muted">
-              <Icon name="users" size={18} />
-            </span>
+            <Mark icon="users" size={44} className="mx-auto" />
             <h2 className="mt-3 text-lg font-semibold text-ink">{t('invitations.emptyTitle')}</h2>
             <p className="mx-auto mt-1 max-w-sm text-md text-muted">{t('invitations.emptyBody')}</p>
             <Link href="/dashboard" className="v-btn v-btn-ghost mt-5">

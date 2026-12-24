@@ -801,46 +801,74 @@ textarea.v-field {
   }
 }
 
-/* --- The calm look ------------------------------------------------------
-   The studio, the first steps and the sign-in pages: Readex Pro, quiet grey
-   fills instead of outlines, rounder corners and one clear blue. */
+/* --- The house look ------------------------------------------------------
+   The phone app's own (apps/mobile/src/lib/theme.ts), on every page but a
+   customer's card: whoever a page is about fills its top, in their photo or
+   their card's colour, and white sheets stand over a soft page. Ink for the
+   one thing to do, blue for what is chosen. One typeface for both scripts. */
 .v-calm {
-  --v-canvas: 220 14% 96%;
-  --v-bg: 220 14% 96%;
-  --v-elevated: 220 14% 96%;
-  --v-fg: 218 17% 9%;
-  --v-muted: 215 10% 33%;
-  --v-faint: 215 8% 40%;
+  --v-canvas: 220 33% 96.5%;
+  --v-bg: 220 33% 96.5%;
+  --v-surface: 0 0% 100%;
+  /* A field, a quiet button, a mark's ground: on a white sheet. */
+  --v-elevated: 217 40% 96.1%;
+  --v-fg: 223 39% 7.1%;
+  --v-muted: 218 12% 37.6%;
+  --v-faint: 217 11% 45.1%;
+  --v-border: 216 29% 93.3%;
+  --v-border-strong: 215 22% 84.5%;
+  --v-pressed: 217 32% 92%;
   --v-accent: #1557e6;
   --v-accent-hover: #114bc9;
   --v-accent-rgb: 21, 87, 230;
   --v-accent-ch: 21 87 230;
   --v-accent-text-ch: 21 87 230;
-  --v-accent-soft: rgba(21, 87, 230, 0.09);
-  font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+  --v-accent-soft: #e8eeff;
+  /* The one thing to do on a page, and the words on it. */
+  --v-main: #0b0f19;
+  --v-main-hover: #262c3a;
+  --v-on-main: #ffffff;
+  --v-danger: #c2261b;
+  --v-danger-soft: #ffe9e4;
+  /* How a sheet stands off the page. */
+  --v-sheet: 0 1px 2px rgb(11 20 50 / 0.04), 0 10px 24px -18px rgb(11 20 50 / 0.28);
+  --v-float: 0 14px 34px -10px rgb(11 20 50 / 0.32), 0 0 0 0.5px rgb(11 20 50 / 0.08);
+  font-family: 'IBM Plex Sans Arabic', -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0;
 }
 [data-theme='dark'].v-calm,
 [data-theme='dark'] .v-calm {
-  --v-canvas: 220 9% 7%;
-  --v-bg: 220 9% 7%;
-  --v-elevated: 220 8% 16%;
-  --v-fg: 220 14% 95%;
-  --v-muted: 218 9% 72%;
-  --v-faint: 218 7% 62%;
-  --v-accent: #2f6bf2;
-  --v-accent-hover: #3f78f5;
-  --v-accent-ch: 47 107 242;
-  --v-accent-rgb: 47, 107, 242;
-  --v-accent-text-ch: 128 166 252;
-  --v-accent-soft: rgba(58, 108, 242, 0.18);
+  --v-canvas: 223 26% 5.3%;
+  --v-bg: 223 26% 5.3%;
+  --v-surface: 223 26% 10.6%;
+  --v-elevated: 222 22% 15.5%;
+  --v-fg: 220 37% 96.9%;
+  --v-muted: 218 14% 69.4%;
+  --v-faint: 219 11% 59.8%;
+  --v-border: 220 21% 16.9%;
+  --v-border-strong: 220 17% 27.5%;
+  --v-pressed: 221 19% 20%;
+  --v-accent: #2f63f0;
+  --v-accent-hover: #4171f3;
+  --v-accent-ch: 47 99 240;
+  --v-accent-rgb: 47, 99, 240;
+  --v-accent-text-ch: 134 171 255;
+  --v-accent-soft: #1b2747;
+  --v-main: #ffffff;
+  --v-main-hover: #dfe3ea;
+  --v-on-main: #0a0c11;
+  --v-danger: #ff8a7c;
+  --v-danger-soft: #331a18;
+  --v-sheet: none;
+  --v-float: 0 14px 34px -10px rgb(0 0 0 / 0.6), 0 0 0 0.5px rgb(255 255 255 / 0.1);
 }
 .v-calm .v-field {
   height: 3.25rem;
-  padding-inline: 0.95rem;
+  padding-inline: 1rem;
   font-size: calc(0.9375rem * var(--v-script-scale));
   background: hsl(var(--v-elevated));
   border-color: transparent;
-  border-radius: 15px;
+  border-radius: 16px;
 }
 /* In a grey box a field is white, or it would not be seen. */
 .v-calm .bg-elevated .v-field {
@@ -860,52 +888,76 @@ textarea.v-field {
   padding-block: 0.8rem;
   line-height: 1.6;
 }
+/* Buttons are pills: the main one in ink, a quiet one on the sheet's grey (white on the page itself). */
 .v-calm .v-btn {
-  border-radius: 13px;
+  height: 2.875rem;
+  padding-inline: 1.25rem;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-size: calc(0.875rem * var(--v-script-scale));
+  font-weight: 600;
+  background: var(--v-main);
+  color: var(--v-on-main);
   box-shadow: none;
 }
+.v-calm .v-btn:hover {
+  background: var(--v-main-hover);
+}
+.v-calm .v-btn:disabled {
+  opacity: 1;
+  color: hsl(var(--v-faint));
+  background: hsl(var(--v-pressed));
+}
 .v-calm .v-btn:focus-visible {
-  box-shadow: var(--v-ring);
+  box-shadow: 0 0 0 2px hsl(var(--v-surface)), 0 0 0 4px var(--v-accent);
 }
 .v-calm .v-btn-ghost {
+  background: hsl(var(--v-surface));
+  color: hsl(var(--v-fg));
+}
+.v-calm :is(.v-panel, .v-card, .v-sheet, .bg-surface) .v-btn-ghost {
   background: hsl(var(--v-elevated));
 }
-.v-calm .v-btn-ghost:hover {
-  background: hsl(var(--v-border));
+.v-calm :is(.v-panel, .v-card, .v-sheet, .bg-surface) .bg-elevated .v-btn-ghost {
+  background: hsl(var(--v-surface));
+}
+.v-calm .v-btn-ghost:hover,
+.v-calm :is(.v-panel, .v-card, .v-sheet, .bg-surface) .v-btn-ghost:hover {
+  background: hsl(var(--v-pressed));
+}
+.v-calm .v-btn-danger {
+  background: var(--v-danger-soft);
+  color: var(--v-danger);
+}
+.v-calm .v-btn-danger:hover {
+  background: color-mix(in srgb, var(--v-danger) 16%, var(--v-danger-soft));
 }
 @media (min-width: 640px) {
   .v-calm .v-field {
     height: 3rem;
   }
   .v-calm .v-btn {
-    height: 2.5rem;
+    height: 2.625rem;
   }
 }
 
-/* A panel: white on the grey page, without a line around it. On a phone the
-   page itself is white, so a panel there is a quiet outline. */
+/* A sheet: white on the soft page, on every screen. */
 .v-calm .v-card {
   border-color: transparent;
   border-radius: 24px;
-}
-@media (max-width: 767px) {
-  .v-calm .v-card {
-    border-color: hsl(var(--v-border));
-    border-radius: 20px;
-  }
+  box-shadow: var(--v-sheet);
 }
 .v-calm .v-glass {
-  background: hsl(var(--v-surface));
+  background: hsl(var(--v-canvas) / 0.92);
   border-bottom-color: transparent;
-  backdrop-filter: none;
 }
 .v-calm .v-nav-item {
   height: 2.75rem;
   gap: 0.75rem;
-  padding-inline: 0.75rem;
-  border-radius: 14px;
+  padding-inline: 0.875rem;
+  border-radius: 9999px;
   font-size: calc(0.9375rem * var(--v-script-scale));
-  font-weight: 400;
+  font-weight: 500;
 }
 .v-calm .v-nav-item[data-active='true'] {
   font-weight: 600;
@@ -913,14 +965,16 @@ textarea.v-field {
 .v-calm .v-nav-item[data-active='true']::before {
   display: none;
 }
-@media (max-height: 820px) {
+/* A laptop's screen: all of the menu, and whose account it is, in sight. */
+@media (max-height: 960px) {
   .v-calm .v-nav-item {
-    height: 2.375rem;
+    height: 2.25rem;
   }
 }
 .v-calm .v-badge {
-  padding: 0.125rem 0.5rem;
-  border-radius: 8px;
+  padding: 0.125rem 0.55rem;
+  border-radius: 9999px;
+  font-weight: 600;
 }
 /* A choice among a few, the one in use in ink. */
 .v-pick {
@@ -928,51 +982,123 @@ textarea.v-field {
   align-items: center;
   gap: 0.4rem;
   min-height: 2.5rem;
-  padding-inline: 0.9rem;
+  padding-inline: 1.05rem;
   white-space: nowrap;
-  border-radius: 13px;
+  border-radius: 9999px;
   font-size: calc(0.875rem * var(--v-script-scale));
+  font-weight: 500;
   color: hsl(var(--v-fg));
   background: hsl(var(--v-elevated));
   transition: background 0.15s ease;
 }
 .v-pick:hover {
-  background: hsl(var(--v-border));
+  background: hsl(var(--v-pressed, var(--v-border)));
 }
-/* Straight on the page's grey, rather than in a panel. */
-@media (min-width: 768px) {
-  .v-pick-page {
-    background: hsl(var(--v-surface));
-  }
+/* Straight on the page, rather than on a sheet. */
+.v-pick-page {
+  background: hsl(var(--v-surface));
 }
 .v-pick[aria-checked='true'],
 .v-pick[aria-selected='true'],
 .v-pick[aria-pressed='true'] {
-  background: hsl(var(--v-fg));
-  color: hsl(var(--v-surface));
+  background: var(--v-main, hsl(var(--v-fg)));
+  color: var(--v-on-main, hsl(var(--v-surface)));
+  font-weight: 600;
 }
-/* Panels drawn for this look: roomy and white; on a phone, grey on its white page. */
+/* The sheets a page is made of. */
 .v-panel {
   background: hsl(var(--v-surface));
   border-radius: 24px;
   padding: 20px 22px;
+  box-shadow: var(--v-sheet);
 }
 @media (max-width: 767px) {
   .v-panel {
-    background: hsl(var(--v-elevated));
     padding: 18px;
   }
-  /* A list that needs no box around it there. */
-  .v-panel-bare {
-    background: none;
-    border-radius: 0;
-    padding: 0;
-  }
+}
+
+/* The mark at the start of a row: the same thing wears the same colour everywhere (components/ui/Mark.tsx). */
+.v-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--m-ink);
+  background: var(--m-soft);
+}
+.v-mark-blue { --m-ink: #1557e6; --m-soft: #e8eeff; }
+.v-mark-violet { --m-ink: #5b3fd0; --m-soft: #efeaff; }
+.v-mark-teal { --m-ink: #0b6e63; --m-soft: #e0f5f2; }
+.v-mark-amber { --m-ink: #a85706; --m-soft: #fff0df; }
+.v-mark-red { --m-ink: #c2391b; --m-soft: #ffe9e4; }
+.v-mark-green { --m-ink: #13803d; --m-soft: #e2f7ea; }
+.v-mark-grey { --m-ink: #3d4656; --m-soft: #edf0f5; }
+[data-theme='dark'] .v-mark-blue { --m-ink: #86abff; --m-soft: #1b2747; }
+[data-theme='dark'] .v-mark-violet { --m-ink: #b9a5ff; --m-soft: #272047; }
+[data-theme='dark'] .v-mark-teal { --m-ink: #5fe0c4; --m-soft: #12302c; }
+[data-theme='dark'] .v-mark-amber { --m-ink: #ffbe6b; --m-soft: #33260f; }
+[data-theme='dark'] .v-mark-red { --m-ink: #ff9b7a; --m-soft: #3a1d15; }
+[data-theme='dark'] .v-mark-green { --m-ink: #5bd48a; --m-soft: #14301f; }
+[data-theme='dark'] .v-mark-grey { --m-ink: #c3cad6; --m-soft: #252b37; }
+
+/* What stands over a colour or a photo: dark glass, white words. */
+.v-over {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: calc(0.875rem * var(--v-script-scale));
+  font-weight: 600;
+  background: rgb(20 28 48 / 0.28);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.3);
+  transition: background 0.15s ease;
+}
+.v-over:hover {
+  background: rgb(20 28 48 / 0.46);
+}
+.v-over-light {
+  color: #0b0f19;
+  background: #fff;
+  box-shadow: none;
+}
+.v-over-light:hover {
+  background: rgb(255 255 255 / 0.88);
+}
+[data-pale] .v-over {
+  color: #14171c;
+  background: rgb(11 15 25 / 0.07);
+  box-shadow: none;
+}
+[data-pale] .v-over:hover {
+  background: rgb(11 15 25 / 0.14);
+}
+[data-pale] .v-over-light {
+  color: #fff;
+  background: #0b0f19;
+}
+[data-pale] .v-over-light:hover {
+  background: #262c3a;
+}
+
+/* The interface's own pieces (a chart, a list) on a coloured top: written in white. */
+.v-on-colour {
+  --v-fg: 0 0% 100%;
+  --v-muted: 220 60% 94%;
+  --v-faint: 220 60% 94%;
+  --v-border: 0 0% 100% / 0.2;
+  --v-accent-ch: 255 255 255;
+  --v-accent-text-ch: 255 255 255;
 }
 
 /* Behind a sheet: dark, so what opened is what is looked at. */
 .v-calm .v-scrim {
-  background: rgb(11 14 19 / 0.5);
+  background: rgb(10 13 18 / 0.5);
 }
 /* A switch as large as a phone's own. */
 .v-calm .v-toggle {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { authFetch } from '@/lib/client';
@@ -19,7 +20,7 @@ const TONES = {
 export function StageTag({ stage, stages }: { stage: Stage | undefined; stages: Stage[] }) {
   const { t } = useTranslation('crm');
   if (!stage) return null;
-  return <span className={`shrink-0 whitespace-nowrap rounded-[9px] px-2.5 py-0.5 text-sm font-medium ${TONES[stageTone(stage, stages)]}`}>{t(stageKey(stage.name), stage.name)}</span>;
+  return <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-semibold ${TONES[stageTone(stage, stages)]}`}>{t(stageKey(stage.name), stage.name)}</span>;
 }
 
 /**
@@ -54,8 +55,9 @@ export function LeadRow({ lead, stages, onOpen, onContacted, selected = false, s
   );
 
   return (
-    <li className={`flex items-center gap-3.5 rounded-[16px] transition-colors md:-mx-3 md:px-3 ${selected ? 'md:bg-elevated' : 'md:hover:bg-elevated/60'}`}>
+    <li className={`flex items-center gap-3.5 rounded-[18px] transition-colors md:-mx-3 md:px-3 ${selected ? 'md:bg-elevated' : 'md:hover:bg-elevated/60'}`}>
       <button type="button" onClick={() => onOpen(lead.id)} aria-current={selected || undefined} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-start">
+        <Avatar user={{ name, avatarUrl: lead.photoUrl }} size={44} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-lg font-semibold leading-snug text-ink">{name}</span>
           <span dir="auto" className="block truncate text-md text-muted rtl:text-right ltr:text-left">
@@ -73,7 +75,7 @@ export function LeadRow({ lead, stages, onOpen, onContacted, selected = false, s
           onClick={() => reached(chat ? 'WHATSAPP' : 'CALL')}
           aria-label={`${t(chat ? 'drawer.actions.whatsapp' : 'drawer.actions.call')} ${name}`}
           title={t(chat ? 'drawer.actions.whatsapp' : 'drawer.actions.call')}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] transition-colors ${chat ? 'bg-[#e7f7ed] text-[#14833b] hover:bg-[#d5f0df] dark:bg-[#13301f] dark:text-[#86d5a5]' : 'bg-elevated text-ink hover:bg-line'}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${chat ? 'bg-[#e2f7ea] text-[#13803d] hover:bg-[#d0f0dc] dark:bg-[#13301f] dark:text-[#86d5a5]' : 'bg-elevated text-ink hover:bg-line'}`}
         >
           <Icon name={answered ? 'check' : chat ? 'whatsapp' : 'phone'} size={21} />
         </a>

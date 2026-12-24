@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authFetch, apiMessageOf } from '@/lib/client';
@@ -244,9 +245,7 @@ export function AddLead({
           </div>
         ) : (
           <button type="button" onClick={() => camera.current?.click()} className="flex w-full items-center gap-3 rounded-[20px] p-4 text-start transition-colors hover:bg-elevated bg-elevated">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-              <Icon name="camera" size={18} />
-            </span>
+            <Mark icon="camera" size={40} />
             <span>
               <span className="block text-md font-medium text-ink">{t('add.scan')}</span>
               <span className="mt-0.5 block text-base leading-relaxed text-muted">{t('add.scanHint')}</span>

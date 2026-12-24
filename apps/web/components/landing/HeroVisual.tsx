@@ -81,7 +81,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
     reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] as [number, number, number, number] } };
 
   return (
-    <figure aria-label={t('sample.label')} className="relative mx-auto h-[252px] w-full max-w-[540px] max-sm:overflow-hidden sm:h-[620px]">
+    <figure aria-label={t('sample.label')} className="relative mx-auto h-[240px] w-full max-w-[540px] max-sm:overflow-hidden sm:h-[620px]">
       <div aria-hidden className="pointer-events-none select-none">
         {/* The NFC card, behind the phone. */}
         <motion.div {...enter(0.15)} className="absolute start-2 top-[300px] hidden sm:block">

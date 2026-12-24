@@ -74,7 +74,8 @@ export function Avatar({
   const [failed, setFailed] = useState(false);
 
   const label = user.name?.trim() || user.email?.split('@')[0] || '';
-  const seed = user.id || user.email || label || 'user';
+  // By name, as in the phone app: the same person is the same colour everywhere.
+  const seed = label || user.id || 'user';
   const showPhoto = !!user.avatarUrl && !failed;
 
   const box = {
@@ -103,7 +104,7 @@ export function Avatar({
         background: avatarColor(seed),
         fontSize: Math.max(9, Math.round(size * 0.38)),
       }}
-      className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-bold leading-none text-white ${className}`}
+      className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none text-white ${className}`}
     >
       {initials(label || null)}
     </span>

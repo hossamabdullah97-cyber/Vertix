@@ -65,7 +65,7 @@ export function LeadBoard({
               setDragId(null);
               setOver(null);
             }}
-            className={`flex max-h-[calc(100vh-240px)] min-h-[320px] w-[272px] shrink-0 flex-col rounded-[20px] p-2.5 transition-colors ${isOver ? 'bg-accent/[0.08] ring-2 ring-inset ring-accent/40' : 'bg-surface max-md:bg-elevated'}`}
+            className={`flex max-h-[calc(100vh-240px)] min-h-[320px] w-[272px] shrink-0 flex-col rounded-[20px] p-2.5 transition-colors ${isOver ? 'bg-accent/[0.08] ring-2 ring-inset ring-accent/40' : 'bg-surface'}`}
           >
             <header className="flex items-center gap-2 px-1.5 pb-2.5 pt-1">
               <h3 className="truncate text-md font-semibold text-ink">{t(stageKey(stage.name), stage.name)}</h3>

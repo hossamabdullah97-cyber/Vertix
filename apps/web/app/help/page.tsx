@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -91,7 +92,7 @@ export default function HelpPage() {
       }
     >
       <div className="mx-auto max-w-[920px]">
-        <section className="v-card px-5 py-8 text-center max-md:!border-0 max-md:!px-0 max-md:!pb-0 max-md:!pt-2 sm:px-10 sm:py-10">
+        <section className="v-card px-5 py-8 text-center sm:px-10 sm:py-10">
           <h2 className="text-2xl font-semibold text-ink">{ui.ask}</h2>
           <p className="mt-2 text-md text-muted">{ui.subtitle}</p>
           <div className="relative mx-auto mt-6 max-w-[560px]">
@@ -157,18 +158,16 @@ export default function HelpPage() {
           <>
             <section className="mt-8">
               <h2 className="mb-3 text-xl font-semibold text-ink">{ui.browse}</h2>
-              <ul className="grid grid-cols-[minmax(0,1fr)] max-sm:divide-y max-sm:divide-line sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+              <ul className="grid grid-cols-[minmax(0,1fr)] max-sm:rounded-[24px] max-sm:bg-surface max-sm:px-4 max-sm:py-1.5 max-sm:shadow-[var(--v-sheet)] sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 {HELP_CATEGORIES.map((c) => (
                   <li key={c.id} className="min-w-0">
                     <Link
                       href={`/help?topic=${c.id}`}
                       onClick={() => setCategory(c.id)}
-                      className="flex h-full gap-x-4 max-sm:items-center max-sm:py-3 sm:flex-col sm:rounded-[22px] sm:bg-elevated sm:p-5 md:bg-surface"
+                      className="flex h-full gap-x-4 max-sm:items-center max-sm:py-3 sm:flex-col sm:rounded-[24px] sm:bg-surface sm:p-5 sm:shadow-[var(--v-sheet)]"
                       data-testid="help-category"
                     >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-accent/10 text-accent" aria-hidden>
-                        <Icon name={c.icon} size={20} />
-                      </span>
+                      <Mark icon={c.icon} size={44} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-lg font-semibold text-ink sm:mt-3.5">{strings.categories[c.id].title}</span>
                         <span className="mt-0.5 flex-1 text-base leading-relaxed text-muted max-sm:truncate">{strings.categories[c.id].desc}</span>

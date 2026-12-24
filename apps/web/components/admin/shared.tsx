@@ -50,7 +50,7 @@ export function Field({ label, hint, htmlFor, children }: { label: string; hint?
 export function Notice({ tone = 'neutral', children, onDismiss }: { tone?: 'neutral' | 'success' | 'danger'; children: React.ReactNode; onDismiss?: () => void }) {
   const { t } = useTranslation('admin');
   const tones = {
-    neutral: 'bg-surface text-muted max-md:bg-elevated',
+    neutral: 'bg-surface text-muted',
     success: 'bg-emerald-500/[0.07] text-emerald-800 dark:text-emerald-300',
     danger: 'bg-red-500/[0.06] text-red-700 dark:text-red-300',
   };
@@ -59,7 +59,7 @@ export function Notice({ tone = 'neutral', children, onDismiss }: { tone?: 'neut
       <Icon name={tone === 'success' ? 'check' : tone === 'danger' ? 'alert' : 'info'} size={17} className="mt-[3px] shrink-0" />
       <span className="min-w-0 flex-1 break-words">{children}</span>
       {onDismiss && (
-        <button onClick={onDismiss} aria-label={t('close')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] hover:bg-black/5 dark:hover:bg-white/5">
+        <button onClick={onDismiss} aria-label={t('close')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5">
           <Icon name="x" size={16} />
         </button>
       )}

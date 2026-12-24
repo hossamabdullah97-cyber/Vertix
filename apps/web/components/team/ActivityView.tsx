@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
@@ -81,9 +82,7 @@ export function ActivityView() {
               const what = target(l);
               return (
                 <li key={l.id} className="flex items-center gap-3.5 px-5 py-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-elevated text-ink">
-                    <Icon name={iconFor(l.action)} size={18} />
-                  </span>
+                  <Mark icon={iconFor(l.action)} size={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-md text-ink [overflow-wrap:anywhere]">
                       <span className="font-semibold">{who}</span> <span className="text-muted">{describe(l.action)}</span>

@@ -750,7 +750,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           key={key}
           onClick={go}
           disabled={off}
-          className="hidden h-9 w-9 items-center justify-center rounded-[12px] text-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-30 lg:flex"
+          className="hidden h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-30 lg:flex"
           title={t(`commandBar.${key}`)}
           aria-label={t(`commandBar.${key}`)}
         >
@@ -1068,7 +1068,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   );
   const settingsBar = (
     <div className="flex min-h-12 items-center gap-1 px-2 lg:px-3">
-      <button type="button" onClick={() => setSettingsOpen(false)} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-elevated hover:text-ink">
+      <button type="button" onClick={() => setSettingsOpen(false)} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink">
         <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
       </button>
       <h2 className="text-lg font-semibold text-ink">{t('settingsPart.title')}</h2>

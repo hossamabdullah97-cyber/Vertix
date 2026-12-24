@@ -150,7 +150,7 @@ export function ImageCropper({
                 type="button"
                 onClick={onCancel}
                 aria-label={t('settings.cancel')}
-                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
+                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
               >
                 <Icon name="x" size={16} />
               </button>

@@ -9,7 +9,7 @@ import { readyCoverThumb } from '@/lib/covers';
 import { LOOKS, keepTriedCard, triedCard } from '@/lib/try-card';
 import { useSignedIn } from './Header';
 import { HeroVisual } from './HeroVisual';
-import { REGISTER, TILE } from './shared';
+import { REGISTER } from './shared';
 
 /**
  * A card to try before signing up: the visitor's own name on the real card,
@@ -49,12 +49,12 @@ export function TryCard() {
 
   return (
     <>
-      <div className={`${TILE} overflow-hidden lg:col-start-2 lg:row-span-2 lg:row-start-1`}>
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <HeroVisual card={shown} />
       </div>
-      <div className="max-w-xl max-lg:mx-auto max-lg:w-full lg:self-start">
+      <div className="max-w-xl max-lg:mx-auto max-lg:w-full lg:self-start lg:pb-12">
         {signedIn ? (
-          <Link href="/dashboard" className="v-btn !h-[52px] px-7 text-lg max-sm:w-full">
+          <Link href="/dashboard" className="v-over v-over-light !min-h-[54px] !px-7 !text-lg max-sm:w-full">
             {t('nav.dashboard')} <DirectionalIcon name="arrow" size={15} />
           </Link>
         ) : (
@@ -65,10 +65,10 @@ export function TryCard() {
               router.push(REGISTER);
             }}
           >
-            <p className="text-md font-semibold text-ink">{t('try.title')}</p>
+            <p className="text-md font-semibold">{t('try.title')}</p>
             <div className="mt-2 grid grid-cols-2 gap-2.5">
-              <input className="v-field !h-[52px] min-w-0" value={name} onChange={(e) => edit(setName)(e.target.value)} placeholder={t('try.name')} aria-label={t('try.name')} autoComplete="name" maxLength={60} />
-              <input className="v-field !h-[52px] min-w-0" value={title} onChange={(e) => edit(setTitle)(e.target.value)} placeholder={t('try.job')} aria-label={t('try.job')} autoComplete="organization-title" maxLength={60} />
+              <input className="v-field !h-[52px] min-w-0 !bg-white !text-[#0b0f19] placeholder:!text-[#545d6c]" value={name} onChange={(e) => edit(setName)(e.target.value)} placeholder={t('try.name')} aria-label={t('try.name')} autoComplete="name" maxLength={60} />
+              <input className="v-field !h-[52px] min-w-0 !bg-white !text-[#0b0f19] placeholder:!text-[#545d6c]" value={title} onChange={(e) => edit(setTitle)(e.target.value)} placeholder={t('try.job')} aria-label={t('try.job')} autoComplete="organization-title" maxLength={60} />
             </div>
             <div role="radiogroup" aria-label={t('try.colour')} className="-ms-1.5 mt-2 flex">
               {LOOKS.map((l) => (
@@ -83,24 +83,24 @@ export function TryCard() {
                 >
                   {/* A photo is a small square of itself, a colour a round of it. */}
                   <span
-                    className={`h-8 w-8 bg-cover bg-center ring-offset-2 ring-offset-surface ${l.photo ? 'rounded-[10px]' : 'rounded-full'} ${look === l.key ? 'ring-2 ring-ink' : ''}`}
+                    className={`h-8 w-8 bg-cover bg-center ring-offset-2 ring-offset-[#1557e6] ${l.photo ? 'rounded-[10px]' : 'rounded-full'} ${look === l.key ? 'ring-2 ring-white' : 'shadow-[0_0_0_1.5px_rgb(255_255_255/0.45)]'}`}
                     style={l.photo ? { backgroundImage: `url(${readyCoverThumb(l.photo)})` } : { background: l.accent }}
                   />
                 </button>
               ))}
             </div>
-            <button type="submit" className="v-btn mt-2 !h-[52px] px-7 text-lg max-sm:w-full" data-testid="try-keep">
+            <button type="submit" className="v-over v-over-light mt-2 !min-h-[54px] !px-7 !text-lg max-sm:w-full" data-testid="try-keep">
               {t(mine ? 'try.keep' : 'hero.primary')} <DirectionalIcon name="arrow" size={15} />
             </button>
           </form>
         )}
         {/* The plain facts, as one quiet line rather than a row of ticks. */}
-        <p className="mt-3 text-base leading-relaxed text-muted max-sm:text-center">{(['free', 'phones'] as const).map((k) => t(`hero.facts.${k}`)).join(' · ')}</p>
+        <p className="mt-3 text-base leading-relaxed text-white/90 max-sm:text-center">{(['free', 'phones'] as const).map((k) => t(`hero.facts.${k}`)).join(' · ')}</p>
         {/* The header has no room for it on a phone. */}
         {!signedIn && (
-          <p className="flex min-h-11 items-center justify-center gap-1.5 text-base text-muted sm:hidden">
+          <p className="flex min-h-11 items-center justify-center gap-1.5 text-base text-white/90 sm:hidden">
             {t('hero.have')}
-            <Link href="/login" className="v-hit font-medium text-accent">
+            <Link href="/login" className="v-hit font-semibold text-white underline underline-offset-4">
               {t('nav.signIn')}
             </Link>
           </p>

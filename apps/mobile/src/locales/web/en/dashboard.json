@@ -297,6 +297,8 @@
     "makeBody": "Your name, your work and how to reach you. It takes a minute.",
     "team": "In the team",
     "manageTeam": "Manage team",
-    "more": "More"
+    "more": "More",
+    "leftLabel": "left their details",
+    "lastDays": "Last 14 days"
   }
 }

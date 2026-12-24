@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -205,9 +206,7 @@ export default function NotificationsPage() {
             </div>
           ) : items.length === 0 ? (
             <div className="v-card flex flex-col items-center px-6 py-16 text-center">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-muted">
-                <Icon name={tab === 'unread' ? 'check' : tab === 'archived' ? 'inbox' : 'bell'} size={19} />
-              </span>
+              <Mark icon={tab === 'unread' ? 'check' : tab === 'archived' ? 'inbox' : 'bell'} size={44} />
               <p className="mt-3 text-lg font-medium text-ink">{t(`empty.${tab}Title`)}</p>
               <p className="mt-1 max-w-[380px] text-md leading-relaxed text-muted">{tab === 'archived' ? t('empty.archivedBody') : t('empty.body')}</p>
             </div>

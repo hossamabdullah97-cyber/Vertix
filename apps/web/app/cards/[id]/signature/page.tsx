@@ -177,7 +177,7 @@ export default function SignaturePage(props: { params: Promise<{ id: string }> }
     <AppShell
       title={
         <>
-          <Link href={`/cards/${id}`} aria-label={t('signature.back')} title={t('signature.back')} className="-ms-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-ink/5 hover:text-ink">
+          <Link href={`/cards/${id}`} aria-label={t('signature.back')} title={t('signature.back')} className="-ms-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink">
             <Icon name="arrow-left" size={20} className="rtl:rotate-180" />
           </Link>
           <span className="truncate">{t('signature.title')}</span>
@@ -229,7 +229,7 @@ export default function SignaturePage(props: { params: Promise<{ id: string }> }
                 role="radio"
                 aria-checked={options.layout === l}
                 onClick={() => choose({ ...options, layout: l })}
-                className={`flex flex-col items-center gap-2 rounded-[16px] bg-elevated px-1.5 pb-2.5 pt-3 text-sm max-md:bg-surface ${options.layout === l ? 'font-semibold text-ink ring-2 ring-inset ring-accent' : 'text-muted hover:text-ink'}`}
+                className={`flex flex-col items-center gap-2 rounded-[16px] bg-elevated px-1.5 pb-2.5 pt-3 text-sm ${options.layout === l ? 'font-semibold text-ink ring-2 ring-inset ring-accent' : 'text-muted hover:text-ink'}`}
               >
                 <Shape layout={l} />
                 {t(`signature.layouts.${l}`)}
@@ -265,7 +265,7 @@ export default function SignaturePage(props: { params: Promise<{ id: string }> }
             ))}
           </ul>
           {has && !has.phone && !has.email && (
-            <Link href={`/cards/${id}`} className="mt-3 block rounded-[14px] bg-elevated px-4 py-3 text-md leading-relaxed text-accent max-md:bg-surface">
+            <Link href={`/cards/${id}`} className="mt-3 block rounded-[14px] bg-elevated px-4 py-3 text-md leading-relaxed text-accent">
               {t('signature.addContacts')}
             </Link>
           )}

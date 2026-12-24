@@ -194,7 +194,7 @@ export function LinkComposer({
     <>
             <header className={`flex items-center gap-3.5 pb-1 ${inline ? '' : 'px-5 pt-5'}`}>
               {inline && (
-                <button type="button" onClick={onClose} aria-label={t('appsPart.back')} title={t('appsPart.back')} data-testid="composer-back" className="-me-1 -ms-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated">
+                <button type="button" onClick={onClose} aria-label={t('appsPart.back')} title={t('appsPart.back')} data-testid="composer-back" className="-me-1 -ms-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-elevated">
                   <Icon name="arrow-left" size={19} className="rtl:rotate-180" />
                 </button>
               )}
@@ -210,7 +210,7 @@ export function LinkComposer({
                 type="button"
                 onClick={onClose}
                 aria-label={t('settings.cancel')}
-                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
+                className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
               >
                 <Icon name="x" size={16} />
               </button>
@@ -334,7 +334,7 @@ export function LinkComposer({
                     disabled={!onMove[way]}
                     aria-label={t(way === 'back' ? 'appsPart.earlier' : 'appsPart.later')}
                     title={t(way === 'back' ? 'appsPart.earlier' : 'appsPart.later')}
-                    className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-elevated text-ink hover:bg-line disabled:opacity-35"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-ink hover:bg-line disabled:opacity-35"
                     data-testid={`composer-${way}`}
                   >
                     <Icon name="arrow-left" size={17} className={way === 'back' ? 'rtl:rotate-180' : 'rotate-180 rtl:rotate-0'} />

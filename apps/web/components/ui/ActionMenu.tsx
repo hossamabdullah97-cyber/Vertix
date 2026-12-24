@@ -111,8 +111,8 @@ export function ActionMenu({ label, items, bordered = false, text = false }: { l
           text
             ? 'flex h-11 items-center gap-1 text-md font-medium text-muted'
             : bordered
-            ? 'flex h-11 w-11 items-center justify-center rounded-[14px] bg-elevated text-muted transition-colors hover:bg-line hover:text-ink md:h-10 md:w-10 md:rounded-[13px] md:bg-surface'
-            : 'flex h-11 w-11 items-center justify-center rounded-[13px] text-muted transition-colors hover:bg-elevated hover:text-ink'
+            ? 'flex h-11 w-11 items-center justify-center rounded-full bg-elevated text-muted transition-colors hover:bg-line hover:text-ink md:h-10 md:w-10 md:bg-surface'
+            : 'flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-ink'
         }
       >
         {text ? (

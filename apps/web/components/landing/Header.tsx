@@ -65,7 +65,7 @@ export function Header() {
   }, []);
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-surface/95 backdrop-blur-md transition-colors ${scrolled ? 'border-line' : 'border-transparent'}`}>
+    <header className={`sticky top-0 z-40 border-b bg-canvas/95 backdrop-blur-md transition-colors ${scrolled ? 'border-line' : 'border-transparent'}`}>
       <div className={`${WRAP} flex h-16 items-center gap-2 lg:gap-6`}>
         <Brand />
         <nav aria-label={t('nav.label')} className="hidden items-center gap-0.5 lg:flex">
@@ -83,7 +83,7 @@ export function Header() {
             </Link>
           ) : (
             <>
-              <Link href="/login" className="flex h-11 items-center rounded-[13px] px-3 text-base text-muted transition-colors hover:text-ink max-sm:hidden">
+              <Link href="/login" className="flex h-11 items-center rounded-full px-3 text-base font-medium text-muted transition-colors hover:text-ink max-sm:hidden">
                 {t('nav.signIn')}
               </Link>
               <Link href={REGISTER} className="v-btn !h-11 px-4 text-base">

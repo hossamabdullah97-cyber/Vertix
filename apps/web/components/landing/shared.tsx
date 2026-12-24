@@ -8,10 +8,10 @@ export const REGISTER = '/login?mode=register';
 export const WRAP = 'mx-auto w-full max-w-[1160px] px-4 sm:px-6';
 /** A section's room above and below, and where a link to it stops, under the header. */
 export const SECTION = 'scroll-mt-16 py-7 sm:py-14';
-/** A soft grey panel on the white page. */
-export const TILE = 'rounded-[26px] bg-elevated sm:rounded-[30px]';
+/** A white sheet on the soft page. */
+export const TILE = 'rounded-[26px] bg-surface shadow-[var(--v-sheet)] sm:rounded-[30px]';
 /** The page's headings. */
-export const H2 = 'text-3xl font-semibold leading-[1.25] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[38px] rtl:leading-[1.4] rtl:tracking-normal';
+export const H2 = 'text-3xl font-bold leading-[1.3] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[38px] rtl:leading-[1.4] rtl:tracking-normal';
 
 export function Brand() {
   return (
