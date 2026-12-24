@@ -7,9 +7,10 @@
 // When it cannot start, it does not just stop: Hostinger then answers a bare
 // 503 that says nothing. It answers 503 itself, naming the stage and the error
 // code (never an address, a name or a password), and tries again by itself.
-const { spawn } = require('node:child_process');
-const { chmodSync, readdirSync, statSync } = require('node:fs');
+const { spawn, spawnSync } = require('node:child_process');
+const { chmodSync, copyFileSync, mkdtempSync, readdirSync } = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 
 require('./env.cjs').loadRootEnv();
@@ -47,26 +48,38 @@ async function migrate() {
 }
 
 /**
- * The program Prisma's tool hands the work to, which stands in the package as a
- * file of its own. Copied without its permission to run, it is given it back.
+ * Prisma's tool hands the work to a program of its own, which Hostinger has
+ * been seen to keep without its permission to run (EACCES). The tool names the
+ * file; it is given the permission back or, where files may not run at all,
+ * run from a copy elsewhere. Says how it was put right, or null.
  */
-function engine() {
+function repair(said) {
+  const file = /(\/[^\s"'\\]*schema-engine-[\w.-]+)/.exec(said)?.[1];
+  if (!file) return null;
+  const runs = (f) => spawnSync(f, ['--version'], { stdio: 'ignore' }).status === 0;
   try {
-    const cli = require.resolve('prisma/package.json', { paths: [db] });
-    const dir = path.dirname(require.resolve('@prisma/engines/package.json', { paths: [cli] }));
-    const name = readdirSync(dir).find((f) => f.startsWith('schema-engine'));
-    if (!name) return 'engine missing';
-    const file = path.join(dir, name);
-    const { mode, size } = statSync(file);
-    if (!(mode & 0o100)) chmodSync(file, 0o755);
-    return `engine ${(mode & 0o777).toString(8)} ${Math.round(size / 1e6)} MB`;
-  } catch (e) {
-    return `engine ${codeOf(e)}`;
+    chmodSync(file, 0o755);
+    if (runs(file)) return 'permission given back';
+  } catch {
+    // Not ours to change: a copy is.
   }
+  for (const place of [os.tmpdir(), os.homedir(), root]) {
+    try {
+      const copy = path.join(mkdtempSync(path.join(place, '.prisma-')), 'schema-engine');
+      copyFileSync(file, copy);
+      chmodSync(copy, 0o755);
+      if (!runs(copy)) continue;
+      process.env.PRISMA_SCHEMA_ENGINE_BINARY = copy;
+      return 'run from a copy';
+    } catch {
+      // The next place.
+    }
+  }
+  return null;
 }
+let repaired = null;
 
 function runTool(command) {
-  const has = engine();
   return new Promise((done) => {
     let said = '';
     let child;
@@ -84,7 +97,14 @@ function runTool(command) {
     }
     child.on('error', (e) => done(codeOf(e)));
     // P1001 and its like say which failure it was; a signal means it was killed (out of memory, too many processes).
-    child.on('close', (code, signal) => done(code === 0 ? null : (/\bP\d{4}\b/.exec(said)?.[0] ?? signal ?? `exit ${code}: ${firstError(said)} (${has})`)));
+    child.on('close', (code, signal) => {
+      if (code === 0) return done(null);
+      if (!repaired && /EACCES/.test(said) && (repaired = repair(said))) {
+        console.error(`Prisma's engine could not run: ${repaired}. Trying again.`);
+        return done(runTool(command));
+      }
+      done(/\bP\d{4}\b/.exec(said)?.[0] ?? signal ?? `exit ${code}: ${firstError(said)}`);
+    });
   });
 }
 
@@ -148,7 +168,7 @@ async function start() {
     return failed(e);
   }
   // Whether the tool works, known before a migration needs it: /api/health says it.
-  setTimeout(() => void runTool(['migrate', 'status']).then((bad) => (globalThis.vertexMigrations = bad ?? 'ok')), 20_000).unref();
+  setTimeout(() => void runTool(['migrate', 'status']).then((bad) => (globalThis.vertexMigrations = bad ?? (repaired ? `ok, ${repaired}` : 'ok'))), 20_000).unref();
   // The website, so it stays awake; it pings this API back (keep-awake.cjs).
   require('./keep-awake.cjs').keepAwake(`${(process.env.APP_PUBLIC_URL || '').replace(/\/$/, '')}/healthz`, 'the website');
 }
