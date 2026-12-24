@@ -86,7 +86,10 @@
     "waitingCount_one": "{{count}} is waiting for you",
     "waitingCount_other": "{{count}} are waiting for you",
     "tasksToday_one": "You have {{count}} task today",
-    "tasksToday_other": "You have {{count}} tasks today"
+    "tasksToday_other": "You have {{count}} tasks today",
+    "waitingTitle": "Waiting for your reply",
+    "searchOpen": "Search",
+    "clear": "Show everyone"
   },
   "lead": {
     "notFound": "This contact is not here any more.",
@@ -150,7 +153,8 @@
     "noStage": "Not set",
     "toDo": "Your tasks with them",
     "saveContactBody": "Their name and number on your phone",
-    "edit": "Edit"
+    "edit": "Edit",
+    "meeting": "Meeting"
   },
   "add": {
     "title": "Add a contact",
@@ -239,7 +243,15 @@
     "scan": "Scan",
     "editShort": "Edit",
     "shareShort": "Share",
-    "viewShort": "View"
+    "viewShort": "View",
+    "shareLong": "Share your card",
+    "did": {
+      "VIEW": "opened it",
+      "SAVE": "saved your number",
+      "LEADS": "new contacts"
+    },
+    "anotherRow": "Another card",
+    "scanRow": "Scan a paper card"
   },
   "card": {
     "title": "Card",

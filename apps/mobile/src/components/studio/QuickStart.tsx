@@ -165,7 +165,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
   const strip = Math.round(Math.max(240, Math.min(460, height * 0.44)));
   const typing = { returnKeyType: 'next' as const, onSubmitEditing: next, submitBehavior: 'submit' as const, autoFocus: true };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.page }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.surface }}>
       {reader}
       {step >= 0 && (
         <Row gap={14} style={{ height: 60, paddingHorizontal: 14 }}>
@@ -221,7 +221,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
                     <View>
                       <BrandTile icon={kind.icon} color={kind.color} size={50} />
                       {on && (
-                        <View style={{ position: 'absolute', top: -7, end: -7, width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: c.page, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+                        <View style={{ position: 'absolute', top: -7, end: -7, width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: c.surface, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
                           <Icon name="check" size={12} color={c.onAccent} />
                         </View>
                       )}

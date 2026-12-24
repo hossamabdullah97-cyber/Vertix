@@ -26,7 +26,7 @@ on:
       profile:
         description: Build profile (eas.json)
         type: choice
-        options: [preview, phone, production, development]
+        options: [preview, phone, trial, production, development]
         default: preview
       platform:
         description: Platform
@@ -100,8 +100,10 @@ jobs:
           PROFILE: ${{ inputs.profile }}
           PLATFORM: ${{ inputs.platform }}
           MESSAGE: ${{ inputs.message || 'Update' }}
+          # The trial is tried against the preview's settings, on a channel no one's phone listens to.
+          ENVIRONMENT: ${{ (inputs.profile == 'trial' || inputs.profile == 'phone') && 'preview' || inputs.profile }}
         # The profile's channel (eas.json) and its EAS environment, as its builds were made.
-        run: $EAS update --channel "$PROFILE" --environment "$PROFILE" --platform "$PLATFORM" --message "$MESSAGE" --non-interactive
+        run: $EAS update --channel "${PROFILE/phone/preview}" --environment "${ENVIRONMENT}" --platform "$PLATFORM" --message "$MESSAGE" --non-interactive
 
       - name: Say where the last builds and updates stand
         if: inputs.what == 'status'

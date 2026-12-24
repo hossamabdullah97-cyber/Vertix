@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,28 +12,19 @@ export function LightBar() {
   return useIsFocused() ? <StatusBar style="light" /> : null;
 }
 
-/** The blue a main screen opens with. What follows it is drawn over its foot by `lap`. */
-export function Hero({ children, lap = 0, style }: { children: ReactNode; lap?: number; style?: StyleProp<ViewStyle> }) {
-  const c = useColors();
-  const { top } = useSafeAreaInsets();
-  return (
-    <View style={[{ backgroundColor: c.brand, paddingTop: Math.max(top, 14) + 6, paddingHorizontal: 18, paddingBottom: 22 + lap, borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }, style]}>
-      <LightBar />
-      {/* Pulled down, the blue goes on above. */}
-      <View style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 601, backgroundColor: c.brand }} />
-      {children}
-    </View>
-  );
-}
-
 /** A square mark on the blue (or on black): back, close, edit. */
-export function GlassButton({ icon, label, onPress, badge, flip = false, testID }: { icon: string; label: string; onPress: () => void; badge?: number; /** Turned the way the language reads. */ flip?: boolean; testID?: string }) {
+export function GlassButton({ icon, label, onPress, badge, flip = false, word, testID }: { icon: string; label: string; onPress: () => void; badge?: number; /** Written beside it. */ word?: string; /** Turned the way the language reads. */ flip?: boolean; testID?: string }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} testID={testID} hitSlop={4} style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, backgroundColor: pressed ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.16)', alignItems: 'center', justifyContent: 'center' })}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} testID={testID} hitSlop={4} style={({ pressed }) => ({ minWidth: 46, height: 46, paddingHorizontal: word ? 15 : 0, flexDirection: 'row', gap: 7, borderRadius: 23, borderWidth: 0.5, borderColor: 'rgba(255, 255, 255, 0.3)', backgroundColor: pressed ? 'rgba(20, 28, 48, 0.5)' : 'rgba(20, 28, 48, 0.28)', alignItems: 'center', justifyContent: 'center' })}>
       <View style={flip && currentLang() === 'ar' ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icon name={icon} size={22} color="#FFFFFF" />
+        <Icon name={icon} size={word ? 18 : 21} color="#FFFFFF" />
       </View>
+      {word ? (
+        <Text weight="medium" style={{ color: '#FFFFFF', fontSize: 14, lineHeight: 21 }}>
+          {word}
+        </Text>
+      ) : null}
       {badge ? (
         <View style={{ position: 'absolute', top: 5, end: 5, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#E5382A', borderWidth: 1.5, borderColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
           <Text weight="semibold" style={{ color: '#FFFFFF', fontSize: 10, lineHeight: 14 }}>

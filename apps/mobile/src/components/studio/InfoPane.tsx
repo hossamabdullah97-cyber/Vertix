@@ -93,7 +93,6 @@ type Alt = { lang: Lang } & Partial<Record<AltKey, string>>;
 /** The card written once more in the other language: visitors whose phone is in it see it first. */
 function SecondLanguage() {
   const { t } = useTranslation('cardEditor');
-  const c = useColors();
   const { vcard, setVcard, lang } = useStudio();
   const other: Lang = lang === 'ar' ? 'en' : 'ar';
   const stored = vcard.alt as Alt | undefined;

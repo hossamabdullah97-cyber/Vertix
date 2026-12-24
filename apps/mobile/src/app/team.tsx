@@ -8,7 +8,7 @@ import { Choice, Quiet } from '@/components/studio/parts';
 import { Mark } from '@/components/Setting';
 import { VerifyEmail } from '@/components/VerifyEmail';
 import { toast } from '@/components/Toast';
-import { Badge, Button, Card, Divider, Empty, Field, Forward, Ghost, ListItem, Notice, Row, Screen, SearchField, SectionTitle, Segmented, Sheet, Text } from '@/components/ui';
+import { Badge, Button, Card, Divider, Empty, Field, Ghost, ListItem, Notice, Row, Screen, SearchField, SectionTitle, Segmented, Sheet, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { FullCard } from '@/lib/card-editor';
 import { cardName } from '@/lib/cards';
@@ -92,24 +92,21 @@ export default function TeamScreen() {
           {can(me, 'people', 'full') && <Button small style={{ alignSelf: 'flex-start' }} label={t('invite.button')} icon="user-plus" onPress={() => setInviting(true)} testID="team-invite" />}
           {(members.data?.length ?? 0) > 5 && <SearchField value={q} onChange={setQ} label={t('filters.search')} />}
           {members.loading && !members.data ? [0, 1, 2, 3].map((i) => <Ghost key={i} height={76} />) : null}
-          {list.map((m) => (
-            <Press key={m.id} onPress={() => setOpen(m.id)} testID="member-row">
-              <Card>
-                <Row gap={13}>
-                  <Face name={nameOf(m.user)} photo={m.user.avatarUrl} size={40} />
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text weight="medium" numberOfLines={1}>
-                      {nameOf(m.user)} {m.user.id === me?.id ? t('table.you') : ''}
-                    </Text>
-                    <Text size="sm" tone="muted" numberOfLines={1}>
-                      {[m.customRole?.name ?? t(`roles.${m.role}.name`), m.team?.name].filter(Boolean).join(' · ')}
-                    </Text>
-                  </View>
-                  {m.status !== 'ACTIVE' ? <Badge label={t(`status.${m.status}`)} tone={m.status === 'SUSPENDED' ? 'danger' : 'warning'} /> : <Forward color={c.lineStrong} size={14} />}
-                </Row>
-              </Card>
-            </Press>
-          ))}
+          {list.length > 0 && (
+            <Card padded={false}>
+              {list.map((m) => (
+                <ListItem
+                  key={m.id}
+                  testID="member-row"
+                  title={[nameOf(m.user), m.user.id === me?.id ? t('table.you') : ''].filter(Boolean).join(' ')}
+                  subtitle={[m.customRole?.name ?? t(`roles.${m.role}.name`), m.team?.name].filter(Boolean).join(' · ')}
+                  leading={<Face name={nameOf(m.user)} photo={m.user.avatarUrl} size={46} />}
+                  trailing={m.status !== 'ACTIVE' ? <Badge label={t(`status.${m.status}`)} tone={m.status === 'SUSPENDED' ? 'danger' : 'warning'} /> : undefined}
+                  onPress={() => setOpen(m.id)}
+                />
+              ))}
+            </Card>
+          )}
           {members.data && !list.length ? <Empty icon="people" title={t('empty.noMatch')} /> : null}
           {canChangeRoles(me) && members.data ? (
             <Card padded={false}>
@@ -363,7 +360,7 @@ function TeamSheet({ at, teams, departments, members, manage, onChange, onClose 
         <>
           <Row gap={10}>
             {([['viewsLabel', team.views], ['leadsLabel', team.leads]] as const).map(([k, v]) => (
-              <Card tile key={k} style={{ flex: 1, paddingVertical: 13 }}>
+              <Card key={k} style={{ flex: 1, paddingVertical: 13 }}>
                 <Text size="xl" weight="bold">
                   {number(v ?? 0)}
                 </Text>

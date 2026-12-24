@@ -7,11 +7,12 @@ import { Cairo_600SemiBold } from '@expo-google-fonts/cairo/600SemiBold';
 import { Changa_600SemiBold } from '@expo-google-fonts/changa/600SemiBold';
 import { ElMessiri_600SemiBold } from '@expo-google-fonts/el-messiri/600SemiBold';
 import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display/600SemiBold';
+import { ReadexPro_600SemiBold } from '@expo-google-fonts/readex-pro/600SemiBold';
 import { ReemKufi_600SemiBold } from '@expo-google-fonts/reem-kufi/600SemiBold';
 import { Tajawal_700Bold } from '@expo-google-fonts/tajawal/700Bold';
 import { WEB_BASE } from '@/lib/config';
 import { useStudio } from '@/lib/studio';
-import { fonts, radius, useColors } from '@/lib/theme';
+import { radius, useColors } from '@/lib/theme';
 import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl } from '@/web/covers';
 import { kindOf, shortName } from '@/web/link-kinds';
 import { BUTTON_STYLES, CARD_FONTS, COVER_H, COVER_STYLES, DESIGNS, DESIGN_FIELDS, dress, GALLERY_STYLES, LAYOUTS, LINK_STYLES, MENU_STYLES, NAME_SIZE, PANELS, PHOTO_SHAPES, wears, type CardFont, type DesignField, type Look, type MainAction } from '@/web/look';
@@ -75,7 +76,7 @@ export function ReadyDesigns() {
   );
 }
 
-const FONT: Record<CardFont, string> = { modern: fonts.semibold, cairo: 'Cairo_600SemiBold', tajawal: 'Tajawal_700Bold', almarai: 'Almarai_700Bold', messiri: 'ElMessiri_600SemiBold', elegant: 'PlayfairDisplay_600SemiBold', kufi: 'ReemKufi_600SemiBold', changa: 'Changa_600SemiBold' };
+const FONT: Record<CardFont, string> = { modern: 'ReadexPro_600SemiBold', cairo: 'Cairo_600SemiBold', tajawal: 'Tajawal_700Bold', almarai: 'Almarai_700Bold', messiri: 'ElMessiri_600SemiBold', elegant: 'PlayfairDisplay_600SemiBold', kufi: 'ReemKufi_600SemiBold', changa: 'Changa_600SemiBold' };
 
 /** The card's colours and its typeface. */
 export function ColorsAndFont() {
@@ -83,7 +84,7 @@ export function ColorsAndFont() {
   const c = useColors();
   const ring = useRing();
   const { look, profile, onLook, offered, locked } = useStudio();
-  useFonts({ Almarai_700Bold, Cairo_600SemiBold, Changa_600SemiBold, ElMessiri_600SemiBold, PlayfairDisplay_600SemiBold, ReemKufi_600SemiBold, Tajawal_700Bold });
+  useFonts({ Almarai_700Bold, Cairo_600SemiBold, Changa_600SemiBold, ElMessiri_600SemiBold, PlayfairDisplay_600SemiBold, ReadexPro_600SemiBold, ReemKufi_600SemiBold, Tajawal_700Bold });
   const colors = [...offered, ...CARD_COLORS, '#0E7C86', '#6D4AFF'];
   const auto = look.mode === 'auto' && !look.bg;
   const bg = look.bg ?? (look.mode === 'dark' ? '#14171C' : '#FFFFFF');
@@ -259,7 +260,6 @@ function DetailRow({ id, icon, now, open, onOpen, onOpened, draw }: { id: LookDe
 /** A line of an order, moved one place at a time. */
 function OrderRow({ name, lead, up, down }: { name: string; lead: React.ReactNode; up?: () => void; down?: () => void }) {
   const { t } = useTranslation('cardEditor');
-  const c = useColors();
   return (
     <Row gap={12} style={{ minHeight: 52 }}>
       {lead}

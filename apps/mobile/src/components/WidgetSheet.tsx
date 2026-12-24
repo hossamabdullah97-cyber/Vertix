@@ -48,7 +48,7 @@ function Preview({ card }: { card: WidgetCard }) {
   // Loaded only where it is there: loading it is what fails on an older build.
   const { WidgetPreview } = require('react-native-android-widget') as typeof import('react-native-android-widget');
   return (
-    <Card tile style={{ alignItems: 'center', paddingVertical: 28, backgroundColor: c.elevated }}>
+    <Card style={{ alignItems: 'center', paddingVertical: 28, backgroundColor: c.elevated }}>
       <View testID="widget-preview">
         <WidgetPreview renderWidget={render} width={190} height={200} />
       </View>

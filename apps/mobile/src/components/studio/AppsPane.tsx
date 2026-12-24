@@ -9,7 +9,7 @@ import { fonts, radius, useColors } from '@/lib/theme';
 import { accountProblem, APP_HOME, checkUrl, isAccount, isLink, valueFromPaste } from '@/web/accounts';
 import { configFor, detectLink, detectMany, FIRST_APPS, handlePrefix, inputOf, isQuickAction, kindByKey, kindOf, LINK_CATEGORIES, LINK_KINDS, quickByDefault, valueOf, valueProblem, type Found, type LinkKind } from '@/web/link-kinds';
 import { BrandTile } from '../BrandTile';
-import { Badge, Button, Field, Icon, Notice, Row, Sheet, startSide, Text, useFill } from '../ui';
+import { Badge, Button, Field, Icon, Notice, Row, Sheet, startSide, Text } from '../ui';
 import { CheckRow, Quiet, RoundButton } from './parts';
 
 /** The card's own "Save the number" is always there, so it is not offered as one more app. */
@@ -220,7 +220,7 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
             <Button small style={{ alignSelf: 'flex-start' }} label={t('appsPart.moreApps')} kind="secondary" onPress={() => setEverything(true)} testID="apps-more" />
           )}
           <Pressable onPress={onPayments} accessibilityRole="button" testID="apps-payments">
-            <Row gap={12} style={{ minHeight: 54, borderRadius: radius.md, backgroundColor: c.soft, paddingHorizontal: 16 }}>
+            <Row gap={12} style={{ minHeight: 54, borderRadius: radius.md, backgroundColor: c.canvas, paddingHorizontal: 16 }}>
               <Icon name="wallet" size={20} color={c.muted} />
               <Text weight="medium" style={{ flex: 1 }}>
                 {t('appsPart.payments')}

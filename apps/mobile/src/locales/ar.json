@@ -98,7 +98,10 @@
     "tasksToday_two": "عليك مهمتان اليوم",
     "tasksToday_few": "عليك {{count}} مهام اليوم",
     "tasksToday_many": "عليك {{count}} مهمة اليوم",
-    "tasksToday_other": "عليك {{count}} مهمة اليوم"
+    "tasksToday_other": "عليك {{count}} مهمة اليوم",
+    "waitingTitle": "ينتظرون ردك",
+    "searchOpen": "بحث",
+    "clear": "اعرض الكل"
   },
   "lead": {
     "notFound": "هذا العميل لم يعد موجودًا.",
@@ -166,7 +169,8 @@
     "noStage": "غير محددة",
     "toDo": "مهامك معه",
     "saveContactBody": "اسمه ورقمه في هاتفك",
-    "edit": "تعديل"
+    "edit": "تعديل",
+    "meeting": "موعد"
   },
   "add": {
     "title": "أضف عميلًا",
@@ -263,7 +267,15 @@
     "scan": "مسح بطاقة",
     "editShort": "تعديل",
     "shareShort": "مشاركة",
-    "viewShort": "معاينة"
+    "viewShort": "معاينة",
+    "shareLong": "شارك بطاقتك",
+    "did": {
+      "VIEW": "فتحوا بطاقتك",
+      "SAVE": "حفظوا رقمك",
+      "LEADS": "عملاء جدد"
+    },
+    "anotherRow": "بطاقة أخرى",
+    "scanRow": "صوّر بطاقة ورقية"
   },
   "card": {
     "title": "البطاقة",

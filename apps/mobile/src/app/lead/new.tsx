@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ConnectionBar } from '@/components/ConnectionBar';
@@ -49,7 +49,7 @@ export default function NewLead() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Screen edges={[]}>
-        <Press onPress={() => router.replace('/scan')} testID="new-scan" style={{ backgroundColor: c.soft, borderRadius: radius.lg, paddingHorizontal: 14, minHeight: 56, justifyContent: 'center' }}>
+        <Press onPress={() => router.replace('/scan')} testID="new-scan" style={{ backgroundColor: c.surface, borderRadius: radius.lg, paddingHorizontal: 14, minHeight: 56, justifyContent: 'center' }}>
           <Row gap={12}>
             <Icon name="scan" size={21} color={c.accentText} />
             <Text weight="medium" style={{ flex: 1 }}>

@@ -15,7 +15,9 @@ const key = (org: string | null, path: string) => `${PREFIX}${org ?? '-'}:${path
 export async function cached<T>(org: string | null, path: string): Promise<{ data: T; at: number } | null> {
   try {
     const raw = await AsyncStorage.getItem(key(org, path));
-    return raw ? (JSON.parse(raw) as { data: T; at: number }) : null;
+    const kept = raw ? (JSON.parse(raw) as { data: T; at: number }) : null;
+    // Nothing kept as an answer is no answer.
+    return kept && kept.data !== null ? kept : null;
   } catch {
     return null;
   }

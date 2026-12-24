@@ -9,7 +9,7 @@ import { toast } from '@/components/Toast';
 import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
-import { Badge, Button, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
+import { Badge, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
@@ -131,7 +131,7 @@ export default function More() {
     <Screen contentStyle={{ paddingTop: 8, paddingBottom: TAB_ROOM, gap: 20 }}>
       <Top title={t('tabs.more')} />
       <Card padded={false}>
-        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.items.account')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={40} />} onPress={() => router.push('/account')} testID="more-account" />
+        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.items.account')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />} onPress={() => router.push('/account')} testID="more-account" />
         <Divider />
         <ListItem
           title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : (workspace?.org.name ?? '')}
@@ -157,7 +157,7 @@ export default function More() {
             </Card>
           );
         return rows.length ? (
-          <View key={g.key} style={{ gap: 4 }}>
+          <View key={g.key} style={{ gap: 10 }}>
             <SectionTitle>{t(`more.groups.${g.key}`)}</SectionTitle>
             <Card padded={false}>
               {rows.map((s, i) => (
@@ -171,7 +171,7 @@ export default function More() {
         ) : null;
       })}
 
-      <View style={{ gap: 4 }}>
+      <View style={{ gap: 10 }}>
         <SectionTitle>{t('more.app')}</SectionTitle>
         <Card padded={false}>
           {push !== 'unavailable' && (

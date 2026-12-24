@@ -20,3 +20,11 @@ export function ground(color: string, fallback: string): string {
   while (whiteOn(write()) < 4.5) rgb = rgb.map((v) => v * 0.94);
   return write();
 }
+
+/** A colour as light falls on it: brighter, itself, and deep in the shade. */
+export function shades(color: string): [string, string, string] {
+  const m = hex.exec(color);
+  const rgb = m ? [1, 2, 3].map((i) => parseInt(m[i]!, 16)) : [21, 87, 230];
+  const to = (target: number, by: number) => `#${rgb.map((v) => Math.round(v + (target - v) * by).toString(16).padStart(2, '0')).join('')}`;
+  return [to(255, 0.24), to(0, 0), to(0, 0.45)];
+}

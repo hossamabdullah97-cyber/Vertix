@@ -2,17 +2,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { leave } from '@/components/Blue';
+import { GlassButton, LightBar } from '@/components/hero';
+import { Stage as PersonStage } from '@/components/Stage';
 import { Compose } from '@/components/lead/Compose';
 import { LeadFields } from '@/components/lead/Fields';
 import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
 import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
-import { Interested, leadName, RoundAction, useSign } from '@/components/people';
+import { leadName, RoundAction, useSign } from '@/components/people';
 import { Mark } from '@/components/Setting';
-import { RoundButton } from '@/components/studio/parts';
 import { TimeField } from '@/components/studio/TimeField';
-import { Avatar, Badge, Button, Card, Divider, Icon, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
+import { Badge, Button, Card, faceColor, Icon, initialsOf, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
 import { toast } from '@/components/Toast';
 import { canSaveContacts, saveContact } from '@/lib/phone';
@@ -34,12 +36,16 @@ import type { CustomFieldValue } from '@/web/shared';
 import { activitiesOf, type CreatedItem, type TimelineResponse, type VisitItem } from '@/web/timeline';
 import type { Group } from '../crm/duplicates';
 
+/** How far the sheet climbs over their colour. */
+const LAP = 30;
+
 /** One lead: reach them in a tap, write down what happened, and see the whole story. */
 export default function LeadScreen() {
   const { id, org } = useLocalSearchParams<{ id: string; org?: string }>();
   const inWorkspace = useWorkspaceFromLink(org);
   const { t } = useTranslation();
   const c = useColors();
+  const { top } = useSafeAreaInsets();
   const lead = useApi<Lead & { stageId: string | null }>(`/leads/${id}`);
   const timeline = useApi<TimelineResponse>(`/leads/${id}/timeline`);
   const stages = useApi<Stage[]>('/leads/stages');
@@ -150,52 +156,58 @@ export default function LeadScreen() {
   const open = (tasks.data ?? []).filter((x) => !x.completed || Date.now() - new Date(x.completedAt ?? 0).getTime() < 86_400_000);
 
   const ways = [
-    { key: 'call', icon: 'phone', to: l.phone, go: () => void reach('CALL') },
     { key: 'whatsapp', icon: 'whatsapp', to: wa, go: () => void reach('WHATSAPP') },
+    { key: 'call', icon: 'phone', to: l.phone, go: () => void reach('CALL') },
     { key: 'email', icon: 'mail', to: l.email, go: () => void reach('EMAIL') },
+    { key: 'meet', icon: 'calendar-plus', to: 'any', go: () => setMeeting(remindAt('tomorrow').toISOString()) },
   ];
-
-  return (
-    <Screen contentStyle={{ paddingTop: 10, gap: 22 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor={c.accent} colors={[c.accent]} />}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <RoundButton icon="arrow-left" flip label={t('lead.back')} onPress={leave} size={40} testID="lead-back" />
-        <Button kind="secondary" small icon="pen" label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
+  const tall = Math.max(top, 14) + 290;
+  const hero = (
+    <PersonStage color={faceColor(name)} initials={initialsOf(name)} height={tall} lift={LAP}>
+      <LightBar />
+      <Row style={{ paddingTop: Math.max(top, 12) + 6, paddingHorizontal: 16, justifyContent: 'space-between' }}>
+        <GlassButton icon="back" flip label={t('lead.back')} onPress={leave} testID="lead-back" />
+        <GlassButton icon="pen" word={t('lead.edit')} label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
       </Row>
-      <View style={{ alignItems: 'center', gap: 4, marginTop: -8 }}>
-        <Avatar name={name} size={72} />
-        <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 20, lineHeight: 30, textAlign: 'center', marginTop: 8 }}>
+      <View style={{ position: 'absolute', start: 22, end: 22, bottom: LAP + 14 }}>
+        <Text weight="bold" numberOfLines={1} accessibilityRole="header" style={{ color: '#FFFFFF', fontSize: 27, lineHeight: 40 }}>
           {name}
         </Text>
-        <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
+        <Text numberOfLines={1} style={{ color: '#FFFFFF', opacity: 0.92 }}>
           {[l.company, l.phone ? ltr(l.phone) : l.email].filter(Boolean).join(' · ') || t(`sources.${l.source}`, { defaultValue: l.source })}
         </Text>
       </View>
-      <Row gap={0} align="flex-start" style={{ paddingHorizontal: 30 }}>
+    </PersonStage>
+  );
+
+  return (
+    <Screen edges={[]} hero={hero} contentStyle={{ marginTop: -LAP, borderTopStartRadius: LAP, borderTopEndRadius: LAP, backgroundColor: c.page, paddingHorizontal: 16, paddingTop: 18, gap: 14 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor="#FFFFFF" progressViewOffset={top} colors={[c.accent]} />}>
+      <Row gap={9}>
         {ways.map((w) => (
-          <RoundAction key={w.key} icon={w.icon} label={t(`lead.${w.key}`)} disabled={!w.to} onPress={w.go} testID={`lead-${w.key}`} />
+          <RoundAction key={w.key} icon={w.icon} label={t(w.key === 'meet' ? 'lead.meeting' : `lead.${w.key}`)} tone={w.key === 'whatsapp' && w.to ? c.whatsapp : undefined} disabled={!w.to} onPress={w.go} testID={`lead-${w.key}`} />
         ))}
       </Row>
       {/* What to do now, and the words to do it with. */}
       <Rise>
-        <Card tile style={{ gap: 12 }}>
-          <View style={{ gap: 3 }}>
-            <Row gap={10} style={{ justifyContent: 'space-between' }}>
-              <Text weight="medium" style={{ flex: 1 }}>
+        <Card style={{ gap: 12 }}>
+          <Row gap={12}>
+            <Mark icon={seen?.warmth === 'HOT' ? 'flame' : waiting !== null && waiting >= 24 ? 'clock' : 'message'} tone={seen?.warmth === 'HOT' ? 'danger' : 'accent'} size={44} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text weight="semibold" size="lg">
                 {t(waiting !== null && waiting >= 24 ? 'lead.now.waiting' : seen?.warmth === 'HOT' ? 'lead.now.hot' : waiting !== null ? 'lead.now.fresh' : 'lead.now.keep')}
               </Text>
-              {seen ? <Interested warmth={seen.warmth} /> : null}
-            </Row>
-            <Text size="sm" tone="muted">
-              {[seen ? `${say(seen.sign)}${comma}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
-            </Text>
-          </View>
+              <Text size="sm" tone="muted">
+                {[seen ? `${say(seen.sign)}${comma}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
+              </Text>
+            </View>
+          </Row>
           {wa || l.email ? (
             <>
-              <Text size="sm" style={{ backgroundColor: c.page, borderRadius: 16, borderBottomStartRadius: 5, paddingHorizontal: 14, paddingVertical: 11, overflow: 'hidden' }}>
+              <Text style={{ backgroundColor: c.canvas, borderRadius: 18, borderBottomStartRadius: 5, paddingHorizontal: 15, paddingVertical: 12, overflow: 'hidden' }}>
                 {message}
               </Text>
               <Row gap={8} style={{ flexWrap: 'wrap' }}>
-                <Button small label={t(wa ? 'lead.readyWhatsapp' : 'lead.readyEmail')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
+                <Button small style={{ flexGrow: 1 }} label={t(wa ? 'lead.readyWhatsapp' : 'lead.readyEmail')} icon="send" kind="soft" onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
                 <Button small label={t('lead.otherMessages')} kind="ghost" onPress={() => setWriting(true)} testID="lead-compose" />
               </Row>
             </>
@@ -230,15 +242,11 @@ export default function LeadScreen() {
         {stages.data?.length ? (
           <>
             <ListItem title={t('lead.stage')} leading={<Mark icon="chart-bar" />} trailing={<Badge label={stage ? stageName(stage) : t('lead.noStage')} tone="accent" />} onPress={() => setPicking('stage')} testID="lead-stage" />
-            <Divider />
           </>
         ) : null}
         <ListItem title={t('lead.remind.title')} leading={<Mark icon="bell" />} onPress={() => setPicking('remind')} testID="lead-remind" />
-        <Divider />
-        <ListItem title={t('lead.meet.set')} leading={<Mark icon="calendar" />} onPress={() => setMeeting(remindAt('tomorrow').toISOString())} testID="lead-meet" />
         {canSaveContacts && (l.phone || l.email) ? (
           <>
-            <Divider />
             <ListItem title={t('lead.saveContact')} leading={<Mark icon="user-plus" />} onPress={() => void saveContact(l).then((done) => done && toast(t('lead.savedContact')), () => setError(t('lead.cannotOpen')))} testID="lead-save-contact" />
           </>
         ) : null}
@@ -250,7 +258,6 @@ export default function LeadScreen() {
           <Card padded={false}>
             {open.map((task, i) => (
               <View key={task.id}>
-                {i > 0 && <Divider />}
                 <TaskRow task={task} onToggle={toggleTask} showLead={false} />
               </View>
             ))}
@@ -267,7 +274,6 @@ export default function LeadScreen() {
         <Card padded={false}>
           {(stages.data ?? []).map((x, i) => (
             <View key={x.id}>
-              {i > 0 && <Divider />}
               <ListItem
                 title={stageName(x)}
                 trailing={x.id === l.stageId ? <Icon name="check" size={20} color={c.accentText} /> : <View />}
@@ -287,7 +293,6 @@ export default function LeadScreen() {
         <Card padded={false}>
           {(['hour', 'tomorrow', 'week'] as const).map((k, i) => (
             <View key={k}>
-              {i > 0 && <Divider />}
               <ListItem title={t(`lead.remind.${k}`)} testID={`remind-${k}`} trailing={<View />} onPress={reminding ? undefined : () => (setPicking(null), void remind(remindAt(k)))} />
             </View>
           ))}

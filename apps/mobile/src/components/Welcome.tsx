@@ -2,22 +2,22 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
-import type { FullCard } from '@/lib/card-editor';
+import { WEB_BASE } from '@/lib/config';
 import type { Interest, Lead } from '@/lib/crm';
 import { currentLang, setLang } from '@/lib/i18n';
 import { useColors } from '@/lib/theme';
-import { CardFace } from './CardFace';
 import { NumberTile } from './charts';
 import { LightBar } from './hero';
 import { Dots, Pager } from './Pager';
 import { LeadCard } from './people';
-import { Button, Icon, Row, Text, VMark } from './ui';
+import { Glow, Stage } from './Stage';
+import { Button, Icon, initialsOf, Row, Text, VMark } from './ui';
 
 const PAGES = ['card', 'people', 'numbers'] as const;
 /** The width the examples are drawn at, then made smaller to fit. */
 const WIDE = 340;
-const nothing = () => undefined;
 const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
 /** The first thing a new person sees: what the app does, shown with its own pieces and example people. */
@@ -31,6 +31,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   const art = Math.max(250, Math.min(370, height - 440));
   return (
     <View style={{ flex: 1, backgroundColor: c.brand, paddingTop: Math.max(top, 14) + 6, paddingBottom: Math.max(bottom, 16) + 8 }}>
+      <Glow color={c.brand} />
       <LightBar />
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18 }}>
         <Row gap={11}>
@@ -39,7 +40,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
             Vertex Connect
           </Text>
         </Row>
-        <Pressable accessibilityRole="button" onPress={() => void setLang(other)} style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: 14, backgroundColor: pressed ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.16)', flexDirection: 'row', alignItems: 'center', gap: 7 })}>
+        <Pressable accessibilityRole="button" onPress={() => void setLang(other)} style={({ pressed }) => ({ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: pressed ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.16)', flexDirection: 'row', alignItems: 'center', gap: 7 })}>
           <Icon name="globe" size={17} color="#FFFFFF" />
           <Text size="sm" style={{ color: '#FFFFFF' }}>
             {other === 'en' ? 'English' : 'العربية'}
@@ -96,18 +97,33 @@ function Shrunk({ to, children }: { to: number; children: ReactNode }) {
 
 function ExampleCard() {
   const { t } = useTranslation();
-  const action = (id: string, type: string, order: number, config: Record<string, unknown>) => ({ id, type, order, isActive: true, config });
-  const card: FullCard = {
-    id: 'example',
-    slug: '',
-    ownerId: '',
-    isPublished: true,
-    templateId: '',
-    theme: { accent: '#0E1A33' },
-    vcardData: { fullName: t('welcome.example.name'), title: t('welcome.example.title') },
-    actions: [action('a', 'WHATSAPP', 0, { phone: '+20 100 000 0000' }), action('b', 'EMAIL', 1, { email: 'hello@example.com' }), action('c', 'WEBSITE', 2, { url: 'https://instagram.com/example' })],
-  };
-  return <CardFace card={card} width={WIDE} onOpen={nothing} code />;
+  const name = t('welcome.example.name');
+  return (
+    <View style={{ borderRadius: 34, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.25)', boxShadow: '0 30px 50px -24px rgba(4, 12, 40, 0.75)' }}>
+      <Stage color="#0B7F73" initials={initialsOf(name)} height={360}>
+        <Row align="flex-end" gap={12} style={{ position: 'absolute', start: 20, end: 20, bottom: 20 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text weight="bold" numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 23, lineHeight: 35 }}>
+              {name}
+            </Text>
+            <Text numberOfLines={1} style={{ color: '#FFFFFF', opacity: 0.92 }}>
+              {t('welcome.example.title')}
+            </Text>
+            <Row gap={8} style={{ marginTop: 11 }}>
+              {['whatsapp', 'phone', 'instagram'].map((k) => (
+                <View key={k} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255, 255, 255, 0.2)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={k} size={20} color="#FFFFFF" />
+                </View>
+              ))}
+            </Row>
+          </View>
+          <View style={{ padding: 10, borderRadius: 22, backgroundColor: '#FFFFFF' }}>
+            <QRCode value={`${WEB_BASE}/`} size={84} color="#0B0F19" backgroundColor="#FFFFFF" ecl="L" />
+          </View>
+        </Row>
+      </Stage>
+    </View>
+  );
 }
 
 function ExamplePeople() {

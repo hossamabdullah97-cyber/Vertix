@@ -55,7 +55,6 @@ function Shown({ path, head, draw }: { path: string; head: ReactNode; draw: (dat
 
 /** Numbers side by side under a name. */
 function Figures({ items }: { items: { label: string; value: string }[] }) {
-  const c = useColors();
   return (
     <Row gap={0} style={{ flexWrap: 'wrap', marginTop: 10, rowGap: 12 }}>
       {items.map((x) => (

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { unlock } from '@/lib/lock';
 import { useColors } from '@/lib/theme';
 import { LightBar } from './hero';
+import { Glow } from './Stage';
 import { Button, Text, VMark } from './ui';
 
 /** Over everything while the app is locked; asks for the face or finger at once. */
@@ -28,6 +29,7 @@ export function LockScreen({ onUnlocked, onSignOut }: { onUnlocked: () => void; 
 
   return (
     <View style={{ position: 'absolute', inset: 0, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16, zIndex: 100 }} testID="lock-screen">
+      <Glow color={c.brand} />
       <LightBar />
       <VMark size={72} color="#FFFFFF" />
       <Text size="lg" weight="semibold" style={{ color: '#FFFFFF' }}>

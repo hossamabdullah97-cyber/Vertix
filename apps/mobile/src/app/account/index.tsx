@@ -8,7 +8,7 @@ import { Setting } from '@/components/Setting';
 import { Quiet } from '@/components/studio/parts';
 import { VerifyEmail } from '@/components/VerifyEmail';
 import { toast } from '@/components/Toast';
-import { Button, Card, Divider, Field, Icon, Notice, Row, Screen } from '@/components/ui';
+import { Button, Card, Divider, Field, Icon, Notice, Screen } from '@/components/ui';
 import { api } from '@/lib/api';
 import { WEB_BASE } from '@/lib/config';
 import { useSession } from '@/lib/session';

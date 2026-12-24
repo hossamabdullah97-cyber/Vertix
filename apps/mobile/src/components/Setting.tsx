@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { useColors } from '@/lib/theme';
+import { useTint, type Tint } from '@/lib/theme';
 import { Icon, ListItem, Text } from './ui';
 
-/** The mark at the start of a settings row. */
-export function Mark({ icon, tone = 'accent' }: { icon: string; tone?: 'accent' | 'danger' }) {
-  const c = useColors();
+/** The same thing wears the same colour everywhere. */
+const WEARS: Record<string, Tint> = {
+  check: 'teal', nfc: 'blue', people: 'violet', users: 'violet', settings: 'grey', wallet: 'green', layers: 'amber', 'bars-up': 'blue', calendar: 'red', building: 'grey', 'file-text': 'amber', upload: 'teal',
+  bell: 'amber', lock: 'grey', globe: 'blue', qr: 'violet', help: 'teal', shield: 'green', download: 'blue', mail: 'red', briefcase: 'amber', 'chart-bar': 'teal', 'user-plus': 'green', scan: 'amber', plus: 'blue', monitor: 'grey', 'id-card': 'blue', grid: 'grey', camera: 'violet', clock: 'amber', tag: 'teal', bolt: 'amber', eye: 'blue', user: 'blue',
+};
+
+/** The mark at the start of a row. */
+export function Mark({ icon, tone = 'accent', size = 40 }: { icon: string; tone?: 'accent' | 'danger'; size?: number }) {
+  const tint = useTint()(tone === 'danger' ? 'red' : (WEARS[icon] ?? 'blue'));
   return (
-    <View style={{ width: 24, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={icon} size={21} color={tone === 'danger' ? c.danger : c.ink} />
+    <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: tint.soft, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={size * 0.52} color={tint.ink} />
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import i18next from 'i18next';
 import { API_BASE } from './config';
 import { secrets } from './storage';
+import { whole } from './whole';
 
 /** The same names the website keeps its session under, so a page opened in the app shares it. */
 export const KEYS = { token: 'vertex_token', refresh: 'vertex_refresh', org: 'vertex_org_id' } as const;
@@ -122,8 +123,11 @@ function inWords(body: { code?: string; errors?: unknown; resource?: string; lim
   return apiErrorText(said, fields, i18next.language === 'ar' ? 'ar' : 'en');
 }
 
-async function read<T>(res: Response): Promise<T> {
-  const text = await res.text();
+async function read<T>(got: Response, again?: () => Promise<Response>): Promise<T> {
+  const answer = await whole(got, again);
+  // Asked for again and still nothing: as good as no connection, so what was kept is shown.
+  if (!answer) throw unreachable();
+  const { res, text } = answer;
   let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
@@ -177,7 +181,8 @@ export async function api<T = unknown>(path: string, init: Init = {}): Promise<T
       listeners.forEach((fn) => fn());
     }
   }
-  return read<T>(res);
+  const reads = !init.method || init.method === 'GET';
+  return read<T>(res, reads ? () => current().then((now) => attempt(now.token, now.org)) : undefined);
 }
 
 /** A request nobody needs to be signed in for. */
