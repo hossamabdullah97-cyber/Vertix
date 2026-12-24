@@ -27,8 +27,8 @@ redeploys them:
 the one part, with the pnpm that runs it (Hostinger's own pnpm on the PATH is
 another major version, which will not stand in for the pinned one), and reads
 the variables Hostinger writes to `.env` (`env.cjs`, also used at start); the entry files start it as the Docker images do. The API's
-applies pending database migrations first and stops if one fails, with the
-reason in the log. An API that cannot start answers 503 with the stage and the
+applies pending database migrations first (Prisma's tool runs only when there
+is one to apply) and does not start if one fails, with the reason in the log. An API that cannot start answers 503 with the stage and the
 error code, at any address (`{"status":"down","stage":"migrations","code":"P1001"}`),
 and keeps trying; a 503 page from Hostinger instead means the app is not
 running at all (often the plan's limit on processes).
