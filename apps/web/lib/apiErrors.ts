@@ -140,6 +140,7 @@ export const AR_MESSAGES: Record<string, string> = {
   'No file uploaded': 'لم يتم رفع أي ملف',
   'Only image files are allowed': 'يُسمح بملفات الصور فقط',
   'Only PDF files are allowed': 'يُسمح بملفات PDF فقط',
+  'File too large': 'حجم الملف أكبر من المسموح',
   'Apple Wallet is not set up': 'Apple Wallet غير مُفعّل بعد',
   'Google Wallet is not set up': 'Google Wallet غير مُفعّل بعد',
   'Occasion not found': 'المناسبة غير موجودة',
