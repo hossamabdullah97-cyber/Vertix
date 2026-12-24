@@ -5,8 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { Choice, Quiet } from '@/components/studio/parts';
 import { toast } from '@/components/Toast';
-import { Badge, Button, Card, Divider, Empty, Field, Forward, Ghost, Notice, Row, Screen, SearchField, Segmented, Sheet, Text, ToggleRow } from '@/components/ui';
-import { Press } from '@/components/motion';
+import { Badge, Button, Card, Divider, Empty, Field, ListItem, Ghost, Notice, Row, Screen, SearchField, Segmented, Sheet, Text, ToggleRow } from '@/components/ui';
 import { Mark } from '@/components/Setting';
 import { api } from '@/lib/api';
 import { ltr, type FullCard } from '@/lib/card-editor';
@@ -85,24 +84,21 @@ export default function Chips() {
       {all.length > 1 && <Segmented<Filter> value={filter} onChange={setFilter} options={(['all', 'ACTIVE', 'UNASSIGNED', 'DISABLED'] as const).map((f) => ({ value: f, label: t(`filters.${f}`) }))} />}
       {chips.data && !all.length ? <Empty icon="nfc" title={t('translation:chips.none')} body={t('link.subtitle')} /> : null}
       {chips.data && all.length > 0 && !shown.length ? <Empty icon="search" title={t('empty.noMatch')} /> : null}
-      {shown.map((x) => (
-        <Press key={x.id} onPress={() => setOpen(x.id)} testID="chip-row">
-          <Card>
-            <Row gap={13}>
-              <Mark icon="nfc" />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight="medium" numberOfLines={1}>
-                  {nameOf(x) ?? t('table.notLinked')}
-                </Text>
-                <Text size="sm" tone="muted" numberOfLines={1}>
-                  {[x.assignedUser?.name || x.assignedUser?.email, t('translation:chips.taps', { count: x.activationCount ?? 0, value: number(x.activationCount ?? 0) })].filter(Boolean).join(' · ')}
-                </Text>
-              </View>
-              {x.status !== 'ACTIVE' ? <Badge label={t(`status.${x.status.toLowerCase()}`)} tone={x.status === 'DISABLED' ? 'danger' : 'warning'} /> : <Forward color={c.lineStrong} size={14} />}
-            </Row>
-          </Card>
-        </Press>
-      ))}
+      {shown.length > 0 && (
+        <Card padded={false}>
+          {shown.map((x) => (
+            <ListItem
+              key={x.id}
+              testID="chip-row"
+              title={nameOf(x) ?? t('table.notLinked')}
+              subtitle={[x.assignedUser?.name || x.assignedUser?.email, t('translation:chips.taps', { count: x.activationCount ?? 0, value: number(x.activationCount ?? 0) })].filter(Boolean).join(' · ')}
+              leading={<Mark icon="nfc" />}
+              trailing={x.status !== 'ACTIVE' ? <Badge label={t(`status.${x.status.toLowerCase()}`)} tone={x.status === 'DISABLED' ? 'danger' : 'warning'} /> : undefined}
+              onPress={() => setOpen(x.id)}
+            />
+          ))}
+        </Card>
+      )}
       <One chip={chosen} cards={cards.data ?? []} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} stock={stock} owner={me?.role === 'OWNER'} personal={me?.workspaceKind === 'PERSONAL'} onChange={chips.reload} onClose={() => setOpen(null)} />
       <AddMany open={adding} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} onAdded={chips.reload} onClose={() => setAdding(false)} />
     </Screen>
@@ -135,7 +131,7 @@ function One({ chip: x, cards, members, stock, owner, personal, onChange, onClos
       </Text>
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <Row gap={10}>
-        <Card tile style={{ flex: 1, paddingVertical: 14 }}>
+        <Card style={{ flex: 1, paddingVertical: 14 }}>
           <Text size="xl" weight="bold">
             {number(x.activationCount ?? 0)}
           </Text>
@@ -143,7 +139,7 @@ function One({ chip: x, cards, members, stock, owner, personal, onChange, onClos
             {t('table.taps')}
           </Text>
         </Card>
-        <Card tile style={{ flex: 1, paddingVertical: 14 }}>
+        <Card style={{ flex: 1, paddingVertical: 14 }}>
           <Text size="lg" weight="semibold" style={{ lineHeight: 34 }} numberOfLines={1}>
             {x.lastScanAt ? relative(x.lastScanAt) : t('table.never')}
           </Text>

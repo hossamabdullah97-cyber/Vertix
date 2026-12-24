@@ -13,11 +13,13 @@ import { useColors } from '@/lib/theme';
 import { ground } from '@/lib/tint';
 import { useApi } from '@/lib/use-api';
 import { Blue } from './Blue';
-import { logoOf } from './CardFace';
 import { ChipFlow } from './ChipFlow';
 import { Rise } from './motion';
 import { RoundAction } from './people';
 import { Avatar, Button, Icon, Loading, Row, Text } from './ui';
+
+/** The company's logo on a card, when it has its own. */
+const logoOf = (card: Pick<FullCard, 'theme'>) => (typeof card.theme?.logo === 'string' ? card.theme.logo : '');
 
 export type Way = 'qr' | 'nfc';
 
@@ -56,7 +58,7 @@ export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?:
               }}
               style={{ flex: 1, minHeight: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#FFFFFF' : 'transparent' }}
             >
-              <Text weight={on ? 'semibold' : 'medium'} style={{ color: on ? '#10141C' : '#FFFFFF' }}>
+              <Text weight={on ? 'semibold' : 'medium'} style={{ color: on ? '#0B0F19' : '#FFFFFF' }}>
                 {t(`share.${w}`)}
               </Text>
             </Pressable>
@@ -106,7 +108,7 @@ function Picker({ cards, at, onPick }: { cards: FullCard[]; at: string; onPick: 
         const on = x.id === at;
         return (
           <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(x.id)} style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? '#FFFFFF' : 'rgba(255, 255, 255, 0.16)' }}>
-            <Text weight="medium" style={{ color: on ? '#10141C' : '#FFFFFF', fontSize: 14 }}>
+            <Text weight="medium" style={{ color: on ? '#0B0F19' : '#FFFFFF', fontSize: 14 }}>
               {cardName(x)}
             </Text>
           </Pressable>
@@ -141,7 +143,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
         <View style={{ position: 'absolute', top: -42, borderRadius: 46, borderWidth: 4, borderColor: '#FFFFFF' }}>
           {who.avatar ? <Image source={{ uri: who.avatar }} style={{ width: 84, height: 84, borderRadius: 42 }} accessibilityIgnoresInvertColors /> : <Avatar name={name} size={84} />}
         </View>
-        <Text weight="bold" numberOfLines={1} style={{ color: '#10141C', fontSize: 20, lineHeight: 30, textAlign: 'center' }}>
+        <Text weight="bold" numberOfLines={1} style={{ color: '#0B0F19', fontSize: 20, lineHeight: 30, textAlign: 'center' }}>
           {name}
         </Text>
         {role ? (
@@ -152,7 +154,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
         <View style={{ paddingVertical: 16 }} testID="meet-qr">
           <QRCode value={`${url}?via=qr`} size={size} color="#10141C" backgroundColor="#FFFFFF" ecl={logo ? 'H' : 'M'} {...(logo ? { logo: { uri: logo }, logoSize: size * 0.2, logoMargin: 5, logoBorderRadius: 10, logoBackgroundColor: '#FFFFFF' } : {})} />
         </View>
-        <Text weight="medium" style={{ color: '#10141C', textAlign: 'center' }}>
+        <Text weight="medium" style={{ color: '#0B0F19', textAlign: 'center' }}>
           {t('share.qrHint')}
         </Text>
         <Text size="sm" numberOfLines={1} style={{ color: '#5A6270', textAlign: 'center' }}>

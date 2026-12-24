@@ -84,7 +84,7 @@ function One({ group, stages, onMerged, onDifferent }: { group: Group; stages: S
     }
   }
   return (
-    <Card tile style={{ gap: 12 }}>
+    <Card style={{ gap: 12 }}>
       <Row gap={8}>
         {group.by.map((b) => (
           <Badge key={b} label={t(`duplicates.by.${b}`)} tone="warning" />

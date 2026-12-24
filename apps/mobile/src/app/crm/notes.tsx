@@ -37,7 +37,7 @@ export default function Notes() {
       {data && !data.length ? <Empty icon="file-text" title={t(`notes.empty.${filter}`)} /> : null}
       {(data ?? []).map((n) => (
         <Pressable key={n.id} accessibilityRole="button" onPress={() => router.push(`/lead/${n.lead.id}`)}>
-          <Card tile style={{ gap: 9 }}>
+          <Card style={{ gap: 9 }}>
             <Row gap={11}>
               <Face name={n.author?.name} photo={n.author?.avatarUrl} size={36} />
               <Text weight="medium" style={{ flex: 1 }} numberOfLines={1}>

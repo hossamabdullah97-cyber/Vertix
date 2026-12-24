@@ -88,13 +88,14 @@ export default function Notifications() {
         }
         ListEmptyComponent={loading || error ? null : <Empty icon={tab === 'unread' ? 'check' : tab === 'archived' ? 'inbox' : 'bell'} title={t(`empty.${tab}Title`)} body={t(tab === 'archived' ? 'empty.archivedBody' : 'empty.body')} />}
         renderSectionHeader={({ section }) => (
-          <Text size="xs" weight="medium" tone="faint" style={{ marginTop: 16, marginBottom: 4 }}>
+          <Text size="sm" weight="medium" tone="faint" style={{ marginTop: 18, marginBottom: 8, paddingHorizontal: 4 }}>
             {t(`groups.${section.key}`)}
           </Text>
         )}
-        ItemSeparatorComponent={Gap}
-        renderItem={({ item }) => (
+        renderItem={({ item, index, section }) => (
           <One
+            first={index === 0}
+            last={index === section.data.length - 1}
             n={item}
             archived={tab === 'archived'}
             onOpen={() => void open(item)}
@@ -107,22 +108,20 @@ export default function Notifications() {
   );
 }
 
-const Gap = () => <View style={{ height: 4 }} />;
-
-function One({ n, archived, other, onOpen, onArchive }: { n: Notif; archived: boolean; /** The workspace it is about, when that is not the open one. */ other?: string; onOpen: () => void; onArchive: () => void }) {
+function One({ n, first, last, archived, other, onOpen, onArchive }: { n: Notif; /** Its place on the day's sheet. */ first: boolean; last: boolean; archived: boolean; /** The workspace it is about, when that is not the open one. */ other?: string; onOpen: () => void; onArchive: () => void }) {
   const { t } = useTranslation('notifications');
   const c = useColors();
   const said = describe(n, t, currentLang());
   const tone = toneOf(n);
   const [soft, ink] = n.readAt ? [c.canvas, c.muted] : tone === 'danger' ? [c.dangerSoft, c.danger] : tone === 'warning' ? [c.warningSoft, c.warning] : [c.accentSoft, c.accentText];
   return (
-    <Pressable testID="notification" accessibilityRole="button" onPress={onOpen} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : 'transparent', borderRadius: radius.md, marginHorizontal: -10, paddingHorizontal: 10, paddingVertical: 8 })}>
+    <Pressable testID="notification" accessibilityRole="button" onPress={onOpen} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : c.surface, borderTopStartRadius: first ? radius.lg : 0, borderTopEndRadius: first ? radius.lg : 0, borderBottomStartRadius: last ? radius.lg : 0, borderBottomEndRadius: last ? radius.lg : 0, paddingStart: 16, paddingEnd: 8, paddingTop: first ? 14 : 9, paddingBottom: last ? 14 : 9 })}>
       <Row gap={13} align="flex-start">
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={CATEGORY_ICON[n.category] ?? 'bell'} size={20} color={ink} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text weight={n.readAt ? 'regular' : 'medium'}>{said.title}</Text>
+          <Text weight={n.readAt ? 'regular' : 'semibold'}>{said.title}</Text>
           {said.body ? (
             <Text size="sm" tone="muted" numberOfLines={2}>
               {said.body}

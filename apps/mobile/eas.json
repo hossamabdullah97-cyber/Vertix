@@ -23,6 +23,13 @@
         "SMALL_APK": "1"
       }
     },
+    "trial": {
+      "extends": "preview",
+      "channel": "trial",
+      "env": {
+        "SMALL_APK": "x86_64"
+      }
+    },
     "production": {
       "environment": "production",
       "autoIncrement": true,

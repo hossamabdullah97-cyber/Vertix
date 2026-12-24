@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
 import { router, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { Press } from '@/components/motion';
-import { Avatar, Badge, Card, Empty, Ghost, Notice, Row, Screen, Text } from '@/components/ui';
+import { Avatar, Badge, Card, Empty, Ghost, Notice, ListItem, Screen } from '@/components/ui';
 import type { Lead, Stage } from '@/lib/crm';
 import { currentLang } from '@/lib/i18n';
 import { useApi } from '@/lib/use-api';
@@ -35,24 +33,21 @@ export default function Companies() {
       {leads.error && !leads.data ? <Notice tone="danger">{leads.error}</Notice> : null}
       {leads.loading && !leads.data ? [0, 1, 2, 3].map((i) => <Ghost key={i} height={76} />) : null}
       {leads.data && !list.length ? <Empty icon="building" title={t('companies.emptyTitle')} body={t('companies.emptyDesc')} /> : null}
-      {list.map((x) => (
-        <Press key={x.name} onPress={() => router.dismissTo({ pathname: '/leads', params: { q: x.name } })} testID="company">
-          <Card>
-            <Row gap={13}>
-              <Avatar name={x.name} size={40} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight="medium" numberOfLines={1}>
-                  {x.name}
-                </Text>
-                <Text size="sm" tone="muted" numberOfLines={1}>
-                  {t('companies.wonSummary', { won: x.won, contacts: t('companies.contact', { count: x.count }) })}
-                </Text>
-              </View>
-              {x.value > 0 ? <Badge label={formatMoney(x.value, currentLang())} tone="accent" /> : null}
-            </Row>
-          </Card>
-        </Press>
-      ))}
+      {list.length > 0 && (
+        <Card padded={false}>
+          {list.map((x) => (
+            <ListItem
+              key={x.name}
+              testID="company"
+              title={x.name}
+              subtitle={t('companies.wonSummary', { won: x.won, contacts: t('companies.contact', { count: x.count }) })}
+              leading={<Avatar name={x.name} size={46} />}
+              trailing={x.value > 0 ? <Badge label={formatMoney(x.value, currentLang())} tone="accent" /> : undefined}
+              onPress={() => router.dismissTo({ pathname: '/leads', params: { q: x.name } })}
+            />
+          ))}
+        </Card>
+      )}
     </Screen>
   );
 }

@@ -65,7 +65,7 @@ export function Swipe({ label, children, at, inset = 18 }: { label: string; chil
 /** What is in use is ringed in ink, with a line of the page between. */
 export function useRing() {
   const c = useColors();
-  const page = c.page;
+  const page = c.surface;
   return (on: boolean, r: number) => ({ borderRadius: r, boxShadow: on ? `0 0 0 3px ${page}, 0 0 0 5.5px ${c.ink}` : undefined });
 }
 
@@ -73,8 +73,8 @@ export function useRing() {
 export function Word({ on, onPick, children, testID }: { on: boolean; onPick: () => void; children: ReactNode; testID?: string }) {
   const c = useColors();
   return (
-    <Pressable hitSlop={{ top: 6, bottom: 6 }} onPress={onPick} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={[{ minHeight: 36, justifyContent: 'center', borderRadius: 18, paddingHorizontal: 15, backgroundColor: on ? c.ink : c.canvas }]}>
-      <Text size="sm" weight={on ? 'medium' : 'regular'} numberOfLines={1} style={{ color: on ? c.page : c.ink }}>
+    <Pressable hitSlop={{ top: 6, bottom: 6 }} onPress={onPick} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={[{ minHeight: 36, justifyContent: 'center', borderRadius: 18, paddingHorizontal: 15, backgroundColor: on ? c.main : c.canvas }]}>
+      <Text size="sm" weight={on ? 'medium' : 'regular'} numberOfLines={1} style={{ color: on ? c.onMain : c.ink }}>
         {children}
       </Text>
     </Pressable>
@@ -327,7 +327,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(10, 13, 18, 0.5)', justifyContent: 'flex-end' }} onPress={() => setOpen(false)} accessibilityLabel={t('common.close')}>
-          <Pressable style={{ maxHeight: '75%', backgroundColor: c.page, borderTopStartRadius: 26, borderTopEndRadius: 26, overflow: 'hidden' }} onPress={() => undefined}>
+          <Pressable style={{ maxHeight: '75%', backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26, overflow: 'hidden' }} onPress={() => undefined}>
             <SafeAreaView edges={['bottom']} style={{ flexShrink: 1 }}>
               <Text size="lg" weight="semibold" style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10 }}>
                 {label}

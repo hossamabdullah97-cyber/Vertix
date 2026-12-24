@@ -17,7 +17,7 @@ import { Payments } from '@/components/studio/Payments';
 import { QuickStart } from '@/components/studio/QuickStart';
 import { SettingsPane } from '@/components/studio/SettingsPane';
 import { WorkPane } from '@/components/studio/WorkPane';
-import { Button, Icon, Loading, Notice, Row, Text } from '@/components/ui';
+import { Button, Icon, Loading, Notice, OnTile, Row, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { CardAction, FullCard } from '@/lib/card-editor';
 import { cardName } from '@/lib/cards';
@@ -209,7 +209,7 @@ function Editor({ start }: { start: Place }) {
   );
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
       <Row gap={4} style={{ height: 54, paddingEnd: 8, paddingStart: 4 }}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
           <BackArrow />
@@ -313,7 +313,7 @@ function Editor({ start }: { start: Place }) {
                 ) : (
                   <>
                     {s.apart && (
-                      <View style={{ borderRadius: 20, backgroundColor: c.soft, padding: 16, gap: 12, marginBottom: 24 }}>
+                      <View style={{ borderRadius: 20, backgroundColor: c.canvas, padding: 16, gap: 12, marginBottom: 24 }}>
                         <Text>{t('look.team.apart')}</Text>
                         <Row gap={8} style={{ flexWrap: 'wrap' }}>
                           <Button small label={t('look.team.apply')} onPress={() => void s.saveOrg({ team: teamLookFrom(s.theme, s.vcard, s.team!.locks) }).catch(() => undefined)} />
@@ -336,7 +336,7 @@ function Editor({ start }: { start: Place }) {
             // One card for both pages: it moves with the form, and stays over the look's choices at half its size.
             (look ? (
               <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: 0, start: 0, end: 0, transform: [{ translateY: back }] }}>
-                <View style={{ height: tall + 24, backgroundColor: c.page, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12 }}>
+                <View style={{ height: tall + 24, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12 }}>
                   <Animated.View style={{ transform: [{ scale: small }], transformOrigin: 'bottom' }}>
                     <Pressable onPress={() => (at.current > tall / 4 ? scroll.current?.scrollTo({ y: 0, animated: true }) : setPreview(true))} accessibilityRole="button" accessibilityLabel={t('phoneBar.see')} testID="stage-open">
                       <View pointerEvents="none">{stage}</View>
@@ -345,7 +345,7 @@ function Editor({ start }: { start: Place }) {
                   <Pill side="start" label={t('look.surprise')} testID="look-surprise" onPress={() => s.onDressed(surprise(s.look, s.coverImage, !!s.profile.brand?.mark))} />
                   <Pill side="end" label={t('commandBar.undo')} testID="look-undo" onPress={s.undo} />
                 </View>
-                <View style={{ height: GROUPS, backgroundColor: c.page, justifyContent: 'center' }}>
+                <View style={{ height: GROUPS, backgroundColor: c.surface, justifyContent: 'center' }}>
                   <Row gap={7} style={{ paddingHorizontal: 14 }}>
                     {LOOK_GROUPS.map((g) => chip(g, t(`look.groups.${g}`), group === g, () => setGroup(g), `look-${g}`))}
                   </Row>
@@ -364,7 +364,7 @@ function Editor({ start }: { start: Place }) {
       <Menu open={menu} onClose={() => setMenu(false)} items={items} />
       <ShareSheet open={sharing} onClose={() => setSharing(false)} id={s.id} slug={s.card.slug} name={name} />
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
-        <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
+        <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
           <Row gap={8} style={{ height: 54, paddingHorizontal: 12, justifyContent: 'space-between' }}>
             <Pressable onPress={() => setPreview(false)} accessibilityRole="button" testID="preview-back" style={{ minHeight: 38, borderRadius: 19, backgroundColor: c.canvas, paddingHorizontal: 15, justifyContent: 'center' }}>
               <Row gap={8}>
@@ -407,7 +407,8 @@ function Pill({ side, label, onPress, testID }: { side: 'start' | 'end'; label: 
 function Opened({ start }: { start: Place }) {
   const { vcard, actions, sections, reload } = useStudio();
   const [guided, setGuided] = useState(() => !vcard.fullName && !actions.length && !sections.length && start === PLACES.profile);
-  return guided ? <QuickStart onSkip={() => setGuided(false)} onDone={() => void reload().then(() => setGuided(false))} /> : <Editor start={start} />;
+  // Every part of it stands on white.
+  return <OnTile.Provider value>{guided ? <QuickStart onSkip={() => setGuided(false)} onDone={() => void reload().then(() => setGuided(false))} /> : <Editor start={start} />}</OnTile.Provider>;
 }
 
 export default function EditCard() {
@@ -428,7 +429,7 @@ export default function EditCard() {
 
   if (!inWorkspace || !card)
     return (
-      <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: c.page, padding: 18 }]}>
+      <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: c.surface, padding: 18 }]}>
         <RoundButton icon="arrow-left" flip label={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         {error ? (
           <View style={{ marginTop: 18 }}>

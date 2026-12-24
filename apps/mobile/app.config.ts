@@ -9,7 +9,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  *   (else app.json's extra.eas.projectId).
  * - GOOGLE_SERVICES_JSON: the Firebase project's google-services.json (an EAS
  *   file variable), which Android needs to receive them.
- * - SMALL_APK: an install file a third of the size, for phones alone.
+ * - SMALL_APK: an install file a third of the size: "1" for phones alone, or the one
+ *   processor named ("x86_64", a virtual phone).
  */
 
 // The signed-in pages the app opens itself; the website lists the same
@@ -29,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins: [
       ...(config.plugins ?? []),
       // A file to install by hand (eas.json "phone"): only what phones run on, packed. An emulator needs the whole one.
-      ...(process.env.SMALL_APK ? [['expo-build-properties', { android: { buildArchs: ['arm64-v8a', 'armeabi-v7a'], useLegacyPackaging: true } }] as [string, unknown]] : []),
+      ...(process.env.SMALL_APK ? [['expo-build-properties', { android: { buildArchs: process.env.SMALL_APK === '1' ? ['arm64-v8a', 'armeabi-v7a'] : [process.env.SMALL_APK], useLegacyPackaging: true } }] as [string, unknown]] : []),
     ],
     ios: {
       ...config.ios,

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
-import { type Tabs } from 'expo-router';
+import { router, type Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { awaitsReply, type Lead } from '@/lib/crm';
 import { tick } from '@/lib/haptic';
-import { useColors } from '@/lib/theme';
+import { FLOAT, useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 import { Icon, Text } from './ui';
 
@@ -19,9 +19,11 @@ const PLACES = [
   { route: 'more', icon: 'menu', label: 'tabs.more' },
 ] as const;
 
-/** Under a tab's last line. The bar stands below the page, not over it. */
-export const TAB_ROOM = 28;
+const TALL = 66;
+/** Under a tab's last line: the bar floats over the page. */
+export const TAB_ROOM = TALL + 58;
 
+/** The four pages, and beside them the one thing always at hand: the code to be scanned. */
 export function TabBar({ state, navigation }: Props) {
   const { t } = useTranslation();
   const c = useColors();
@@ -39,43 +41,42 @@ export function TabBar({ state, navigation }: Props) {
   const at = state.routes[state.index]?.name;
 
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.line, paddingBottom: Math.max(bottom, 6), paddingHorizontal: 6 }}>
-      {PLACES.map((p) => {
-        const on = at === p.route;
-        const color = on ? c.accentText : c.faint;
-        const count = p.route === 'leads' ? waiting : 0;
-        return (
-          <Pressable
-            key={p.route}
-            testID={`tab-${p.route}`}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={count ? `${t(p.label)}، ${t('leads.waitingCount', { count })}` : t(p.label)}
-            onPress={() => {
-              const route = state.routes.find((r) => r.name === p.route)!;
-              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (on || event.defaultPrevented) return;
-              tick();
-              navigation.navigate(p.route);
-            }}
-            style={{ flex: 1, alignItems: 'center', paddingTop: 9, paddingBottom: 4, gap: 2 }}
-          >
-            <View style={{ width: 44, height: 26, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={p.icon} size={22} color={color} />
-              {count ? (
-                <View style={{ position: 'absolute', top: -4, end: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.badge, borderWidth: 1.5, borderColor: c.page, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text weight="semibold" style={{ color: '#FFFFFF', fontSize: 10, lineHeight: 14 }}>
-                    {count > 99 ? '99+' : count}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <Text weight={on ? 'medium' : 'regular'} numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ color, fontSize: 11, lineHeight: 16 }}>
-              {t(p.label)}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View pointerEvents="box-none" style={{ position: 'absolute', start: 16, end: 16, bottom: Math.max(bottom, 10) + 8, flexDirection: 'row', gap: 10 }}>
+      <View accessibilityRole="tablist" style={{ flex: 1, height: TALL, borderRadius: TALL / 2, backgroundColor: c.bar, boxShadow: FLOAT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
+        {PLACES.map((p) => {
+          const on = at === p.route;
+          const color = on ? c.accentText : c.muted;
+          const count = p.route === 'leads' ? waiting : 0;
+          return (
+            <Pressable
+              key={p.route}
+              testID={`tab-${p.route}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={count ? `${t(p.label)}، ${t('leads.waitingCount', { count })}` : t(p.label)}
+              onPress={() => {
+                const route = state.routes.find((r) => r.name === p.route)!;
+                const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (on || event.defaultPrevented) return;
+                tick();
+                navigation.navigate(p.route);
+              }}
+              style={{ flex: 1, height: TALL - 12, borderRadius: TALL / 2, alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: on ? c.accentSoft : 'transparent' }}
+            >
+              <View>
+                <Icon name={p.icon} size={23} color={color} outline={!on} />
+                {count ? <View style={{ position: 'absolute', top: -2, end: -5, width: 11, height: 11, borderRadius: 6, backgroundColor: c.badge, borderWidth: 2, borderColor: on ? c.accentSoft : c.bar }} /> : null}
+              </View>
+              <Text weight={on ? 'semibold' : 'medium'} numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ color, fontSize: 11, lineHeight: 16 }}>
+                {t(p.label)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('cards.share')} testID="tab-share" onPress={() => (tick(), router.push('/share'))} style={({ pressed }) => ({ width: TALL, height: TALL, borderRadius: TALL / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }], boxShadow: '0 14px 28px -8px rgba(21, 87, 230, 0.6)' })}>
+        <Icon name="qr" size={27} color={c.onAccent} />
+      </Pressable>
     </View>
   );
 }

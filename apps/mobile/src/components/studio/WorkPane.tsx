@@ -72,7 +72,7 @@ export function WorkPane({ asked, onAsked, onMain, onOpened, children }: { /** T
         ))}
       </View>
       {!all && <Button small label={t('work.all')} kind="ghost" onPress={() => setAll(true)} style={{ marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 0 }} testID="work-all" />}
-      <Row gap={12} style={{ marginTop: 12, borderRadius: 20, backgroundColor: c.soft, paddingVertical: 10, paddingStart: 16, paddingEnd: 10 }}>
+      <Row gap={12} style={{ marginTop: 12, borderRadius: 20, backgroundColor: c.canvas, paddingVertical: 10, paddingStart: 16, paddingEnd: 10 }}>
         <View style={{ flex: 1 }}>
           <Text size="sm" tone="muted">
             {t('work.firstButton')}
