@@ -9,6 +9,7 @@ import { whatsappHref, type Lead } from '@/lib/crm';
 import { date } from '@/lib/format';
 import { buzz, tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
+import { useKeepInSight } from '@/lib/keep-in-sight';
 import { alreadyKept, enough, meetingBody, newId, placesFor, reminderAt, REMINDERS, stay, type Moment as Said, type Person } from '@/lib/meeting';
 import { write } from '@/lib/outbox';
 import { useSession } from '@/lib/session';
@@ -44,6 +45,10 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
   const leads = useApi<Lead[]>('/leads');
   const occasions = useApi<Occasion[]>('/orgs/occasions');
   const cards = useApi<FullCard[]>('/cards');
+
+  const scroll = useRef<ScrollView>(null);
+  const at = useRef(0);
+  useKeepInSight(scroll, at, BAR);
 
   const [who, setWho] = useState(start);
   const [writing, setWriting] = useState(typing);
@@ -159,7 +164,7 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.surface }}>
       <LightBar />
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView ref={scroll} onScroll={(e) => (at.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={{ backgroundColor: color, overflow: 'hidden', paddingTop: Math.max(top, 12) + 6, paddingHorizontal: 16, paddingBottom: LAP + 18, gap: 14 }}>
           <Glow color={color} />
           <Row style={{ justifyContent: 'space-between' }}>
@@ -287,6 +292,8 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
   );
 }
 
+/** The buttons under the page, which stand on the keyboard while something is written. */
+const BAR = 80;
 /** How far the page climbs over their colour. */
 const LAP = 28;
 
