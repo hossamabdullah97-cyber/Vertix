@@ -607,7 +607,8 @@
     "taps_two": "لمستان",
     "taps_few": "{{value}} لمسات",
     "taps_many": "{{value}} لمسة",
-    "taps_other": "{{value}} لمسة"
+    "taps_other": "{{value}} لمسة",
+    "none": "لا شرائح بعد"
   },
   "workspace": {
     "files": "الشعارات والصور المشتركة",

@@ -228,3 +228,12 @@ src/components/     ui.tsx (the design system's pieces), WebPage (the website in
 src/lib/            api + session, web-sign-in, push, links, errors, outbox + cache, lock, tasks, i18n, theme, format, crm rules (as on the web), cards, card-editor, upload, chips, nfc
 src/locales/        en.json, ar.json
 ```
+
+## Trying it on a phone's engine
+
+The browser build is not the phone: Android and iOS run the app on Hermes,
+which has no `Intl.RelativeTimeFormat`, `PluralRules` or `ListFormat` of its own.
+`src/lib/engine.ts` adds them before anything else loads, and
+`src/lib/engine.test.ts` checks the app's words with them taken away. Before a
+change goes to phones, open its screens on an Android build (a phone, or the
+emulator with the preview APK): what draws in a browser may not draw there.

@@ -568,7 +568,8 @@
     "byNumber": "Add by serial number",
     "taps_one": "1 tap",
     "taps_other": "{{value}} taps",
-    "taps_zero": "Not tapped yet"
+    "taps_zero": "Not tapped yet",
+    "none": "No chips yet"
   },
   "workspace": {
     "files": "Shared logos and pictures",
