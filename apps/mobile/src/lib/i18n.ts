@@ -103,7 +103,7 @@ async function restartApp(): Promise<void> {
     if (Updates.isEnabled && !__DEV__) await Updates.reloadAsync();
     else await reloadAppAsync('language');
     // The new start takes over from here; one that never comes must not leave the app waiting.
-    await new Promise((r) => setTimeout(r, 4000));
+    await new Promise((r) => setTimeout(r, 10_000));
   } catch {
     // the caller goes on without it
   }
