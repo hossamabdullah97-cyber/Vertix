@@ -23,7 +23,7 @@ import { radius, useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 
 /** As many as are read at a glance; the rest are a tap away. */
-const ROWS = 4;
+const ROWS = 3;
 /** How far the card climbs onto the blue. */
 const LAP = 92;
 
@@ -150,7 +150,7 @@ export default function Home() {
         ) : people.length ? (
           <>
             {people.slice(0, ROWS).map((l) => (
-              <LeadCard key={l.id} lead={l} interest={leads.by.get(l.id)} testID="home-lead" />
+              <LeadCard key={l.id} lead={l} interest={leads.by.get(l.id)} reach testID="home-lead" />
             ))}
             {people.length > ROWS && <Button label={t('home.moreToday', { count: people.length - ROWS })} kind="secondary" onPress={() => router.push('/leads')} />}
           </>

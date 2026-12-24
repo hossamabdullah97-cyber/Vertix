@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View, type TextInput } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { Welcome } from '@/components/Welcome';
 import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { AppleSignIn, type AppleCredential } from '@/components/AppleSignIn';
 import { ApiError, appleLogin, completeTwoStep, login } from '@/lib/api';
@@ -20,7 +22,27 @@ export function explain(e: unknown, t: (k: string) => string): string {
   return t('login.errors.network');
 }
 
-export default function Login() {
+const WELCOMED = 'vertex_welcomed';
+
+/** Someone new to the app is first shown what it does; whoever has been here goes straight to signing in. */
+export default function Entry() {
+  const [welcomed, setWelcomed] = useState<boolean | null>(null);
+  useEffect(() => {
+    void AsyncStorage.getItem(WELCOMED).then((v) => setWelcomed(!!v), () => setWelcomed(true));
+  }, []);
+  if (welcomed === null) return null;
+  if (welcomed) return <Login />;
+  return (
+    <Welcome
+      onDone={() => {
+        void AsyncStorage.setItem(WELCOMED, '1').catch(() => undefined);
+        setWelcomed(true);
+      }}
+    />
+  );
+}
+
+function Login() {
   const { t } = useTranslation();
   const { refresh } = useSession();
   const [email, setEmail] = useState('');

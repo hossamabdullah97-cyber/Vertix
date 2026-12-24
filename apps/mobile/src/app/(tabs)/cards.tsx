@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, I18nManager, Platform, Pressable, RefreshControl, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Alert, Pressable, RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CardFace } from '@/components/CardFace';
 import { Face } from '@/components/Face';
 import { Press, Rise } from '@/components/motion';
+import { Dots, Pager } from '@/components/Pager';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Badge, Button, Card, Divider, Empty, Forward, Ghost, Icon, ListItem, Notice, PageTitle, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { identityOf, lookOf, type FullCard } from '@/lib/card-editor';
 import { progressOf, STEP_OPENS } from '@/lib/card-progress';
 import { cardName } from '@/lib/cards';
-import { tick } from '@/lib/haptic';
-import { currentLang } from '@/lib/i18n';
 import { useReturn } from '@/lib/leads';
 import { useSession } from '@/lib/session';
 import { ground } from '@/lib/tint';
@@ -153,70 +152,41 @@ const FIRST = 8;
 function Deck({ cards, at, onAt, creating, onNew }: { cards: FullCard[]; at: number; onAt: (i: number) => void; creating: boolean; onNew: () => void }) {
   const { t } = useTranslation();
   const c = useColors();
-  const [w, setW] = useState(0);
   const pages: (FullCard | null)[] = [...cards, null];
-  const [now, setNow] = useState(0);
-  // Where the finger has it, counted from the side the language starts at (the phone counts from the left, a browser backwards).
-  const follow = ({ nativeEvent: e }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const rtl = Platform.OS === 'web' ? currentLang() === 'ar' : I18nManager.isRTL;
-    const x = !rtl ? e.contentOffset.x : Platform.OS === 'web' ? Math.abs(e.contentOffset.x) : e.contentSize.width - e.contentOffset.x - e.layoutMeasurement.width;
-    const i = Math.max(0, Math.min(pages.length - 1, Math.round(x / w)));
-    if (i === now) return;
-    setNow(i);
-    tick();
-    onAt(i);
-  };
   return (
     <View style={{ gap: 14 }}>
       {/* As wide as the screen, so a card leaves by its edge and not through a margin. */}
-      <View style={{ marginHorizontal: -18, minHeight: FACE_HEIGHT + 30, marginBottom: -30 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-        {w > 0 && (
-          <FlatList
-            horizontal
-            pagingEnabled
-            data={pages}
-            keyExtractor={(x) => x?.id ?? 'new'}
-            showsHorizontalScrollIndicator={false}
-            getItemLayout={(_, index) => ({ length: w, offset: w * index, index })}
-            onScroll={follow}
-            scrollEventThrottle={32}
-            testID="cards-deck"
-            renderItem={({ item, index }) => (
-              <View style={{ width: w, paddingHorizontal: 18, paddingBottom: 30 }}>
-                {item ? (
-                  <CardFace card={item} width={w - 36} height={FACE_HEIGHT} testID={index ? undefined : 'card-main'} onOpen={() => router.push(`/card/${item.id}`)} onShare={() => router.push({ pathname: '/share', params: { cardId: item.id } })} />
-                ) : (
-                  <Press onPress={onNew} disabled={creating} testID="deck-new" style={{ height: FACE_HEIGHT, borderRadius: radius.xl, borderWidth: 2, borderStyle: 'dashed', borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 30, opacity: creating ? 0.5 : 1 }}>
-                    <View style={{ width: 66, height: 66, borderRadius: 22, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="plus" size={30} color={c.accentText} />
-                    </View>
-                    <Text size="lg" weight="semibold">
-                      {t('cards.new')}
-                    </Text>
-                    <Text tone="muted" style={{ textAlign: 'center' }}>
-                      {t('cards.newBody')}
-                    </Text>
-                  </Press>
-                )}
-              </View>
+      <Pager
+        pages={pages}
+        keyOf={(x) => x?.id ?? 'new'}
+        onAt={onAt}
+        testID="cards-deck"
+        style={{ marginHorizontal: -18, minHeight: FACE_HEIGHT + 30, marginBottom: -30 }}
+        render={(item, index, w) => (
+          <View style={{ paddingHorizontal: 18, paddingBottom: 30 }}>
+            {item ? (
+              <CardFace card={item} width={w - 36} height={FACE_HEIGHT} testID={index ? undefined : 'card-main'} onOpen={() => router.push(`/card/${item.id}`)} onShare={() => router.push({ pathname: '/share', params: { cardId: item.id } })} />
+            ) : (
+              <Press onPress={onNew} disabled={creating} testID="deck-new" style={{ height: FACE_HEIGHT, borderRadius: radius.xl, borderWidth: 2, borderStyle: 'dashed', borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 30, opacity: creating ? 0.5 : 1 }}>
+                <View style={{ width: 66, height: 66, borderRadius: 22, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="plus" size={30} color={c.accentText} />
+                </View>
+                <Text size="lg" weight="semibold">
+                  {t('cards.new')}
+                </Text>
+                <Text tone="muted" style={{ textAlign: 'center' }}>
+                  {t('cards.newBody')}
+                </Text>
+              </Press>
             )}
-          />
+          </View>
         )}
-      </View>
-      <Row gap={7} style={{ justifyContent: 'center' }}>
-        {pages.length > 9 ? (
-          <Text size="sm" tone="muted">
-            {`${Math.min(at + 1, cards.length)} / ${cards.length}`}
-          </Text>
-        ) : (
-          pages.map((x, i) => (
-          <View key={x?.id ?? 'new'} style={{ width: i === at ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i === at ? c.accent : c.faint, opacity: i === at ? 1 : 0.4 }} />
-          ))
-        )}
-      </Row>
+      />
+      <Dots count={pages.length} at={at} />
     </View>
   );
 }
+
 /** How much of the card is there, and the next thing worth adding. */
 function Progress({ card }: { card: FullCard }) {
   const { t } = useTranslation();
