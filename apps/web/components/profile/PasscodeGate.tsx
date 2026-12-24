@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { VMark } from '@/components/brand/VMark';
-import { Icon } from '@/components/Icon';
+import { LineIcon as Icon } from '@/components/LineIcon';
 import { fill, profileStrings, type Lang } from '@/lib/profileI18n';
 import { profileAttrs, profileStyle, type ThemeMode } from '@/lib/profile';
 

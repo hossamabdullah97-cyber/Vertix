@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
@@ -113,17 +114,15 @@ export function AutomationsView({ canManage, handoff, onHandled }: { canManage: 
           {templates.length > 0 && (
             <div className="mt-6">
               <h2 className="mb-1 text-lg font-semibold text-ink md:mb-3">{t('automations.templates')}</h2>
-              <div className="grid grid-cols-[minmax(0,1fr)] max-md:divide-y max-md:divide-line md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] max-md:rounded-[24px] max-md:bg-surface max-md:px-4 max-md:py-1.5 max-md:shadow-[var(--v-sheet)] md:grid-cols-2 md:gap-4 xl:grid-cols-3">
                 {templates.map((tpl) => (
                   <button
                     key={tpl.key}
                     disabled={!canManage}
                     onClick={() => setDraft(fromTemplate(tpl))}
-                    className="flex min-w-0 items-center gap-3.5 py-3 text-start disabled:cursor-default md:items-start md:rounded-[22px] md:bg-surface md:p-5"
+                    className="flex min-w-0 items-center gap-3.5 py-3 text-start disabled:cursor-default md:items-start md:rounded-[24px] md:bg-surface md:p-5 md:shadow-[var(--v-sheet)]"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-ink">
-                      <Icon name={ACTION_ICON[tpl.actions[0]?.type ?? ''] ?? 'sparkle'} size={19} />
-                    </span>
+                    <Mark icon={ACTION_ICON[tpl.actions[0]?.type ?? ''] ?? 'sparkle'} size={44} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold leading-snug text-ink">{t(`automations.templateNames.${tpl.key}`, { defaultValue: tpl.name })}</span>
                       <span className="mt-0.5 block text-base leading-snug text-muted">{t(`automations.templateBodies.${tpl.key}`, { defaultValue: tpl.description })}</span>
@@ -395,7 +394,7 @@ function Builder({
                       ))}
                       <option value="__other">{t('automations.form.otherField')}</option>
                     </select>
-                    <button type="button" onClick={() => set({ conditions: d.conditions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink">
+                    <button type="button" onClick={() => set({ conditions: d.conditions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink">
                       <Icon name="x" size={16} />
                     </button>
                   </div>
@@ -445,7 +444,7 @@ function Builder({
                     ))}
                   </div>
                   {d.actions.length > 1 && (
-                    <button type="button" onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-muted hover:bg-elevated hover:text-ink">
+                    <button type="button" onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })} aria-label={t('automations.form.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink">
                       <Icon name="x" size={16} />
                     </button>
                   )}

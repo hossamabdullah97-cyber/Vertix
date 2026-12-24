@@ -23,8 +23,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { GLYPHS, OUTLINES } from './glyphs';
+import { GLYPHS, OUTLINES } from '@/web/glyphs';
 import { PATHS } from './icon-paths';
+import { faceColor } from '@/web/faces';
 import { fonts, radius, useColors, useShadow } from '@/lib/theme';
 import { shades } from '@/lib/tint';
 import { currentLang } from '@/lib/i18n';
@@ -371,13 +372,7 @@ export function ListItem({
   );
 }
 
-const FACES = ['#6A4BE0', '#0E8C7F', '#C2521B', '#1F7A4A', '#B02F63', '#45658A', '#1557E6', '#9A6200'];
-/** The colour a name always has. */
-export function faceColor(name: string | null | undefined): string {
-  let h = 0;
-  for (const ch of (name ?? '').trim()) h = (h * 31 + ch.codePointAt(0)!) % 9973;
-  return FACES[h % FACES.length]!;
-}
+export { faceColor };
 /** The first letters of a name. Arabic letters join: a space keeps the two apart. */
 export function initialsOf(name: string | null | undefined): string {
   const label = (name ?? '').trim();

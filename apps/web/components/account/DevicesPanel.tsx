@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeDevice } from '@vertex/shared';
@@ -75,9 +76,7 @@ export function DevicesPanel() {
   return (
     <section className="v-card p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-muted">
-          <Icon name="monitor" size={17} />
-        </span>
+        <Mark icon="monitor" size={36} />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-medium text-ink">{t('devices.title')}</h2>
           <p className="mt-1 text-md leading-relaxed text-muted">{t('devices.body')}</p>
@@ -107,9 +106,7 @@ export function DevicesPanel() {
             const now = Date.now() - new Date(d.lastSeenAt).getTime() < ACTIVE_NOW_MS;
             return (
               <li key={d.id} className="flex flex-wrap items-center gap-3 py-3.5" data-testid="device-row">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-elevated text-muted">
-                  <Icon name={kind === 'desktop' ? 'monitor' : 'phone'} size={17} />
-                </span>
+                <Mark icon={kind === 'desktop' ? 'monitor' : 'phone'} size={40} />
                 <div className="min-w-0 flex-1 basis-[220px]">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-md font-medium text-ink">{name(d)}</span>

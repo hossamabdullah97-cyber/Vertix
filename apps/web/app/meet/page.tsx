@@ -12,11 +12,14 @@ import { useStoredTheme } from '@/lib/useStoredTheme';
 import { keepThisPage } from '@/lib/sw';
 import { CardQR } from '@/components/QRCode';
 import { Icon } from '@/components/Icon';
+import { Stage } from '@/components/ui/Stage';
 import { AddLead } from '@/components/crm/AddLead';
 
 type Mode = 'qr' | 'card' | 'number';
 
 const nameOf = (c: Card) => ((c.vcardData?.fullName as string) || '').trim();
+const faceOf = (c: Card) => (typeof c.vcardData?.avatar === 'string' ? c.vcardData.avatar : '');
+const colorOf = (c: Card) => { const a = (c.theme as Record<string, unknown> | null)?.accent; return typeof a === 'string' ? a : undefined; };
 // The phone's own date: an evening event in Cairo is still today there.
 const today = () => new Date().toLocaleDateString('en-CA');
 
@@ -145,8 +148,8 @@ export default function MeetPage() {
 
   return (
     <div data-theme={theme} className="v-calm flex min-h-[100dvh] flex-col bg-canvas text-ink">
-      <header className="flex h-16 shrink-0 items-center gap-1 bg-surface px-3">
-        <Link href="/dashboard" aria-label={t('meet.back')} className="flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-elevated hover:text-ink">
+      <header className="flex h-16 shrink-0 items-center gap-1 px-3">
+        <Link href="/dashboard" aria-label={t('meet.back')} className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink">
           <Icon name="arrow-left" size={18} className="rtl:rotate-180" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{t('meet.title')}</h1>
@@ -176,7 +179,7 @@ export default function MeetPage() {
         }}
       />
 
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-4 py-5">
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-4 pb-5 pt-1">
         {saved ? (
           <SendCard lead={saved} url={url} greeting={greeting} onDone={() => setSaved(null)} />
         ) : cards === null ? (
@@ -189,17 +192,24 @@ export default function MeetPage() {
             </Link>
           </div>
         ) : (
-          <div className="flex flex-1 flex-col items-center">
-            <p className="text-center text-md text-muted">{t('meet.qrHint')}</p>
-            <div className="mt-4 w-full max-w-[340px] rounded-[30px] bg-white p-6">
-              <CardQR key={card.slug} slug={card.slug} url={`${url}?via=qr`} size={292} />
+          // The card's own colour around its code, as the phone app shows it.
+          <Stage color={colorOf(card)} className="flex flex-col items-center px-4 pb-6 pt-16 sm:px-8">
+            <div className="flex w-full max-w-[380px] flex-col items-center rounded-[30px] bg-white px-5 pb-6 text-[#0b0f19]">
+              {faceOf(card) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={faceOf(card)} alt="" className="-mt-10 h-20 w-20 rounded-full border-4 border-white object-cover" />
+              )}
+              <p className={`text-center text-2xl font-bold leading-snug ${faceOf(card) ? 'mt-2' : 'mt-6'}`}>{nameOf(card) || card.slug}</p>
+              <div className="mt-3 w-full max-w-[292px]">
+                <CardQR key={card.slug} slug={card.slug} url={`${url}?via=qr`} size={292} />
+              </div>
+              <p className="mt-3 text-center text-md text-[#545d6c]">{t('meet.qrHint')}</p>
             </div>
-            <p className="mt-4 text-center text-2xl font-semibold">{nameOf(card) || card.slug}</p>
-            <p dir="ltr" className="mt-0.5 max-w-full truncate text-sm text-muted">
+            <p dir="ltr" className="mt-4 max-w-full truncate text-md">
               {url.replace(/^https?:\/\//, '')}
             </p>
             {cards.length > 1 && (
-              <select aria-label={t('meet.whichCard')} className="v-field mt-3 w-auto" value={card.id} onChange={(e) => chooseCard(e.target.value)}>
+              <select aria-label={t('meet.whichCard')} className="v-field mt-3 !w-auto !bg-white !text-[#0b0f19]" value={card.id} onChange={(e) => chooseCard(e.target.value)}>
                 {cards.map((c) => (
                   <option key={c.id} value={c.id}>
                     {nameOf(c) || c.slug}
@@ -207,15 +217,15 @@ export default function MeetPage() {
                 ))}
               </select>
             )}
-            <button type="button" onClick={shareLink} className="v-btn v-btn-ghost mt-4 !h-12 !bg-surface px-6">
-              <Icon name="send" size={16} /> {t('meet.shareLink')}
+            <button type="button" onClick={shareLink} className="v-over v-over-light mt-4 !min-h-12 !px-7">
+              <Icon name="send" size={17} /> {t('meet.shareLink')}
             </button>
-          </div>
+          </Stage>
         )}
       </main>
 
       {/* The three ways, within the thumb's reach. */}
-      <nav aria-label={t('meet.title')} className="sticky bottom-0 bg-surface" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav aria-label={t('meet.title')} className="sticky bottom-0 bg-surface shadow-[var(--v-float)]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="mx-auto grid max-w-[480px] grid-cols-3 gap-2 p-3">
           {(
             [
@@ -230,7 +240,7 @@ export default function MeetPage() {
               onClick={() => pick(m)}
               aria-pressed={m === 'qr' && mode === 'qr' && !saved}
               className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-[20px] px-1 text-sm font-medium transition-colors sm:text-base ${
-                m === 'qr' && mode === 'qr' && !saved ? 'bg-accent text-white' : 'bg-elevated text-ink hover:bg-line'
+                m === 'qr' && mode === 'qr' && !saved ? 'bg-accent-soft text-accent' : 'bg-elevated text-ink hover:bg-line'
               }`}
             >
               <Icon name={icon} size={20} />

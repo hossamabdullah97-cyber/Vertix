@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LEAD_IMPORT_BATCH, LEAD_IMPORT_MAX, type ImportLeadsResult, type ImportRowResult } from '@vertex/shared';
@@ -215,9 +216,7 @@ export function ImportLeads({ open, stages, onClose, onImported }: { open: boole
             }}
             className={`flex w-full flex-col items-center gap-2 rounded-[20px] px-4 py-9 text-center transition-colors bg-elevated ${dragging ? 'border-accent bg-accent/5' : 'border-line hover:bg-elevated'}`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink">
-              <Icon name="upload" size={18} />
-            </span>
+            <Mark icon="upload" size={40} />
             <span className="text-md font-medium text-ink">{t('import.pick')}</span>
             <span className="text-base text-muted">{t('import.pickHint', { max: fmt(LEAD_IMPORT_MAX) })}</span>
           </button>

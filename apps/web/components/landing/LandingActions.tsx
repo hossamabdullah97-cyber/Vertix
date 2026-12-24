@@ -15,10 +15,10 @@ export function ClosingActions() {
   const signedIn = useSignedIn();
   return (
     <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
-      <Link href={signedIn ? '/dashboard' : REGISTER} className="flex h-[52px] items-center justify-center rounded-[15px] bg-white px-7 text-lg font-medium text-[#14171c] transition-colors hover:bg-white/90">
+      <Link href={signedIn ? '/dashboard' : REGISTER} className="flex h-[52px] items-center justify-center rounded-full bg-white px-7 text-lg font-medium text-[#14171c] transition-colors hover:bg-white/90">
         {signedIn ? t('nav.dashboard') : t('cta.primary')}
       </Link>
-      <a href={SALES_MAILTO} className="flex h-[52px] items-center justify-center rounded-[15px] bg-white/15 px-7 text-lg font-medium text-white transition-colors hover:bg-white/25">
+      <a href={SALES_MAILTO} className="flex h-[52px] items-center justify-center rounded-full bg-white/15 px-7 text-lg font-medium text-white transition-colors hover:bg-white/25">
         {t('cta.secondary')}
       </a>
     </div>

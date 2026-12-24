@@ -331,7 +331,7 @@ export default function LeadsPage() {
           onClick={() => chooseLayout(layout === 'list' ? 'board' : 'list')}
           aria-label={t(layout === 'list' ? 'view.board' : 'view.list')}
           title={t(layout === 'list' ? 'view.board' : 'view.list')}
-          className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-[15px] bg-elevated text-muted hover:bg-line hover:text-ink md:flex"
+          className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-elevated text-muted hover:bg-line hover:text-ink md:flex"
         >
           <Icon name={layout === 'list' ? 'columns' : 'list'} size={17} />
         </button>
@@ -413,7 +413,7 @@ export default function LeadsPage() {
           <EmptyState onAdd={() => setAdding(true)} />
         ) : view === 'pipeline' && layout === 'list' ? (
           <div className={beside ? 'grid grid-cols-[minmax(0,1fr)_390px] items-start gap-5' : ''}>
-            <section aria-label={t('tabs.leads')} className="v-panel v-panel-bare space-y-3">
+            <section aria-label={t('tabs.leads')} className="v-panel space-y-3">
               {toolbar}
               {stageChips}
               {!list || (list.state === 'loading' && rows.length === 0) ? (

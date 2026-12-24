@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark } from '@/components/ui/Mark';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -52,9 +53,7 @@ export function Intro({ text, action, docs }: { text: string; action?: React.Rea
 export function Empty({ icon, title, body, action }: { icon: string; title: string; body: string; action?: React.ReactNode }) {
   return (
     <div className="v-card flex flex-col items-center px-6 py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-elevated text-ink">
-        <Icon name={icon} size={18} />
-      </span>
+      <Mark icon={icon} size={48} />
       <p className="mt-3.5 text-xl font-semibold text-ink">{title}</p>
       <p className="mt-1 max-w-[380px] text-md leading-relaxed text-muted">{body}</p>
       {action && <div className="mt-4">{action}</div>}
@@ -65,7 +64,7 @@ export function Empty({ icon, title, body, action }: { icon: string; title: stri
 export function Notice({ tone = 'neutral', icon, children, onDismiss }: { tone?: 'neutral' | 'success' | 'danger'; icon: string; children: React.ReactNode; onDismiss?: () => void }) {
   const { t } = useTranslation('integrations');
   const tones = {
-    neutral: 'bg-surface text-muted max-md:bg-elevated',
+    neutral: 'bg-surface text-muted',
     success: 'bg-emerald-500/[0.07] text-emerald-800 dark:text-emerald-300',
     danger: 'bg-red-500/[0.06] text-red-700 dark:text-red-300',
   };
@@ -74,7 +73,7 @@ export function Notice({ tone = 'neutral', icon, children, onDismiss }: { tone?:
       <Icon name={icon} size={17} className="mt-[3px] shrink-0" />
       <span className="min-w-0 flex-1 break-words">{children}</span>
       {onDismiss && (
-        <button onClick={onDismiss} aria-label={t('dismiss')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] hover:bg-black/5 dark:hover:bg-white/5">
+        <button onClick={onDismiss} aria-label={t('dismiss')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5">
           <Icon name="x" size={16} />
         </button>
       )}

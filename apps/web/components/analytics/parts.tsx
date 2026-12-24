@@ -62,7 +62,7 @@ export function BarList({ rows, max }: { rows: BarRow[]; max?: number }) {
             <span className="tabular w-11 shrink-0 text-end text-lg font-semibold text-ink">{formatNumber(r.value, locale)}</span>
           </>
         );
-        const cls = 'flex w-full items-center gap-3.5 rounded-[14px] px-2.5 py-2 text-start';
+        const cls = 'flex w-full items-center gap-3.5 rounded-[18px] px-3 py-2.5 text-start';
         return (
           <li key={r.key}>
             {r.href ? (
@@ -70,7 +70,7 @@ export function BarList({ rows, max }: { rows: BarRow[]; max?: number }) {
                 {body}
               </Link>
             ) : r.onPick ? (
-              <button type="button" onClick={r.onPick} aria-pressed={!!r.picked} className={`${cls} transition-colors ${r.picked ? 'bg-ink/[0.05]' : 'hover:bg-ink/[0.03]'}`}>
+              <button type="button" onClick={r.onPick} aria-pressed={!!r.picked} className={`${cls} transition-colors ${r.picked ? 'bg-accent-soft' : 'hover:bg-elevated'}`}>
                 {body}
               </button>
             ) : (

@@ -26,6 +26,7 @@ import { paymentBrand } from '@/lib/paymentBrands';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { BrandTile } from '@/components/brand/BrandTile';
 import { PaymentBrandLogo } from '@/components/brand/PaymentBrandLogo';
+import { Stage as Top } from '@/components/ui/Stage';
 import AppShell from '@/components/AppShell';
 import { DayBars } from '@/components/charts/DayBars';
 import { markersFor, occasionOn, type Occasion } from '@/lib/occasions';
@@ -189,7 +190,7 @@ export default function AnalyticsPage() {
         <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto">
           <div role="radiogroup" aria-label={t('period.label')} className="flex gap-1.5">
             {PERIODS.map((p) => (
-              <button key={p} type="button" role="radio" aria-checked={period === p} onClick={() => setPeriod(p)} className="v-pick max-md:!px-3 md:bg-transparent">
+              <button key={p} type="button" role="radio" aria-checked={period === p} onClick={() => setPeriod(p)} className="v-pick v-pick-page max-md:!px-3">
                 {t(`period.d${p}`)}
               </button>
             ))}
@@ -256,7 +257,7 @@ function OverviewView({
   if (!data) {
     return (
       <div role="status" aria-label={t('common:states.loading')} className="space-y-5">
-        <div className="v-skeleton h-[330px] w-full rounded-[24px]" />
+        <div className="v-skeleton h-[380px] w-full rounded-[28px]" />
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="v-skeleton h-72 rounded-[24px]" />
           <div className="v-skeleton h-72 rounded-[24px]" />
@@ -306,9 +307,9 @@ function OverviewView({
 
   return (
     <div className="space-y-5">
-      <section className="v-panel" data-testid="stats-days">
-        <h2 className="flex flex-wrap items-baseline gap-x-2.5 text-2xl font-semibold text-ink">
-          <span className="tabular text-4xl">{fmt(value)}</span> {t(`did.${metric}`)}
+      <Top className="v-on-colour p-5 sm:p-7" data-testid="stats-days">
+        <h2 className="flex flex-col-reverse text-xl font-medium">
+          <span className="tabular text-[52px] font-bold leading-[1.15]">{fmt(value)}</span> <span className="first-letter:uppercase">{t(`did.${metric}`)}</span>
         </h2>
         {value > 0 ? (
           <>
@@ -325,19 +326,19 @@ function OverviewView({
             </div>
           </>
         ) : (
-          <div className="py-8">
+          <div className="pt-2">
             <p className="max-w-md text-md leading-relaxed text-muted">{t('metrics.noActivity')}</p>
-            <div className="mt-4 flex flex-wrap gap-2 max-md:[&_a]:bg-surface">
-              <Link href="/meet" className="v-btn v-btn-ghost">
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <Link href="/meet" className="v-over v-over-light">
                 {t('metrics.emptyShare')}
               </Link>
-              <Link href="/tags" className="v-btn v-btn-ghost">
+              <Link href="/tags" className="v-over">
                 {t('metrics.emptyChip')}
               </Link>
             </div>
           </div>
         )}
-      </section>
+      </Top>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <section className={PANEL}>

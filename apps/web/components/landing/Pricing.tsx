@@ -54,11 +54,11 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
                   )}
                 </p>
                 {plan === 'ENTERPRISE' ? (
-                  <a href={SALES_MAILTO} className="v-btn v-btn-ghost mt-6 !h-12 w-full !bg-surface">
+                  <a href={SALES_MAILTO} className="v-btn v-btn-ghost mt-6 !h-12 w-full">
                     {t('billing:plan.contactSales')}
                   </a>
                 ) : (
-                  <Link href={REGISTER} className={`v-btn mt-6 !h-12 w-full ${plan === 'FREE' ? '' : 'v-btn-ghost !bg-surface'}`}>
+                  <Link href={REGISTER} className={`v-btn mt-6 !h-12 w-full ${plan === 'FREE' ? '' : 'v-btn-ghost'}`}>
                     {t('pricing.start')}
                   </Link>
                 )}

@@ -6,6 +6,7 @@ import { triedCard, type TriedCard } from '@/lib/try-card';
 import { useStoredTheme } from '@/lib/useStoredTheme';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { Brand } from '@/components/landing/shared';
+import { Glow, Stage } from '@/components/ui/Stage';
 import { HeroVisual } from '@/components/landing/HeroVisual';
 
 /**
@@ -23,28 +24,34 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   return (
     <div data-theme={theme} className="v-calm min-h-screen bg-canvas text-ink antialiased">
       <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="flex min-h-screen flex-col bg-surface px-4 sm:px-8">
-          <header className="flex h-16 shrink-0 items-center justify-between gap-3">
-            <Brand />
-            <LanguageSwitcher />
-          </header>
-          {/* On a phone a short form (an invite, a new password) starts under the
-              header instead of floating mid-screen; wider screens centre it. */}
-          <main className="flex flex-1 items-start justify-center pb-10 pt-8 sm:items-center sm:py-10">
-            <div className="w-full max-w-[380px]">
-              <h1 className="text-4xl font-semibold leading-tight tracking-[-0.02em] text-ink rtl:tracking-normal">{title}</h1>
-              {subtitle && <p className="mt-2 text-md leading-relaxed text-muted">{subtitle}</p>}
-              <div className="mt-8">{children}</div>
+        <div className="relative flex min-h-screen flex-col lg:justify-center lg:py-[72px]">
+          {/* On a phone the top is the brand's blue, as the app opens, and the form stands on a sheet over its foot. */}
+          <div className="relative isolate px-5 max-lg:pb-20 max-lg:text-white sm:px-8 lg:static">
+            <span className="absolute inset-0 -z-10 lg:hidden">
+              <Glow color="#1557E6" />
+            </span>
+            <header className="flex h-[72px] shrink-0 items-center justify-between gap-3 max-lg:[&_*]:!text-white max-lg:[&_a>span:first-child]:!bg-transparent max-lg:[&_button]:!border-transparent max-lg:[&_button]:!bg-white/[0.16] lg:absolute lg:inset-x-8 lg:top-0">
+              <Brand />
+              <LanguageSwitcher />
+            </header>
+            <div className="mx-auto w-full max-w-[440px] pt-6 lg:px-1 lg:pb-6 lg:pt-0">
+              <h1 className="text-4xl font-bold leading-tight">{title}</h1>
+              {subtitle && <p className="mt-1.5 text-md leading-relaxed max-lg:text-white/90 lg:text-muted">{subtitle}</p>}
             </div>
+          </div>
+          <main className="flex flex-1 items-start justify-center px-4 pb-10 max-lg:-mt-14 sm:px-8 lg:flex-none lg:pb-0">
+            <div className="v-card relative w-full max-w-[440px] !rounded-[28px] p-5 sm:p-8">{children}</div>
           </main>
-          <footer className="flex h-14 shrink-0 items-center text-sm text-muted">© {new Date().getFullYear()} Vertex Connect</footer>
+          <footer className="flex h-14 shrink-0 items-center px-5 text-sm text-muted sm:px-8 lg:absolute lg:inset-x-0 lg:bottom-0">© {new Date().getFullYear()} Vertex Connect</footer>
         </div>
 
-        <aside className="relative hidden flex-col items-center justify-center overflow-hidden border-s border-line px-10 py-12 lg:flex">
-          <div className="w-full max-w-[540px] [@media(max-height:820px)]:scale-[0.86]">
-            <HeroVisual card={tried} />
-          </div>
-          <p className="mt-2 max-w-sm text-center text-md leading-relaxed text-muted">{t('showcase')}</p>
+        <aside className="hidden p-4 ps-0 lg:block">
+          <Stage className="sticky top-4 flex h-[calc(100vh-2rem)] flex-col items-center justify-center !rounded-[36px] px-10">
+            <div className="w-full max-w-[540px] [@media(max-height:820px)]:scale-[0.86]">
+              <HeroVisual card={tried} />
+            </div>
+            <p className="mt-2 max-w-sm text-center text-lg leading-relaxed text-white/90">{t('showcase')}</p>
+          </Stage>
         </aside>
       </div>
     </div>
