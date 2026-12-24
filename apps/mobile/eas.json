@@ -17,6 +17,12 @@
       },
       "channel": "preview"
     },
+    "phone": {
+      "extends": "preview",
+      "env": {
+        "SMALL_APK": "1"
+      }
+    },
     "production": {
       "environment": "production",
       "autoIncrement": true,
