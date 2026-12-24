@@ -165,7 +165,8 @@
     "save": "Save contact",
     "scanTitle": "Do they have a paper card?",
     "scanBody": "Take its photo and we write their details.",
-    "more": "Company, email and job title"
+    "more": "Company, email and job title",
+    "scanShort": "Scan their paper card"
   },
   "cards": {
     "empty": "No cards yet",
@@ -234,7 +235,11 @@
     "allOthers_other": "Show all {{count}}",
     "elsewhere": "Put it in other places",
     "newAnother": "Make another card",
-    "draftBody": "This card is a draft: nobody sees it until you finish and publish it."
+    "draftBody": "This card is a draft: nobody sees it until you finish and publish it.",
+    "scan": "Scan",
+    "editShort": "Edit",
+    "shareShort": "Share",
+    "viewShort": "View"
   },
   "card": {
     "title": "Card",
@@ -719,12 +724,6 @@
     "scan": "Scan a card",
     "add": "Add a contact"
   },
-  "about": {
-    "card": "What people see when you share it",
-    "leads": "People who left their details, or you added",
-    "stats": "What people do with your card",
-    "more": "Your account, and the rest of the tools"
-  },
   "results": {
     "last": {
       "7": "7 days",
@@ -756,5 +755,39 @@
       }
     },
     "from": "How did they reach your card?"
+  },
+  "first": {
+    "skip": "Skip",
+    "later": "Later",
+    "name": {
+      "title": "What name goes on your card?",
+      "body": "Write it the way you want people to see it."
+    },
+    "job": {
+      "title": "What do you do?",
+      "body": "It sits right under your name."
+    },
+    "company": {
+      "title": "Where do you work?",
+      "body": "Your company or business. Skip it if you work for yourself."
+    },
+    "mobile": {
+      "title": "What’s your mobile number?",
+      "body": "It gives your card a WhatsApp button and a call button."
+    },
+    "photo": {
+      "title": "Add your photo",
+      "body": "A face is remembered sooner than a name.",
+      "pick": "Choose a photo",
+      "change": "Change the photo"
+    },
+    "links": {
+      "title": "Where do people find you?",
+      "body": "Tap the ones you use."
+    },
+    "look": {
+      "title": "Choose how it looks",
+      "body": "This is your card. You can change it any time."
+    }
   }
 }

@@ -31,7 +31,7 @@ export function WebPage({ path }: { path: string }) {
 
   if (!script) return <ActivityIndicator style={{ marginTop: 40 }} color={c.accent} />;
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+    <View style={{ flex: 1, backgroundColor: c.page }}>
       <WebView
         source={{ uri: `${WEB_BASE}${path}` }}
         injectedJavaScriptBeforeContentLoaded={script}
@@ -44,7 +44,7 @@ export function WebPage({ path }: { path: string }) {
           void WebBrowser.openBrowserAsync(req.url);
           return false;
         }}
-        style={{ flex: 1, backgroundColor: c.canvas }}
+        style={{ flex: 1, backgroundColor: c.page }}
       />
     </View>
   );

@@ -21,7 +21,7 @@ export function TheirWords({ text, when }: { text: string; when: string }) {
   const { t } = useTranslation('crm');
   const c = useColors();
   return (
-    <Card style={{ gap: 8 }}>
+    <Card tile style={{ gap: 8 }}>
       <Row gap={9}>
         <Icon name="message" size={19} color={c.accentText} />
         <Text size="sm" tone="muted">
@@ -68,7 +68,7 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
   const tell = status !== 'PENDING' && !lead.email && lead.phone ? whatsappHref(lead.phone, t(status === 'ACCEPTED' ? 'meeting.waAccepted' : 'meeting.waDeclined', { name: lead.name ?? '', when })) : null;
 
   return (
-    <Card style={{ gap: 13 }}>
+    <Card tile style={{ gap: 13 }}>
       <Row gap={13} align="flex-start">
         <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="calendar" size={23} color={c.accentText} />

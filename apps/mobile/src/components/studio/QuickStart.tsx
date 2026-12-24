@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View, type TextInputProps, type TextStyle } from 'react-native';
+import { router, useNavigation } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
@@ -10,29 +10,29 @@ import { currentLang } from '@/lib/i18n';
 import { useKeepInSight } from '@/lib/keep-in-sight';
 import { useSession } from '@/lib/session';
 import { useStudio } from '@/lib/studio';
-import { radius, useColors } from '@/lib/theme';
+import { fonts, useColors } from '@/lib/theme';
 import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl, sameColor, withCover } from '@/web/covers';
 import { configFor, FIRST_APPS, kindByKey, quickByDefault, shortName, valueProblem, type LinkKind } from '@/web/link-kinds';
 import { BrandTile } from '../BrandTile';
 import { LivePreview } from '../LivePreview';
 import { useLogoReader } from '../LogoReader';
 import { ShareCard } from '../ShareCard';
-import { Button, Field, Icon, Notice, Row, Segmented, Text } from '../ui';
+import { Button, Field, Icon, Notice, Row, Segmented, startSide, Text } from '../ui';
 import { Composer } from './AppsPane';
 import { CheckRow, Colors, RoundButton, Swipe, useRing } from './parts';
 import { usePhoto } from './PhotoField';
 
 /** The apps to pick from here; the number above them makes the call and WhatsApp, and the address is for later. */
 const APPS = FIRST_APPS.filter((key) => !['CALL', 'WHATSAPP', 'MAPS'].includes(key));
-const STEPS = ['identity', 'cover', 'channels'] as const;
+const STEPS = ['name', 'job', 'company', 'mobile', 'photo', 'links', 'look'] as const;
 type Stage = (typeof STEPS)[number] | 'done';
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /**
- * The quickest path to a usable card, in three short steps with the card in
- * sight all along: who you are, a photo or a colour, and where people find
- * you. Finishing publishes it, so the last screen is its QR code and link
- * (apps/web/components/cards/QuickStart.tsx).
+ * The first card, one question to a page: nothing else to look at, how far
+ * along it is, and a way past whatever one would rather not say. The card is
+ * seen, large and one's own, when its look is chosen; finishing publishes it,
+ * so the last page is its QR code and link.
  */
 export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () => void }) {
   const { t } = useTranslation('cardEditor');
@@ -40,7 +40,8 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
   const ring = useRing();
   const { height } = useWindowDimensions();
   const { card, id } = useStudio();
-  const { me } = useSession();
+  const { me, workspace } = useSession();
+  const navigation = useNavigation();
   const { read, reader } = useLogoReader();
   const lang = currentLang();
   // The owner's own card starts with what the account already knows; a card for someone else does not.
@@ -48,11 +49,11 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
   const existing = useMemo(() => (card.vcardData ?? {}) as Record<string, unknown>, [card]);
   const theme = card.theme ?? {};
 
-  const [stage, setStage] = useState<Stage>('identity');
-  const step = STEPS.indexOf(stage as 'identity');
+  const [stage, setStage] = useState<Stage>('name');
+  const step = STEPS.indexOf(stage as 'name');
   const [fullName, setName] = useState(() => str(existing.fullName) || (mine ? (me?.name ?? '') : ''));
   const [title, setTitle] = useState(() => str(existing.title));
-  const [company, setCompany] = useState(() => str(existing.company));
+  const [company, setCompany] = useState(() => str(existing.company) || (mine && workspace && workspace.org.kind !== 'PERSONAL' ? workspace.org.name : ''));
   const [avatar, setAvatar] = useState(() => str(existing.avatar));
   const [cover, setCover] = useState<Record<string, unknown>>({});
   const [accent, setAccent] = useState(() => str(theme.accent) || CARD_COLORS[4]);
@@ -89,14 +90,24 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
   }, [mobile, whatsapp, waSame, apps]);
   const look = { ...theme, accent, mode: 'light', cover: 'solid', lang: cardLang, font: 'modern' };
   const vcardData = { ...existing, ...cover, fullName: fullName.trim(), title: title.trim(), company: company.trim(), avatar };
-  const draft = { card: { ...card, theme: look, vcardData, sections: [], actions } as FullCard, paymentLinks: [], part: stage === 'channels' && actions[0] ? `action:${actions[0].id}` : null, asIs: true };
+  const draft = { card: { ...card, theme: look, vcardData, sections: [], actions } as FullCard, paymentLinks: [], part: null, asIs: true };
 
   const numberProblem = (v: string) => (v.trim() && valueProblem(kindByKey('CALL')!, v) ? t('composer.problems.phone') : null);
   const go = (next: Stage) => {
     setStage(next);
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
-  const back = () => (step > 0 ? go(STEPS[step - 1]!) : router.canGoBack() ? router.back() : router.replace('/'));
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const back = () => (step > 0 ? go(STEPS[step - 1]!) : leave());
+  // The phone's own back goes to the question before, as the arrow does; it never throws the answers away.
+  const inside = step > 0;
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: !inside });
+    if (!inside) return;
+    const on = BackHandler.addEventListener('hardwareBackPress', () => (saving || setStage(STEPS[step - 1]!), true));
+    return () => on.remove();
+  }, [navigation, inside, step, saving]);
+  useEffect(() => () => navigation.setOptions({ gestureEnabled: true }), [navigation]);
   const publish = async () => {
     setSaving(true);
     setError('');
@@ -111,8 +122,6 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
   /** The card and its apps are made at once, at the end, so stepping back never leaves it half saved; then it goes live. */
   const made = useRef(0);
   const finish = async () => {
-    setLeft(true);
-    if (numberProblem(mobile) || (!waSame && numberProblem(whatsapp))) return;
     setSaving(true);
     setError('');
     const contact = Object.fromEntries(Object.entries({ phone: mobile.trim() || whatsapp.trim(), email: (apps.EMAIL ?? '').trim(), website: (apps.WEBSITE ?? '').trim() }).filter(([, v]) => v));
@@ -133,57 +142,106 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
     await publish();
   };
 
-  const tile = { width: 72, height: 72, backgroundColor: c.surface } as const;
-  const strip = Math.round(Math.max(200, Math.min(330, height * 0.34)));
+  /** Whether the question on show has its answer. */
+  const answered = { name: !!fullName.trim(), job: !!title.trim(), company: !!company.trim(), mobile: !!(mobile.trim() || (!waSame && whatsapp.trim())), photo: !!avatar, links: APPS.some((k) => apps[k]?.trim()), look: true, done: true }[stage];
+  const next = () => {
+    if (!answered) return;
+    if (stage === 'mobile') {
+      setLeft(true);
+      if (numberProblem(mobile) || (!waSame && numberProblem(whatsapp))) return;
+    }
+    go(STEPS[step + 1]!);
+  };
+  /** Past a question: what was half written in it is left out. */
+  const skip = () => {
+    if (stage === 'job') setTitle('');
+    if (stage === 'company') setCompany('');
+    if (stage === 'mobile') (setMobile(''), setWhatsapp(''));
+    if (stage === 'photo') setAvatar('');
+    go(STEPS[step + 1]!);
+  };
+
+  const tile = { width: 72, height: 72, backgroundColor: c.canvas } as const;
+  const strip = Math.round(Math.max(240, Math.min(460, height * 0.44)));
+  const typing = { returnKeyType: 'next' as const, onSubmitEditing: next, submitBehavior: 'submit' as const, autoFocus: true };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.canvas }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.page }}>
       {reader}
-      <Row gap={8} style={{ height: 56, paddingHorizontal: 14 }}>
-        {stage !== 'done' && <RoundButton icon="arrow-left" flip label={t('quickStart.back')} onPress={back} testID="quickstart-back" />}
-        <Text weight="semibold" style={{ flex: 1, fontSize: 17 }}>
-          {t('quickStart.bar')}
-        </Text>
-        {step >= 0 && (
-          <Text size="sm" tone="muted" testID="quickstart-step">
-            {t('quickStart.count', { step: step + 1, total: STEPS.length })}
-          </Text>
-        )}
-      </Row>
+      {step >= 0 && (
+        <Row gap={14} style={{ height: 60, paddingHorizontal: 14 }}>
+          <RoundButton icon="arrow-left" flip label={t('quickStart.back')} onPress={back} testID="quickstart-back" />
+          <View accessibilityRole="progressbar" accessibilityLabel={t('quickStart.count', { step: step + 1, total: STEPS.length })} testID="quickstart-step" style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.elevated, overflow: 'hidden' }}>
+            <View style={{ width: `${((step + 1) / STEPS.length) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: c.accent }} />
+          </View>
+          <Pressable onPress={stage === 'name' ? leave : skip} disabled={stage === 'look'} accessibilityRole="button" testID="quickstart-pass" style={{ minWidth: 56, minHeight: 44, alignItems: 'center', justifyContent: 'center', opacity: stage === 'look' ? 0 : 1 }}>
+            <Text weight="medium" tone="muted">
+              {t(stage === 'name' ? 'translation:first.later' : 'translation:first.skip')}
+            </Text>
+          </Pressable>
+        </Row>
+      )}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={(e) => void (at.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={16} contentContainerStyle={{ padding: 18, paddingTop: 4, gap: 22 }}>
-          {stage !== 'done' && (
-            <View style={{ alignItems: 'center', borderRadius: 24, backgroundColor: c.surface, paddingTop: 16, overflow: 'hidden' }} pointerEvents="none">
-              <LivePreview cardId={id} live={draft} scale={0.62} style={{ width: 390 * 0.62, height: strip, borderTopLeftRadius: 22, borderTopRightRadius: 22 }} />
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={(e) => void (at.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24, gap: 30 }}>
+          {step >= 0 && (
+            <View style={{ gap: 6 }}>
+              <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 22, lineHeight: 34 }}>
+                {t(`translation:first.${stage}.title`)}
+              </Text>
+              <Text tone="muted">{t(`translation:first.${stage}.body`)}</Text>
             </View>
           )}
-          {stage === 'identity' && (
-            <View style={{ gap: 16 }}>
-              <Text size="xl" weight="semibold">
-                {t('quickStart.identity.title')}
-              </Text>
-              <Field label={t('profile.fullName')} value={fullName} onChangeText={setName} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" testID="quickstart-name" />
-              <Row gap={10} align="flex-start">
-                <View style={{ flex: 1 }}>
-                  <Field label={t('profile.jobTitle')} value={title} onChangeText={setTitle} placeholder={t('profile.jobTitlePlaceholder')} testID="quickstart-title" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Field label={t('profile.company')} value={company} onChangeText={setCompany} placeholder={t('profile.companyPlaceholder')} />
-                </View>
-              </Row>
-              <Pressable onPress={photo.open} accessibilityRole="button" testID="quickstart-avatar">
-                <Row gap={12} style={{ minHeight: 60, borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: 14 }}>
-                  {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: 38, height: 38, borderRadius: 11 }} /> : <Icon name="image" size={22} color={c.muted} />}
-                  <Text style={{ flex: 1 }}>{t('infoPart.photo')}</Text>
-                </Row>
+          {stage === 'name' && <Answer {...typing} autoFocus={!fullName} label={t('profile.fullName')} value={fullName} onChangeText={setName} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" testID="quickstart-name" />}
+          {stage === 'job' && <Answer key="job" {...typing} label={t('profile.jobTitle')} value={title} onChangeText={setTitle} placeholder={t('profile.jobTitlePlaceholder')} testID="quickstart-title" />}
+          {stage === 'company' && <Answer key="company" {...typing} label={t('profile.company')} value={company} onChangeText={setCompany} placeholder={t('profile.companyPlaceholder')} testID="quickstart-company" />}
+          {stage === 'mobile' && (
+            <View>
+              <Answer key="mobile" autoFocus label={t('quickStart.channels.mobile')} value={mobile} onChangeText={setMobile} onBlur={() => setLeft(true)} keyboardType="phone-pad" autoComplete="tel" placeholder={t('infoPart.mobilePlaceholder')} style={{ textAlign: 'left' }} error={left ? numberProblem(mobile) : null} testID="quickstart-mobile" />
+              <CheckRow on={waSame} onChange={setWaSame} testID="quickstart-wa-same">
+                {t('quickStart.channels.waSame')}
+              </CheckRow>
+              {!waSame && <Field label={t('quickStart.channels.whatsappOther')} value={whatsapp} onChangeText={setWhatsapp} keyboardType="phone-pad" placeholder={t('quickStart.channels.whatsappOtherPlaceholder')} style={{ textAlign: 'left' }} error={left ? numberProblem(whatsapp) : null} />}
+            </View>
+          )}
+          {stage === 'photo' && (
+            <View style={{ alignItems: 'center', gap: 18, paddingTop: 10 }}>
+              <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('infoPart.photo')} testID="quickstart-avatar" style={({ pressed }) => ({ width: 132, height: 132, borderRadius: 66, backgroundColor: pressed ? c.elevated : c.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' })}>
+                {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: 132, height: 132 }} /> : <Icon name="camera" size={30} color={c.muted} />}
               </Pressable>
+              <Button small kind="secondary" label={t(avatar ? 'translation:first.photo.change' : 'translation:first.photo.pick')} onPress={photo.open} busy={photo.busy} />
               {photo.problem ? <Notice tone="danger">{photo.problem}</Notice> : null}
             </View>
           )}
-          {stage === 'cover' && (
+          {stage === 'links' && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 22 }}>
+              {APPS.map((key) => {
+                const kind = kindByKey(key)!;
+                const on = !!apps[key]?.trim();
+                return (
+                  <Pressable key={key} onPress={() => setAsking(kind)} accessibilityRole="button" accessibilityState={{ selected: on }} testID={`quickstart-app-${key}`} style={{ width: '25%', alignItems: 'center', gap: 6 }}>
+                    <View>
+                      <BrandTile icon={kind.icon} color={kind.color} size={50} />
+                      {on && (
+                        <View style={{ position: 'absolute', top: -7, end: -7, width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: c.page, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+                          <Icon name="check" size={12} color={c.onAccent} />
+                        </View>
+                      )}
+                    </View>
+                    <Text size="sm" numberOfLines={1}>
+                      {shortName(kind, lang)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          {/* Read in a page early, so the card is there the moment its look is asked for. */}
+          {step >= STEPS.indexOf('links') && (
+            <View pointerEvents="none" accessibilityElementsHidden={stage !== 'look'} importantForAccessibility={stage === 'look' ? 'auto' : 'no-hide-descendants'} style={[{ alignItems: 'center', borderRadius: 24, backgroundColor: c.canvas, paddingTop: 18, overflow: 'hidden' }, stage !== 'look' && { position: 'absolute', top: 0, start: 22, opacity: 0 }]}>
+              <LivePreview cardId={id} live={draft} scale={0.68} style={{ width: 390 * 0.68, height: strip, borderTopLeftRadius: 22, borderTopRightRadius: 22 }} />
+            </View>
+          )}
+          {stage === 'look' && (
             <View style={{ gap: 18 }}>
-              <Text size="xl" weight="semibold">
-                {t('quickStart.cover.title')}
-              </Text>
               <Segmented
                 value={image || asPhoto ? 'photo' : 'colour'}
                 options={[{ value: 'photo', label: t('coverPart.photo') }, { value: 'colour', label: t('coverPart.colour') }]}
@@ -213,44 +271,6 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
               </View>
             </View>
           )}
-          {stage === 'channels' && (
-            <View style={{ gap: 16 }}>
-              <View>
-                <Text size="xl" weight="semibold">
-                  {t('quickStart.channels.title')}
-                </Text>
-                <Text tone="muted">{t('quickStart.channels.subtitle')}</Text>
-              </View>
-              <View>
-                <Field label={t('quickStart.channels.mobile')} value={mobile} onChangeText={setMobile} onBlur={() => setLeft(true)} keyboardType="phone-pad" autoComplete="tel" placeholder={t('infoPart.mobilePlaceholder')} style={{ textAlign: 'left' }} error={left ? numberProblem(mobile) : null} testID="quickstart-mobile" />
-                <CheckRow on={waSame} onChange={setWaSame} testID="quickstart-wa-same">
-                  {t('quickStart.channels.waSame')}
-                </CheckRow>
-                {!waSame && <Field label={t('quickStart.channels.whatsappOther')} value={whatsapp} onChangeText={setWhatsapp} keyboardType="phone-pad" placeholder={t('quickStart.channels.whatsappOtherPlaceholder')} style={{ textAlign: 'left' }} error={left ? numberProblem(whatsapp) : null} />}
-              </View>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
-                {APPS.map((key) => {
-                  const kind = kindByKey(key)!;
-                  const on = !!apps[key]?.trim();
-                  return (
-                    <Pressable key={key} onPress={() => setAsking(kind)} accessibilityRole="button" accessibilityState={{ selected: on }} testID={`quickstart-app-${key}`} style={{ width: '25%', alignItems: 'center', gap: 6 }}>
-                      <View>
-                        <BrandTile icon={kind.icon} color={kind.color} size={56} />
-                        {on && (
-                          <View style={{ position: 'absolute', top: -7, end: -7, width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: c.canvas, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
-                            <Icon name="check" size={12} color={c.canvas} />
-                          </View>
-                        )}
-                      </View>
-                      <Text size="sm" numberOfLines={1}>
-                        {shortName(kind, lang)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          )}
           {stage === 'done' && (
             <View style={{ gap: 18, paddingTop: 16 }}>
               <View>
@@ -266,7 +286,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
             </View>
           )}
           {error ? <Notice tone="danger">{error}</Notice> : null}
-          {step === 0 && (
+          {stage === 'name' && (
             <Pressable onPress={onSkip} accessibilityRole="button" testID="quickstart-skip" style={{ minHeight: 44, justifyContent: 'center' }}>
               <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
                 {t('quickStart.skip')}
@@ -275,10 +295,9 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
           )}
         </ScrollView>
         {step >= 0 && (
-          <Row gap={8} style={{ paddingHorizontal: 18, paddingVertical: 10 }}>
-            {step > 0 && <Button kind="secondary" label={t('quickStart.back')} onPress={back} />}
-            {step < 2 ? <Button style={{ flex: 1 }} label={t('quickStart.next')} disabled={!fullName.trim()} onPress={() => go(STEPS[step + 1]!)} testID="quickstart-next" /> : <Button style={{ flex: 1 }} busy={saving} label={saving ? t('quickStart.saving') : t('quickStart.finish')} onPress={() => void finish()} testID="quickstart-finish" />}
-          </Row>
+          <View style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
+            {stage === 'look' ? <Button busy={saving} label={saving ? t('quickStart.saving') : t('quickStart.finish')} onPress={() => void finish()} testID="quickstart-finish" /> : <Button style={{ alignSelf: 'flex-end', minWidth: 132 }} label={t('quickStart.next')} disabled={!answered} onPress={next} testID="quickstart-next" />}
+          </View>
         )}
       </KeyboardAvoidingView>
       <Composer
@@ -291,5 +310,28 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
         }}
       />
     </SafeAreaView>
+  );
+}
+
+/** An answer on the page itself: large words on a line, with no box to fill in. */
+function Answer({ label, error, style, ...rest }: TextInputProps & { label: string; error?: string | null }) {
+  const c = useColors();
+  const [here, setHere] = useState(false);
+  return (
+    <View style={{ gap: 8 }}>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={`${c.faint}99`}
+        {...rest}
+        onFocus={(e) => (setHere(true), rest.onFocus?.(e))}
+        onBlur={(e) => (setHere(false), rest.onBlur?.(e))}
+        style={[{ minHeight: 48, paddingHorizontal: 0, paddingVertical: 6, borderBottomWidth: 1.5, borderBottomColor: error ? c.danger : here ? c.accent : c.line, color: c.ink, fontFamily: fonts.regular, fontSize: 19, textAlign: startSide(), ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) } as TextStyle, style]}
+      />
+      {error ? (
+        <Text size="sm" tone="danger">
+          {error}
+        </Text>
+      ) : null}
+    </View>
   );
 }

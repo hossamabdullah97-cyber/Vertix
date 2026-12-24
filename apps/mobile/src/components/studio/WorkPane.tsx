@@ -71,19 +71,19 @@ export function WorkPane({ asked, onAsked, onMain, onOpened, children }: { /** T
           <WorkRow key={r.key} row={r.key} kind={r.kind} section={r.section} open={open === r.key} onOpen={(o) => setOpen(o ? r.key : null)} onAnother={setOpen} onOpened={onOpened} />
         ))}
       </View>
-      {!all && <Button label={t('work.all')} kind="secondary" onPress={() => setAll(true)} style={{ marginTop: 14 }} testID="work-all" />}
-      <Row gap={12} style={{ marginTop: 12, borderRadius: 20, borderWidth: 1, borderColor: c.line, paddingVertical: 10, paddingStart: 16, paddingEnd: 10 }}>
+      {!all && <Button small label={t('work.all')} kind="ghost" onPress={() => setAll(true)} style={{ marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 0 }} testID="work-all" />}
+      <Row gap={12} style={{ marginTop: 12, borderRadius: 20, backgroundColor: c.soft, paddingVertical: 10, paddingStart: 16, paddingEnd: 10 }}>
         <View style={{ flex: 1 }}>
           <Text size="sm" tone="muted">
             {t('work.firstButton')}
           </Text>
-          <Text weight="semibold" numberOfLines={1}>
+          <Text weight="medium" numberOfLines={1}>
             {mainName(main)}
           </Text>
         </View>
-        <Button small kind="secondary" label={t('work.change')} onPress={onMain} testID="work-main" />
+        <Button small kind="ghost" label={t('work.change')} onPress={onMain} testID="work-main" />
       </Row>
-      {children && <View style={{ marginTop: 12, gap: 10 }}>{children}</View>}
+      {children && <View style={{ marginTop: 12 }}>{children}</View>}
     </View>
   );
 }
@@ -147,7 +147,7 @@ function WorkRow({ row, kind, section, open, onOpen, onAnother, onOpened }: { ro
         open={open}
         onOpen={onOpen}
         mark={
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: live ? '#1A7F45' : c.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: live ? '#1A7F45' : c.canvas, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={open ? 'minus' : amount ? (hidden ? 'eye-off' : 'check') : 'plus'} size={15} color={live ? '#FFFFFF' : c.ink} />
           </View>
         }

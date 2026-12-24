@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import type { CardAction } from '@/lib/card-editor';
@@ -144,7 +144,7 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
   return (
     <View style={{ gap: 18 }}>
       <View>
-        <Row gap={10} style={{ backgroundColor: c.surface, borderRadius: radius.md, paddingStart: 16 }}>
+        <Row gap={10} style={{ backgroundColor: c.canvas, borderRadius: radius.md, paddingStart: 16 }}>
           <Icon name="search" size={18} color={c.muted} />
           <TextInput
             value={text}
@@ -163,11 +163,11 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
-            style={{ flex: 1, minWidth: 0, minHeight: 54, color: c.ink, fontFamily: fonts.regular, fontSize: text ? 15 : 13.5, textAlign: startSide() }}
+            style={{ flex: 1, minWidth: 0, minHeight: 46, color: c.ink, fontFamily: fonts.regular, fontSize: text ? 15 : 13.5, textAlign: startSide() }}
             testID="link-paste"
           />
           {!text && (
-            <Pressable onPress={() => void paste()} accessibilityRole="button" style={{ minHeight: 54, justifyContent: 'center', paddingHorizontal: 16 }} testID="apps-paste">
+            <Pressable onPress={() => void paste()} accessibilityRole="button" style={{ minHeight: 46, justifyContent: 'center', paddingHorizontal: 16 }} testID="apps-paste">
               <Text size="sm" weight="medium" tone="accent">
                 {t('accounts.paste')}
               </Text>
@@ -183,7 +183,7 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
               {(['WHATSAPP', 'CALL'] as const).map((key) => {
                 const kind = kindByKey(key)!;
                 return (
-                  <Pressable key={key} onPress={() => add(kind, phone)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, borderRadius: 14, backgroundColor: c.surface, paddingStart: 7, paddingEnd: 15 }}>
+                  <Pressable key={key} onPress={() => add(kind, phone)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, borderRadius: 14, backgroundColor: c.canvas, paddingStart: 7, paddingEnd: 15 }}>
                     <BrandTile icon={kind.icon} color={kind.color} size={32} />
                     <Text weight="medium">{label(kind)}</Text>
                   </Pressable>
@@ -217,10 +217,10 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
               ) : null;
             })
           ) : (
-            <Button label={t('appsPart.moreApps')} kind="secondary" onPress={() => setEverything(true)} testID="apps-more" />
+            <Button small style={{ alignSelf: 'flex-start' }} label={t('appsPart.moreApps')} kind="secondary" onPress={() => setEverything(true)} testID="apps-more" />
           )}
           <Pressable onPress={onPayments} accessibilityRole="button" testID="apps-payments">
-            <Row gap={12} style={{ minHeight: 56, borderRadius: radius.md, borderWidth: 1, borderColor: c.line, paddingHorizontal: 16 }}>
+            <Row gap={12} style={{ minHeight: 54, borderRadius: radius.md, backgroundColor: c.soft, paddingHorizontal: 16 }}>
               <Icon name="wallet" size={20} color={c.muted} />
               <Text weight="medium" style={{ flex: 1 }}>
                 {t('appsPart.payments')}
@@ -276,18 +276,18 @@ function AppRow({ kind, action, name, onMore }: { kind: LinkKind; action?: CardA
   };
   const help = !action && account && APP_HOME[account];
   return (
-    <View style={{ paddingVertical: 7 }} testID={`app-${kind.key}`}>
-      <Row gap={12}>
+    <View style={{ paddingVertical: 5 }} testID={`app-${kind.key}`}>
+      <Row gap={14}>
         <View style={{ opacity: action && !action.isActive ? 0.35 : 1 }}>
-          <BrandTile icon={kind.icon} color={kind.color} size={50} />
+          <BrandTile icon={kind.icon} color={kind.color} size={40} />
         </View>
         {input === 'none' ? (
           <Text style={{ flex: 1 }}>{name}</Text>
         ) : (
           // An address and a username read left to right in both languages.
-          <View style={{ flex: 1, height: 54, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1.5, borderColor: checked && problem ? c.danger : focused ? c.accent : c.surface, flexDirection: 'row', direction: 'ltr', alignItems: 'center', overflow: 'hidden' }}>
+          <View style={{ flex: 1, height: 46, borderBottomWidth: 1, borderBottomColor: checked && problem ? c.danger : focused ? c.accent : c.line, flexDirection: 'row', direction: 'ltr', alignItems: 'center', overflow: 'hidden' }}>
             {input === 'handle' && (
-              <Text size="xs" tone="muted" numberOfLines={1} style={{ maxWidth: '58%', flexShrink: 0, paddingLeft: 14 }}>
+              <Text size="xs" tone="muted" numberOfLines={1} style={{ maxWidth: '58%', flexShrink: 0 }}>
                 {handlePrefix(kind)}
               </Text>
             )}
@@ -308,7 +308,7 @@ function AppRow({ kind, action, name, onMore }: { kind: LinkKind; action?: CardA
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="done"
-              style={{ flex: 1, minWidth: 0, height: '100%', color: c.ink, fontFamily: fonts.regular, fontSize: value ? 16 : 15, paddingLeft: input === 'handle' ? 1 : 14, paddingRight: 12, textAlign: input === 'handle' || (value && input !== 'place') ? 'left' : startSide() }}
+              style={{ flex: 1, minWidth: 0, height: '100%', color: c.ink, fontFamily: fonts.regular, fontSize: 14.5, paddingLeft: input === 'handle' ? 1 : 0, paddingRight: 0, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}), textAlign: input === 'handle' || (value && input !== 'place') ? 'left' : startSide() }}
               testID={`app-${kind.key}-input`}
             />
           </View>
@@ -324,7 +324,7 @@ function AppRow({ kind, action, name, onMore }: { kind: LinkKind; action?: CardA
         </View>
       </Row>
       {checked && problem ? (
-        <Text size="sm" tone="danger" style={{ marginStart: 62, marginTop: 4 }}>
+        <Text size="sm" tone="danger" style={{ marginStart: 54, marginTop: 4 }}>
           {problem}
         </Text>
       ) : null}
@@ -402,7 +402,7 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
           <Text size="sm" tone="muted" style={{ marginBottom: 7 }}>
             {t(`composer.fields.${input}`)}
           </Text>
-          <View style={{ height: 56, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1.5, borderColor: shown && problem ? c.danger : c.surface, flexDirection: 'row', direction: 'ltr', alignItems: 'center' }}>
+          <View style={{ height: 56, borderRadius: radius.md, backgroundColor: c.canvas, borderWidth: 1.5, borderColor: shown && problem ? c.danger : c.canvas, flexDirection: 'row', direction: 'ltr', alignItems: 'center' }}>
             {input === 'handle' && (
               <Text size="sm" tone="muted" style={{ paddingLeft: 14 }}>
                 {handlePrefix(kind)}
@@ -444,7 +444,7 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
             <View style={{ marginTop: 4 }}>
               <Quiet label={t('accounts.dontKnow')} onPress={() => setHelp(!help)} />
               {help && (
-                <View style={{ borderRadius: radius.md, backgroundColor: c.surface, padding: 16, gap: 12 }}>
+                <View style={{ borderRadius: radius.md, backgroundColor: c.canvas, padding: 16, gap: 12 }}>
                   <Text tone="muted">{t(account === 'FACEBOOK' || account === 'LINKEDIN' ? 'accounts.howMe' : 'accounts.how', { name })}</Text>
                   <Button label={t('accounts.openApp', { name })} onPress={() => void Linking.openURL(home)} />
                 </View>

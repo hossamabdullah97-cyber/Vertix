@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, View, type TextInput } from 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { AuthTop } from '@/components/AuthTop';
 import { Welcome } from '@/components/Welcome';
 import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { AppleSignIn, type AppleCredential } from '@/components/AppleSignIn';
@@ -110,7 +110,7 @@ function Login() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['bottom']} hero={<AuthTop title={t(mfa ? 'login.twoStepTitle' : 'login.title')} body={t(mfa ? 'login.twoStepBody' : 'login.subtitle')} />} contentStyle={{ marginTop: -AUTH_LAP, gap: 18 }}>
+      <Screen edges={['bottom']} hero={<AuthTop title={t(mfa ? 'login.twoStepTitle' : 'login.title')} body={t(mfa ? 'login.twoStepBody' : 'login.subtitle')} />} contentStyle={{ paddingHorizontal: 22, paddingTop: 26, gap: 18 }}>
         <Card style={{ gap: 14 }}>
           {error ? <Notice tone="danger">{error}</Notice> : null}
 

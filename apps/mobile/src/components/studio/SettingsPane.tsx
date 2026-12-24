@@ -61,7 +61,7 @@ export function SettingsPane() {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: now }}
                 testID={on ? 'settings-live' : 'settings-draft'}
-                style={{ flex: 1, borderRadius: 15, padding: 14, backgroundColor: now ? c.canvas : c.surface, borderWidth: 2, borderColor: now ? c.ink : c.surface }}
+                style={{ flex: 1, borderRadius: 15, padding: 14, backgroundColor: c.canvas, borderWidth: 2, borderColor: now ? c.ink : c.canvas }}
               >
                 <Row gap={8}>
                   <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: on ? '#10B981' : c.faint }} />

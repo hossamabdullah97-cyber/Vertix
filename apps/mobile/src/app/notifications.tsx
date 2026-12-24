@@ -9,7 +9,7 @@ import { currentLang } from '@/lib/i18n';
 import { Quiet } from '@/components/studio/parts';
 import { appRoute } from '@/lib/links';
 import { useSession } from '@/lib/session';
-import { radius, useColors, useShadow } from '@/lib/theme';
+import { radius, useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 import { bucketOf, CATEGORIES, CATEGORY_ICON, describe, linkOf, toneOf, type Bucket, type Notif } from '@/web/notifications';
 
@@ -64,7 +64,7 @@ export default function Notifications() {
   const sections = useMemo(() => BUCKETS.map((b) => ({ key: b, data: (data ?? []).filter((n) => bucketOf(n.createdAt) === b) })).filter((s) => s.data.length), [data]);
   const unread = tab !== 'archived' && (data ?? []).some((n) => !n.readAt);
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+    <View style={{ flex: 1, backgroundColor: c.page }}>
       <SectionList
         sections={sections}
         keyExtractor={(n) => n.id}
@@ -78,7 +78,7 @@ export default function Notifications() {
             <Segmented<Tab> value={tab} onChange={setTab} options={(['all', 'unread', 'archived'] as const).map((v) => ({ value: v, label: t(`tabs.${v}`) }))} />
             {/* By kind once there are enough of them to look through. */}
             {cat !== 'all' || (data?.length ?? 0) >= 12 ? <Segmented value={cat} onChange={setCat} options={['all', ...CATEGORIES].map((v) => ({ value: v, label: t(`categories.${v}`) }))} /> : null}
-            <Row style={{ justifyContent: 'space-between' }}>
+            <Row gap={18}>
               <Quiet label={t('settings')} onPress={() => router.push('/account/notifications' as Href)} testID="notifications-settings" />
               {unread ? <Quiet label={t('markAll')} onPress={() => void readAll()} testID="notifications-read-all" /> : null}
             </Row>
@@ -88,7 +88,7 @@ export default function Notifications() {
         }
         ListEmptyComponent={loading || error ? null : <Empty icon={tab === 'unread' ? 'check' : tab === 'archived' ? 'inbox' : 'bell'} title={t(`empty.${tab}Title`)} body={t(tab === 'archived' ? 'empty.archivedBody' : 'empty.body')} />}
         renderSectionHeader={({ section }) => (
-          <Text size="sm" weight="medium" tone="muted" style={{ marginTop: 18, marginBottom: 8 }}>
+          <Text size="xs" weight="medium" tone="faint" style={{ marginTop: 16, marginBottom: 4 }}>
             {t(`groups.${section.key}`)}
           </Text>
         )}
@@ -107,25 +107,24 @@ export default function Notifications() {
   );
 }
 
-const Gap = () => <View style={{ height: 9 }} />;
+const Gap = () => <View style={{ height: 4 }} />;
 
 function One({ n, archived, other, onOpen, onArchive }: { n: Notif; archived: boolean; /** The workspace it is about, when that is not the open one. */ other?: string; onOpen: () => void; onArchive: () => void }) {
   const { t } = useTranslation('notifications');
   const c = useColors();
-  const shadow = useShadow();
   const said = describe(n, t, currentLang());
   const tone = toneOf(n);
   const [soft, ink] = n.readAt ? [c.canvas, c.muted] : tone === 'danger' ? [c.dangerSoft, c.danger] : tone === 'warning' ? [c.warningSoft, c.warning] : [c.accentSoft, c.accentText];
   return (
-    <Pressable testID="notification" accessibilityRole="button" onPress={onOpen} style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.surface, borderRadius: radius.lg, boxShadow: shadow, paddingVertical: 13, paddingStart: 14, paddingEnd: 6 })}>
+    <Pressable testID="notification" accessibilityRole="button" onPress={onOpen} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : 'transparent', borderRadius: radius.md, marginHorizontal: -10, paddingHorizontal: 10, paddingVertical: 8 })}>
       <Row gap={13} align="flex-start">
-        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={CATEGORY_ICON[n.category] ?? 'bell'} size={20} color={ink} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text weight={n.readAt ? 'regular' : 'semibold'}>{said.title}</Text>
+          <Text weight={n.readAt ? 'regular' : 'medium'}>{said.title}</Text>
           {said.body ? (
-            <Text size="sm" tone="muted" numberOfLines={3}>
+            <Text size="sm" tone="muted" numberOfLines={2}>
               {said.body}
             </Text>
           ) : null}
@@ -135,7 +134,7 @@ function One({ n, archived, other, onOpen, onArchive }: { n: Notif; archived: bo
         </View>
         {!archived && (
           <Pressable accessibilityRole="button" accessibilityLabel={t('actions.archive')} onPress={onArchive} hitSlop={4} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }} testID="notification-archive">
-            <Icon name="x" size={17} color={c.faint} />
+            <Icon name="x" size={15} color={c.faint} />
           </Pressable>
         )}
       </Row>

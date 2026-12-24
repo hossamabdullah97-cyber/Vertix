@@ -141,7 +141,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
         <View style={{ position: 'absolute', top: -42, borderRadius: 46, borderWidth: 4, borderColor: '#FFFFFF' }}>
           {who.avatar ? <Image source={{ uri: who.avatar }} style={{ width: 84, height: 84, borderRadius: 42 }} accessibilityIgnoresInvertColors /> : <Avatar name={name} size={84} />}
         </View>
-        <Text weight="bold" numberOfLines={1} style={{ color: '#10141C', fontSize: 24, lineHeight: 35, textAlign: 'center' }}>
+        <Text weight="bold" numberOfLines={1} style={{ color: '#10141C', fontSize: 20, lineHeight: 30, textAlign: 'center' }}>
           {name}
         </Text>
         {role ? (
@@ -177,7 +177,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
       </Row>
       <Row align="flex-start" gap={6} style={{ paddingTop: 4 }}>
         {ways.map((w) => (
-          <RoundAction key={w.key} dark icon={<Icon name={w.icon} size={23} color="#FFFFFF" />} label={t(`share.ways.${w.key}`)} onPress={w.go} testID={`share-by-${w.key}`} />
+          <RoundAction key={w.key} glass icon={w.icon} label={t(`share.ways.${w.key}`)} onPress={w.go} testID={`share-by-${w.key}`} />
         ))}
       </Row>
     </Rise>

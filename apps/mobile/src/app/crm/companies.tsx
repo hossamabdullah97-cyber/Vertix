@@ -37,11 +37,11 @@ export default function Companies() {
       {leads.data && !list.length ? <Empty icon="building" title={t('companies.emptyTitle')} body={t('companies.emptyDesc')} /> : null}
       {list.map((x) => (
         <Press key={x.name} onPress={() => router.dismissTo({ pathname: '/leads', params: { q: x.name } })} testID="company">
-          <Card style={{ paddingVertical: 14 }}>
+          <Card>
             <Row gap={13}>
-              <Avatar name={x.name} size={46} />
+              <Avatar name={x.name} size={40} />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight="semibold" numberOfLines={1}>
+                <Text weight="medium" numberOfLines={1}>
                   {x.name}
                 </Text>
                 <Text size="sm" tone="muted" numberOfLines={1}>

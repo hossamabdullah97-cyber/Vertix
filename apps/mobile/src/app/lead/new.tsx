@@ -49,29 +49,22 @@ export default function NewLead() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Screen edges={[]}>
-        <Press onPress={() => router.replace('/scan')} testID="new-scan" style={{ backgroundColor: c.accent, borderRadius: radius.lg, padding: 16 }}>
-          <Row gap={14}>
-            <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255, 255, 255, 0.18)', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="scan" size={25} color="#FFFFFF" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text weight="semibold" tone="onAccent">
-                {t('add.scanTitle')}
-              </Text>
-              <Text size="sm" tone="onAccent" style={{ opacity: 0.92 }}>
-                {t('add.scanBody')}
-              </Text>
-            </View>
-            <Forward color="#FFFFFF" />
+        <Press onPress={() => router.replace('/scan')} testID="new-scan" style={{ backgroundColor: c.soft, borderRadius: radius.lg, paddingHorizontal: 14, minHeight: 56, justifyContent: 'center' }}>
+          <Row gap={12}>
+            <Icon name="scan" size={21} color={c.accentText} />
+            <Text weight="medium" style={{ flex: 1 }}>
+              {t('add.scanShort')}
+            </Text>
+            <Forward color={c.faint} size={14} />
           </Row>
         </Press>
         <ConnectionBar />
         {kept ? <Notice tone="success">{pending ? t('offline.leadKept') : t('offline.leadSent')}</Notice> : null}
         {error ? <Notice tone="danger">{error}</Notice> : null}
-        <Card style={{ gap: 14 }}>
+        <Card style={{ gap: 10 }}>
           <Field label={t('add.name')} value={form.name} onChangeText={set('name')} autoComplete="name" testID="add-name" />
           <Field label={t('add.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" testID="add-phone" />
-          <Field label={t('add.note')} value={form.note} onChangeText={set('note')} multiline style={{ minHeight: 76, textAlignVertical: 'top', paddingTop: 14 }} placeholder={t('add.noteHint')} testID="add-note" />
+          <Field label={t('add.note')} value={form.note} onChangeText={set('note')} multiline style={{ minHeight: 84, textAlignVertical: 'top' }} placeholder={t('add.noteHint')} testID="add-note" />
           {more ? (
             <>
           <Field label={t('add.company')} value={form.company} onChangeText={set('company')} testID="add-company" />
@@ -82,7 +75,7 @@ export default function NewLead() {
             <Button label={t('add.more')} icon="plus" kind="ghost" small onPress={() => setMore(true)} testID="add-more" style={{ marginVertical: -4 }} />
           )}
         </Card>
-        <Button label={t('add.save')} icon="user-plus" onPress={save} busy={busy} disabled={!enough} testID="add-save" />
+        <Button label={t('add.save')} onPress={save} busy={busy} disabled={!enough} testID="add-save" />
       </Screen>
     </KeyboardAvoidingView>
   );

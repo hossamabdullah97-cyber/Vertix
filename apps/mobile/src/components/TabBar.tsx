@@ -39,10 +39,10 @@ export function TabBar({ state, navigation }: Props) {
   const at = state.routes[state.index]?.name;
 
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.line, paddingBottom: Math.max(bottom, 6), paddingHorizontal: 6 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.line, paddingBottom: Math.max(bottom, 6), paddingHorizontal: 6 }}>
       {PLACES.map((p) => {
         const on = at === p.route;
-        const color = on ? c.accentText : c.muted;
+        const color = on ? c.accentText : c.faint;
         const count = p.route === 'leads' ? waiting : 0;
         return (
           <Pressable
@@ -58,19 +58,19 @@ export function TabBar({ state, navigation }: Props) {
               tick();
               navigation.navigate(p.route);
             }}
-            style={{ flex: 1, alignItems: 'center', paddingTop: 9, paddingBottom: 5, gap: 3 }}
+            style={{ flex: 1, alignItems: 'center', paddingTop: 9, paddingBottom: 4, gap: 2 }}
           >
-            <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.accentSoft : 'transparent' }}>
-              <Icon name={p.icon} size={24} color={color} />
+            <View style={{ width: 44, height: 26, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={p.icon} size={22} color={color} />
               {count ? (
-                <View style={{ position: 'absolute', top: -3, end: 6, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.badge, borderWidth: 1.5, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ position: 'absolute', top: -4, end: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.badge, borderWidth: 1.5, borderColor: c.page, alignItems: 'center', justifyContent: 'center' }}>
                   <Text weight="semibold" style={{ color: '#FFFFFF', fontSize: 10, lineHeight: 14 }}>
                     {count > 99 ? '99+' : count}
                   </Text>
                 </View>
               ) : null}
             </View>
-            <Text weight={on ? 'semibold' : 'medium'} numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ color, fontSize: 13, lineHeight: 20 }}>
+            <Text weight={on ? 'medium' : 'regular'} numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ color, fontSize: 11, lineHeight: 16 }}>
               {t(p.label)}
             </Text>
           </Pressable>

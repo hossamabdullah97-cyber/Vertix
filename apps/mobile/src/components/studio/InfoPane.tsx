@@ -52,7 +52,7 @@ export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead> })
   return (
     <View style={{ gap: 16 }}>
       <Row gap={14}>
-        <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('phoneFace.changePhoto')} testID="face-photo" style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('phoneFace.changePhoto')} testID="face-photo" style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: c.canvas, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
           {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: '100%', height: '100%' }} /> : <Icon name="camera" size={25} />}
         </Pressable>
         <View style={{ flex: 1 }}>
@@ -109,7 +109,7 @@ function SecondLanguage() {
     <Field label={label} value={now?.[key] ?? ''} onChangeText={(v) => put({ ...(now ?? { lang: other }), [key]: v })} placeholder={other === 'ar' ? ar : en} style={{ textAlign: other === 'ar' ? 'right' : 'left' }} testID={`alt-${key}`} {...more} />
   );
   return (
-    <View style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: 6, gap: 16 }}>
+    <View style={{ gap: 12 }}>
       <SwitchRow on={!!now} onChange={() => put(now ? undefined : { lang: other })} title={name} hint={t('second.hint', { language: t(`second.lang.${other}`) })} testID="second-language" />
       {now && (
         <>

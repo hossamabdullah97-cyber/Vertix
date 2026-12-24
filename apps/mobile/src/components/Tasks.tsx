@@ -92,7 +92,7 @@ export function AddTask({ leadId, onAdded, onKept }: { leadId?: string; onAdded:
         onChange={setWhen}
         options={(['today', 'tomorrow', 'in3', 'nextWeek', 'none'] as const).map((v) => ({ value: v, label: t(`tasks.due.${v}`) }))}
       />
-      <Button label={t('tasks.add')} icon="plus" onPress={add} busy={busy} disabled={!title.trim()} testID="task-add" />
+      <Button small style={{ alignSelf: 'flex-start' }} label={t('tasks.add')} icon="plus" onPress={add} busy={busy} disabled={!title.trim()} testID="task-add" />
     </View>
   );
 }

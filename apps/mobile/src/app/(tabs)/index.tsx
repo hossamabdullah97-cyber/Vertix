@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Alert, RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
+import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { CardFace, FACE_HEIGHT } from '@/components/CardFace';
 import { ConnectionBar } from '@/components/ConnectionBar';
 import { Face } from '@/components/Face';
 import { Press, Rise } from '@/components/motion';
 import { Dots, Pager } from '@/components/Pager';
+import { RoundAction } from '@/components/people';
 import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
@@ -15,6 +17,7 @@ import { api } from '@/lib/api';
 import { identityOf, type FullCard } from '@/lib/card-editor';
 import { progressOf, STEP_OPENS } from '@/lib/card-progress';
 import { cardName } from '@/lib/cards';
+import { takeFirstRun } from '@/lib/first-run';
 import { useReturn } from '@/lib/leads';
 import { useSession } from '@/lib/session';
 import { radius, useColors } from '@/lib/theme';
@@ -73,6 +76,13 @@ export default function MyCard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted]);
 
+  // Straight from making the account: the first card, a question at a time.
+  useEffect(() => {
+    if (!data || !takeFirstRun() || data.length) return;
+    void newCard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
   // The person's own to leaf through; the rest of the workspace's, for whoever sees them, in a list.
   const all = data ?? [];
   const own = all.filter((x) => x.ownerId === me?.id);
@@ -83,8 +93,8 @@ export default function MyCard() {
   const card = cards[Math.min(at, cards.length - 1)];
 
   return (
-    <Screen contentStyle={{ paddingTop: 16, paddingBottom: TAB_ROOM, gap: 16 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}>
-      <Top title={t('tabs.cards')} about={t('about.card')} />
+    <Screen contentStyle={{ paddingTop: 8, paddingBottom: TAB_ROOM, gap: 22 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}>
+      <Top title={t('tabs.cards')} action={card ? { icon: 'plus', label: t('cards.newAnother'), onPress: () => void newCard(), testID: 'cards-new' } : undefined} />
       <ConnectionBar savedAt={savedAt} />
       {error && !data ? <Notice tone="danger">{error}</Notice> : null}
       {loading && !data ? (
@@ -115,19 +125,21 @@ export default function MyCard() {
             />
             {cards.length > 1 && <Dots count={cards.length} at={at} />}
           </Rise>
-          <View style={{ gap: 10 }}>
-            {card.isPublished ? (
-              <>
-                <Button label={t('cards.share')} icon="qr" onPress={() => router.push({ pathname: '/share', params: { cardId: card.id } })} testID="cards-share" />
-                <Button label={t('cards.edit')} icon="pen" kind="secondary" onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
-              </>
-            ) : (
-              <>
-                <Notice tone="warning">{t('cards.draftBody')}</Notice>
-                <Button label={t('home.finish')} icon="pen" onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
-              </>
-            )}
-          </View>
+          {card.isPublished ? (
+            <Row gap={0} align="flex-start">
+              <RoundAction main icon="qr" label={t('cards.shareShort')} onPress={() => router.push({ pathname: '/share', params: { cardId: card.id } })} testID="cards-share" />
+              <RoundAction icon="pen" label={t('cards.editShort')} onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
+              <RoundAction icon="eye" label={t('cards.viewShort')} onPress={() => router.push({ pathname: '/web', params: { path: `/preview/${card.id}`, title: t('cards.viewShort') } })} testID="my-view" />
+              <RoundAction icon="scan" label={t('cards.scan')} onPress={() => router.push('/scan')} testID="my-scan" />
+            </Row>
+          ) : (
+            <View style={{ gap: 12 }}>
+              <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
+                {t('cards.draftBody')}
+              </Text>
+              <Button label={t('home.finish')} onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
+            </View>
+          )}
           <Progress card={card} />
           <Elsewhere card={card} />
           {others.length > 0 && (
@@ -147,42 +159,45 @@ export default function MyCard() {
               {!whole && others.length > FIRST && <Button label={t('cards.allOthers', { count: others.length })} kind="secondary" onPress={() => setWhole(true)} />}
             </View>
           )}
-          <Button label={t('cards.newAnother')} icon="plus" kind="ghost" onPress={() => void newCard()} busy={creating} testID="cards-new" />
         </>
       )}
     </Screen>
   );
 }
 
-/** How much of the card is there, and the next thing worth adding. */
+/** The next thing worth adding, and how much of the card is there. */
 function Progress({ card }: { card: FullCard }) {
   const { t } = useTranslation();
   const c = useColors();
   const { percent, next } = progressOf(card);
-  if (!next) return null;
+  if (!next || !card.isPublished) return null;
   return (
-    <Card>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Text weight="semibold">{t('cards.progress')}</Text>
-        <Text weight="semibold" tone="accent">
-          {percent}%
+    <Press onPress={() => router.push({ pathname: '/card/edit/[id]', params: { id: card.id, open: STEP_OPENS[next] } })} testID="card-next" style={{ backgroundColor: c.soft, borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 12 }}>
+      <Row gap={13}>
+        <Ring percent={percent} label={t('cards.progress')} />
+        <Text weight="medium" style={{ flex: 1 }}>
+          {t(`cards.steps.${next}.title`)}
         </Text>
+        <Forward color={c.faint} size={14} />
       </Row>
-      <View accessibilityRole="progressbar" accessibilityValue={{ now: percent, min: 0, max: 100 }} style={{ height: 9, borderRadius: 5, backgroundColor: c.canvas, overflow: 'hidden', marginTop: 8 }}>
-        <View style={{ width: `${percent}%`, height: '100%', borderRadius: 5, backgroundColor: c.accent }} />
-      </View>
-      <Press onPress={() => router.push({ pathname: '/card/edit/[id]', params: { id: card.id, open: STEP_OPENS[next] } })} testID="card-next" style={{ marginTop: 14 }}>
-        <Row gap={12}>
-          <View style={{ flex: 1 }}>
-            <Text weight="medium">{t(`cards.steps.${next}.title`)}</Text>
-            <Text size="sm" tone="muted">
-              {t(`cards.steps.${next}.body`)}
-            </Text>
-          </View>
-          <Forward color={c.faint} />
-        </Row>
-      </Press>
-    </Card>
+    </Press>
+  );
+}
+
+function Ring({ percent, label }: { percent: number; label: string }) {
+  const c = useColors();
+  const r = 18;
+  const round = 2 * Math.PI * r;
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ now: percent, min: 0, max: 100 }} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={42} height={42} style={{ position: 'absolute' }}>
+        <Circle cx={21} cy={21} r={r} fill="none" stroke={c.elevated} strokeWidth={3} />
+        <Circle cx={21} cy={21} r={r} fill="none" stroke={c.accent} strokeWidth={3} strokeLinecap="round" strokeDasharray={`${(percent / 100) * round} ${round}`} transform="rotate(-90 21 21)" />
+      </Svg>
+      <Text weight="medium" allowFontScaling={false} style={{ fontSize: 10.5, lineHeight: 15, textAlign: 'center' }}>
+        {percent}%
+      </Text>
+    </View>
   );
 }
 
@@ -194,16 +209,10 @@ function Elsewhere({ card }: { card: FullCard }) {
     { key: 'signature', icon: 'mail', go: `/card/signature/${card.id}` },
   ];
   return (
-    <View style={{ gap: 10 }}>
-      <SectionTitle>{t('cards.elsewhere')}</SectionTitle>
-      <Card padded={false}>
-        {rows.map((r, i) => (
-          <View key={r.key}>
-            {i > 0 && <Divider />}
-            <ListItem testID={`my-${r.key}`} title={t(`cards.do.${r.key}.title`)} subtitle={t(`cards.do.${r.key}.body`)} subtitleLines={2} leading={<Mark icon={r.icon} />} onPress={() => router.push(r.go)} />
-          </View>
-        ))}
-      </Card>
+    <View>
+      {rows.map((r) => (
+        <ListItem key={r.key} testID={`my-${r.key}`} title={t(`cards.do.${r.key}.title`)} leading={<Mark icon={r.icon} />} onPress={() => router.push(r.go)} />
+      ))}
     </View>
   );
 }

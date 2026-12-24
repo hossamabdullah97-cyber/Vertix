@@ -89,23 +89,23 @@ export default function TeamScreen() {
       {members.error && !members.data && view === 'members' ? <Notice tone="danger">{members.error}</Notice> : null}
       {view === 'members' ? (
         <>
-          {can(me, 'people', 'full') && <Button label={t('invite.button')} icon="user-plus" onPress={() => setInviting(true)} testID="team-invite" />}
+          {can(me, 'people', 'full') && <Button small style={{ alignSelf: 'flex-start' }} label={t('invite.button')} icon="user-plus" onPress={() => setInviting(true)} testID="team-invite" />}
           {(members.data?.length ?? 0) > 5 && <SearchField value={q} onChange={setQ} label={t('filters.search')} />}
           {members.loading && !members.data ? [0, 1, 2, 3].map((i) => <Ghost key={i} height={76} />) : null}
           {list.map((m) => (
             <Press key={m.id} onPress={() => setOpen(m.id)} testID="member-row">
-              <Card style={{ paddingVertical: 13 }}>
+              <Card>
                 <Row gap={13}>
-                  <Face name={nameOf(m.user)} photo={m.user.avatarUrl} size={46} />
+                  <Face name={nameOf(m.user)} photo={m.user.avatarUrl} size={40} />
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text weight="semibold" numberOfLines={1}>
+                    <Text weight="medium" numberOfLines={1}>
                       {nameOf(m.user)} {m.user.id === me?.id ? t('table.you') : ''}
                     </Text>
                     <Text size="sm" tone="muted" numberOfLines={1}>
                       {[m.customRole?.name ?? t(`roles.${m.role}.name`), m.team?.name].filter(Boolean).join(' · ')}
                     </Text>
                   </View>
-                  {m.status !== 'ACTIVE' ? <Badge label={t(`status.${m.status}`)} tone={m.status === 'SUSPENDED' ? 'danger' : 'warning'} /> : <Forward color={c.faint} />}
+                  {m.status !== 'ACTIVE' ? <Badge label={t(`status.${m.status}`)} tone={m.status === 'SUSPENDED' ? 'danger' : 'warning'} /> : <Forward color={c.lineStrong} size={14} />}
                 </Row>
               </Card>
             </Press>
@@ -277,8 +277,8 @@ function Teams({ teams, departments, manage, onOpen, onChange }: { teams: Team[]
     <>
       {manage && (
         <Row gap={10}>
-          <Button label={t('teams.newTeam')} icon="plus" onPress={() => onOpen('new')} style={{ flex: 1 }} testID="team-new" />
-          <Button label={t('teams.newDepartment')} icon="plus" kind="secondary" onPress={() => setDraft({ name: '' })} style={{ flex: 1 }} />
+          <Button small label={t('teams.newTeam')} icon="plus" onPress={() => onOpen('new')} testID="team-new" />
+          <Button small label={t('teams.newDepartment')} icon="plus" kind="secondary" onPress={() => setDraft({ name: '' })} />
         </Row>
       )}
       {error ? <Notice tone="danger">{error}</Notice> : null}
@@ -289,7 +289,7 @@ function Teams({ teams, departments, manage, onOpen, onChange }: { teams: Team[]
           {list.length ? (
             list.map((x) => (
               <Press key={x.id} onPress={() => onOpen(x.id)} testID="team-row">
-                <Card style={{ paddingVertical: 14 }}>
+                <Card>
                   <Row gap={13}>
                     <Mark icon="people" />
                     <View style={{ flex: 1, minWidth: 0 }}>
@@ -363,7 +363,7 @@ function TeamSheet({ at, teams, departments, members, manage, onChange, onClose 
         <>
           <Row gap={10}>
             {([['viewsLabel', team.views], ['leadsLabel', team.leads]] as const).map(([k, v]) => (
-              <Card key={k} style={{ flex: 1, paddingVertical: 13 }}>
+              <Card tile key={k} style={{ flex: 1, paddingVertical: 13 }}>
                 <Text size="xl" weight="bold">
                   {number(v ?? 0)}
                 </Text>

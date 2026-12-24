@@ -58,10 +58,10 @@ export function Welcome({ onDone }: { onDone: () => void }) {
               <Shrunk to={art}>{k === 'card' ? <ExampleCard /> : k === 'people' ? <ExamplePeople /> : <ExampleNumbers />}</Shrunk>
             </View>
             <View style={{ gap: 6 }}>
-              <Text weight="bold" accessibilityRole="header" style={{ color: '#FFFFFF', fontSize: 27, lineHeight: 41, textAlign: 'center' }}>
+              <Text weight="bold" accessibilityRole="header" style={{ color: '#FFFFFF', fontSize: 23, lineHeight: 35, textAlign: 'center' }}>
                 {t(`welcome.${k}.title`)}
               </Text>
-              <Text style={{ color: '#FFFFFF', opacity: 0.92, fontSize: 16, lineHeight: 26, textAlign: 'center' }}>{t(`welcome.${k}.body`)}</Text>
+              <Text style={{ color: '#FFFFFF', opacity: 0.92, fontSize: 14.5, lineHeight: 23, textAlign: 'center' }}>{t(`welcome.${k}.body`)}</Text>
             </View>
           </View>
         )}
@@ -121,7 +121,7 @@ function ExamplePeople() {
     <View style={{ gap: 10 }}>
       {people.map(([sign, score, warmth], i) => {
         const lead: Lead = { id: String(i), name: t(`welcome.example.p${i}`), company: t(`welcome.example.c${i}`), email: null, phone: '01000000000', score: 0, value: 0, temperature: warmth, source: 'QR', stageId: null, createdAt: sign.at, card: null };
-        return <LeadCard key={i} lead={lead} interest={{ id: lead.id, score, warmth, sign }} reach={i === 0} />;
+        return <LeadCard key={i} boxed lead={lead} interest={{ id: lead.id, score, warmth, sign }} reach={i === 0} />;
       })}
     </View>
   );

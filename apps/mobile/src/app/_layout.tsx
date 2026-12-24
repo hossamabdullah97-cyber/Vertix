@@ -35,7 +35,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     void reportError(error, 'react');
   }, [error]);
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
+    <View style={{ flex: 1, backgroundColor: c.page, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
       <Text size="lg" weight="semibold" style={{ textAlign: 'center' }}>
         {t('crash.title')}
       </Text>
@@ -102,11 +102,11 @@ function Navigator() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: c.canvas },
+          headerStyle: { backgroundColor: c.page },
           headerTintColor: c.ink,
-          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18 },
+          headerTitleStyle: { fontFamily: fonts.medium, fontSize: 15.5 },
           headerShadowVisible: false,
-          contentStyle: { backgroundColor: c.canvas },
+          contentStyle: { backgroundColor: c.page },
           headerBackButtonDisplayMode: 'minimal',
         }}
       >

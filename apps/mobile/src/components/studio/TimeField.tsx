@@ -66,7 +66,7 @@ export function TimeField({ kind = 'time', label, value, onChange, compact = fal
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
           <Pressable onPress={() => setOpen(false)} accessibilityLabel={t('common.close')} style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: 'rgba(10, 13, 18, 0.5)' }} />
-          <SafeAreaView edges={['bottom']} style={{ maxHeight: '88%', backgroundColor: c.canvas, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
+          <SafeAreaView edges={['bottom']} style={{ maxHeight: '88%', backgroundColor: c.page, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
             <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }} style={{ flexGrow: 0 }}>
               <Text size="lg" weight="semibold">
                 {label}
@@ -86,8 +86,8 @@ function Cell({ label, on, onPress, wide, dim, testID }: { label: string; on: bo
   const c = useColors();
   return (
     <View style={{ width: wide, padding: 3 }}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={{ height: 44, borderRadius: 13, backgroundColor: on ? c.ink : dim === undefined ? c.surface : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-        <Text weight={on ? 'semibold' : 'regular'} tone={dim ? 'accent' : 'ink'} style={on ? { color: c.canvas } : undefined}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={{ height: 44, borderRadius: 13, backgroundColor: on ? c.ink : dim === undefined ? c.canvas : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <Text weight={on ? 'semibold' : 'regular'} tone={dim ? 'accent' : 'ink'} style={on ? { color: c.page } : undefined}>
           {label}
         </Text>
       </Pressable>

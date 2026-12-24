@@ -48,7 +48,7 @@ export default function Billing() {
       {!u && !plan.error ? <Ghost height={260} /> : null}
       {u ? (
         <>
-          <Card style={{ gap: 4 }}>
+          <Card tile style={{ gap: 4 }}>
             <Text size="sm" tone="muted">
               {t('current.label')}
             </Text>
@@ -65,7 +65,7 @@ export default function Billing() {
               </Text>
             ) : null}
           </Card>
-          <Card style={{ gap: 18 }}>
+          <Card tile style={{ gap: 18 }}>
             {(['cards', 'members', 'nfcTags'] as const).map((k) => {
               const [used, limit] = [u.usage[k], u.limits[k]];
               const full = limit !== null && used >= limit;

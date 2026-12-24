@@ -3,10 +3,11 @@ import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { AuthTop } from '@/components/AuthTop';
 import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { ApiError, register } from '@/lib/api';
 import { WEB_BASE } from '@/lib/config';
+import { beginFirstRun } from '@/lib/first-run';
 import { useSession } from '@/lib/session';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,6 +37,7 @@ export default function Register() {
     setError(null);
     try {
       await register({ kind, email: form.email, password: form.password, name: form.name, organizationName: form.org });
+      beginFirstRun();
       await refresh();
     } catch (e) {
       setError(e instanceof ApiError && e.status === 409 ? t('register.errors.taken') : e instanceof ApiError && e.status === 429 ? t('login.errors.tooMany') : (e as Error).message);
@@ -46,7 +48,7 @@ export default function Register() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['bottom']} hero={<AuthTop title={t('register.title')} body={t('register.subtitle')} />} contentStyle={{ marginTop: -AUTH_LAP, gap: 18 }}>
+      <Screen edges={['bottom']} hero={<AuthTop title={t('register.title')} body={t('register.subtitle')} />} contentStyle={{ paddingHorizontal: 22, paddingTop: 26, gap: 18 }}>
         <Card style={{ gap: 16 }}>
           <Row gap={10}>
             {(['personal', 'team'] as const).map((k) => (

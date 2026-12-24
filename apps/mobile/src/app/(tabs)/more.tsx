@@ -66,7 +66,7 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
   },
 ];
 
-/** The fourth page: who you are and where you work, then everything else by what it is for, each with a line saying so. */
+/** The fourth page: who you are and where you work, then everything else by what it is for. */
 export default function More() {
   const { t } = useTranslation();
   const { me, workspace, workspaces, signOut } = useSession();
@@ -128,15 +128,14 @@ export default function More() {
   }
 
   return (
-    <Screen contentStyle={{ paddingTop: 16, paddingBottom: TAB_ROOM, gap: 22 }}>
-      <Top title={t('tabs.more')} about={t('about.more')} />
+    <Screen contentStyle={{ paddingTop: 8, paddingBottom: TAB_ROOM, gap: 20 }}>
+      <Top title={t('tabs.more')} />
       <Card padded={false}>
-        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.accountBody')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={46} />} onPress={() => router.push('/account')} testID="more-account" />
+        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.items.account')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={40} />} onPress={() => router.push('/account')} testID="more-account" />
         <Divider />
         <ListItem
           title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : (workspace?.org.name ?? '')}
-          subtitle={t(workspaces.length > 1 ? 'more.workspaceSwitch' : 'more.workspaceHere')}
-          leading={<Mark icon="briefcase" />}
+                    leading={<Mark icon="briefcase" />}
           trailing={workspaces.length > 1 ? undefined : role ? <Badge label={t(`roles.${role}`)} /> : undefined}
           onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
           testID="workspace-switch"
@@ -154,17 +153,17 @@ export default function More() {
         if (g.folded && !tools)
           return (
             <Card key={g.key} padded={false}>
-              <ListItem title={t(`more.groups.${g.key}`)} subtitle={t('more.toolsBody')} subtitleLines={2} leading={<Mark icon="grid" />} trailing={<Icon name="chevron-down" size={20} color={c.faint} />} onPress={() => setTools(true)} testID="more-tools" />
+              <ListItem title={t(`more.groups.${g.key}`)} leading={<Mark icon="grid" />} trailing={<Icon name="chevron-down" size={20} color={c.faint} />} onPress={() => setTools(true)} testID="more-tools" />
             </Card>
           );
         return rows.length ? (
-          <View key={g.key} style={{ gap: 10 }}>
+          <View key={g.key} style={{ gap: 4 }}>
             <SectionTitle>{t(`more.groups.${g.key}`)}</SectionTitle>
             <Card padded={false}>
               {rows.map((s, i) => (
                 <View key={s.key}>
                   {i > 0 && <Divider />}
-                  <ListItem testID={`more-${s.key}`} title={t(`more.rows.${s.key}.title`)} subtitle={t(`more.rows.${s.key}.body`)} subtitleLines={2} leading={<Mark icon={s.icon} />} onPress={() => router.push(s.to)} />
+                  <ListItem testID={`more-${s.key}`} title={t(`more.rows.${s.key}.title`)} leading={<Mark icon={s.icon} />} onPress={() => router.push(s.to)} />
                 </View>
               ))}
             </Card>
@@ -172,7 +171,7 @@ export default function More() {
         ) : null;
       })}
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 4 }}>
         <SectionTitle>{t('more.app')}</SectionTitle>
         <Card padded={false}>
           {push !== 'unavailable' && (
@@ -213,8 +212,7 @@ export default function More() {
           )}
           <ListItem
             title={t('more.language')}
-            subtitle={lang === 'ar' ? 'العربية' : 'English'}
-            leading={<Mark icon="globe" />}
+                        leading={<Mark icon="globe" />}
             trailing={
               <Text tone="accent" size="sm" weight="medium">
                 {lang === 'ar' ? 'English' : 'العربية'}
@@ -226,7 +224,7 @@ export default function More() {
           <Divider />
           {hasWidget && (
             <>
-              <ListItem title={t('widget.add')} subtitle={t('widget.body')} leading={<Mark icon="qr" />} onPress={() => setWidget(true)} testID="more-widget" />
+              <ListItem title={t('widget.add')} leading={<Mark icon="qr" />} onPress={() => setWidget(true)} testID="more-widget" />
               <Divider />
             </>
           )}
@@ -251,7 +249,7 @@ export default function More() {
       </View>
 
       {hasWidget && <WidgetSheet open={widget} onClose={() => setWidget(false)} />}
-      <Button label={t('more.signOut')} kind="danger" icon="logout" onPress={confirmSignOut} testID="more-sign-out" />
+      <ListItem title={t('more.signOut')} leading={<Mark icon="logout" tone="danger" />} trailing={<View />} onPress={confirmSignOut} testID="more-sign-out" />
     </Screen>
   );
 }

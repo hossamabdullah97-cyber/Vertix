@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +19,8 @@ export function Interested({ warmth }: { warmth: Interest['warmth'] }) {
   const { t } = useTranslation();
   const w = useWarmth()(warmth);
   return (
-    <View style={{ backgroundColor: w.soft, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'center' }}>
-      <Text weight="medium" style={{ color: w.ink, fontSize: 12, lineHeight: 19 }}>
+    <View style={{ backgroundColor: w.soft, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 1, alignSelf: 'center' }}>
+      <Text weight="medium" style={{ color: w.ink, fontSize: 11, lineHeight: 17 }}>
         {t(`temperature.${warmth}`)}
       </Text>
     </View>
@@ -36,31 +35,27 @@ export function useSign() {
   return (s: Interest['sign']) => (s.kind === 'visits' ? t('signs.visits', { count: s.count ?? 1 }) : s.kind === 'click' ? t(`signs.click.${s.action ?? 'link'}`, { defaultValue: t('signs.click.link') }) : t(`signs.${s.kind}`));
 }
 
-/** Where a row stands among those it is listed with: they share one white sheet. */
-export type Place = 'only' | 'first' | 'middle' | 'last';
-
 /** One person in a list: who they are, what they last did, and how interested they look. With `reach`, a tap calls or writes to them from here. */
-export function LeadCard({ lead: l, interest, reach = false, place = 'only', testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; place?: Place; testID?: string }) {
+export function LeadCard({ lead: l, interest, reach = false, boxed = false, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; /** Standing alone, not in a list. */ boxed?: boolean; testID?: string }) {
   const { t } = useTranslation();
   const c = useColors();
+  const shadow = useShadow();
   const say = useSign();
   const name = leadName(l, t('leads.unknown'));
-  const top = place === 'only' || place === 'first' ? radius.lg : 0;
-  const foot = place === 'only' || place === 'last' ? radius.lg : 0;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={name} onPress={() => router.push(`/lead/${l.id}`)} style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.surface, borderTopLeftRadius: top, borderTopRightRadius: top, borderBottomLeftRadius: foot, borderBottomRightRadius: foot, paddingHorizontal: 16 })}>
-      <View style={{ paddingVertical: 14, borderBottomWidth: foot ? 0 : 1, borderBottomColor: c.line }}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={name} onPress={() => router.push(`/lead/${l.id}`)} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : boxed ? c.surface : 'transparent', marginHorizontal: boxed ? 0 : -18, paddingHorizontal: 18, ...(boxed ? { borderRadius: radius.lg, boxShadow: shadow } : {}) })}>
+      <View style={{ paddingVertical: boxed ? 14 : 9 }}>
         <Row gap={13}>
-          <Avatar name={name} size={46} />
+          <Avatar name={name} size={42} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Row gap={8}>
-              <Text weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
+              <Text weight="medium" numberOfLines={1} style={{ flex: 1 }}>
                 {name}
               </Text>
               {/* Only those worth calling first are marked: a mark on everyone says nothing. */}
               {interest?.warmth === 'HOT' ? <Interested warmth="HOT" /> : null}
             </Row>
-            <Text size="sm" tone="muted" numberOfLines={2}>
+            <Text size="sm" tone="faint" numberOfLines={1}>
               {interest ? `${say(interest.sign)}${currentLang() === 'ar' ? '، ' : ', '}${dayAgo(interest.sign.at)}` : relative(l.createdAt)}
             </Text>
           </View>
@@ -80,7 +75,7 @@ function Reach({ lead }: { lead: Lead }) {
   const ways = channelsOf(lead).slice(0, 2);
   if (!ways.length) return null;
   return (
-    <Row gap={8} style={{ marginTop: 12 }}>
+    <Row gap={8} style={{ marginTop: 8, marginStart: 55 }}>
       {ways.map((w) => {
         const green = w === 'WHATSAPP';
         const ink = green ? c.success : c.ink;
@@ -90,10 +85,11 @@ function Reach({ lead }: { lead: Lead }) {
             accessibilityRole="button"
             testID={`reach-${w}`}
             onPress={() => void reachOut(lead, w).catch(() => toast(t('lead.cannotOpen')))}
-            style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: green ? c.successSoft : c.canvas, opacity: pressed ? 0.7 : 1 })}
+            hitSlop={6}
+            style={({ pressed }) => ({ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: green ? c.successSoft : c.canvas, opacity: pressed ? 0.7 : 1 })}
           >
-            <Icon name={MARKS[w].icon} size={18} color={ink} />
-            <Text size="sm" weight="semibold" style={{ color: ink }}>
+            <Icon name={MARKS[w].icon} size={15} color={ink} />
+            <Text size="sm" weight="medium" style={{ color: ink }}>
               {t(MARKS[w].word)}
             </Text>
           </Pressable>
@@ -103,14 +99,15 @@ function Reach({ lead }: { lead: Lead }) {
   );
 }
 
-/** A round mark over a word: what can be done, in one tap. */
-export function RoundAction({ icon, label, onPress, dark = false, testID, disabled }: { icon: ReactNode; label: string; onPress: () => void; /** On the blue at the top of a screen. */ dark?: boolean; testID?: string; disabled?: boolean }) {
+/** A round mark over a word: what can be done, in one tap. `main` is the one mostly wanted. */
+export function RoundAction({ icon, label, onPress, main = false, glass = false, testID, disabled }: { icon: string; label: string; onPress: () => void; main?: boolean; /** On a coloured screen. */ glass?: boolean; testID?: string; disabled?: boolean }) {
   const c = useColors();
-  const shadow = useShadow();
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" testID={testID} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 7, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
-      <View style={{ width: 56, height: 56, borderRadius: dark ? 28 : 20, backgroundColor: dark ? 'rgba(255, 255, 255, 0.16)' : c.surface, boxShadow: dark ? undefined : shadow, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
-      <Text size="sm" weight="medium" numberOfLines={1} style={dark ? { color: '#FFFFFF' } : undefined}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled }} testID={testID} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 6, opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: glass ? 'rgba(255, 255, 255, 0.16)' : main ? c.accent : c.canvas, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={21} color={glass ? '#FFFFFF' : main ? c.onAccent : c.ink} />
+      </View>
+      <Text size="sm" numberOfLines={1} style={{ color: glass ? '#FFFFFF' : c.ink }}>
         {label}
       </Text>
     </Pressable>
