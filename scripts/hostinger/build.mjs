@@ -74,6 +74,8 @@ if (part === 'web') {
   run(`${pnpm} --filter @vertex/shared build`);
   run(`${pnpm} --filter @vertex/db build`);
   run(`${pnpm} --filter @vertex/api build`);
+  // Names the migration tool's parts and fetches one that is missing, here where the network is; the log keeps what it said.
+  spawnSync(process.execPath, [createRequire(join(root, 'packages/db/package.json')).resolve('prisma/build/index.js'), 'version'], { cwd: join(root, 'packages/db'), stdio: 'inherit' });
   // The commit this is, for /api/health (see health.controller.ts).
   const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout?.trim() || null;
   writeFileSync(join(root, 'apps/api/dist/build-info.json'), JSON.stringify({ commit, builtAt: new Date().toISOString() }));
