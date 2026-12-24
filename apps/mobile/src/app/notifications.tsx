@@ -64,7 +64,7 @@ export default function Notifications() {
   const sections = useMemo(() => BUCKETS.map((b) => ({ key: b, data: (data ?? []).filter((n) => bucketOf(n.createdAt) === b) })).filter((s) => s.data.length), [data]);
   const unread = tab !== 'archived' && (data ?? []).some((n) => !n.readAt);
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+    <View style={{ flex: 1, backgroundColor: c.page }}>
       <SectionList
         sections={sections}
         keyExtractor={(n) => n.id}

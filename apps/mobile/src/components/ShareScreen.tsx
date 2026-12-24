@@ -177,7 +177,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
       </Row>
       <Row align="flex-start" gap={6} style={{ paddingTop: 4 }}>
         {ways.map((w) => (
-          <RoundAction key={w.key} dark icon={<Icon name={w.icon} size={23} color="#FFFFFF" />} label={t(`share.ways.${w.key}`)} onPress={w.go} testID={`share-by-${w.key}`} />
+          <RoundAction key={w.key} icon={<Icon name={w.icon} size={23} color="#FFFFFF" />} label={t(`share.ways.${w.key}`)} onPress={w.go} testID={`share-by-${w.key}`} />
         ))}
       </Row>
     </Rise>

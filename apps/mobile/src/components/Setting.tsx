@@ -7,8 +7,8 @@ import { Icon, ListItem, Text } from './ui';
 export function Mark({ icon, tone = 'accent' }: { icon: string; tone?: 'accent' | 'danger' }) {
   const c = useColors();
   return (
-    <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: tone === 'danger' ? c.dangerSoft : c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={icon} size={20} color={tone === 'danger' ? c.danger : c.accentText} />
+    <View style={{ width: 28, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={23} color={tone === 'danger' ? c.danger : c.ink} />
     </View>
   );
 }

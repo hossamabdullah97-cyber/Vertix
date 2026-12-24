@@ -147,7 +147,7 @@ function WorkRow({ row, kind, section, open, onOpen, onAnother, onOpened }: { ro
         open={open}
         onOpen={onOpen}
         mark={
-          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: live ? '#1A7F45' : c.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: live ? '#1A7F45' : c.canvas, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={open ? 'minus' : amount ? (hidden ? 'eye-off' : 'check') : 'plus'} size={15} color={live ? '#FFFFFF' : c.ink} />
           </View>
         }

@@ -202,14 +202,14 @@ function Editor({ start }: { start: Place }) {
   );
   const chip = (key: string, label: string, on: boolean, press: () => void, testID: string) => (
     <Pressable key={key} onPress={press} accessibilityRole={look ? 'tab' : 'button'} accessibilityState={{ selected: on }} testID={testID} style={{ flexGrow: 1, minHeight: 44, borderRadius: 14, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.surface }}>
-      <Text size="sm" weight="medium" numberOfLines={1} style={{ color: on ? c.canvas : c.ink }}>
+      <Text size="sm" weight="medium" numberOfLines={1} style={{ color: on ? c.page : c.ink }}>
         {label}
       </Text>
     </Pressable>
   );
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.canvas }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <Row gap={4} style={{ height: 62, paddingEnd: 8, paddingStart: 4 }}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
           <BackArrow />
@@ -313,7 +313,7 @@ function Editor({ start }: { start: Place }) {
                 ) : (
                   <>
                     {s.apart && (
-                      <View style={{ borderRadius: 18, backgroundColor: c.surface, padding: 16, gap: 12, marginBottom: 24 }}>
+                      <View style={{ borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, padding: 16, gap: 12, marginBottom: 24 }}>
                         <Text>{t('look.team.apart')}</Text>
                         <Row gap={8} style={{ flexWrap: 'wrap' }}>
                           <Button small label={t('look.team.apply')} onPress={() => void s.saveOrg({ team: teamLookFrom(s.theme, s.vcard, s.team!.locks) }).catch(() => undefined)} />
@@ -345,7 +345,7 @@ function Editor({ start }: { start: Place }) {
                   <Pill side="start" label={t('look.surprise')} testID="look-surprise" onPress={() => s.onDressed(surprise(s.look, s.coverImage, !!s.profile.brand?.mark))} />
                   <Pill side="end" label={t('commandBar.undo')} testID="look-undo" onPress={s.undo} />
                 </View>
-                <View style={{ height: GROUPS, backgroundColor: c.canvas, borderBottomWidth: 1, borderColor: c.line, justifyContent: 'center' }}>
+                <View style={{ height: GROUPS, backgroundColor: c.page, borderBottomWidth: 1, borderColor: c.line, justifyContent: 'center' }}>
                   <Row gap={7} style={{ paddingHorizontal: 14 }}>
                     {LOOK_GROUPS.map((g) => chip(g, t(`look.groups.${g}`), group === g, () => setGroup(g), `look-${g}`))}
                   </Row>
@@ -428,7 +428,7 @@ export default function EditCard() {
 
   if (!inWorkspace || !card)
     return (
-      <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: c.canvas, padding: 18 }]}>
+      <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: c.page, padding: 18 }]}>
         <RoundButton icon="arrow-left" flip label={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         {error ? (
           <View style={{ marginTop: 18 }}>

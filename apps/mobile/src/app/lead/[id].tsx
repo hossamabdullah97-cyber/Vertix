@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RefreshControl, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { GlassButton, Hero } from '@/components/hero';
 import { leave } from '@/components/Blue';
 import { Compose } from '@/components/lead/Compose';
 import { LeadFields } from '@/components/lead/Fields';
 import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
 import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
-import { Interested, leadName, RoundAction, useSign } from '@/components/people';
+import { Interested, leadName, useSign } from '@/components/people';
 import { Mark } from '@/components/Setting';
+import { RoundButton } from '@/components/studio/parts';
 import { TimeField } from '@/components/studio/TimeField';
 import { Avatar, Badge, Button, Card, Divider, Icon, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
@@ -23,7 +23,7 @@ import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
 import { useReturn } from '@/lib/leads';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
 import { date, relative } from '@/lib/format';
-import { useColors } from '@/lib/theme';
+import { radius, useColors } from '@/lib/theme';
 import { remindAt } from '@/lib/tasks';
 import { currentLang } from '@/lib/i18n';
 import { useApi } from '@/lib/use-api';
@@ -149,33 +149,37 @@ export default function LeadScreen() {
   const comma = currentLang() === 'ar' ? '، ' : ', ';
   const open = (tasks.data ?? []).filter((x) => !x.completed || Date.now() - new Date(x.completedAt ?? 0).getTime() < 86_400_000);
 
-  const hero = (
-    <Hero lap={0} style={{ borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <GlassButton icon="back" flip label={t('lead.back')} onPress={leave} testID="lead-back" />
-        <GlassButton icon="pen" word label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
-      </Row>
-      <Row gap={14} style={{ marginTop: 14 }}>
-        <Avatar name={name} size={62} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text weight="bold" numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 35 }}>
-            {name}
-          </Text>
-          <Text numberOfLines={2} style={{ color: '#FFFFFF', opacity: 0.92, fontSize: 15, lineHeight: 23 }}>
-            {[l.company, l.phone ? ltr(l.phone) : l.email].filter(Boolean).join(' · ') || t(`sources.${l.source}`, { defaultValue: l.source })}
-          </Text>
-        </View>
-      </Row>
-      <Row gap={6} align="flex-start" style={{ marginTop: 18 }}>
-        <RoundAction dark icon={<Icon name="phone" size={23} color="#FFFFFF" />} label={t('lead.call')} disabled={!l.phone} onPress={() => void reach('CALL')} testID="lead-call" />
-        <RoundAction dark icon={<Icon name="whatsapp" size={24} color="#FFFFFF" />} label={t('lead.whatsapp')} disabled={!wa} onPress={() => void reach('WHATSAPP')} testID="lead-whatsapp" />
-        <RoundAction dark icon={<Icon name="mail" size={23} color="#FFFFFF" />} label={t('lead.email')} disabled={!l.email} onPress={() => void reach('EMAIL')} testID="lead-email" />
-      </Row>
-    </Hero>
-  );
+  const ways = [
+    { key: 'call', icon: 'phone', to: l.phone, go: () => void reach('CALL') },
+    { key: 'whatsapp', icon: 'whatsapp', to: wa, go: () => void reach('WHATSAPP') },
+    { key: 'email', icon: 'mail', to: l.email, go: () => void reach('EMAIL') },
+  ];
 
   return (
-    <Screen edges={[]} hero={hero} contentStyle={{ paddingTop: 18, gap: 22 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor="#FFFFFF" colors={[c.accent]} />}>
+    <Screen contentStyle={{ paddingTop: 10, gap: 22 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor={c.accent} colors={[c.accent]} />}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <RoundButton icon="arrow-left" flip label={t('lead.back')} onPress={leave} size={46} testID="lead-back" />
+        <Button kind="secondary" small icon="pen" label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
+      </Row>
+      <View style={{ alignItems: 'center', gap: 4, marginTop: -8 }}>
+        <Avatar name={name} size={84} />
+        <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 24, lineHeight: 36, textAlign: 'center', marginTop: 8 }}>
+          {name}
+        </Text>
+        <Text tone="muted" style={{ textAlign: 'center' }}>
+          {[l.company, l.phone ? ltr(l.phone) : l.email].filter(Boolean).join(' · ') || t(`sources.${l.source}`, { defaultValue: l.source })}
+        </Text>
+      </View>
+      <Row gap={10}>
+        {ways.map((w) => (
+          <Pressable key={w.key} disabled={!w.to} onPress={w.go} accessibilityRole="button" accessibilityState={{ disabled: !w.to }} testID={`lead-${w.key}`} style={({ pressed }) => ({ flex: 1, minHeight: 80, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.canvas : c.surface, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: w.to ? 1 : 0.4 })}>
+            <Icon name={w.icon} size={24} color={w.key === 'whatsapp' ? c.success : c.ink} />
+            <Text size="sm" weight="medium" numberOfLines={1}>
+              {t(`lead.${w.key}`)}
+            </Text>
+          </Pressable>
+        ))}
+      </Row>
       {/* What to do now, and the words to do it with. */}
       <Rise>
         <Card style={{ gap: 14 }}>

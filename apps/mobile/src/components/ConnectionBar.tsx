@@ -26,7 +26,7 @@ export function ConnectionBar({ savedAt }: { savedAt?: number | null }) {
     const waiting = pending ? ` ${t('offline.waiting', { count: pending })}` : '';
     return <Bar bg={c.warningSoft} fg={c.warning} icon="wifi-off" text={`${t('offline.title')}${saved}${waiting}`} testID="connection-offline" />;
   }
-  if (pending) return <Bar bg={c.surface} fg={c.muted} icon="clock" text={sending ? t('offline.sending', { count: pending }) : t('offline.waiting', { count: pending })} />;
+  if (pending) return <Bar bg={c.canvas} fg={c.muted} icon="clock" text={sending ? t('offline.sending', { count: pending }) : t('offline.waiting', { count: pending })} />;
   return null;
 }
 

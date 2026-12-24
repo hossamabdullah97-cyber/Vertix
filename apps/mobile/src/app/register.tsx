@@ -7,6 +7,7 @@ import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
 import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { ApiError, register } from '@/lib/api';
 import { WEB_BASE } from '@/lib/config';
+import { beginFirstRun } from '@/lib/first-run';
 import { useSession } from '@/lib/session';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,6 +37,7 @@ export default function Register() {
     setError(null);
     try {
       await register({ kind, email: form.email, password: form.password, name: form.name, organizationName: form.org });
+      beginFirstRun();
       await refresh();
     } catch (e) {
       setError(e instanceof ApiError && e.status === 409 ? t('register.errors.taken') : e instanceof ApiError && e.status === 429 ? t('login.errors.tooMany') : (e as Error).message);

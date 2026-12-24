@@ -234,7 +234,9 @@
     "allOthers_other": "Show all {{count}}",
     "elsewhere": "Put it in other places",
     "newAnother": "Make another card",
-    "draftBody": "This card is a draft: nobody sees it until you finish and publish it."
+    "draftBody": "This card is a draft: nobody sees it until you finish and publish it.",
+    "scan": "Scan a card",
+    "editShort": "Edit"
   },
   "card": {
     "title": "Card",
@@ -756,5 +758,39 @@
       }
     },
     "from": "How did they reach your card?"
+  },
+  "first": {
+    "skip": "Skip",
+    "later": "Later",
+    "name": {
+      "title": "What name goes on your card?",
+      "body": "Write it the way you want people to see it."
+    },
+    "job": {
+      "title": "What do you do?",
+      "body": "It sits right under your name."
+    },
+    "company": {
+      "title": "Where do you work?",
+      "body": "Your company or business. Skip it if you work for yourself."
+    },
+    "mobile": {
+      "title": "What’s your mobile number?",
+      "body": "It gives your card a WhatsApp button and a call button."
+    },
+    "photo": {
+      "title": "Add your photo",
+      "body": "A face is remembered sooner than a name.",
+      "pick": "Choose a photo",
+      "change": "Change the photo"
+    },
+    "links": {
+      "title": "Where do people find you?",
+      "body": "Tap the ones you use."
+    },
+    "look": {
+      "title": "Choose how it looks",
+      "body": "This is your card. You can change it any time."
+    }
   }
 }

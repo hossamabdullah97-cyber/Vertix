@@ -85,7 +85,7 @@ export function BrandPane({ read }: { read: (src: string, mark?: boolean) => Pro
   return (
     <View style={{ gap: 28 }}>
       <Part title={t('look.logo.title')} hint={t(company ? (manages ? 'look.logo.hintCompany' : 'look.logo.hintMember') : 'look.logo.hint')}>
-        <Pressable disabled={busy || !maySet} onPress={() => void take()} accessibilityRole="button" testID="brand-logo" style={({ pressed }) => ({ borderRadius: 20, backgroundColor: pressed ? c.elevated : c.surface, padding: 14 })}>
+        <Pressable disabled={busy || !maySet} onPress={() => void take()} accessibilityRole="button" testID="brand-logo" style={({ pressed }) => ({ borderRadius: 20, backgroundColor: pressed ? c.elevated : c.canvas, padding: 14 })}>
           <Row gap={16}>
             <View style={{ width: 72, height: 72, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.1)', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
               {busy ? <ActivityIndicator color="#14171C" /> : logo ? <Image source={{ uri: logo }} style={{ width: 58, height: 58 }} resizeMode="contain" /> : <Icon name="plus" size={23} color="#14171C" />}

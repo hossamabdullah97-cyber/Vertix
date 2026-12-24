@@ -15,6 +15,7 @@ import { api } from '@/lib/api';
 import { identityOf, type FullCard } from '@/lib/card-editor';
 import { progressOf, STEP_OPENS } from '@/lib/card-progress';
 import { cardName } from '@/lib/cards';
+import { takeFirstRun } from '@/lib/first-run';
 import { useReturn } from '@/lib/leads';
 import { useSession } from '@/lib/session';
 import { radius, useColors } from '@/lib/theme';
@@ -73,6 +74,13 @@ export default function MyCard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted]);
 
+  // Straight from making the account: the first card, a question at a time.
+  useEffect(() => {
+    if (!data || !takeFirstRun() || data.length) return;
+    void newCard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
   // The person's own to leaf through; the rest of the workspace's, for whoever sees them, in a list.
   const all = data ?? [];
   const own = all.filter((x) => x.ownerId === me?.id);
@@ -119,7 +127,10 @@ export default function MyCard() {
             {card.isPublished ? (
               <>
                 <Button label={t('cards.share')} icon="qr" onPress={() => router.push({ pathname: '/share', params: { cardId: card.id } })} testID="cards-share" />
-                <Button label={t('cards.edit')} icon="pen" kind="secondary" onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
+                <Row gap={10}>
+                  <Button style={{ flex: 1 }} label={t('cards.editShort')} icon="pen" kind="secondary" onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
+                  <Button style={{ flex: 1 }} label={t('cards.scan')} icon="scan" kind="secondary" onPress={() => router.push('/scan')} testID="my-scan" />
+                </Row>
               </>
             ) : (
               <>

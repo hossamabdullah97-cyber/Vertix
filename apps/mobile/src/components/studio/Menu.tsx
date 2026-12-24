@@ -18,7 +18,7 @@ export function Menu({ open, onClose, items }: { open: boolean; onClose: () => v
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(10, 13, 18, 0.5)', justifyContent: 'flex-end' }} onPress={onClose} accessibilityLabel={t('common.close')}>
-        <View style={{ backgroundColor: c.canvas, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
+        <View style={{ backgroundColor: c.page, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
           <SafeAreaView edges={['bottom']} style={{ paddingVertical: 10 }}>
             {items.map((x) => (
               <Pressable

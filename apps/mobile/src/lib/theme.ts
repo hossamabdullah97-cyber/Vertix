@@ -1,12 +1,15 @@
 import { useColorScheme } from 'react-native';
 
 /**
- * The app's look: white cards standing on a grey page, ink, and one strong
- * blue; warmth has its own three colours, the same wherever a person is shown.
+ * The app's look: a white page, cards drawn on it with a hairline, ink, and one
+ * strong blue kept for what is pressed; warmth has its own three colours, the same wherever a person is shown.
  */
 const light = {
-  canvas: '#F0F1F3',
-  /** A card standing on the page; a field or a quiet button there too. */
+  /** The page itself: clean, so what stands on it is what is seen. */
+  page: '#FFFFFF',
+  /** A field, a quiet button, a mark's ground: on the page and on a card alike. */
+  canvas: '#F4F5F7',
+  /** A card, told from the page by a hairline. */
   surface: '#FFFFFF',
   /** Pressed, or a mark on a card. */
   elevated: '#E6E8EC',
@@ -39,8 +42,9 @@ const light = {
 };
 
 const dark: typeof light = {
-  canvas: '#0B0D12',
-  surface: '#171A21',
+  page: '#0B0D12',
+  canvas: '#20242D',
+  surface: '#12151B',
   elevated: '#262B36',
   ink: '#EDEEF3',
   muted: '#A3A7B0',
@@ -83,9 +87,9 @@ export const fonts = {
   bold: 'ReadexPro_600SemiBold',
 };
 
-/** How a card stands on the page; at night a hairline does it. */
+/** The hairline a card is drawn with. */
 export function useShadow(): string {
-  return useColorScheme() === 'dark' ? '0 0 0 1px rgba(255, 255, 255, 0.05)' : '0 1px 2px rgba(16, 20, 28, 0.05), 0 8px 22px -10px rgba(16, 20, 28, 0.16)';
+  return useColorScheme() === 'dark' ? '0 0 0 1px #272931' : '0 0 0 1px #E6E8EC';
 }
 
 export const radius = { sm: 10, md: 15, lg: 22, xl: 28, pill: 999 };

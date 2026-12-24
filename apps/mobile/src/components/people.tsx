@@ -36,22 +36,18 @@ export function useSign() {
   return (s: Interest['sign']) => (s.kind === 'visits' ? t('signs.visits', { count: s.count ?? 1 }) : s.kind === 'click' ? t(`signs.click.${s.action ?? 'link'}`, { defaultValue: t('signs.click.link') }) : t(`signs.${s.kind}`));
 }
 
-/** Where a row stands among those it is listed with: they share one white sheet. */
-export type Place = 'only' | 'first' | 'middle' | 'last';
-
 /** One person in a list: who they are, what they last did, and how interested they look. With `reach`, a tap calls or writes to them from here. */
-export function LeadCard({ lead: l, interest, reach = false, place = 'only', testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; place?: Place; testID?: string }) {
+export function LeadCard({ lead: l, interest, reach = false, boxed = false, last = false, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; /** Standing alone, not in a list. */ boxed?: boolean; /** The last of its part of the list: no line under it. */ last?: boolean; testID?: string }) {
   const { t } = useTranslation();
   const c = useColors();
+  const shadow = useShadow();
   const say = useSign();
   const name = leadName(l, t('leads.unknown'));
-  const top = place === 'only' || place === 'first' ? radius.lg : 0;
-  const foot = place === 'only' || place === 'last' ? radius.lg : 0;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={name} onPress={() => router.push(`/lead/${l.id}`)} style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.surface, borderTopLeftRadius: top, borderTopRightRadius: top, borderBottomLeftRadius: foot, borderBottomRightRadius: foot, paddingHorizontal: 16 })}>
-      <View style={{ paddingVertical: 14, borderBottomWidth: foot ? 0 : 1, borderBottomColor: c.line }}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={name} onPress={() => router.push(`/lead/${l.id}`)} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : boxed ? c.surface : 'transparent', marginHorizontal: boxed ? 0 : -18, paddingHorizontal: 18, ...(boxed ? { borderRadius: radius.lg, boxShadow: shadow } : {}) })}>
+      <View style={{ paddingVertical: 15, borderBottomWidth: boxed || last ? 0 : 1, borderBottomColor: c.line }}>
         <Row gap={13}>
-          <Avatar name={name} size={46} />
+          <Avatar name={name} size={48} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Row gap={8}>
               <Text weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
@@ -104,13 +100,11 @@ function Reach({ lead }: { lead: Lead }) {
 }
 
 /** A round mark over a word: what can be done, in one tap. */
-export function RoundAction({ icon, label, onPress, dark = false, testID, disabled }: { icon: ReactNode; label: string; onPress: () => void; /** On the blue at the top of a screen. */ dark?: boolean; testID?: string; disabled?: boolean }) {
-  const c = useColors();
-  const shadow = useShadow();
+export function RoundAction({ icon, label, onPress, testID, disabled }: { icon: ReactNode; label: string; onPress: () => void; testID?: string; disabled?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" testID={testID} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 7, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
-      <View style={{ width: 56, height: 56, borderRadius: dark ? 28 : 20, backgroundColor: dark ? 'rgba(255, 255, 255, 0.16)' : c.surface, boxShadow: dark ? undefined : shadow, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
-      <Text size="sm" weight="medium" numberOfLines={1} style={dark ? { color: '#FFFFFF' } : undefined}>
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255, 255, 255, 0.16)', alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
+      <Text size="sm" weight="medium" numberOfLines={1} style={{ color: '#FFFFFF' }}>
         {label}
       </Text>
     </Pressable>

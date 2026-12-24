@@ -121,7 +121,7 @@ function ExamplePeople() {
     <View style={{ gap: 10 }}>
       {people.map(([sign, score, warmth], i) => {
         const lead: Lead = { id: String(i), name: t(`welcome.example.p${i}`), company: t(`welcome.example.c${i}`), email: null, phone: '01000000000', score: 0, value: 0, temperature: warmth, source: 'QR', stageId: null, createdAt: sign.at, card: null };
-        return <LeadCard key={i} lead={lead} interest={{ id: lead.id, score, warmth, sign }} reach={i === 0} />;
+        return <LeadCard key={i} boxed lead={lead} interest={{ id: lead.id, score, warmth, sign }} reach={i === 0} />;
       })}
     </View>
   );

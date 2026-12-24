@@ -52,7 +52,7 @@ export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead> })
   return (
     <View style={{ gap: 16 }}>
       <Row gap={14}>
-        <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('phoneFace.changePhoto')} testID="face-photo" style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('phoneFace.changePhoto')} testID="face-photo" style={{ width: 72, height: 72, borderRadius: 20, backgroundColor: c.canvas, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
           {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: '100%', height: '100%' }} /> : <Icon name="camera" size={25} />}
         </Pressable>
         <View style={{ flex: 1 }}>

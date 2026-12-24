@@ -144,7 +144,7 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
   return (
     <View style={{ gap: 18 }}>
       <View>
-        <Row gap={10} style={{ backgroundColor: c.surface, borderRadius: radius.md, paddingStart: 16 }}>
+        <Row gap={10} style={{ backgroundColor: c.canvas, borderRadius: radius.md, paddingStart: 16 }}>
           <Icon name="search" size={18} color={c.muted} />
           <TextInput
             value={text}
@@ -183,7 +183,7 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
               {(['WHATSAPP', 'CALL'] as const).map((key) => {
                 const kind = kindByKey(key)!;
                 return (
-                  <Pressable key={key} onPress={() => add(kind, phone)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, borderRadius: 14, backgroundColor: c.surface, paddingStart: 7, paddingEnd: 15 }}>
+                  <Pressable key={key} onPress={() => add(kind, phone)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, borderRadius: 14, backgroundColor: c.canvas, paddingStart: 7, paddingEnd: 15 }}>
                     <BrandTile icon={kind.icon} color={kind.color} size={32} />
                     <Text weight="medium">{label(kind)}</Text>
                   </Pressable>
@@ -285,7 +285,7 @@ function AppRow({ kind, action, name, onMore }: { kind: LinkKind; action?: CardA
           <Text style={{ flex: 1 }}>{name}</Text>
         ) : (
           // An address and a username read left to right in both languages.
-          <View style={{ flex: 1, height: 54, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1.5, borderColor: checked && problem ? c.danger : focused ? c.accent : c.surface, flexDirection: 'row', direction: 'ltr', alignItems: 'center', overflow: 'hidden' }}>
+          <View style={{ flex: 1, height: 54, borderRadius: radius.md, backgroundColor: c.canvas, borderWidth: 1.5, borderColor: checked && problem ? c.danger : focused ? c.accent : c.canvas, flexDirection: 'row', direction: 'ltr', alignItems: 'center', overflow: 'hidden' }}>
             {input === 'handle' && (
               <Text size="xs" tone="muted" numberOfLines={1} style={{ maxWidth: '58%', flexShrink: 0, paddingLeft: 14 }}>
                 {handlePrefix(kind)}
@@ -402,7 +402,7 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
           <Text size="sm" tone="muted" style={{ marginBottom: 7 }}>
             {t(`composer.fields.${input}`)}
           </Text>
-          <View style={{ height: 56, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1.5, borderColor: shown && problem ? c.danger : c.surface, flexDirection: 'row', direction: 'ltr', alignItems: 'center' }}>
+          <View style={{ height: 56, borderRadius: radius.md, backgroundColor: c.canvas, borderWidth: 1.5, borderColor: shown && problem ? c.danger : c.canvas, flexDirection: 'row', direction: 'ltr', alignItems: 'center' }}>
             {input === 'handle' && (
               <Text size="sm" tone="muted" style={{ paddingLeft: 14 }}>
                 {handlePrefix(kind)}
@@ -444,7 +444,7 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
             <View style={{ marginTop: 4 }}>
               <Quiet label={t('accounts.dontKnow')} onPress={() => setHelp(!help)} />
               {help && (
-                <View style={{ borderRadius: radius.md, backgroundColor: c.surface, padding: 16, gap: 12 }}>
+                <View style={{ borderRadius: radius.md, backgroundColor: c.canvas, padding: 16, gap: 12 }}>
                   <Text tone="muted">{t(account === 'FACEBOOK' || account === 'LINKEDIN' ? 'accounts.howMe' : 'accounts.how', { name })}</Text>
                   <Button label={t('accounts.openApp', { name })} onPress={() => void Linking.openURL(home)} />
                 </View>

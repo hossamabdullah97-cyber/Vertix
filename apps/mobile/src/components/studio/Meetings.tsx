@@ -104,7 +104,7 @@ export function Meetings() {
                 const on = value.days.includes(d);
                 return (
                   <Pressable key={d} onPress={() => set({ days: on ? value.days.filter((x) => x !== d) : [...value.days, d].sort() })} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 44, minWidth: 54, borderRadius: 14, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : fill }}>
-                    <Text size="sm" weight="medium" style={{ color: on ? c.canvas : c.ink }}>
+                    <Text size="sm" weight="medium" style={{ color: on ? c.page : c.ink }}>
                       {day(d)}
                     </Text>
                   </Pressable>

@@ -21,10 +21,10 @@ export function Top({ title, about }: { title: string; about: string }) {
           {about}
         </Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={n ? t('notifications.unread', { count: n }) : t('notifications.title')} onPress={() => router.push('/notifications')} testID="open-notifications" hitSlop={6} style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
+      <Pressable accessibilityRole="button" accessibilityLabel={n ? t('notifications.unread', { count: n }) : t('notifications.title')} onPress={() => router.push('/notifications')} testID="open-notifications" hitSlop={6} style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.canvas, alignItems: 'center', justifyContent: 'center' })}>
         <Icon name="bell" size={22} />
         {n ? (
-          <View style={{ position: 'absolute', top: 2, end: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.badge, borderWidth: 1.5, borderColor: c.canvas, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', top: 2, end: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.badge, borderWidth: 1.5, borderColor: c.page, alignItems: 'center', justifyContent: 'center' }}>
             <Text weight="semibold" style={{ color: '#FFFFFF', fontSize: 10, lineHeight: 14 }}>
               {n > 99 ? '99+' : n}
             </Text>

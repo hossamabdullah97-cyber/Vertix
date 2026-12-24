@@ -250,7 +250,7 @@ export function Opens({ icon, title, now, open, onOpen, mark, children, testID }
     <View style={{ borderBottomWidth: 1, borderBottomColor: c.line }} testID={testID}>
       <Pressable onPress={() => onOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} testID={testID && `${testID}-head`}>
         <Row gap={14} style={{ minHeight: 70 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={icon} size={20} />
           </View>
           <View style={{ flex: 1 }}>
@@ -281,7 +281,7 @@ export function Fold({ title, hint, icon, open: start = false, children, testID 
     if (start) setOpen(true);
   }, [start]);
   return (
-    <View style={{ borderRadius: 18, backgroundColor: c.surface, overflow: 'hidden' }}>
+    <View style={{ borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} testID={testID}>
         <Row gap={12} style={{ minHeight: 60, paddingHorizontal: 16, paddingVertical: 10 }}>
           {icon ? <Icon name={icon} size={19} color={c.muted} /> : null}
@@ -331,14 +331,14 @@ export function Choice<T extends string | number>({ label, value, options, onCha
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(10, 13, 18, 0.5)', justifyContent: 'flex-end' }} onPress={() => setOpen(false)} accessibilityLabel={t('common.close')}>
-          <Pressable style={{ maxHeight: '75%', backgroundColor: c.canvas, borderTopStartRadius: 26, borderTopEndRadius: 26, overflow: 'hidden' }} onPress={() => undefined}>
+          <Pressable style={{ maxHeight: '75%', backgroundColor: c.page, borderTopStartRadius: 26, borderTopEndRadius: 26, overflow: 'hidden' }} onPress={() => undefined}>
             <SafeAreaView edges={['bottom']} style={{ flexShrink: 1 }}>
               <Text size="lg" weight="semibold" style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10 }}>
                 {label}
               </Text>
               {search && (
                 <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
-                  <TextInput value={query} onChangeText={setQuery} autoCorrect={false} accessibilityLabel={label} style={{ height: 48, borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: 16, color: c.ink, fontFamily: fonts.regular, fontSize: 16 }} />
+                  <TextInput value={query} onChangeText={setQuery} autoCorrect={false} accessibilityLabel={label} style={{ height: 48, borderRadius: radius.md, backgroundColor: c.canvas, paddingHorizontal: 16, color: c.ink, fontFamily: fonts.regular, fontSize: 16 }} />
                 </View>
               )}
               <FlatList
@@ -393,7 +393,7 @@ export function RoundButton({ icon, label, onPress, disabled, tone, flip, size =
   const c = useColors();
   const fill = useFill();
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} testID={testID} style={({ pressed }) => ({ width: size, height: size, borderRadius: size * 0.3, backgroundColor: pressed ? c.elevated : fill, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : 1 })}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} testID={testID} style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, backgroundColor: pressed ? c.elevated : fill, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : 1 })}>
       <View style={flip && currentLang() === 'ar' ? { transform: [{ scaleX: -1 }] } : undefined}>
         <Icon name={icon} size={19} color={tone === 'danger' ? c.danger : c.ink} />
       </View>

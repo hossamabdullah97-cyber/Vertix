@@ -28,6 +28,8 @@ interface Entry {
   key: string;
   icon: string;
   to: Href;
+  /** Its name alone does not say what it is. */
+  explain?: boolean;
   /** Who sees it: as on the website's side bar. */
   allow?: (me: Me | null) => boolean;
   /** Only where there is a team. */
@@ -40,7 +42,7 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
     key: 'daily',
     rows: [
       { key: 'tasks', icon: 'check', to: '/tasks' },
-      { key: 'tags', icon: 'nfc', to: '/chips' },
+      { key: 'tags', icon: 'nfc', to: '/chips', explain: true },
     ],
   },
   {
@@ -49,24 +51,24 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
       { key: 'team', icon: 'people', to: '/team', allow: (me) => canOpen(me, '/team') },
       { key: 'settings', icon: 'settings', to: '/workspace', allow: (me) => canOpen(me, '/workspace') },
       { key: 'billing', icon: 'wallet', to: '/billing', allow: (me) => canOpen(me, '/billing') },
-      { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, allow: (me) => canOpen(me, '/integrations') },
+      { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, explain: true, allow: (me) => canOpen(me, '/integrations') },
     ],
   },
   {
     key: 'tools',
     folded: true,
     rows: [
-      { key: 'goals', icon: 'bars-up', to: '/crm/goals' },
-      { key: 'occasions', icon: 'calendar', to: '/crm/occasions' },
+      { key: 'goals', icon: 'bars-up', to: '/crm/goals', explain: true },
+      { key: 'occasions', icon: 'calendar', to: '/crm/occasions', explain: true },
       { key: 'companies', icon: 'building', to: '/crm/companies' },
-      { key: 'duplicates', icon: 'users', to: '/crm/duplicates' },
+      { key: 'duplicates', icon: 'users', to: '/crm/duplicates', explain: true },
       { key: 'notes', icon: 'file-text', to: '/crm/notes', team: true },
       { key: 'import', icon: 'upload', to: { pathname: '/web', params: { path: '/leads', title: '' } }, allow: (me) => can(me, 'leads', 'basic') },
     ],
   },
 ];
 
-/** The fourth page: who you are and where you work, then everything else by what it is for, each with a line saying so. */
+/** The fourth page: who you are and where you work, then everything else by what it is for; a line under what its name does not explain. */
 export default function More() {
   const { t } = useTranslation();
   const { me, workspace, workspaces, signOut } = useSession();
@@ -131,7 +133,7 @@ export default function More() {
     <Screen contentStyle={{ paddingTop: 16, paddingBottom: TAB_ROOM, gap: 22 }}>
       <Top title={t('tabs.more')} about={t('about.more')} />
       <Card padded={false}>
-        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.accountBody')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={46} />} onPress={() => router.push('/account')} testID="more-account" />
+        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.items.account')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={46} />} onPress={() => router.push('/account')} testID="more-account" />
         <Divider />
         <ListItem
           title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : (workspace?.org.name ?? '')}
@@ -164,7 +166,7 @@ export default function More() {
               {rows.map((s, i) => (
                 <View key={s.key}>
                   {i > 0 && <Divider />}
-                  <ListItem testID={`more-${s.key}`} title={t(`more.rows.${s.key}.title`)} subtitle={t(`more.rows.${s.key}.body`)} subtitleLines={2} leading={<Mark icon={s.icon} />} onPress={() => router.push(s.to)} />
+                  <ListItem testID={`more-${s.key}`} title={t(`more.rows.${s.key}.title`)} subtitle={s.explain ? t(`more.rows.${s.key}.body`) : null} leading={<Mark icon={s.icon} />} onPress={() => router.push(s.to)} />
                 </View>
               ))}
             </Card>

@@ -6,7 +6,7 @@ import { useColors } from '@/lib/theme';
 export default function TabsLayout() {
   const c = useColors();
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.canvas } }}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.page } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="leads" />
       <Tabs.Screen name="stats" />

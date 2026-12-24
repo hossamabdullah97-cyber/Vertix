@@ -67,7 +67,7 @@ export default function Leads() {
   const narrowed = !!q || filter !== 'all' || narrows > 0;
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.canvas }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <FlatList
         data={rows}
         keyExtractor={(x) => (typeof x === 'string' ? x : x.id)}
@@ -123,13 +123,12 @@ export default function Leads() {
         renderItem={({ item, index }) => {
           if (typeof item === 'string')
             return (
-              <Text size="sm" weight="semibold" tone="muted" accessibilityRole="header" style={{ marginTop: index ? 18 : 0, marginBottom: 8, paddingHorizontal: 4 }}>
+              <Text size="sm" weight="semibold" tone="muted" accessibilityRole="header" style={{ marginTop: index ? 16 : 0, marginBottom: 2 }}>
                 {partName(item)}
               </Text>
             );
-          const first = index === 0 || typeof rows[index - 1] === 'string';
           const last = index === rows.length - 1 || typeof rows[index + 1] === 'string';
-          return <LeadCard lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} place={first && last ? 'only' : first ? 'first' : last ? 'last' : 'middle'} />;
+          return <LeadCard lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} last={last} />;
         }}
       />
       {/* The one thing done from here, by name, wherever the list is. */}
@@ -146,9 +145,9 @@ export default function Leads() {
 
 function Chip({ on, label, count, icon, onPress, testID }: { on: boolean; label: string; count?: number; icon?: string; onPress: () => void; testID?: string }) {
   const c = useColors();
-  const ink = on ? c.canvas : c.ink;
+  const ink = on ? c.page : c.ink;
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} testID={testID} hitSlop={{ top: 4, bottom: 4 }} style={{ minHeight: 42, borderRadius: 21, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? c.ink : c.surface }}>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} testID={testID} hitSlop={{ top: 4, bottom: 4 }} style={{ minHeight: 42, borderRadius: 21, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? c.ink : c.canvas }}>
       {icon ? <Icon name={icon} size={16} color={ink} /> : null}
       <Text weight={on ? 'medium' : 'regular'} style={{ color: ink, fontSize: 14 }}>
         {label}

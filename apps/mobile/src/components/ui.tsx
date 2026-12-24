@@ -32,7 +32,7 @@ export const OnTile = createContext(false);
 /** What a field, a chip or a quiet button is filled with here. */
 export function useFill() {
   const c = useColors();
-  return useContext(OnTile) ? c.canvas : c.surface;
+  return c.canvas;
 }
 
 // ---------------------------------------------------------------- icon
@@ -123,7 +123,7 @@ export function Screen({
 }) {
   const c = useColors();
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.canvas }}>
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.page }}>
       {scroll ? (
         <ScrollView contentContainerStyle={hero ? undefined : [{ padding: 18, paddingBottom: 36, gap: 18 }, contentStyle]} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
           {hero}
@@ -142,7 +142,7 @@ export function Card({ children, style, padded = true }: { children: ReactNode; 
   const shadow = useShadow();
   return (
     <OnTile.Provider value>
-      <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden', boxShadow: shadow }, padded && { padding: 18 }, style]}>{children}</View>
+      <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden', boxShadow: shadow }, padded && { padding: 20 }, style]}>{children}</View>
     </OnTile.Provider>
   );
 }
@@ -240,9 +240,9 @@ export function Button({
       onPress={off ? undefined : onPress}
       style={({ pressed }) => [
         {
-          minHeight: small ? 42 : 52,
+          minHeight: small ? 44 : 54,
           paddingHorizontal: small ? 14 : 18,
-          borderRadius: small ? 13 : radius.md,
+          borderRadius: radius.pill,
           backgroundColor: bg,
           flexDirection: 'row',
           alignItems: 'center',
@@ -254,19 +254,21 @@ export function Button({
       ]}
     >
       {busy ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={small ? 16 : 18} color={fg} /> : null}
-      <RNText style={{ color: fg, fontFamily: fonts.medium, fontSize: small ? 14 : 15 }} numberOfLines={1}>{label}</RNText>
+      <RNText style={{ color: fg, fontFamily: fonts.medium, fontSize: small ? 14 : 16 }} numberOfLines={1}>{label}</RNText>
     </Pressable>
   );
 }
 
-export const Field = forwardRef<TextInput, TextInputProps & { label: string; hint?: string; error?: string | null }>(function Field({ label, hint, error, style, ...rest }, ref) {
+export const Field = forwardRef<TextInput, TextInputProps & { label: string; /** The page's own heading asks for it: the label is only read aloud. */ asked?: boolean; hint?: string; error?: string | null }>(function Field({ label, asked = false, hint, error, style, ...rest }, ref) {
   const c = useColors();
   const fill = useFill();
   return (
     <View style={{ gap: 7 }}>
-      <Text size="sm" tone="muted">
-        {label}
-      </Text>
+      {!asked && (
+        <Text size="sm" tone="muted">
+          {label}
+        </Text>
+      )}
       <TextInput
         ref={ref}
         placeholderTextColor={c.faint}
@@ -413,7 +415,7 @@ export function Segmented<T extends string>({ value, options, onChange, wrap = f
             hitSlop={{ top: 4, bottom: 4 }}
             style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : fill }}
           >
-            <RNText style={{ color: on ? c.canvas : c.ink, fontFamily: on ? fonts.medium : fonts.regular, fontSize: 14 }}>{o.label}</RNText>
+            <RNText style={{ color: on ? c.page : c.ink, fontFamily: on ? fonts.medium : fonts.regular, fontSize: 14 }}>{o.label}</RNText>
           </Pressable>
         );
       })}
@@ -490,7 +492,7 @@ export function Sheet({
   const c = useColors();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.canvas }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.page }}>
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 14 }}>
           <Text size="lg" weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
             {title}

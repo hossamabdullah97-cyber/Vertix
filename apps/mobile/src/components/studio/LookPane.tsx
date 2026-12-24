@@ -35,7 +35,7 @@ export function Locked() {
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   return (
-    <Row gap={10} style={{ borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: 16, paddingVertical: 14 }}>
+    <Row gap={10} style={{ borderRadius: radius.md, backgroundColor: c.canvas, paddingHorizontal: 16, paddingVertical: 14 }}>
       <Icon name="lock" size={17} color={c.muted} />
       <Text size="sm" tone="muted" style={{ flex: 1 }}>
         {t('look.locked')}
@@ -104,7 +104,7 @@ export function ColorsAndFont() {
         <Part title={t('designTab.font')}>
           <Swipe label={t('designTab.font')} at={CARD_FONTS.indexOf(look.font)}>
             {CARD_FONTS.map((f) => (
-              <Pressable key={f} onPress={() => onLook({ font: f }, 'font')} accessibilityRole="button" accessibilityState={{ selected: look.font === f }} testID={`font-${f}`} style={[{ minHeight: 84, maxWidth: 210, justifyContent: 'center', backgroundColor: c.surface, paddingHorizontal: 18 }, ring(look.font === f, 16)]}>
+              <Pressable key={f} onPress={() => onLook({ font: f }, 'font')} accessibilityRole="button" accessibilityState={{ selected: look.font === f }} testID={`font-${f}`} style={[{ minHeight: 84, maxWidth: 210, justifyContent: 'center', backgroundColor: c.canvas, paddingHorizontal: 18 }, ring(look.font === f, 16)]}>
                 <Text size="lg" numberOfLines={1} style={{ fontFamily: FONT[f], lineHeight: 34 }}>
                   {profile.name}
                 </Text>
@@ -281,7 +281,7 @@ function CoverPart() {
   if (locked.includes('cover')) return <Locked />;
   const mine = [coverImage, ownCover].find((url) => url && !readyCoverOf(url)) ?? '';
   const patterns = COVER_STYLES.filter((x) => x !== 'logo' || profile.brand?.mark);
-  const tile = { width: 72, height: 72, backgroundColor: c.surface } as const;
+  const tile = { width: 72, height: 72, backgroundColor: c.canvas } as const;
   const picture = (key: string, uri: string, on: boolean, label: string, pick: () => void) => (
     <Pressable key={key} onPress={pick} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} testID={`cover-${key}`} style={[tile, ring(on, 16)]}>
       <Image source={{ uri }} style={{ width: 72, height: 72, borderRadius: 16 }} />
