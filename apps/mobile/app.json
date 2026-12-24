@@ -37,7 +37,10 @@
         "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.RECORD_AUDIO"
       ],
       "predictiveBackGestureEnabled": false,
       "versionCode": 1
@@ -91,6 +94,59 @@
             "A0000002471001"
           ],
           "includeNdefEntitlement": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Vertex Connect uses the camera for your card's photos and to read paper business cards into new leads.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Vertex Connect saves a lead to your contacts when you ask it to."
+        }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "shortcut_share": {
+              "foregroundImage": "./assets/shortcuts/shortcut_share.png",
+              "backgroundColor": "#1557E6"
+            },
+            "shortcut_scan": {
+              "foregroundImage": "./assets/shortcuts/shortcut_scan.png",
+              "backgroundColor": "#1557E6"
+            },
+            "shortcut_add": {
+              "foregroundImage": "./assets/shortcuts/shortcut_add.png",
+              "backgroundColor": "#1557E6"
+            }
+          }
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "ShareCard",
+              "label": "Vertex Connect",
+              "description": "Your card's QR code, a tap away from sharing it.",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "previewImage": "./assets/widget-preview.png",
+              "resizeMode": "horizontal|vertical",
+              "widgetCategory": "home_screen|keyguard",
+              "updatePeriodMillis": 0
+            }
+          ]
         }
       ]
     ],
