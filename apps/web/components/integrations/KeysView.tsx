@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
 import { API_URL } from '@/lib/api';
 import { formatDate, formatRelativeTime } from '@/lib/format';
+import { KEY_DAYS, KEY_ORDER, levelsOf, resourcesOf, scopesOf, type Level } from '@/lib/integrations';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/ui/Sheet';
@@ -22,34 +23,6 @@ interface ApiKey {
   revoked: boolean;
   createdBy: string | null;
   createdAt: string;
-}
-
-type Level = 'none' | 'read' | 'write';
-const ORDER = ['cards', 'crm', 'analytics', 'nfc', 'qr', 'integration'];
-const EXPIRY = [0, 30, 90, 365];
-
-/** "cards:read" and "cards:write" as one row per resource, with the levels it offers. */
-function resourcesOf(scopes: string[]): { key: string; levels: Level[] }[] {
-  const map = new Map<string, Set<string>>();
-  for (const s of scopes) {
-    const [res, lvl] = s.split(':');
-    if (!map.has(res)) map.set(res, new Set());
-    map.get(res)!.add(lvl);
-  }
-  return [...map.entries()]
-    .sort(([a], [b]) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99))
-    .map(([key, lv]) => ({ key, levels: ['none', ...(lv.has('read') ? ['read'] : []), ...(lv.has('write') ? ['write'] : [])] as Level[] }));
-}
-
-/** A key's scopes as a level per resource: write implies read. */
-function levelsOf(scopes: string[]): Record<string, Level> {
-  const out: Record<string, Level> = {};
-  for (const s of scopes) {
-    const [res, lvl] = s.split(':');
-    if (lvl === 'write') out[res] = 'write';
-    else if (lvl === 'read' && out[res] !== 'write') out[res] = 'read';
-  }
-  return out;
 }
 
 export function KeysView() {
@@ -72,7 +45,7 @@ export function KeysView() {
 
   const access = (k: ApiKey) =>
     Object.entries(levelsOf(k.scopes))
-      .sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b))
+      .sort(([a], [b]) => KEY_ORDER.indexOf(a) - KEY_ORDER.indexOf(b))
       .map(([res, lvl]) => `${t(`keys.resources.${res}`, { defaultValue: res })}: ${t(`keys.levels.${lvl}`)}`)
       .join(' · ');
   const expired = (k: ApiKey) => !!k.expiresAt && new Date(k.expiresAt).getTime() < Date.now();
@@ -266,14 +239,14 @@ function NewKeySheet({ open, scopes, onClose, onCreated }: { open: boolean; scop
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setErr('');
-    const chosen = Object.entries(levels).flatMap(([res, lvl]) => (lvl === 'write' ? [`${res}:read`, `${res}:write`] : lvl === 'read' ? [`${res}:read`] : []));
+    const chosen = scopesOf(levels, scopes);
     if (!name.trim()) return setErr(t('keys.form.needName'));
     if (!chosen.length) return setErr(t('keys.form.needAccess'));
     setBusy(true);
     try {
       const r = await authFetch<{ key: string }>('/api-keys', {
         method: 'POST',
-        body: JSON.stringify({ name: name.trim(), scopes: chosen.filter((s) => scopes.includes(s)), expiresAt: days ? new Date(Date.now() + days * 86_400_000).toISOString() : null }),
+        body: JSON.stringify({ name: name.trim(), scopes: chosen, expiresAt: days ? new Date(Date.now() + days * 86_400_000).toISOString() : null }),
       });
       onCreated(r.key);
     } catch (x) {
@@ -335,7 +308,7 @@ function NewKeySheet({ open, scopes, onClose, onCreated }: { open: boolean; scop
 
         <Field label={t('keys.form.expires')} htmlFor="key-expiry">
           <select id="key-expiry" value={days} onChange={(e) => setDays(Number(e.target.value))} className="v-field w-full">
-            {EXPIRY.map((d) => (
+            {KEY_DAYS.map((d) => (
               <option key={d} value={d}>
                 {d === 0 ? t('keys.form.never') : d === 365 ? t('keys.form.year') : t('keys.form.days', { count: d })}
               </option>

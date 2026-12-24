@@ -693,7 +693,10 @@
     "occasions": "Occasions",
     "occasionsBody": "Exhibitions and campaigns on your charts",
     "import": "Import and export",
-    "importBody": "From an Excel file, or to one"
+    "importBody": "From an Excel file, or to one",
+    "leaveSecret": "Leave it",
+    "ownApp": "With your own app",
+    "comma": ", "
   },
   "account": {
     "saved": "Saved",

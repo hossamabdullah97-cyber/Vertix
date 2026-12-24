@@ -51,7 +51,7 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
     rows: [
       { key: 'settings', icon: 'settings', to: '/workspace', allow: (me) => canOpen(me, '/workspace') },
       { key: 'billing', icon: 'wallet', to: '/billing', allow: (me) => canOpen(me, '/billing') },
-      { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, allow: (me) => canOpen(me, '/integrations') },
+      { key: 'integrations', icon: 'layers', to: '/company/integrations', allow: (me) => canOpen(me, '/integrations') },
     ],
   },
   {

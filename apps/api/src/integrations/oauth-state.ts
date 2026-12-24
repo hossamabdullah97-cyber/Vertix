@@ -18,6 +18,8 @@ export interface StatePayload {
   site?: string;
   /** The app page to come back to, when the flow did not start on the integrations page. */
   returnTo?: string;
+  /** Started in the phone app, which is where the answer goes. */
+  app?: true;
 }
 
 function b64url(buf: Buffer): string {

@@ -127,8 +127,8 @@ export class IntegrationsController {
   @RequireScopes('integration:write')
   @Roles('OWNER', 'ADMIN')
   @Get(':provider/authorize')
-  authorize(@Tenant() tenant: TenantContext, @Param('provider') provider: string, @Query('environment') environment?: string) {
-    return this.oauth.getAuthorizationUrl(tenant, provider, { environment });
+  authorize(@Tenant() tenant: TenantContext, @Param('provider') provider: string, @Query('environment') environment?: string, @Query('app') app?: string) {
+    return this.oauth.getAuthorizationUrl(tenant, provider, { environment, app: app === '1' });
   }
 
   /**
@@ -145,14 +145,18 @@ export class IntegrationsController {
     @Res() res: Response,
   ) {
     const appUrl = this.config.get<string>('APP_PUBLIC_URL', 'http://localhost:3000');
-    if (error) return res.redirect(`${appUrl}/integrations?error=${encodeURIComponent(error)}`);
+    // Started in the phone app, it goes back there: its own address, never one from the link.
+    const inApp = this.oauth.startedInApp(state);
+    const page = inApp ? 'vertexconnect://company/integrations' : `${appUrl}/integrations`;
+    if (error) return res.redirect(`${page}?error=${encodeURIComponent(error)}`);
     try {
       const { provider, orgId, returnTo } = await this.oauth.handleCallback(code, state);
+      if (inApp) return res.redirect(`${page}?connected=${encodeURIComponent(provider)}`);
       // Back where the flow started (a card's meeting hours, for a calendar), saying what connected.
       const back = returnTo ? `${returnTo}${returnTo.includes('?') ? '&' : '?'}connected=${encodeURIComponent(provider)}` : `/integrations?connected=${encodeURIComponent(provider)}`;
       return res.redirect(appUrl + workspaceLink(back, orgId));
     } catch (e) {
-      return res.redirect(`${appUrl}/integrations?error=${encodeURIComponent((e as Error).message)}`);
+      return res.redirect(`${page}?error=${encodeURIComponent((e as Error).message)}`);
     }
   }
 

@@ -42,6 +42,10 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
     const to = new URLSearchParams([...url.searchParams].filter(([k]) => ['view', 'member', 'team', 'org'].includes(k)));
     return to.size ? `/team?${to}` : '/team';
   }
+  if (path === '/integrations') {
+    const to = new URLSearchParams([...url.searchParams].filter(([k]) => ['tab', 'connected', 'error', 'org'].includes(k)));
+    return to.size ? `/company/integrations?${to}` : '/company/integrations';
+  }
   if (path === '/workspace' && url.searchParams.get('section') === 'files') return withOrg('/company/files');
   if (path === '/workspace' && !url.searchParams.get('section')) return withOrg('/workspace');
   if (path === '/billing') return withOrg('/billing');

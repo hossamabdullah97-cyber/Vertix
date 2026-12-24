@@ -129,7 +129,7 @@ export class OAuthService {
   // ---------------------------------------------------------------- authorize
 
   /** Builds the provider consent URL to redirect the user to. */
-  async getAuthorizationUrl(tenant: TenantContext, provider: string, opts: { environment?: string; returnTo?: string } = {}): Promise<{ url: string }> {
+  async getAuthorizationUrl(tenant: TenantContext, provider: string, opts: { environment?: string; returnTo?: string; app?: boolean } = {}): Promise<{ url: string }> {
     const cfg = await this.requireConfig(tenant.orgId, provider);
     // Dynamics asks for access to one environment, so it is chosen first and
     // carried, signed, to the callback.
@@ -150,6 +150,7 @@ export class OAuthService {
         exp: Math.floor(Date.now() / 1000) + STATE_TTL_SECONDS,
         ...(site ? { site } : {}),
         ...(safeReturnPath(opts.returnTo) ? { returnTo: safeReturnPath(opts.returnTo) } : {}),
+        ...(opts.app ? { app: true as const } : {}),
       },
       this.stateSecret(),
     );
@@ -178,6 +179,11 @@ export class OAuthService {
       { targetType: 'integration', targetId: state.provider },
     );
     return { provider: state.provider, orgId: state.orgId, returnTo: safeReturnPath(state.returnTo) };
+  }
+
+  /** Whether the phone app started this; false for a state that is not ours. */
+  startedInApp(stateToken: string | undefined): boolean {
+    return !!stateToken && verifyState(stateToken, this.stateSecret())?.app === true;
   }
 
   private async exchangeCode(cfg: ResolvedOAuthConfig, code: string): Promise<TokenResponse> {
