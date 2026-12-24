@@ -7,6 +7,7 @@ import { leave } from '@/components/Blue';
 import { GlassButton, LightBar } from '@/components/hero';
 import { Stage as PersonStage } from '@/components/Stage';
 import { Compose } from '@/components/lead/Compose';
+import { LeadFollowUp } from '@/components/lead/FollowUp';
 import { LeadFields } from '@/components/lead/Fields';
 import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
 import { Story } from '@/components/lead/Story';
@@ -22,6 +23,7 @@ import { canSaveContacts, saveContact } from '@/lib/phone';
 import { reachOut, type Channel } from '@/lib/reach';
 import { ConnectionBar } from '@/components/ConnectionBar';
 import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type Task } from '@/lib/crm';
+import { isDue, type FollowUp } from '@/lib/follow-ups';
 import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
 import { useReturn } from '@/lib/leads';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
@@ -53,10 +55,11 @@ export default function LeadScreen() {
   const tasks = useApi<Task[]>(`/tasks?leadId=${encodeURIComponent(id)}`);
   const interest = useApi<Interest[]>(`/leads/interest?id=${encodeURIComponent(id)}`);
   const cards = useApi<FullCard[]>('/cards');
+  const follow = useApi<{ followUp: FollowUp | null }>(`/follow-ups/lead/${id}`);
   const { me } = useSession();
   const say = useSign();
   // Back from editing the lead: read it again.
-  useReturn(() => (interest.reload(), lead.reload()));
+  useReturn(() => (interest.reload(), follow.reload(), lead.reload()));
 
   async function toggleTask(task: Task) {
     const completed = !task.completed;
@@ -133,6 +136,7 @@ export default function LeadScreen() {
       </Screen>
     );
 
+  const followUp = follow.data?.followUp ?? null;
   const waiting = waitingHours(l);
   const wa = l.phone ? whatsappHref(l.phone) : null;
   const seen = interest.data?.[0] ?? null;
@@ -192,8 +196,8 @@ export default function LeadScreen() {
           <RoundAction key={w.key} icon={w.icon} label={t(w.key === 'meet' ? 'lead.meeting' : `lead.${w.key}`)} tone={w.key === 'whatsapp' && w.to ? c.whatsapp : undefined} disabled={!w.to} onPress={w.go} testID={`lead-${w.key}`} />
         ))}
       </Row>
-      {/* What to do now, and the words to do it with. */}
-      <Rise>
+      {/* What to do now, and the words to do it with: the follow-up's own, on its day. */}
+      {followUp && isDue(followUp) ? null : <Rise>
         <Card style={{ gap: 12 }}>
           <Row gap={12}>
             <Mark icon={seen?.warmth === 'HOT' ? 'flame' : waiting !== null && waiting >= 24 ? 'clock' : 'message'} tone={seen?.warmth === 'HOT' ? 'danger' : 'accent'} size={44} />
@@ -220,7 +224,8 @@ export default function LeadScreen() {
             <Button small label={t('lead.addNumber')} icon="phone" onPress={() => router.push(`/lead/edit/${id}`)} />
           )}
         </Card>
-      </Rise>
+      </Rise>}
+      {follow.data ? <LeadFollowUp item={followUp} leadId={id} reachable={!!(l.phone || l.email)} onChange={(next) => (next === 'kept' ? setKept(true) : (follow.setData({ followUp: next }), void timeline.reload(), void lead.reload()))} /> : null}
       {request ? <MeetingRequest lead={l} request={request} onChange={(a) => setActivities((list) => list.map((x) => (x.id === a.id ? a : x)))} /> : null}
       {asked ? <TheirWords text={asked} when={relative(l.createdAt)} /> : null}
       {twin ? (

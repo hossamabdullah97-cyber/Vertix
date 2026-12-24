@@ -7,6 +7,7 @@ import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
 import { cardUrl } from '@/lib/cards';
 import { whatsappHref, type Lead } from '@/lib/crm';
 import { date } from '@/lib/format';
+import type { Plan } from '@/lib/follow-ups';
 import { buzz, tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
 import { useKeepInSight } from '@/lib/keep-in-sight';
@@ -19,11 +20,12 @@ import { useApi } from '@/lib/use-api';
 import type { Occasion } from '@/web/occasions';
 import { GlassButton, LightBar } from '../hero';
 import { Press, Rise } from '../motion';
+import { Mark } from '../Setting';
 import { Glow } from '../Stage';
 import { askSource } from '../studio/PhotoField';
 import { Word } from '../studio/parts';
 import { toast } from '../Toast';
-import { Button, faceColor, Field, Icon, initialsOf, Notice, OnTile, Row, Text } from '../ui';
+import { Button, faceColor, Field, Icon, initialsOf, Notice, OnTile, Row, Text, Toggle } from '../ui';
 
 const WARMTHS = [
   { key: 'COLD', icon: 'handshake' },
@@ -66,6 +68,11 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
   const [remind, setRemind] = useState<Said['remind'] | undefined>(undefined);
   // Someone very interested is followed up the next day, unless it is said otherwise.
   const reminder = remind === undefined ? (warmth === 'HOT' ? 'tomorrow' : null) : remind;
+
+  const plan = useApi<Plan>(`/follow-ups/plan?lang=${currentLang()}`);
+  const [follow, setFollow] = useState(false);
+  const reachable = !!(who.phone.trim() || who.email.trim());
+  const following = follow && reachable;
 
   const [photo, setPhoto] = useState<string | null>(null);
   const upload = useRef<Promise<string | null> | null>(null);
@@ -113,7 +120,7 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
     setError(null);
     try {
       const photoUrl = photo ? await upload.current : null;
-      const body = meetingBody(who, { place: here, warmth, note, remind: reminder }, { id, source, extra, photoUrl, task: t('lead.remind.task', { name }), whatsapp: send && !!wa });
+      const body = meetingBody(who, { place: here, warmth, note, remind: reminder, follow: following ? currentLang() : null }, { id, source, extra, photoUrl, task: t('lead.remind.task', { name }), whatsapp: send && !!wa });
       const r = await write<{ id: string }>('/leads', { method: 'POST', json: body, once: true });
       buzz('done');
       stay(here);
@@ -143,7 +150,7 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
             <Text weight="bold" accessibilityRole="header" accessibilityLiveRegion="polite" testID="moment-done" style={{ color: '#FFFFFF', fontSize: 25, lineHeight: 37, textAlign: 'center', marginTop: 14 }}>
               {t('moment.done', { name: called || ltr(name) })}
             </Text>
-            {[here ? t('moment.doneAt', { place: here }) : null, reminder ? t('moment.doneRemind', { when: date(reminderAt(reminder), { weekday: 'long', hour: 'numeric', minute: '2-digit' }) }) : null, done.id ? null : t('moment.doneOffline')].filter(Boolean).map((x) => (
+            {[here ? t('moment.doneAt', { place: here }) : null, following && plan.data ? t('moment.doneFollow', { when: date(reminderAt('tomorrow', new Date(Date.now() + (plan.data.steps[0]!.days - 1) * 86_400_000)), { weekday: 'long' }) }) : reminder ? t('moment.doneRemind', { when: date(reminderAt(reminder), { weekday: 'long', hour: 'numeric', minute: '2-digit' }) }) : null, done.id ? null : t('moment.doneOffline')].filter(Boolean).map((x) => (
               <Text key={x} style={{ color: '#FFFFFF', opacity: 0.92, textAlign: 'center' }}>
                 {x}
               </Text>
@@ -271,7 +278,20 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
               </Row>
             </Part>
 
-            <Part title={t('moment.remind')}>
+            {reachable && plan.data ? (
+              <Row gap={13} style={{ borderRadius: 20, padding: 14, backgroundColor: follow ? c.successSoft : c.canvas }}>
+                <Mark icon="send" size={42} />
+                <Pressable accessible={false} onPress={() => (tick(), setFollow(!follow))} style={{ flex: 1, minWidth: 0 }}>
+                  <Text weight="semibold">{t('moment.follow')}</Text>
+                  <Text size="sm" tone="muted">
+                    {t('moment.followBody', { days: listed(plan.data.steps.map((s) => String(s.days))) })}
+                  </Text>
+                </Pressable>
+                <Toggle value={follow} onChange={setFollow} label={t('moment.follow')} testID="moment-follow" />
+              </Row>
+            ) : null}
+            {following ? null : (
+            <Part title={t(reachable && plan.data ? 'moment.orRemind' : 'moment.remind')}>
               <Row gap={8} style={{ flexWrap: 'wrap' }}>
                 {([...REMINDERS, null] as const).map((r) => (
                   <Word key={r ?? 'none'} on={reminder === r} onPick={() => (tick(), setRemind(r))} testID={`moment-remind-${r ?? 'none'}`}>
@@ -280,6 +300,7 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
                 ))}
               </Row>
             </Part>
+            )}
           </View>
         </OnTile.Provider>
       </ScrollView>
@@ -296,6 +317,9 @@ export function Moment({ start, extra, source, typing = false, over, onLeave, on
 const BAR = 80;
 /** How far the page climbs over their colour. */
 const LAP = 28;
+
+/** "1, 3 and 7", as it is said. */
+const listed = (items: string[]) => (items.length < 2 ? items.join('') : currentLang() === 'ar' ? items.join(' و') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 const without = (note: string, words: string) =>
   note

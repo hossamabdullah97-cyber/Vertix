@@ -35,6 +35,7 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
     const view = url.searchParams.get('view');
     return withOrg(view === 'cards' || view === 'chips' || view === 'team' || view === 'leads' ? `/stats/${view}` : '/stats');
   }
+  if (path === '/follow-ups') return withOrg('/follow-ups');
   if (path === '/tags') return withOrg('/chips');
   if (path === '/team') return withOrg('/team');
   if (path === '/workspace' && !url.searchParams.get('section')) return withOrg('/workspace');

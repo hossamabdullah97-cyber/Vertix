@@ -62,6 +62,14 @@ async function hold(p: Omit<Pending, 'id' | 'at'>) {
   await writeAll([...(await readAll()), entry]);
 }
 
+/** Told of each change once the server has it, now or after waiting here. */
+const readers = new Set<(path: string) => void>();
+const arrived = (path: string) => readers.forEach((r) => r(path));
+export function onSent(reader: (path: string) => void): () => void {
+  readers.add(reader);
+  return () => void readers.delete(reader);
+}
+
 /**
  * Whether the phone is on a network. Whether Vertex answers there is left to
  * the request itself (a reachability check may ping a site a network blocks),
@@ -86,7 +94,9 @@ export async function write<T>(path: string, init: { method: 'POST' | 'PATCH' | 
   if (!(await isOnline())) return keep();
   try {
     const { once: _once, ...sent } = init;
-    return { queued: false, data: await api<T>(path, sent) };
+    const data = await api<T>(path, sent);
+    arrived(path);
+    return { queued: false, data };
   } catch (e) {
     if (e instanceof ApiError && e.status === 0 && (init.method !== 'POST' || init.once)) return keep();
     throw e;
@@ -104,6 +114,7 @@ export async function flush(): Promise<void> {
       if (!next) break;
       try {
         await api(next.path, { method: next.method, ...(next.body !== null ? { json: JSON.parse(next.body) } : {}), orgId: next.orgId });
+        arrived(next.path);
       } catch (err) {
         if (isTemporary(err)) break;
         set({ failed: state.failed + 1 });

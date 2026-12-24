@@ -21,6 +21,7 @@ import { Reading } from '@/components/Reading';
 import { Toasts } from '@/components/Toast';
 import { UpdateBar } from '@/components/UpdateBar';
 import { LockScreen } from '@/components/LockScreen';
+import { startReminders } from '@/lib/reminders';
 import { notificationUrl, useLastNotificationResponse } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { fonts, palettes } from '@/lib/theme';
@@ -98,6 +99,8 @@ function Navigator() {
     router.push((route ?? '/notifications') as Href);
   }, [status, response]);
 
+  useEffect(() => (status === 'signedIn' ? startReminders() : undefined), [status]);
+
   if (status === 'loading') return null;
 
   const signedIn = status === 'signedIn';
@@ -120,6 +123,7 @@ function Navigator() {
           <Stack.Screen name="lead/new" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="scan" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#101216' } }} />
           <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
+          <Stack.Screen name="follow-ups" options={{ title: t('followUps.title') }} />
           <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
           {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (

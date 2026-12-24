@@ -5,7 +5,7 @@ import { Icon, ListItem, Text } from './ui';
 
 /** The same thing wears the same colour everywhere. */
 const WEARS: Record<string, Tint> = {
-  check: 'teal', nfc: 'blue', people: 'violet', users: 'violet', settings: 'grey', wallet: 'green', layers: 'amber', 'bars-up': 'blue', calendar: 'red', building: 'grey', 'file-text': 'amber', upload: 'teal',
+  check: 'teal', send: 'green', nfc: 'blue', people: 'violet', users: 'violet', settings: 'grey', wallet: 'green', layers: 'amber', 'bars-up': 'blue', calendar: 'red', building: 'grey', 'file-text': 'amber', upload: 'teal',
   bell: 'amber', lock: 'grey', globe: 'blue', qr: 'violet', help: 'teal', shield: 'green', download: 'blue', mail: 'red', briefcase: 'amber', 'chart-bar': 'teal', 'user-plus': 'green', scan: 'amber', plus: 'blue', monitor: 'grey', 'id-card': 'blue', grid: 'grey', camera: 'violet', clock: 'amber', tag: 'teal', bolt: 'amber', eye: 'blue', user: 'blue',
 };
 

@@ -12,6 +12,7 @@ import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
 import { Button, Card, Empty, Forward, Ghost, ListItem, Notice, Row, SearchField, Text } from '@/components/ui';
 import { awaitsReply, filterLeads, partOf, search, type Lead, type LeadFilter, type Task } from '@/lib/crm';
+import { isDue, type FollowUp } from '@/lib/follow-ups';
 import { cap, date, number } from '@/lib/format';
 import { tick } from '@/lib/haptic';
 import { useLeads, useReturn } from '@/lib/leads';
@@ -29,6 +30,7 @@ export default function Leads() {
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const tasks = useApi<Task[]>('/tasks');
+  const followUps = useApi<FollowUp[]>('/follow-ups');
   const { data, by, error, loading, refreshing, reload, savedAt } = useLeads();
 
   useEffect(() => {
@@ -41,8 +43,9 @@ export default function Leads() {
     }
   }, [params.q]);
   // Back from a lead that was changed, or one just added.
-  useReturn(() => (void tasks.reload(), reload()));
+  useReturn(() => (void tasks.reload(), void followUps.reload(), reload()));
   const waiting = (data ?? []).filter((l) => awaitsReply(l)).length;
+  const toWrite = (followUps.data ?? []).filter((f) => isDue(f)).length;
   const due = (tasks.data ?? []).filter((x) => !x.completed && x.dueDate && new Date(x.dueDate).getTime() <= new Date().setHours(23, 59, 59, 999)).length;
 
   // When they were last heard from: the time shown beside them.
@@ -128,10 +131,11 @@ export default function Leads() {
                 </ScrollView>
               </View>
             ) : null}
-            {due > 0 && !narrowed ? (
+            {due + toWrite > 0 && !narrowed ? (
               <View style={{ paddingHorizontal: 16 }}>
                 <Card padded={false}>
-                  <ListItem title={t('leads.tasksToday', { count: due })} leading={<Mark icon="check" />} onPress={() => router.push('/tasks')} testID="leads-tasks" />
+                  {toWrite > 0 ? <ListItem title={t('followUps.dueCount', { count: toWrite })} leading={<Mark icon="send" />} onPress={() => router.push('/follow-ups')} testID="leads-follow-ups" /> : null}
+                  {due > 0 ? <ListItem title={t('leads.tasksToday', { count: due })} leading={<Mark icon="check" />} onPress={() => router.push('/tasks')} testID="leads-tasks" /> : null}
                 </Card>
               </View>
             ) : null}
