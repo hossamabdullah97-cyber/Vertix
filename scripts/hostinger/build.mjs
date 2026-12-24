@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawnSync } from 'node:child_process';
+import { copyWhole } from './pictures.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const part = process.argv[2];
@@ -76,6 +77,12 @@ if (part === 'web') {
   run(`${pnpm} --filter @vertex/api build`);
   // Names the migration tool's parts and fetches one that is missing, here where the network is; the log keeps what it said.
   spawnSync(process.execPath, [createRequire(join(root, 'packages/db/package.json')).resolve('prisma/build/index.js'), 'version'], { cwd: join(root, 'packages/db'), stdio: 'inherit' });
+  // Without it only the cutting of a photo is lost (a photo is then kept whole), so the build goes on.
+  try {
+    console.log(`Copied with the API: ${copyWhole(['sharp', '@img/sharp-wasm32'], join(root, 'apps/api'), join(root, 'apps/api/dist/pictures')).join(', ')}`);
+  } catch (e) {
+    console.error(`sharp was not copied: ${e.message}`);
+  }
   // The commit this is, for /api/health (see health.controller.ts).
   const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout?.trim() || null;
   writeFileSync(join(root, 'apps/api/dist/build-info.json'), JSON.stringify({ commit, builtAt: new Date().toISOString() }));
