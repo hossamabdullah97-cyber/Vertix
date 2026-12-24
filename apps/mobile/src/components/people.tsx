@@ -60,7 +60,7 @@ export function LeadCard({ lead: l, interest, reach = false, boxed = false, test
         <View>
           <Avatar name={name} size={50} />
           {mark ? (
-            <View style={{ position: 'absolute', bottom: -3, end: -5, width: 23, height: 23, borderRadius: 12, borderWidth: 2.5, borderColor: c.surface, backgroundColor: mark.color, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', bottom: -5, end: -7, width: 23, height: 23, borderRadius: 12, borderWidth: 2.5, borderColor: c.surface, backgroundColor: mark.color, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={mark.icon} size={12} color="#FFFFFF" />
             </View>
           ) : null}

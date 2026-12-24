@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, type Tabs } from 'expo-router';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { awaitsReply, type Lead } from '@/lib/crm';
@@ -40,8 +41,21 @@ export function TabBar({ state, navigation }: Props) {
   if (typing) return null;
   const at = state.routes[state.index]?.name;
 
+  const foot = Math.max(bottom, 10) + 8;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', start: 16, end: 16, bottom: Math.max(bottom, 10) + 8, flexDirection: 'row', gap: 10 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', start: 0, end: 0, bottom: 0, paddingHorizontal: 16, paddingBottom: foot, paddingTop: 34 }}>
+      {/* The page fades out under it, rather than being cut by it. */}
+      <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 10 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.page} stopOpacity={0} />
+            <Stop offset="0.6" stopColor={c.page} stopOpacity={0.94} />
+            <Stop offset="1" stopColor={c.page} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="10" height="100" fill="url(#foot)" />
+      </Svg>
+      <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10 }}>
       <View accessibilityRole="tablist" style={{ flex: 1, height: TALL, borderRadius: TALL / 2, backgroundColor: c.bar, boxShadow: FLOAT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
         {PLACES.map((p) => {
           const on = at === p.route;
@@ -77,6 +91,7 @@ export function TabBar({ state, navigation }: Props) {
       <Pressable accessibilityRole="button" accessibilityLabel={t('cards.share')} testID="tab-share" onPress={() => (tick(), router.push('/share'))} style={({ pressed }) => ({ width: TALL, height: TALL, borderRadius: TALL / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }], boxShadow: '0 14px 28px -8px rgba(21, 87, 230, 0.6)' })}>
         <Icon name="qr" size={27} color={c.onAccent} />
       </Pressable>
+      </View>
     </View>
   );
 }
