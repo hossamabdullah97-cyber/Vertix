@@ -12,7 +12,7 @@ import { IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arab
 import { useFonts } from 'expo-font';
 import { api } from '@/lib/api';
 import { catchUnhandled, reportError, setScreen } from '@/lib/errors';
-import { startI18n } from '@/lib/i18n';
+import { comeBack, startI18n } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
 import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
@@ -24,7 +24,7 @@ import { Toasts } from '@/components/Toast';
 import { UpdateBar } from '@/components/UpdateBar';
 import { LockScreen } from '@/components/LockScreen';
 import { startReminders } from '@/lib/reminders';
-import { notificationUrl, useLastNotificationResponse } from '@/lib/push';
+import { notificationOpened, notificationUrl, useLastNotificationResponse } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { fonts, palettes } from '@/lib/theme';
 import { Button, Text } from '@/components/ui';
@@ -99,9 +99,15 @@ function Navigator() {
     const url = notificationUrl(response);
     const route = url ? appRoute(url) : null;
     router.push((route ?? '/notifications') as Href);
+    notificationOpened();
   }, [status, response]);
 
   useEffect(() => (status === 'signedIn' ? startReminders() : undefined), [status]);
+
+  // The language was changed and the app started again for it: back to where that was.
+  useEffect(() => {
+    if (status === 'signedIn') void comeBack().then((to) => to && router.navigate(to as Href));
+  }, [status]);
 
   if (status === 'loading') return null;
 

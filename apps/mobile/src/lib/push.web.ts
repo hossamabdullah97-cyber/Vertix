@@ -7,3 +7,4 @@ export const enablePushAfterSignIn = async (): Promise<PushState> => 'unavailabl
 export const disablePush = async () => undefined;
 export const notificationUrl = (_r: unknown): string | null => null;
 export const useLastNotificationResponse = (): null => null;
+export const notificationOpened = () => undefined;

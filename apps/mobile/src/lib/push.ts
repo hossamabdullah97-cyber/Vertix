@@ -79,3 +79,12 @@ export function notificationUrl(response: Notifications.NotificationResponse | n
 }
 
 export const useLastNotificationResponse = Notifications.useLastNotificationResponse;
+
+/** The tapped notification is opened: a new start of the app does not open it again. */
+export function notificationOpened() {
+  try {
+    Notifications.clearLastNotificationResponse();
+  } catch {
+    // a phone that cannot forget it
+  }
+}

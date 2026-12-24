@@ -11,7 +11,7 @@ import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
 import { Avatar, Badge, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
-import { currentLang, directionReady, setLang } from '@/lib/i18n';
+import { currentLang, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
 import { pendingCount } from '@/lib/outbox';
 import { lockAvailable, lockEnabled, setLockEnabled } from '@/lib/lock';
@@ -98,8 +98,7 @@ export default function More() {
 
   async function switchLang() {
     const next = lang === 'ar' ? 'en' : 'ar';
-    await setLang(next);
-    setRestart(!directionReady(next));
+    setRestart(!(await setLang(next, '/more')));
     // The phone's notifications follow the app's language.
     if (push === 'on') void enablePush(false).catch(() => undefined);
   }
