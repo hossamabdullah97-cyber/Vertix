@@ -18,7 +18,7 @@ export function draw(card: WidgetCard | null, { width, height }: Pick<WidgetInfo
   const side = Math.max(72, Math.min(height - 24, wide ? width * 0.45 : width - 24) - (wide ? 0 : 24));
   const code = (
     <FlexWidget style={{ width: side, height: side, backgroundColor: '#FFFFFF', borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}>
-      <SvgWidget svg={qrSvg(card.url)} style={{ width: side - 22, height: side - 22 }} />
+      <SvgWidget svg={qrSvg(card.url, card.code)} style={{ width: side - 22, height: side - 22 }} />
     </FlexWidget>
   );
   return (

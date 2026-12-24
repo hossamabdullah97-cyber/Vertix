@@ -3,13 +3,15 @@
 import { useEffect, useState } from 'react';
 import { QRCode } from '@/components/QRCode';
 import { Icon } from '@/components/Icon';
-import { profileStrings, type Lang } from '@/lib/profileI18n';
+import type { ProfileData } from '@/lib/profile';
+import { profileStrings } from '@/lib/profileI18n';
 
 /**
  * Beside the card on a wide screen: most people open a card on a computer
  * only to move it to their phone, so the code to do that is right there.
  */
-export function CardCompanion({ slug, lang, variant }: { slug: string; lang: Lang; variant?: string }) {
+export function CardCompanion({ profile, variant }: { profile: ProfileData; variant?: string }) {
+  const { slug, lang } = profile;
   const t = profileStrings(lang);
   const [url, setUrl] = useState('');
 
@@ -27,7 +29,7 @@ export function CardCompanion({ slug, lang, variant }: { slug: string; lang: Lan
         <h2 className="mt-3 text-lg font-semibold leading-snug">{t.companionTitle}</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--p-muted)]">{t.companionHint}</p>
         <div className="mx-auto mt-4 w-fit rounded-[14px] bg-white p-3 ring-1 ring-inset ring-black/5">
-          {url ? <QRCode value={url} size={176} /> : <div className="h-[176px] w-[176px]" />}
+          {url ? <QRCode value={url} size={176} look={profile.qr} accent={profile.accent} logo={profile.brand?.logo} avatar={profile.avatar} /> : <div className="h-[176px] w-[176px]" />}
         </div>
       </div>
     </aside>

@@ -52,7 +52,7 @@ export default function CardScreen() {
       <Pressable onPress={() => router.push(`/card/edit/${card.id}`)} accessibilityRole="button" accessibilityLabel={t('card.edit')}>
         <LivePreview key={reloads} cardId={card.id} style={{ height: 340, borderRadius: radius.xl }} />
       </Pressable>
-      <ShareCard slug={card.slug} name={name} />
+      <ShareCard card={card} name={name} />
       <Card padded={false}>
         {actions.map((a, i) => (
           <View key={a.key}>

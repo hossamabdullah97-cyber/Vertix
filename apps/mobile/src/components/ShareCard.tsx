@@ -2,23 +2,24 @@ import { useState } from 'react';
 import { Linking, Pressable, Share, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
-import { ltr } from '@/lib/card-editor';
+import { ltr, type FullCard } from '@/lib/card-editor';
 import { cardUrl } from '@/lib/cards';
 import { radius, useColors } from '@/lib/theme';
+import { CardCode, useCodeOf } from './CardCode';
 import { Button, Card, Divider, Icon, ListItem, Row, Sheet, Text } from './ui';
 
 /** A live card ready to give: its QR code, its link, and sending it on. */
-export function ShareCard({ slug, name }: { slug: string; name: string }) {
+export function ShareCard({ card, name }: { card: FullCard; name: string }) {
   const { t } = useTranslation();
   const c = useColors();
   const [copied, setCopied] = useState(false);
-  const url = cardUrl(slug);
+  const url = cardUrl(card.slug);
+  const code = useCodeOf(card)!.code;
   return (
     <Card style={{ alignItems: 'center', gap: 12 }}>
-      <View style={{ backgroundColor: '#fff', padding: 14, borderRadius: 18 }} testID="card-qr">
-        <QRCode value={url} size={196} color="#14171C" backgroundColor="#FFFFFF" ecl="M" />
+      <View style={{ backgroundColor: '#FFFFFF', padding: 14, borderRadius: 18 }}>
+        <CardCode value={`${url}?via=qr`} code={code} size={196} testID="card-qr" />
       </View>
       <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
         {t('card.qrHint')}
@@ -64,13 +65,13 @@ export function MoreWays({ id, onGo }: { id: string; onGo?: () => void }) {
 }
 
 /** Shown once a card goes live, and by Share: its link in hand, ready to send. */
-export function ShareSheet({ open, onClose, id, slug, name }: { open: boolean; onClose: () => void; id: string; slug: string; name: string }) {
+export function ShareSheet({ open, onClose, card, name }: { open: boolean; onClose: () => void; card: FullCard; name: string }) {
   const { t } = useTranslation('cardEditor');
   return (
     <Sheet visible={open} title={t('published.title')} onClose={onClose} closeLabel={t('published.done')}>
       <Text tone="muted">{t('published.subtitle')}</Text>
-      <ShareCard slug={slug} name={name} />
-      <MoreWays id={id} onGo={onClose} />
+      <ShareCard card={card} name={name} />
+      <MoreWays id={card.id} onGo={onClose} />
     </Sheet>
   );
 }

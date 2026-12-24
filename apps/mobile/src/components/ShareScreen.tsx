@@ -2,24 +2,24 @@ import { useState } from 'react';
 import { Image, Linking, Platform, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
-import { identityOf, lookOf, ltr, type FullCard } from '@/lib/card-editor';
+import { identityOf, lookOf, type FullCard } from '@/lib/card-editor';
 import { cardName, cardUrl } from '@/lib/cards';
 import { tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
+import { saveCode } from '@/lib/save-code';
 import { useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { ground } from '@/lib/tint';
 import { useApi } from '@/lib/use-api';
 import { Blue } from './Blue';
+import { CardCode, useCodeOf } from './CardCode';
 import { ChipFlow } from './ChipFlow';
+import { CodeLook } from './CodeLook';
 import { Rise } from './motion';
 import { RoundAction } from './people';
+import { toast } from './Toast';
 import { Avatar, Button, Icon, Loading, Notice, Row, Text } from './ui';
-
-/** The company's logo on a card, when it has its own. */
-const logoOf = (card: Pick<FullCard, 'theme'>) => (typeof card.theme?.logo === 'string' ? card.theme.logo : '');
 
 export type Way = 'qr' | 'nfc';
 
@@ -81,7 +81,7 @@ export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?:
         </Rise>
       ) : way === 'qr' ? (
         <>
-          <Code key={card.id} card={card} url={url} />
+          <Code key={card.id} card={card} url={url} onCard={(next) => cards.setData((all) => all && all.map((x) => (x.id === next.id ? next : x)))} />
           <Picker cards={list} at={card.id} onPick={setPicked} />
         </>
       ) : (
@@ -121,7 +121,7 @@ function Picker({ cards, at, onPick }: { cards: FullCard[]; at: string; onPick: 
 }
 
 /** The card's code on white, large enough to scan across a table, under whose it is. */
-function Code({ card, url }: { card: FullCard; url: string }) {
+function Code({ card, url, onCard }: { card: FullCard; url: string; onCard: (card: FullCard) => void }) {
   const { t } = useTranslation();
   const c = useColors();
   const { width, height } = useWindowDimensions();
@@ -129,7 +129,8 @@ function Code({ card, url }: { card: FullCard; url: string }) {
   const who = identityOf(card);
   const name = cardName(card);
   const role = [who.title.trim(), who.company.trim()].filter(Boolean).join(currentLang() === 'ar' ? '، ' : ', ');
-  const logo = logoOf(card);
+  const face = useCodeOf(card)!;
+  const [styling, setStyling] = useState(false);
   const words = `${t('card.shareText', { name })} ${url}`;
   const size = Math.max(180, Math.min(width - 130, height * 0.33, 280));
   const open = (to: string) => void Linking.openURL(to).catch(() => Share.share({ message: words }));
@@ -153,15 +154,16 @@ function Code({ card, url }: { card: FullCard; url: string }) {
             {role}
           </Text>
         ) : null}
-        <View style={{ paddingVertical: 16 }} testID="meet-qr">
-          <QRCode value={`${url}?via=qr`} size={size} color="#10141C" backgroundColor="#FFFFFF" ecl={logo ? 'H' : 'M'} {...(logo ? { logo: { uri: logo }, logoSize: size * 0.2, logoMargin: 5, logoBorderRadius: 10, logoBackgroundColor: '#FFFFFF' } : {})} />
+        <View style={{ paddingVertical: 16 }}>
+          <CardCode value={`${url}?via=qr`} code={face.code} size={size} testID="meet-qr" />
         </View>
         <Text weight="medium" style={{ color: '#0B0F19', textAlign: 'center' }}>
           {t('share.qrHint')}
         </Text>
-        <Text size="sm" numberOfLines={1} style={{ color: '#5A6270', textAlign: 'center' }}>
-          {ltr(url.replace(/^https?:\/\//, ''))}
-        </Text>
+        <Row gap={8} style={{ marginTop: 12, alignSelf: 'stretch' }}>
+          <Pill icon="palette" label={t('share.look')} onPress={() => setStyling(true)} testID="code-style" />
+          <Pill icon="download" label={t('share.save')} onPress={() => void saveCode(card.slug).catch(() => toast(t('lead.cannotOpen')))} testID="code-save" />
+        </Row>
       </View>
       <Row gap={10}>
         <Button label={t('card.whatsapp')} icon="whatsapp" kind="whatsapp" onPress={() => void Linking.openURL(`https://wa.me/?text=${encodeURIComponent(words)}`)} style={{ flex: 1, backgroundColor: c.whatsapp }} />
@@ -184,6 +186,19 @@ function Code({ card, url }: { card: FullCard; url: string }) {
           <RoundAction key={w.key} glass icon={w.icon} label={t(`share.ways.${w.key}`)} onPress={w.go} testID={`share-by-${w.key}`} />
         ))}
       </Row>
+      <CodeLook open={styling} onClose={() => setStyling(false)} card={card} face={face} url={`${url}?via=qr`} onCard={onCard} />
     </Rise>
+  );
+}
+
+/** A small button on the code's white. */
+function Pill({ icon, label, onPress, testID }: { icon: string; label: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => ({ flex: 1, minHeight: 46, borderRadius: 23, backgroundColor: pressed ? '#E4E9F1' : '#F1F4F9', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 10 })}>
+      <Icon name={icon} size={18} color="#0B0F19" />
+      <Text weight="medium" numberOfLines={1} style={{ color: '#0B0F19', fontSize: 14, flexShrink: 1 }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }

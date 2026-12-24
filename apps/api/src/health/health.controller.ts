@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { Controller, Get } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import { PrismaService } from '../prisma/prisma.service';
+import { pictures } from '../uploads/pictures';
 import { Public } from '../auth/decorators/public.decorator';
 
 /**
@@ -52,6 +53,8 @@ export class HealthController {
       db,
       // Whether migrations can be applied where this runs, once looked at (scripts/hostinger/api.js).
       migrations: (globalThis as { vertexMigrations?: string }).vertexMigrations,
+      // How pictures are cut where this runs (src/uploads/pictures.ts).
+      pictures: (await pictures()).is,
       version: VERSION,
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),

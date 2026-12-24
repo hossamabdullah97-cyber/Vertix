@@ -362,7 +362,7 @@ function Editor({ start }: { start: Place }) {
       {reader}
       <Composer open={composer} onClose={() => setComposer(null)} />
       <Menu open={menu} onClose={() => setMenu(false)} items={items} />
-      <ShareSheet open={sharing} onClose={() => setSharing(false)} id={s.id} slug={s.card.slug} name={name} />
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} card={s.live.card} name={name} />
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
           <Row gap={8} style={{ height: 54, paddingHorizontal: 12, justifyContent: 'space-between' }}>

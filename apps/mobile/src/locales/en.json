@@ -273,7 +273,7 @@
     "unpublished": "This card is not published yet: its link does not open for others.",
     "qrHint": "Let them scan this with their phone's camera.",
     "share": "Share the link",
-    "copy": "Copy the link",
+    "copy": "Copy link",
     "copied": "Copied",
     "edit": "Edit card",
     "editBody": "Details, links and look",
@@ -654,6 +654,27 @@
       "mail": "Email",
       "linkedin": "LinkedIn",
       "more": "More"
+    },
+    "look": "Code style",
+    "save": "Save picture",
+    "own": {
+      "title": "Code style",
+      "dots": "Dots",
+      "round": "Soft",
+      "square": "Square",
+      "dotted": "Dots",
+      "ink": "Colour",
+      "card": "Your card’s colour",
+      "black": "Black",
+      "mark": "In the middle",
+      "logo": "Logo",
+      "photo": "Your photo",
+      "none": "Nothing",
+      "addLogo": "Add your logo",
+      "addPhoto": "Add your photo",
+      "hint": "Kept with your card, and drawn the same on the website and in the picture you print. Codes you have already printed keep working.",
+      "done": "Done",
+      "failed": "The style wasn’t saved. Try again."
     }
   },
   "tools": {

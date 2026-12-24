@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ProfileData } from '@/lib/profile';
+import { qrLookOf } from '@/lib/qr-art';
 import { lookOf } from '@/lib/look';
 import { LOOKS, isArabic, lookPhoto, tryLook, type TriedCard } from '@/lib/try-card';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -45,6 +46,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
       avatar: '',
       coverImage,
       look: lookOf({ accent, mode, coverH: 320 }),
+      qr: qrLookOf(null),
       coverStyle: 'solid',
       layout: 'classic',
       accent,

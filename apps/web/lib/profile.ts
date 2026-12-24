@@ -6,6 +6,7 @@
 import type { PublicCardAction, PublicPaymentLink } from './api';
 import type { Lang } from './profileI18n';
 import { brandInk, contrast, hexChannels, mix, textOn } from './color';
+import { qrLookOf, type QrLook } from './qr-art';
 import { lookOf, type CardFont, type CoverStyle, type Layout, type LinkStyle, type Look, type ThemeMode } from './look';
 
 export type { ButtonStyle, CardFont, CoverStyle, Layout, LinkStyle, Look, MainAction, ThemeMode } from './look';
@@ -69,6 +70,8 @@ export interface ProfileData {
   avatar: string;
   /** Everything about how it looks; the parts named below are read from it. */
   look: Look;
+  /** How its QR code is drawn. */
+  qr: QrLook;
   coverImage: string;
   coverStyle: CoverStyle;
   layout: Layout;
@@ -157,6 +160,7 @@ export function buildProfile(input: {
     avatar: pick(v, 'avatar'),
     coverImage: pick(v, 'coverImage') || pick(theme, 'coverImage'),
     look,
+    qr: qrLookOf(theme),
     coverStyle: look.cover,
     layout: look.layout,
     accent: look.accent,

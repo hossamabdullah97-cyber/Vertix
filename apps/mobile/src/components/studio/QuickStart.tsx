@@ -284,7 +284,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
                   {t(live ? 'quickStart.done.liveSubtitle' : 'quickStart.done.subtitle')}
                 </Text>
               </View>
-              {live ? <ShareCard slug={live.slug} name={fullName.trim()} /> : <Button busy={saving} label={t('quickStart.done.publish')} onPress={() => void publish()} testID="quickstart-publish" />}
+              {live ? <ShareCard card={live} name={fullName.trim()} /> : <Button busy={saving} label={t('quickStart.done.publish')} onPress={() => void publish()} testID="quickstart-publish" />}
               <Button kind="secondary" label={t('quickStart.done.edit')} onPress={onDone} testID="quickstart-edit" />
             </View>
           )}
