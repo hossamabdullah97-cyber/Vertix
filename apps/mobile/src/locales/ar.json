@@ -154,7 +154,7 @@
     "new": "بطاقة جديدة",
     "newFirst": "أنشئ بطاقتك الأولى",
     "newFailed": "تعذّر إنشاء البطاقة",
-    "others": "بطاقات أخرى",
+    "others": "بطاقات الفريق",
     "progress": "اكتمال البطاقة",
     "steps": {
       "photo": {
@@ -203,7 +203,23 @@
         "title": "شاهدها كما يراها الناس",
         "body": "البطاقة كاملة على هاتفك"
       }
-    }
+    },
+    "share": "شارك بطاقتك",
+    "edit": "تعديل",
+    "newBody": "لعمل آخر، أو لغة أخرى، أو مناسبة.",
+    "moreWays_zero": "",
+    "moreWays_one": "وطريقة تواصل أخرى",
+    "moreWays_two": "وطريقتان أخريان",
+    "moreWays_few": "و{{count}} طرق أخرى",
+    "moreWays_many": "و{{count}} طريقة أخرى",
+    "moreWays_other": "و{{count}} طريقة أخرى",
+    "addWay": "أضف {{way}}",
+    "allOthers_zero": "",
+    "allOthers_one": "اعرضها",
+    "allOthers_two": "اعرض الاثنتين",
+    "allOthers_few": "اعرض الـ{{count}} كلها",
+    "allOthers_many": "اعرض الـ{{count}} كلها",
+    "allOthers_other": "اعرض الـ{{count}} كلها"
   },
   "card": {
     "title": "البطاقة",
@@ -532,7 +548,13 @@
     "qrHint": "دعهم يمسحونه بالكاميرا",
     "draftTitle": "بطاقتك لم تُنشر بعد",
     "noneTitle": "لا بطاقة بعد",
-    "noneBody": "انشر بطاقتك ليظهر رمزها هنا."
+    "noneBody": "انشر بطاقتك ليظهر رمزها هنا.",
+    "ways": {
+      "sms": "رسالة نصية",
+      "mail": "بريد",
+      "linkedin": "لينكد إن",
+      "more": "المزيد"
+    }
   },
   "tools": {
     "title": "أدوات العملاء",

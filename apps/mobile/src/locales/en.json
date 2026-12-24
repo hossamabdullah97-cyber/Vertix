@@ -146,7 +146,7 @@
     "new": "New card",
     "newFirst": "Make your first card",
     "newFailed": "Could not make a card",
-    "others": "Other cards",
+    "others": "The team's cards",
     "progress": "Your card so far",
     "steps": {
       "photo": {
@@ -195,7 +195,15 @@
         "title": "See it as people do",
         "body": "The whole card on your phone"
       }
-    }
+    },
+    "share": "Share your card",
+    "edit": "Edit",
+    "newBody": "For other work, another language, or an event.",
+    "moreWays_one": "and {{count}} more",
+    "moreWays_other": "and {{count}} more",
+    "addWay": "Add {{way}}",
+    "allOthers_one": "Show it",
+    "allOthers_other": "Show all {{count}}"
   },
   "card": {
     "title": "Card",
@@ -504,7 +512,13 @@
     "qrHint": "Let them scan it with their camera",
     "draftTitle": "Your card isn’t published yet",
     "noneTitle": "No card yet",
-    "noneBody": "Publish your card and its code shows here."
+    "noneBody": "Publish your card and its code shows here.",
+    "ways": {
+      "sms": "Text",
+      "mail": "Email",
+      "linkedin": "LinkedIn",
+      "more": "More"
+    }
   },
   "tools": {
     "title": "Lead tools",
