@@ -31,6 +31,8 @@ async function bootstrap() {
   // rawBody keeps the unparsed request body for handlers that need it.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: false,
+    // A start that fails is thrown, not exited from, so scripts/hostinger/api.js can say why.
+    abortOnError: false,
     rawBody: true,
     ...(https ? { httpsOptions: https } : {}),
   });
@@ -75,6 +77,7 @@ async function bootstrap() {
 
   const port = config.get<number>('PORT', 4000);
   await app.listen(port);
+  (globalThis as { vertexApiListening?: boolean }).vertexApiListening = true;
   Logger.log(
     `🚀 Vertex Connect API → ${https ? 'https' : 'http'}://localhost:${port}/api`,
     'Bootstrap',
