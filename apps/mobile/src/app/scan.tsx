@@ -8,16 +8,17 @@ import { leave } from '@/components/Blue';
 import { FullTop, GlassButton, LightBar } from '@/components/hero';
 import { Rise, useLoop } from '@/components/motion';
 import { cameraAllowed, LiveCamera, type Camera } from '@/components/LiveCamera';
+import { Moment } from '@/components/lead/Moment';
 import { SitePart, type CardReading } from '@/components/SitePart';
 import { Avatar, Badge, Button, Field, Icon, Notice, OnTile, Row, Text } from '@/components/ui';
 import { buzz, tick } from '@/lib/haptic';
-import { useConnection, write } from '@/lib/outbox';
+import { NOBODY } from '@/lib/meeting';
+import { useConnection } from '@/lib/outbox';
 import { hasCamera } from '@/lib/phone';
 import { personFromCode } from '@/lib/scan-code';
 import { useColors } from '@/lib/theme';
 
 type State = { at: 'rest'; problem?: string } | { at: 'reading'; phase: 'loading' | 'reading' } | { at: 'found' } | { at: 'failed'; title: string; body: string };
-const EMPTY = { name: '', title: '', company: '', phone: '', email: '', website: '' };
 /** Longer than the slowest first reading, which fetches what it reads with. */
 const TOO_LONG = 90_000;
 
@@ -35,16 +36,11 @@ export default function Scan() {
   const { bottom } = useSafeAreaInsets();
   const [state, setState] = useState<State>({ at: 'rest' });
   const [photo, setPhoto] = useState<{ uri: string; data: string } | null>(null);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(NOBODY);
   const [extra, setExtra] = useState('');
   const { online } = useConnection();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const set = (k: keyof typeof EMPTY) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const enough = !!(form.name.trim() || form.phone.trim() || form.email.trim());
 
   async function take(from: 'camera' | 'library') {
-    setError(null);
     // The photo picker hands over only what is chosen, and needs no permission.
     if (from === 'camera' && Platform.OS !== 'web' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return setState({ at: 'rest', problem: t('add.noPermission') });
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.5, base64: true };
@@ -107,13 +103,12 @@ export default function Scan() {
   }
 
   const again = () => {
-    if (!hasCamera || !live) return void take('camera');
     seen.current = false;
     setPhoto(null);
-    setForm(EMPTY);
+    setForm(NOBODY);
     setExtra('');
-    setError(null);
     setState({ at: 'rest' });
+    if (!hasCamera || !live) void take('camera');
   };
 
   const reading = state.at === 'reading';
@@ -140,31 +135,8 @@ export default function Scan() {
     setState({ at: 'found' });
   }
 
-  async function save() {
-    setBusy(true);
-    setError(null);
-    try {
-      const { website, ...rest } = form;
-      const note = [website.trim(), extra].filter(Boolean).join('\n');
-      const body: Record<string, string> = { source: 'card_scan', ...(note ? { note } : {}) };
-      for (const [k, v] of Object.entries(rest)) if (v.trim()) body[k] = v.trim();
-      const res = await write<{ id: string }>('/leads', { method: 'POST', json: body });
-      buzz('done');
-      if (res.queued) {
-        setForm(EMPTY);
-        setPhoto(null);
-        setState({ at: 'rest', problem: t('offline.leadKept') });
-      } else router.replace(`/lead/${res.data.id}`);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const frame = { width: Math.min(width - 56, 360), height: Math.min(width - 56, 360) / 1.62 };
   const found = state.at === 'found';
-  const who = form.name || form.company || form.email || form.phone;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: '#101216' }}>
@@ -184,41 +156,10 @@ export default function Scan() {
         />
       </View>
 
-      <View style={{ flex: found ? undefined : 1, height: found ? Math.max(150, height * 0.3) : undefined, alignItems: 'center', justifyContent: 'center' }}>
-        <Frame {...frame} height={seeing && mode === 'code' ? frame.width * 0.78 : frame.height} width={seeing && mode === 'code' ? frame.width * 0.78 : frame.width} see={seeing} scale={found ? Math.min(1, (Math.max(150, height * 0.3) - 40) / (frame.height + 36)) : 1} photo={photo?.uri} moving={reading || (seeing && mode === 'code')} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <Frame {...frame} height={seeing && mode === 'code' ? frame.width * 0.78 : frame.height} width={seeing && mode === 'code' ? frame.width * 0.78 : frame.width} see={seeing} photo={photo?.uri} moving={reading || (seeing && mode === 'code')} />
       </View>
 
-      {found ? (
-        <Rise style={{ flex: 1 }}>
-          <OnTile.Provider value>
-            <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: c.surface, borderTopLeftRadius: 30, borderTopRightRadius: 30 }} contentContainerStyle={{ padding: 20, paddingBottom: Math.max(bottom, 16) + 8, gap: 13 }}>
-              <Row gap={13}>
-                <Avatar name={who} size={54} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text size="lg" weight="semibold" numberOfLines={1}>
-                    {who}
-                  </Text>
-                  <Text size="sm" tone="muted" numberOfLines={1}>
-                    {t('scan.check')}
-                  </Text>
-                </View>
-                <Badge label={t('scan.done')} tone="success" />
-              </Row>
-              {error ? <Notice tone="danger">{error}</Notice> : null}
-              <Field label={t('add.name')} value={form.name} onChangeText={set('name')} testID="scan-name" />
-              <Field label={t('add.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" testID="scan-phone" />
-              <Field label={t('add.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" testID="scan-email" />
-              <Field label={t('add.company')} value={form.company} onChangeText={set('company')} testID="scan-company" />
-              <Field label={t('add.jobTitle')} value={form.title} onChangeText={set('title')} />
-              {form.website ? <Field label={t('scan.website')} value={form.website} onChangeText={set('website')} autoCapitalize="none" style={{ textAlign: 'left' }} /> : null}
-              <Row gap={10} style={{ marginTop: 4 }}>
-                <Button label={t('scan.save')} onPress={save} busy={busy} disabled={!enough} style={{ flex: 1 }} testID="scan-save" />
-                <Button label={t('scan.again')} kind="secondary" onPress={again} testID="scan-again" />
-              </Row>
-            </ScrollView>
-          </OnTile.Provider>
-        </Rise>
-      ) : (
         <View style={{ paddingHorizontal: 24, paddingBottom: Math.max(bottom, 18) + 14, gap: 10, minHeight: 230, justifyContent: 'flex-end' }}>
           {seeing && <Modes value={mode} onChange={setMode} />}
           <Text size="lg" weight="semibold" style={{ color: '#FFFFFF', textAlign: 'center' }} accessibilityLiveRegion="polite">
@@ -242,6 +183,10 @@ export default function Scan() {
             </View>
           ) : null}
         </View>
+      {found && (
+        <Rise style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}>
+          <Moment start={form} extra={extra} source="card_scan" onLeave={leave} onNext={again} />
+        </Rise>
       )}
     </KeyboardAvoidingView>
   );
@@ -277,10 +222,10 @@ function Modes({ value, onChange }: { value: Mode; onChange: (m: Mode) => void }
 }
 
 /** Four corners around where the card is, and a line of light going over it while it is read. */
-function Frame({ width, height, scale, photo, moving, see = false }: { width: number; height: number; scale: number; photo?: string; moving: boolean; /** The camera shows through it. */ see?: boolean }) {
+function Frame({ width, height, photo, moving, see = false }: { width: number; height: number; photo?: string; moving: boolean; /** The camera shows through it. */ see?: boolean }) {
   const corner = { position: 'absolute', width: 42, height: 42, borderColor: '#FFFFFF' } as const;
   return (
-    <View style={{ width, height, transform: [{ scale }] }}>
+    <View style={{ width, height }}>
       {photo ? (
         <Image source={{ uri: photo }} style={{ width, height, borderRadius: 12 }} resizeMode="cover" accessibilityIgnoresInvertColors />
       ) : see ? null : (

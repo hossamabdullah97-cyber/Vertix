@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { shades } from '@/lib/tint';
 import { Text } from './ui';
@@ -23,18 +23,18 @@ export function Glow({ color, rings = true }: { color: string; rings?: boolean }
   );
 }
 
-/** Shade at the top and foot of a colour, so what is written over it is read. */
-function Shade({ color }: { color: string }) {
+/** Shade at the top and foot of a colour or a photo, so what is written over it is read. */
+function Shade({ color, strong }: { color: string; strong: boolean }) {
   const id = useId();
   return (
     <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100" style={StyleSheet.absoluteFill}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={color} stopOpacity={0.12} />
+          <Stop offset="0" stopColor={color} stopOpacity={strong ? 0.5 : 0.12} />
           <Stop offset="0.24" stopColor={color} stopOpacity={0} />
           <Stop offset="0.45" stopColor={color} stopOpacity={0} />
-          <Stop offset="0.86" stopColor={color} stopOpacity={0.45} />
-          <Stop offset="1" stopColor={color} stopOpacity={0.5} />
+          <Stop offset="0.86" stopColor={color} stopOpacity={strong ? 0.8 : 0.45} />
+          <Stop offset="1" stopColor={color} stopOpacity={strong ? 0.86 : 0.5} />
         </LinearGradient>
       </Defs>
       <Rect width="10" height="100" fill={`url(#${id})`} />
@@ -43,23 +43,23 @@ function Shade({ color }: { color: string }) {
 }
 
 /**
- * Whoever the page is about, filling its top: the colour that is theirs, with
- * their initials. What is written over it is white. A card, which has a look
+ * Whoever the page is about, filling its top: their photo, else the colour that
+ * is theirs with their initials. What is written over it is white. A card, which has a look
  * of its own, is drawn by CardTop.
  */
-export function Stage({ color, initials, height, lift = 0, style, children }: { color: string; initials: string; height: number; /** How much of its foot the sheet after it covers. */ lift?: number; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+export function Stage({ color, photo, initials, height, lift = 0, style, children }: { color: string; photo?: string | null; initials: string; height: number; /** How much of its foot the sheet after it covers. */ lift?: number; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
   const round = Math.round(Math.min(168, height * 0.32));
   return (
     <View style={[{ height, overflow: 'hidden', backgroundColor: color }, style]}>
-      <Glow color={color} />
-      <View style={{ position: 'absolute', top: height * 0.27 - lift * 0.2, start: 0, end: 0, alignItems: 'center' }}>
+      {photo ? <Image source={{ uri: photo }} resizeMode="cover" accessibilityIgnoresInvertColors style={StyleSheet.absoluteFill} /> : <Glow color={color} />}
+      {photo ? null : <View style={{ position: 'absolute', top: height * 0.27 - lift * 0.2, start: 0, end: 0, alignItems: 'center' }}>
         <View style={{ width: round, height: round, borderRadius: round / 2, backgroundColor: 'rgba(255, 255, 255, 0.16)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.3)', alignItems: 'center', justifyContent: 'center' }}>
           <Text weight="bold" allowFontScaling={false} style={{ color: '#FFFFFF', fontSize: round * 0.36, lineHeight: round * 0.56, textAlign: 'center' }}>
             {initials}
           </Text>
         </View>
-      </View>
-      <Shade color={shades(color)[2]} />
+      </View>}
+      <Shade color={photo ? '#080E1E' : shades(color)[2]} strong={!!photo} />
       {children}
     </View>
   );

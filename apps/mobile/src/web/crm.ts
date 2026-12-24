@@ -13,6 +13,9 @@ export interface Lead {
   value: number; // estimated deal value (whole currency units)
   temperature: 'COLD' | 'WARM' | 'HOT';
   source: string;
+  /** Where they were met, in the owner's words, and their photo: taken down on the phone app. */
+  metAt?: string | null;
+  photoUrl?: string | null;
   stageId: string | null;
   assignedTo?: string | null;
   /** When someone first / last reached out (a call, WhatsApp, email or meeting). */

@@ -15,6 +15,8 @@ const SELECT = {
   phone: true,
   company: true,
   source: true,
+  metAt: true,
+  photoUrl: true,
   value: true,
   score: true,
   temperature: true,
@@ -35,6 +37,8 @@ type Row = {
   phone: string | null;
   company: string | null;
   source: string | null;
+  metAt?: string | null;
+  photoUrl?: string | null;
   value: number;
   score: number;
   temperature: keyof typeof HEAT;
@@ -66,6 +70,8 @@ export function mergedLead(keep: Row, others: Row[]) {
     email: pick('email') as string | null,
     phone: pick('phone') as string | null,
     company: pick('company') as string | null,
+    metAt: pick('metAt') as string | null,
+    photoUrl: pick('photoUrl') as string | null,
     stageId: pick('stageId') as string | null,
     assignedTo: pick('assignedTo') as string | null,
     cardId: pick('cardId') as string | null,

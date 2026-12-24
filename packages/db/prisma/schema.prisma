@@ -417,6 +417,10 @@ model Lead {
   value       Int         @default(0) // estimated deal value (whole currency units)
   temperature Temperature @default(COLD)
   source      String?     // lead source (nfc_scan, share, ...)
+  /// Where they were met, in the owner's words: an exhibition, a client's office.
+  metAt       String?
+  /// Their photo, taken or chosen by whoever met them.
+  photoUrl    String?
   /// The chip the visitor arrived from, when it can be established. This is
   /// what lets a member's hardware be credited with the clients it produced.
   tagId       String?

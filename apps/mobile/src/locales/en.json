@@ -130,7 +130,10 @@
       "interest": "Thank you for your interest in my card. When would suit you for a talk?",
       "left": "I got your details from my card, thank you. How can I help?",
       "met": "It was good to meet you. When would suit you to carry on our talk?",
-      "added": "I wanted to get in touch. When would suit you for a talk?"
+      "added": "I wanted to get in touch. When would suit you for a talk?",
+      "metAt": "It was good to meet you at {{place}}.",
+      "glad": "It was good to meet you.",
+      "card": "Here is my card: {{url}}"
     },
     "meet": {
       "title": "Meeting",
@@ -603,7 +606,8 @@
       "BOOK_MEETING": "Opened booking",
       "REQUEST_QUOTE": "Opened the quote form",
       "payment": "Opened a way to pay"
-    }
+    },
+    "metAt": "You met at {{place}}"
   },
   "scan": {
     "title": "Scan a card",
@@ -812,5 +816,47 @@
       "title": "Choose how it looks",
       "body": "This is your card. You can change it any time."
     }
+  },
+  "moment": {
+    "someone": "Someone new",
+    "addPhoto": "Add their photo",
+    "photoLost": "Saved without the photo: it could not be uploaded.",
+    "edit": "Edit details",
+    "scanInstead": "Scan their card instead of typing",
+    "kept": "You already have {{name}}",
+    "see": "Open",
+    "where": "Where did you meet?",
+    "elsewhere": "Somewhere else",
+    "whereField": "The place or the event",
+    "interest": "How interested were they?",
+    "COLD": "Just met",
+    "WARM": "Interested",
+    "HOT": "Very interested",
+    "note": "Quick note",
+    "noteHint": "What did you agree on?",
+    "quick": {
+      "quote": "Wants a quote",
+      "meet": "Wants to meet",
+      "send": "Send them the details"
+    },
+    "remind": "Remind me",
+    "tomorrow": "Tomorrow",
+    "in3": "In 3 days",
+    "week": "Next week",
+    "none": "No",
+    "saveSend": "Save and message",
+    "save": "Save",
+    "saveOnly": "Just save",
+    "done": "{{name}} is saved",
+    "doneAt": "You met at {{place}}",
+    "doneRemind": "We’ll remind you {{when}}",
+    "doneOffline": "Kept on your phone, and sent by itself once you are back online.",
+    "nextScan": "Scan the next one",
+    "nextAdd": "Add someone else",
+    "open": "Open their page",
+    "finish": "Done",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "photoBusy": "Uploading…"
   }
 }

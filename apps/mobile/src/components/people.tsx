@@ -2,11 +2,12 @@ import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { Interest, Lead } from '@/lib/crm';
-import { dayAgo, relative } from '@/lib/format';
+import { dayAgo, relative, time } from '@/lib/format';
 import { channelsOf, reachOut } from '@/lib/reach';
 import { radius, useColors, useShadow } from '@/lib/theme';
 import { toast } from './Toast';
-import { Avatar, Icon, Row, Text } from './ui';
+import { Face } from './Face';
+import { Icon, Row, Text } from './ui';
 
 export function useWarmth() {
   const c = useColors();
@@ -31,7 +32,7 @@ export const leadName = (l: Pick<Lead, 'name' | 'email' | 'phone'>, unknown: str
 /** The last sign of interest, in words. */
 export function useSign() {
   const { t } = useTranslation();
-  return (s: Interest['sign']) => (s.kind === 'visits' ? t('signs.visits', { count: s.count ?? 1 }) : s.kind === 'click' ? t(`signs.click.${s.action ?? 'link'}`, { defaultValue: t('signs.click.link') }) : t(`signs.${s.kind}`));
+  return (s: Interest['sign'], metAt?: string | null) => (metAt && (s.kind === 'met' || s.kind === 'added') ? t('signs.metAt', { place: metAt }) : s.kind === 'visits' ? t('signs.visits', { count: s.count ?? 1 }) : s.kind === 'click' ? t(`signs.click.${s.action ?? 'link'}`, { defaultValue: t('signs.click.link') }) : t(`signs.${s.kind}`));
 }
 
 /** What the last sign was, as a small mark on their face. */
@@ -46,19 +47,20 @@ const SIGNS: Record<Interest['sign']['kind'], { icon: string; color: string }> =
 const signMark = (s: Interest['sign']) => (s.kind === 'click' && /whatsapp/i.test(s.action ?? '') ? { icon: 'whatsapp', color: '#178A43' } : s.kind === 'click' && /call|phone/i.test(s.action ?? '') ? { icon: 'phone', color: '#178A43' } : SIGNS[s.kind]);
 
 /** One person in a list: who they are, what they last did, and when. With `reach`, a tap calls or writes to them from here. */
-export function LeadCard({ lead: l, interest, reach = false, boxed = false, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; /** Standing alone, not on a sheet with others. */ boxed?: boolean; testID?: string }) {
+export function LeadCard({ lead: l, interest, reach = false, boxed = false, under, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; /** Standing alone, not on a sheet with others. */ boxed?: boolean; /** The day it stands under, which its own time need not repeat. */ under?: string; testID?: string }) {
   const { t } = useTranslation();
   const c = useColors();
   const shadow = useShadow();
   const say = useSign();
   const name = leadName(l, t('leads.unknown'));
   const mark = interest ? signMark(interest.sign) : null;
+  const at = interest?.sign.at ?? l.createdAt;
   const hot = interest?.warmth === 'HOT';
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={hot ? `${name}، ${t('temperature.HOT')}` : name} onPress={() => router.push(`/lead/${l.id}`)} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : c.surface, paddingHorizontal: 16, paddingVertical: boxed ? 14 : 10, ...(boxed ? { borderRadius: radius.lg, boxShadow: shadow } : {}) })}>
       <Row gap={13}>
         <View>
-          <Avatar name={name} size={50} />
+          <Face name={name} photo={l.photoUrl} size={50} />
           {mark ? (
             <View style={{ position: 'absolute', bottom: -5, end: -7, width: 23, height: 23, borderRadius: 12, borderWidth: 2.5, borderColor: c.surface, backgroundColor: mark.color, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={mark.icon} size={12} color="#FFFFFF" />
@@ -74,11 +76,11 @@ export function LeadCard({ lead: l, interest, reach = false, boxed = false, test
             {hot ? <Icon name="flame" size={16} color={c.hot} /> : null}
           </Row>
           <Text size="sm" tone="muted" numberOfLines={1}>
-            {interest ? say(interest.sign) : (l.company ?? relative(l.createdAt))}
+            {interest ? say(interest.sign, l.metAt) : (l.company ?? relative(l.createdAt))}
           </Text>
         </View>
         <Text size="xs" tone="faint" numberOfLines={1} style={{ alignSelf: 'flex-start', marginTop: 3 }}>
-          {dayAgo(interest ? interest.sign.at : l.createdAt)}
+          {under === 'today' || under === 'yesterday' ? time(at) : dayAgo(at)}
         </Text>
       </Row>
       {reach ? <Reach lead={l} /> : null}

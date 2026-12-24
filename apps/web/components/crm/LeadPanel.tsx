@@ -416,6 +416,10 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
 
       <div className={`no-scrollbar flex-1 space-y-7 overflow-y-auto px-5 pb-8 md:px-[22px] md:pt-5 ${onClose ? 'pt-0' : 'pt-5'}`}>
         <div>
+          {lead.photoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={lead.photoUrl} alt="" className="mb-3 h-[72px] w-[72px] rounded-full object-cover ring-1 ring-line" />
+          )}
           <input
             value={editName}
             onChange={(e) => setEditName(e.target.value)}
@@ -691,6 +695,12 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
             <dl className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-md">
               <dt className="text-muted">{t('drawer.sourceLink')}</dt>
               <dd className="text-ink">{sourceLabel}</dd>
+              {lead.metAt && (
+                <>
+                  <dt className="text-muted">{t('drawer.metAt')}</dt>
+                  <dd className="text-ink">{lead.metAt}</dd>
+                </>
+              )}
               {lead.card?.slug && (
                 <>
                   <dt className="text-muted">{t('drawer.card')}</dt>

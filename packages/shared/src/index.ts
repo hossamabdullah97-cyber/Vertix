@@ -701,8 +701,16 @@ export const meetingResponseSchema = z.object({
 export type MeetingResponseInput = z.infer<typeof meetingResponseSchema>;
 
 // A lead someone adds themselves: typed in, or read from a paper card.
+/** Somewhere on the web, and nothing else a browser would run or open. */
+const webAddress = z.string().url().max(500).regex(/^https?:\/\//);
+
 export const createLeadSchema = z
   .object({
+    /** Given by whoever sends it, so a request sent twice (the signal went) adds one lead. */
+    id: z
+      .string()
+      .regex(/^[a-z0-9]{20,36}$/)
+      .optional(),
     name: z.string().trim().max(120).optional(),
     email: z.string().trim().toLowerCase().email().optional().or(z.literal('')),
     phone: z.string().trim().max(40).optional(),
@@ -714,6 +722,12 @@ export const createLeadSchema = z
     // in_person: taken down on the spot, from the "Met someone" screen.
     // zapier: sent by a Zap (the Vertex Connect app in Zapier).
     source: z.enum(['card_scan', 'manual', 'in_person', 'zapier']).default('manual'),
+    temperature: z.enum(['COLD', 'WARM', 'HOT']).optional(),
+    metAt: z.string().trim().max(120).optional(),
+    photoUrl: webAddress.optional(),
+    // All of a meeting in one request, so one taken down without a connection arrives whole.
+    remind: z.object({ at: z.string().datetime(), title: z.string().trim().min(1).max(200) }).optional(),
+    contacted: z.enum(['CALL', 'WHATSAPP', 'EMAIL']).optional(),
   })
   .refine((d) => !!d.name || !!d.email || !!d.phone, { message: 'Give a name, an email or a phone number', path: ['name'] });
 export type CreateLeadInput = z.infer<typeof createLeadSchema>;
@@ -740,6 +754,11 @@ export const updateLeadSchema = z.object({
     .transform((v) => (v === '' ? null : v)),
   phone: clearableText(40),
   company: clearableText(120),
+  metAt: clearableText(120),
+  photoUrl: z
+    .union([webAddress, z.literal(''), z.null()])
+    .optional()
+    .transform((v) => (v === '' ? null : v)),
   /** The workspace's own fields, by field id; null clears one. */
   customFields: z.record(z.unknown()).optional(),
 });

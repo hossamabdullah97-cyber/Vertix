@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, LoadingPage, Notice, Screen, Segmented, Text } from '@/components/ui';
+import { Face } from '@/components/Face';
+import { Quiet } from '@/components/studio/parts';
+import { usePhoto } from '@/components/studio/PhotoField';
+import { Button, Field, LoadingPage, Notice, Row, Screen, Segmented, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
 import type { Lead } from '@/lib/crm';
 import { useApi } from '@/lib/use-api';
@@ -13,6 +16,8 @@ interface Form {
   phone: string;
   email: string;
   company: string;
+  metAt: string;
+  photoUrl: string;
   value: string;
   temperature: Temperature;
 }
@@ -26,10 +31,12 @@ export default function EditLead() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const photo = usePhoto(t('moment.addPhoto'), [1, 1], (url) => setForm((f) => (f ? { ...f, photoUrl: url } : f)));
+
   useEffect(() => {
     const l = lead.data;
     if (l && !form) {
-      setForm({ name: l.name ?? '', phone: l.phone ?? '', email: l.email ?? '', company: l.company ?? '', value: l.value ? String(l.value) : '', temperature: l.temperature });
+      setForm({ name: l.name ?? '', phone: l.phone ?? '', email: l.email ?? '', company: l.company ?? '', metAt: l.metAt ?? '', photoUrl: l.photoUrl ?? '', value: l.value ? String(l.value) : '', temperature: l.temperature });
     }
   }, [lead.data, form]);
 
@@ -46,7 +53,7 @@ export default function EditLead() {
     try {
       await write(`/leads/${id}`, {
         method: 'PATCH',
-        json: { name: form.name, phone: form.phone, email: form.email, company: form.company, value, temperature: form.temperature },
+        json: { name: form.name, phone: form.phone, email: form.email, company: form.company, metAt: form.metAt, photoUrl: form.photoUrl, value, temperature: form.temperature },
       });
       router.back();
     } catch (e) {
@@ -59,11 +66,22 @@ export default function EditLead() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Screen edges={[]}>
         {error ? <Notice tone="danger">{error}</Notice> : null}
+        <Row gap={16}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('moment.addPhoto')} onPress={photo.open} testID="edit-photo">
+            <Face name={form.name || form.phone || form.email} photo={form.photoUrl} size={76} />
+          </Pressable>
+          <View style={{ gap: 6, alignItems: 'flex-start' }}>
+            <Quiet label={photo.busy ? t('moment.photoBusy') : t(form.photoUrl ? 'moment.changePhoto' : 'moment.addPhoto')} onPress={photo.open} />
+            {form.photoUrl ? <Quiet label={t('moment.removePhoto')} tone="danger" onPress={() => set('photoUrl')('')} testID="edit-photo-remove" /> : null}
+            {photo.problem ? <Text size="sm" tone="danger">{photo.problem}</Text> : null}
+          </View>
+        </Row>
         <View style={{ gap: 14 }}>
           <Field label={t('add.name')} value={form.name} onChangeText={set('name')} autoComplete="name" testID="edit-name" />
           <Field label={t('add.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" testID="edit-phone" />
           <Field label={t('add.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
           <Field label={t('add.company')} value={form.company} onChangeText={set('company')} />
+          <Field label={t('moment.where')} value={form.metAt} onChangeText={set('metAt')} maxLength={120} testID="edit-met" />
           <Field
             label={t('edit.value')}
             value={form.value}
