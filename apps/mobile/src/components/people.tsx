@@ -2,12 +2,11 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import Svg, { Circle } from 'react-native-svg';
 import type { Interest, Lead } from '@/lib/crm';
 import { dayAgo, relative } from '@/lib/format';
+import { currentLang } from '@/lib/i18n';
 import { channelsOf, reachOut } from '@/lib/reach';
 import { radius, useColors, useShadow } from '@/lib/theme';
-import { Press } from './motion';
 import { toast } from './Toast';
 import { Avatar, Icon, Row, Text } from './ui';
 
@@ -16,33 +15,15 @@ export function useWarmth() {
   return (w: Lead['temperature']) => (w === 'HOT' ? { ink: c.hot, soft: c.hotSoft } : w === 'WARM' ? { ink: c.warm, soft: c.warmSoft } : { ink: c.cold, soft: c.coldSoft });
 }
 
-/** How interested someone looks: the number, and its word. */
-export function Score({ interest, size = 52 }: { interest: Pick<Interest, 'score' | 'warmth'>; size?: number }) {
+/** How interested someone looks, in words. */
+export function Interested({ warmth }: { warmth: Interest['warmth'] }) {
   const { t } = useTranslation();
-  const warmth = useWarmth()(interest.warmth);
+  const w = useWarmth()(warmth);
   return (
-    <View accessible accessibilityLabel={`${interest.score}, ${t(`temperature.${interest.warmth}`)}`} style={{ width: size, minHeight: size + 4, borderRadius: 15, backgroundColor: warmth.soft, alignItems: 'center', justifyContent: 'center' }}>
-      <Text weight="bold" style={{ color: warmth.ink, fontSize: 19, lineHeight: 25 }}>
-        {interest.score}
+    <View style={{ backgroundColor: w.soft, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'center' }}>
+      <Text weight="medium" style={{ color: w.ink, fontSize: 12, lineHeight: 19 }}>
+        {t(`temperature.${warmth}`)}
       </Text>
-      <Text weight="medium" style={{ color: warmth.ink, fontSize: 11, lineHeight: 16 }}>
-        {t(`temperature.${interest.warmth}`)}
-      </Text>
-    </View>
-  );
-}
-
-/** A face with how interested they look drawn around it. */
-export function Ring({ score, size, children }: { score: number; size: number; children: ReactNode }) {
-  const r = size / 2 - 3;
-  const round = 2 * Math.PI * r;
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255, 255, 255, 0.22)" strokeWidth={5} />
-        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" strokeDasharray={`${(round * score) / 100} ${round}`} />
-      </Svg>
-      {children}
     </View>
   );
 }
@@ -55,33 +36,38 @@ export function useSign() {
   return (s: Interest['sign']) => (s.kind === 'visits' ? t('signs.visits', { count: s.count ?? 1 }) : s.kind === 'click' ? t(`signs.click.${s.action ?? 'link'}`, { defaultValue: t('signs.click.link') }) : t(`signs.${s.kind}`));
 }
 
-/** One person in a list: their face, who they are, what they last did, and how interested they look. With `reach`, a tap calls or writes to them from here. */
-export function LeadCard({ lead: l, interest, reach = false, testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; testID?: string }) {
+/** Where a row stands among those it is listed with: they share one white sheet. */
+export type Place = 'only' | 'first' | 'middle' | 'last';
+
+/** One person in a list: who they are, what they last did, and how interested they look. With `reach`, a tap calls or writes to them from here. */
+export function LeadCard({ lead: l, interest, reach = false, place = 'only', testID = 'lead-row' }: { lead: Lead; interest?: Interest | null; reach?: boolean; place?: Place; testID?: string }) {
   const { t } = useTranslation();
   const c = useColors();
-  const shadow = useShadow();
   const say = useSign();
   const name = leadName(l, t('leads.unknown'));
-  const under = l.company || (l.name ? l.phone || l.email : null) || t(`sources.${l.source}`, { defaultValue: l.source });
+  const top = place === 'only' || place === 'first' ? radius.lg : 0;
+  const foot = place === 'only' || place === 'last' ? radius.lg : 0;
   return (
-    <Press testID={testID} accessibilityLabel={name} onPress={() => router.push(`/lead/${l.id}`)} style={{ backgroundColor: c.surface, borderRadius: radius.lg, boxShadow: shadow, paddingHorizontal: 14, paddingVertical: 13 }}>
-      <Row gap={12}>
-        <Avatar name={name} size={48} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text weight="semibold" numberOfLines={1}>
-            {name}
-          </Text>
-          <Text size="sm" tone="muted" numberOfLines={1}>
-            {under}
-          </Text>
-          <Text size="sm" weight="medium" tone="accent" numberOfLines={1}>
-            {interest ? `${say(interest.sign)} · ${dayAgo(interest.sign.at)}` : relative(l.createdAt)}
-          </Text>
-        </View>
-        {interest ? <Score interest={interest} /> : null}
-      </Row>
-      {reach ? <Reach lead={l} /> : null}
-    </Press>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={name} onPress={() => router.push(`/lead/${l.id}`)} style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.surface, borderTopLeftRadius: top, borderTopRightRadius: top, borderBottomLeftRadius: foot, borderBottomRightRadius: foot, paddingHorizontal: 16 })}>
+      <View style={{ paddingVertical: 14, borderBottomWidth: foot ? 0 : 1, borderBottomColor: c.line }}>
+        <Row gap={13}>
+          <Avatar name={name} size={46} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Row gap={8}>
+              <Text weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
+                {name}
+              </Text>
+              {/* Only those worth calling first are marked: a mark on everyone says nothing. */}
+              {interest?.warmth === 'HOT' ? <Interested warmth="HOT" /> : null}
+            </Row>
+            <Text size="sm" tone="muted" numberOfLines={2}>
+              {interest ? `${say(interest.sign)}${currentLang() === 'ar' ? '، ' : ', '}${dayAgo(interest.sign.at)}` : relative(l.createdAt)}
+            </Text>
+          </View>
+        </Row>
+        {reach ? <Reach lead={l} /> : null}
+      </View>
+    </Pressable>
   );
 }
 

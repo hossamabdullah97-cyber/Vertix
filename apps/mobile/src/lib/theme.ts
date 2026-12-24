@@ -34,6 +34,8 @@ const light = {
   coldSoft: '#E9EDF3',
   /** The blue a screen opens with, the same by day and by night. */
   brand: '#1557E6',
+  /** A count that wants attention: white is read on it by day and by night. */
+  badge: '#C2261B',
 };
 
 const dark: typeof light = {
@@ -63,6 +65,7 @@ const dark: typeof light = {
   cold: '#A9B7CF',
   coldSoft: '#232B38',
   brand: '#1557E6',
+  badge: '#C2261B',
 };
 
 export type Colors = typeof light;

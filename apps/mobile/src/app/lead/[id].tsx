@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { GlassButton, Hero } from '@/components/hero';
@@ -9,20 +9,21 @@ import { LeadFields } from '@/components/lead/Fields';
 import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
 import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
-import { leadName, Ring, RoundAction, Score, useSign } from '@/components/people';
+import { Interested, leadName, RoundAction, useSign } from '@/components/people';
+import { Mark } from '@/components/Setting';
 import { TimeField } from '@/components/studio/TimeField';
-import { Avatar, Button, Card, Divider, Icon, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
+import { Avatar, Badge, Button, Card, Divider, Icon, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
 import { toast } from '@/components/Toast';
 import { canSaveContacts, saveContact } from '@/lib/phone';
 import { reachOut, type Channel } from '@/lib/reach';
 import { ConnectionBar } from '@/components/ConnectionBar';
 import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type Task } from '@/lib/crm';
-import { identityOf, type FullCard } from '@/lib/card-editor';
+import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
 import { useReturn } from '@/lib/leads';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
 import { date, relative } from '@/lib/format';
-import { useColors, useShadow } from '@/lib/theme';
+import { useColors } from '@/lib/theme';
 import { remindAt } from '@/lib/tasks';
 import { currentLang } from '@/lib/i18n';
 import { useApi } from '@/lib/use-api';
@@ -46,7 +47,6 @@ export default function LeadScreen() {
   const interest = useApi<Interest[]>(`/leads/interest?id=${encodeURIComponent(id)}`);
   const cards = useApi<FullCard[]>('/cards');
   const { me } = useSession();
-  const shadow = useShadow();
   const say = useSign();
   // Back from editing the lead: read it again.
   useReturn(() => (interest.reload(), lead.reload()));
@@ -68,6 +68,7 @@ export default function LeadScreen() {
   const [kept, setKept] = useState(false);
 
   const [writing, setWriting] = useState(false);
+  const [picking, setPicking] = useState<'stage' | 'remind' | null>(null);
   const [meeting, setMeeting] = useState<string | null>(null);
 
   const l = lead.data;
@@ -143,53 +144,61 @@ export default function LeadScreen() {
   const request = meetingAsked(activities);
   const asked = request ? null : activities.map(wroteItself).find(Boolean) ?? null;
 
+  const stage = (stages.data ?? []).find((x) => x.id === l.stageId);
+  const stageName = (x: { name: string }) => t(`stages.${x.name.toLowerCase()}`, { defaultValue: x.name });
+  const comma = currentLang() === 'ar' ? '، ' : ', ';
+  const open = (tasks.data ?? []).filter((x) => !x.completed || Date.now() - new Date(x.completedAt ?? 0).getTime() < 86_400_000);
+
   const hero = (
-    <Hero lap={74}>
+    <Hero lap={0} style={{ borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <GlassButton icon="back" flip label={t('lead.back')} onPress={leave} testID="lead-back" />
-        <GlassButton icon="pen" label={t('edit.title')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
+        <GlassButton icon="pen" word label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
       </Row>
-      <View style={{ alignItems: 'center', marginTop: -26 }}>
-        <Ring score={seen?.score ?? 0} size={96}>
-          <Avatar name={name} size={78} />
-        </Ring>
-        <Text weight="bold" numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 26, lineHeight: 38, textAlign: 'center', marginTop: 8 }}>
-          {name}
-        </Text>
-        <Text numberOfLines={1} style={{ color: '#FFFFFF', opacity: 0.9, textAlign: 'center' }}>
-          {[l.company, t(`sources.${l.source}`, { defaultValue: l.source })].filter(Boolean).join(' · ')}
-        </Text>
-      </View>
+      <Row gap={14} style={{ marginTop: 14 }}>
+        <Avatar name={name} size={62} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text weight="bold" numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 35 }}>
+            {name}
+          </Text>
+          <Text numberOfLines={2} style={{ color: '#FFFFFF', opacity: 0.92, fontSize: 15, lineHeight: 23 }}>
+            {[l.company, l.phone ? ltr(l.phone) : l.email].filter(Boolean).join(' · ') || t(`sources.${l.source}`, { defaultValue: l.source })}
+          </Text>
+        </View>
+      </Row>
       <Row gap={6} align="flex-start" style={{ marginTop: 18 }}>
         <RoundAction dark icon={<Icon name="phone" size={23} color="#FFFFFF" />} label={t('lead.call')} disabled={!l.phone} onPress={() => void reach('CALL')} testID="lead-call" />
         <RoundAction dark icon={<Icon name="whatsapp" size={24} color="#FFFFFF" />} label={t('lead.whatsapp')} disabled={!wa} onPress={() => void reach('WHATSAPP')} testID="lead-whatsapp" />
         <RoundAction dark icon={<Icon name="mail" size={23} color="#FFFFFF" />} label={t('lead.email')} disabled={!l.email} onPress={() => void reach('EMAIL')} testID="lead-email" />
-        <RoundAction dark icon={<Icon name="calendar" size={23} color="#FFFFFF" />} label={t('lead.meet.title')} onPress={() => setMeeting(remindAt('tomorrow').toISOString())} testID="lead-meet" />
       </Row>
     </Hero>
   );
 
   return (
-    <Screen edges={[]} hero={hero} contentStyle={{ marginTop: -74 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor="#FFFFFF" colors={[c.accent]} />}>
+    <Screen edges={[]} hero={hero} contentStyle={{ paddingTop: 18, gap: 22 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor="#FFFFFF" colors={[c.accent]} />}>
+      {/* What to do now, and the words to do it with. */}
       <Rise>
         <Card style={{ gap: 14 }}>
-          <Row gap={13}>
-            {seen ? <Score interest={seen} size={56} /> : null}
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text size="lg" weight="semibold">
+          <View style={{ gap: 6 }}>
+            <Row gap={10} style={{ justifyContent: 'space-between' }}>
+              <Text size="lg" weight="semibold" style={{ flex: 1 }}>
                 {t(waiting !== null && waiting >= 24 ? 'lead.now.waiting' : seen?.warmth === 'HOT' ? 'lead.now.hot' : waiting !== null ? 'lead.now.fresh' : 'lead.now.keep')}
               </Text>
-              <Text size="sm" tone="muted">
-                {[seen ? `${say(seen.sign)}${currentLang() === 'ar' ? '، ' : ', '}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
-              </Text>
-            </View>
-          </Row>
+              {seen ? <Interested warmth={seen.warmth} /> : null}
+            </Row>
+            <Text size="sm" tone="muted">
+              {[seen ? `${say(seen.sign)}${comma}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
+            </Text>
+          </View>
           {wa || l.email ? (
             <>
-              <View style={{ backgroundColor: c.canvas, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11 }}>
+              <View style={{ backgroundColor: c.canvas, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, gap: 4 }}>
+                <Text size="sm" weight="medium" tone="muted">
+                  {t('lead.suggestedMessage')}
+                </Text>
                 <Text size="sm">{message}</Text>
               </View>
-              <Button label={t('lead.ready')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
+              <Button label={t(wa ? 'lead.readyWhatsapp' : 'lead.readyEmail')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
               <Button label={t('lead.otherMessages')} kind="ghost" small onPress={() => setWriting(true)} testID="lead-compose" style={{ marginTop: -6, marginBottom: -8 }} />
             </>
           ) : (
@@ -216,83 +225,88 @@ export default function LeadScreen() {
       {kept ? <Notice>{t('offline.kept')}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
-      {canSaveContacts && (l.phone || l.email) ? (
-        <Card padded={false}>
-          <ListItem title={t('lead.saveContact')} leading={<Icon name="user-plus" size={21} color={c.accentText} />} onPress={() => void saveContact(l).then((done) => done && toast(t('lead.savedContact')), () => setError(t('lead.cannotOpen')))} testID="lead-save-contact" />
-        </Card>
-      ) : null}
+      {reminded ? <Notice tone="success">{t('lead.remind.done', { when: reminded })}</Notice> : null}
 
-      {stages.data && stages.data.length > 0 && (
+      {/* Everything else done with them: a row each, opening only when it is wanted. */}
+      <Card padded={false}>
+        {stages.data?.length ? (
+          <>
+            <ListItem title={t('lead.stage')} subtitle={t('lead.stageBody')} leading={<Mark icon="chart-bar" />} trailing={<Badge label={stage ? stageName(stage) : t('lead.noStage')} tone="accent" />} onPress={() => setPicking('stage')} testID="lead-stage" />
+            <Divider />
+          </>
+        ) : null}
+        <ListItem title={t('lead.remind.title')} subtitle={t('lead.remind.body')} leading={<Mark icon="bell" />} onPress={() => setPicking('remind')} testID="lead-remind" />
+        <Divider />
+        <ListItem title={t('lead.meet.set')} subtitle={t('lead.meet.setBody')} leading={<Mark icon="calendar" />} onPress={() => setMeeting(remindAt('tomorrow').toISOString())} testID="lead-meet" />
+        {canSaveContacts && (l.phone || l.email) ? (
+          <>
+            <Divider />
+            <ListItem title={t('lead.saveContact')} subtitle={t('lead.saveContactBody')} leading={<Mark icon="user-plus" />} onPress={() => void saveContact(l).then((done) => done && toast(t('lead.savedContact')), () => setError(t('lead.cannotOpen')))} testID="lead-save-contact" />
+          </>
+        ) : null}
+      </Card>
+
+      {open.length > 0 && (
         <View style={{ gap: 10 }}>
-          <SectionTitle>{t('lead.stage')}</SectionTitle>
-          <Row gap={8} style={{ flexWrap: 'wrap' }}>
-            {stages.data.map((s) => {
-              const on = s.id === l.stageId;
-              return (
-                <Pressable
-                  key={s.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => s.id !== l.stageId && void patch({ stageId: s.id })}
-                  style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : c.surface, boxShadow: on ? undefined : shadow }}
-                >
-                  <Text style={{ color: on ? c.canvas : c.ink, fontSize: 14 }} weight={on ? 'medium' : 'regular'}>
-                    {t(`stages.${s.name.toLowerCase()}`, { defaultValue: s.name })}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </Row>
-        </View>
-      )}
-
-      <View style={{ gap: 10 }}>
-        <SectionTitle>{t('lead.remind.title')}</SectionTitle>
-        <Row gap={8} style={{ flexWrap: 'wrap' }}>
-          {(['hour', 'tomorrow', 'week'] as const).map((k) => (
-            <Pressable key={k} accessibilityRole="button" disabled={reminding} onPress={() => void remind(remindAt(k))} testID={`remind-${k}`} style={({ pressed }) => ({ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: pressed ? c.elevated : c.surface, boxShadow: shadow })}>
-              <Text style={{ fontSize: 14 }}>{t(`lead.remind.${k}`)}</Text>
-            </Pressable>
-          ))}
-        </Row>
-        {reminded ? <Notice tone="success">{t('lead.remind.done', { when: reminded })}</Notice> : null}
-      </View>
-
-      <View style={{ gap: 8 }}>
-        <SectionTitle>{t('tasks.title')}</SectionTitle>
-        <Card padded={false}>
-          {(tasks.data ?? [])
-            .filter((x) => !x.completed || Date.now() - new Date(x.completedAt ?? 0).getTime() < 86_400_000)
-            .map((task, i) => (
+          <SectionTitle>{t('lead.toDo')}</SectionTitle>
+          <Card padded={false}>
+            {open.map((task, i) => (
               <View key={task.id}>
                 {i > 0 && <Divider />}
                 <TaskRow task={task} onToggle={toggleTask} showLead={false} />
               </View>
             ))}
-          <View style={{ padding: 16, paddingTop: tasks.data?.length ? 8 : 16 }}>
-            <AddTask
-              leadId={id}
-              onAdded={(task) => {
-                tasks.setData((list) => [...(list ?? []), task]);
-                void timeline.reload();
-              }}
-              onKept={() => setKept(true)}
-            />
-          </View>
-        </Card>
-      </View>
-
-      {timeline.data && (
-        <Row gap={10}>
-          <Mini label={t('lead.visits')} value={timeline.data.summary.visits} />
-          <Mini label={t('lead.contacts')} value={timeline.data.summary.contacts} />
-          <Mini label={t('lead.openTasks')} value={timeline.data.summary.openTasks} />
-        </Row>
+          </Card>
+        </View>
       )}
 
       <Story leadId={id} fixed={fixed} activities={asked ? activities.filter((a) => !wroteItself(a)) : activities} setActivities={setActivities} tasks={(tasks.data ?? []) as WebTask[]} stages={stages.data ?? []} onKept={() => setKept(true)} />
 
       <LeadFields values={l.customFields} onChange={(field, value) => void patch({ customFields: { [field]: value } })} canManage={can(me, 'leads', 'full')} />
+
+      <Sheet visible={picking === 'stage'} title={t('lead.stage')} onClose={() => setPicking(null)} closeLabel={t('common.close')}>
+        <Text tone="muted">{t('lead.stageBody')}</Text>
+        <Card padded={false}>
+          {(stages.data ?? []).map((x, i) => (
+            <View key={x.id}>
+              {i > 0 && <Divider />}
+              <ListItem
+                title={stageName(x)}
+                trailing={x.id === l.stageId ? <Icon name="check" size={20} color={c.accentText} /> : <View />}
+                testID={`stage-${x.name.toLowerCase()}`}
+                onPress={() => {
+                  if (x.id !== l.stageId) void patch({ stageId: x.id });
+                  setPicking(null);
+                }}
+              />
+            </View>
+          ))}
+        </Card>
+      </Sheet>
+
+      <Sheet visible={picking === 'remind'} title={t('lead.remind.title')} onClose={() => setPicking(null)} closeLabel={t('common.close')}>
+        <Text tone="muted">{t('lead.remind.body')}</Text>
+        <Card padded={false}>
+          {(['hour', 'tomorrow', 'week'] as const).map((k, i) => (
+            <View key={k}>
+              {i > 0 && <Divider />}
+              <ListItem title={t(`lead.remind.${k}`)} testID={`remind-${k}`} trailing={<View />} onPress={reminding ? undefined : () => (setPicking(null), void remind(remindAt(k)))} />
+            </View>
+          ))}
+        </Card>
+        <SectionTitle>{t('lead.remind.other')}</SectionTitle>
+        <Card>
+          <AddTask
+            leadId={id}
+            onAdded={(task) => {
+              tasks.setData((list) => [...(list ?? []), task]);
+              void timeline.reload();
+              setPicking(null);
+            }}
+            onKept={() => (setKept(true), setPicking(null))}
+          />
+        </Card>
+      </Sheet>
 
       <Compose open={writing} lead={l} first={message} onClose={() => setWriting(false)} onSent={() => void timeline.reload()} />
 
@@ -316,19 +330,4 @@ export default function LeadScreen() {
 /** A moment as the date field holds it, on the phone's own clock: "2026-12-24T10:00". */
 function localStamp(d: Date): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
-
-function Mini({ label, value }: { label: string; value: number }) {
-  const c = useColors();
-  const shadow = useShadow();
-  return (
-    <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, boxShadow: shadow }}>
-      <Text size="lg" weight="bold">
-        {value}
-      </Text>
-      <Text size="xs" tone="muted">
-        {label}
-      </Text>
-    </View>
-  );
 }

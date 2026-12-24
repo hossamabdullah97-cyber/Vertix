@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { TabBar } from '@/components/TabBar';
 import { useColors } from '@/lib/theme';
 
-/** The app's four places; sharing one's card stands in the middle of their bar and opens over them. */
+/** The app's four pages: one's card, one's people, what came of it, and the rest. */
 export default function TabsLayout() {
   const c = useColors();
   return (
@@ -10,7 +10,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="leads" />
       <Tabs.Screen name="stats" />
-      <Tabs.Screen name="cards" />
+      <Tabs.Screen name="more" />
     </Tabs>
   );
 }

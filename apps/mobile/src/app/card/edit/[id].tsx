@@ -211,7 +211,7 @@ function Editor({ start }: { start: Place }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.canvas }}>
       <Row gap={4} style={{ height: 62, paddingEnd: 8, paddingStart: 4 }}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
           <BackArrow />
         </Pressable>
         <View style={{ flex: 1 }}>
@@ -429,7 +429,7 @@ export default function EditCard() {
   if (!inWorkspace || !card)
     return (
       <SafeAreaView style={[StyleSheet.absoluteFill, { backgroundColor: c.canvas, padding: 18 }]}>
-        <RoundButton icon="arrow-left" flip label={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} />
+        <RoundButton icon="arrow-left" flip label={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         {error ? (
           <View style={{ marginTop: 18 }}>
             <Notice tone="danger">{error}</Notice>

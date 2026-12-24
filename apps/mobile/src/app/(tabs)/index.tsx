@@ -1,210 +1,209 @@
-import { useMemo, type ReactNode } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
-import { router, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, RefreshControl, View } from 'react-native';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { CardTile } from '@/components/CardTile';
-import { NumberTile } from '@/components/charts';
+import { CardFace, FACE_HEIGHT } from '@/components/CardFace';
 import { ConnectionBar } from '@/components/ConnectionBar';
-import { GoalsPanel, type Goals } from '@/components/Goals';
-import { GlassButton, Hero } from '@/components/hero';
-import { Press, Rise } from '@/components/motion';
-import { LeadCard, RoundAction } from '@/components/people';
-import { TAB_ROOM } from '@/components/TabBar';
-import { setDone, TaskRow } from '@/components/Tasks';
 import { Face } from '@/components/Face';
-import { Button, Card, Divider, Ghost, Icon, Row, Screen, SectionTitle, Text } from '@/components/ui';
-import type { FullCard } from '@/lib/card-editor';
-import { today, type Task } from '@/lib/crm';
-import { cap, number } from '@/lib/format';
-import { useLeads, useReturn } from '@/lib/leads';
-import { useNumbers } from '@/lib/numbers';
+import { Press, Rise } from '@/components/motion';
+import { Dots, Pager } from '@/components/Pager';
+import { Mark } from '@/components/Setting';
+import { TAB_ROOM } from '@/components/TabBar';
+import { Top } from '@/components/Top';
+import { Badge, Button, Card, Divider, Empty, Forward, Ghost, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { api } from '@/lib/api';
+import { identityOf, type FullCard } from '@/lib/card-editor';
+import { progressOf, STEP_OPENS } from '@/lib/card-progress';
+import { cardName } from '@/lib/cards';
+import { useReturn } from '@/lib/leads';
 import { useSession } from '@/lib/session';
 import { radius, useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 
-/** As many as are read at a glance; the rest are a tap away. */
-const ROWS = 3;
-/** How far the card climbs onto the blue. */
-const LAP = 92;
+/** How many of the workspace's other cards are listed before the rest are asked for. */
+const FIRST = 8;
 
-/** The person's own card, the four things done most, who to talk to today, and how the week went. */
-export default function Home() {
+/**
+ * A new card in the open workspace, in its colour and language when it has
+ * them (as the website starts one, apps/web/lib/client.ts createBlankCard).
+ */
+async function createCard(): Promise<FullCard> {
+  const theme: Record<string, unknown> = {};
+  try {
+    const org = await api<{ branding: Record<string, unknown> | null; settings: Record<string, unknown> | null }>('/orgs/current');
+    const accent = org.branding?.accent;
+    const lang = org.settings?.language;
+    if (typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent)) theme.accent = accent;
+    if (lang === 'en' || lang === 'ar') theme.lang = lang;
+  } catch {
+    // A personal workspace has none; defaults never block making a card.
+  }
+  return api<FullCard>('/cards', { method: 'POST', json: { templateId: 'swiss-blue', ...(Object.keys(theme).length ? { theme } : {}) } });
+}
+
+/** Where the app opens: the person's card, and the two things done with it. Giving it to someone is one button, always this one. */
+export default function MyCard() {
   const { t } = useTranslation();
   const c = useColors();
-  const { me, workspace, workspaces } = useSession();
-  const cards = useApi<FullCard[]>('/cards');
-  const leads = useLeads();
-  const tasks = useApi<Task[]>('/tasks');
-  const week = useNumbers(7);
-  const goals = useApi<Goals>('/goals');
-  const unread = useApi<{ count: number }>('/notifications/unread-count');
-
-  const reload = () => {
-    void cards.reload();
-    void leads.reload();
-    void tasks.reload();
-    void week.reload();
-    void unread.reload();
-    void goals.reload();
-  };
+  const { me } = useSession();
+  const { data, error, loading, refreshing, reload, savedAt } = useApi<FullCard[]>('/cards');
+  const [creating, setCreating] = useState(false);
   useReturn(reload);
 
-  const now = Date.now();
-  const people = useMemo(() => today(leads.data ?? [], leads.by), [leads.data, leads.by]);
-  const due = useMemo(() => {
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 59, 999);
-    // Ticked off just now stays in sight, struck through, until the next visit.
-    return (tasks.data ?? []).filter((x) => x.dueDate && new Date(x.dueDate).getTime() <= endOfDay.getTime() && (!x.completed || now - new Date(x.completedAt ?? 0).getTime() < 3_600_000));
-  }, [tasks.data, now]);
-
-  async function toggleTask(task: Task) {
-    const completed = !task.completed;
-    tasks.setData((list) => list?.map((x) => (x.id === task.id ? { ...x, completed, completedAt: completed ? new Date().toISOString() : null } : x)) ?? null);
-    await setDone(task, completed).catch(() => tasks.setData((list) => list?.map((x) => (x.id === task.id ? task : x)) ?? null));
+  async function newCard() {
+    setCreating(true);
+    try {
+      const card = await createCard();
+      router.push(`/card/edit/${card.id}`);
+    } catch (e) {
+      // Usually the plan's card limit; the server says which.
+      Alert.alert(t('cards.newFailed'), (e as Error).message);
+    } finally {
+      setCreating(false);
+    }
   }
 
-  const mine = cards.data?.find((x) => x.ownerId === me?.id) ?? cards.data?.[0];
-  const first = (me?.name ?? '').trim().split(/\s+/)[0] || me?.email || '';
-  const many = workspaces.length > 1;
-  const hour = new Date().getHours();
-  const hello = t(hour >= 4 && hour < 12 ? 'home.morning' : 'home.evening');
-  const views = week.of('VIEW');
-  const saves = week.of('SAVE');
+  // "Make your first card", from elsewhere.
+  const { new: wanted } = useLocalSearchParams<{ new?: string }>();
+  useEffect(() => {
+    if (!wanted) return;
+    router.setParams({ new: undefined });
+    void newCard();
+    // Once for each time it is asked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted]);
 
-  const hero = (
-    <Hero lap={LAP}>
-      <Row gap={12} style={{ minHeight: 48 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('more.title')} onPress={() => router.push('/more')} testID="open-more" hitSlop={6} style={{ borderRadius: 26, borderWidth: 2, borderColor: 'rgba(255, 255, 255, 0.85)' }}>
-          <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={44} />
-        </Pressable>
-        <Pressable disabled={!many} onPress={() => router.push('/workspaces')} accessibilityRole={many ? 'button' : undefined} style={{ flex: 1, minWidth: 0 }} testID="workspace-switch">
-          <Row gap={5}>
-            <Text size="sm" numberOfLines={1} style={{ color: '#FFFFFF', opacity: 0.88, flexShrink: 1 }}>
-              {many && workspace ? (workspace.org.kind === 'PERSONAL' ? t('workspaces.personal') : workspace.org.name) : hello}
-            </Text>
-            {many && <Icon name="chevron-down" size={14} color="#FFFFFF" />}
-          </Row>
-          <Text weight="bold" numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 34 }}>
-            {first}
-          </Text>
-        </Pressable>
-        <GlassButton icon="bell" label={unread.data?.count ? t('notifications.unread', { count: unread.data.count }) : t('notifications.title')} badge={unread.data?.count} onPress={() => router.push('/notifications')} testID="open-notifications" />
-      </Row>
-    </Hero>
-  );
+  // The person's own to leaf through; the rest of the workspace's, for whoever sees them, in a list.
+  const all = data ?? [];
+  const own = all.filter((x) => x.ownerId === me?.id);
+  const cards = own.length ? own : all.slice(0, 1);
+  const others = all.filter((x) => !cards.includes(x));
+  const [whole, setWhole] = useState(false);
+  const [at, setAt] = useState(0);
+  const card = cards[Math.min(at, cards.length - 1)];
 
   return (
-    <Screen edges={[]} hero={hero} contentStyle={{ marginTop: -LAP, paddingBottom: TAB_ROOM, gap: 22 }} refreshControl={<RefreshControl refreshing={leads.refreshing} onRefresh={reload} tintColor="#FFFFFF" colors={[c.accent]} />}>
-      <Rise>
-        {cards.loading && !cards.data ? (
-          <Ghost height={210} style={{ borderRadius: radius.xl }} />
-        ) : mine ? (
-          <CardTile
-            testID="my-card"
-            card={mine}
-            height={210}
-            onPress={() => router.push(mine.isPublished ? { pathname: '/share', params: { cardId: mine.id } } : `/card/edit/${mine.id}`)}
-            corner={
-              <View style={{ minWidth: 54, height: 54, borderRadius: 18, paddingHorizontal: mine.isPublished ? 0 : 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
-                {mine.isPublished ? (
-                  <Icon name="qr" size={25} color={c.brand} />
-                ) : (
-                  <Text weight="semibold" style={{ color: '#10141C' }}>
-                    {t('home.finish')}
-                  </Text>
-                )}
-              </View>
-            }
-          />
-        ) : (
-          <Press onPress={() => router.push('/cards?new=1')} testID="home-first-card" style={{ minHeight: 210, borderRadius: radius.xl, backgroundColor: c.surface, padding: 22, justifyContent: 'space-between', boxShadow: '0 18px 36px -18px rgba(11, 26, 63, 0.55)' }}>
-            <View style={{ width: 54, height: 54, borderRadius: 18, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="plus" size={26} color="#FFFFFF" />
+    <Screen contentStyle={{ paddingTop: 16, paddingBottom: TAB_ROOM, gap: 16 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}>
+      <Top title={t('tabs.cards')} about={t('about.card')} />
+      <ConnectionBar savedAt={savedAt} />
+      {error && !data ? <Notice tone="danger">{error}</Notice> : null}
+      {loading && !data ? (
+        <>
+          <Ghost height={FACE_HEIGHT} style={{ borderRadius: radius.xl }} />
+          <Ghost height={54} />
+          <Ghost height={140} />
+        </>
+      ) : !card ? (
+        <Card padded={false}>
+          <Empty icon="card" title={t('cards.empty')} body={t('cards.emptyBody')} action={<Button label={t('cards.newFirst')} icon="plus" onPress={() => void newCard()} busy={creating} testID="cards-new" style={{ marginTop: 8 }} />} />
+        </Card>
+      ) : (
+        <>
+          <Rise style={{ gap: 12 }}>
+            {/* As wide as the screen, so a card leaves by its edge and not through a margin. */}
+            <Pager
+              pages={cards}
+              keyOf={(x) => x.id}
+              onAt={setAt}
+              testID="cards-deck"
+              style={{ marginHorizontal: -18, minHeight: FACE_HEIGHT + 22, marginBottom: -22 }}
+              render={(item, index, w) => (
+                <View style={{ paddingHorizontal: 18, paddingBottom: 22 }}>
+                  <CardFace card={item} width={w - 36} testID={index ? undefined : 'card-main'} onOpen={() => router.push(`/card/edit/${item.id}`)} />
+                </View>
+              )}
+            />
+            {cards.length > 1 && <Dots count={cards.length} at={at} />}
+          </Rise>
+          <View style={{ gap: 10 }}>
+            {card.isPublished ? (
+              <>
+                <Button label={t('cards.share')} icon="qr" onPress={() => router.push({ pathname: '/share', params: { cardId: card.id } })} testID="cards-share" />
+                <Button label={t('cards.edit')} icon="pen" kind="secondary" onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
+              </>
+            ) : (
+              <>
+                <Notice tone="warning">{t('cards.draftBody')}</Notice>
+                <Button label={t('home.finish')} icon="pen" onPress={() => router.push(`/card/edit/${card.id}`)} testID="my-edit" />
+              </>
+            )}
+          </View>
+          <Progress card={card} />
+          <Elsewhere card={card} />
+          {others.length > 0 && (
+            <View style={{ gap: 10 }}>
+              <SectionTitle>{t('cards.others')}</SectionTitle>
+              <Card padded={false}>
+                {others.slice(0, whole ? undefined : FIRST).map((x, i) => {
+                  const who = identityOf(x);
+                  return (
+                    <View key={x.id}>
+                      {i > 0 && <Divider />}
+                      <ListItem testID="card-row" title={cardName(x)} subtitle={who.title || who.company || null} leading={<Face name={cardName(x)} photo={who.avatar} size={44} />} trailing={x.isPublished ? undefined : <Badge label={t('cards.draft')} tone="warning" />} onPress={() => router.push(`/card/${x.id}`)} />
+                    </View>
+                  );
+                })}
+              </Card>
+              {!whole && others.length > FIRST && <Button label={t('cards.allOthers', { count: others.length })} kind="secondary" onPress={() => setWhole(true)} />}
             </View>
-            <View>
-              <Text size="xl" weight="bold">
-                {t('cards.newFirst')}
-              </Text>
-              <Text tone="muted">{t('home.makeBody')}</Text>
-            </View>
-          </Press>
-        )}
-      </Rise>
-
-      <Rise index={1}>
-        <Row gap={6} align="flex-start">
-          <RoundAction icon={<Icon name="scan" size={25} color={c.accentText} />} label={t('home.scan')} onPress={() => router.push('/scan')} testID="home-scan" />
-          <RoundAction icon={<Icon name="qr" size={24} color={c.accentText} />} label={t('home.code')} onPress={() => router.push('/share')} testID="home-share" />
-          <RoundAction icon={<Icon name="nfc" size={24} color={c.accentText} />} label={t('home.chip')} onPress={() => router.push({ pathname: '/share', params: { way: 'nfc' } })} testID="home-chip" />
-          <RoundAction icon={<Icon name="user-plus" size={24} color={c.accentText} />} label={t('home.meet')} onPress={() => router.push('/lead/new')} testID="home-meet" />
-        </Row>
-      </Rise>
-
-      <ConnectionBar savedAt={leads.savedAt} />
-
-      <Rise index={2} style={{ gap: 10 }}>
-        <SectionTitle action={<More label={t('home.allLeads')} to="/leads" />}>{t('home.todayTitle')}</SectionTitle>
-        {leads.loading && !leads.data ? (
-          [0, 1, 2].map((i) => <Ghost key={i} height={76} />)
-        ) : people.length ? (
-          <>
-            {people.slice(0, ROWS).map((l) => (
-              <LeadCard key={l.id} lead={l} interest={leads.by.get(l.id)} reach testID="home-lead" />
-            ))}
-            {people.length > ROWS && <Button label={t('home.moreToday', { count: people.length - ROWS })} kind="secondary" onPress={() => router.push('/leads')} />}
-          </>
-        ) : (
-          <Card>
-            <Row gap={14}>
-              <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: c.successSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="check" size={24} color={c.success} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text weight="semibold">{t('home.calmTitle')}</Text>
-                <Text size="sm" tone="muted">
-                  {t('home.calmBody')}
-                </Text>
-              </View>
-            </Row>
-          </Card>
-        )}
-      </Rise>
-
-      {due.length > 0 && (
-        <Rise index={3} style={{ gap: 10 }}>
-          <SectionTitle action={<More label={t('home.allTasks')} to="/tasks" testID="home-all-tasks" />}>{t('home.dueTitle')}</SectionTitle>
-          <Card padded={false}>
-            {due.slice(0, 5).map((task, i) => (
-              <View key={task.id}>
-                {i > 0 && <Divider />}
-                <TaskRow task={task} onToggle={toggleTask} />
-              </View>
-            ))}
-          </Card>
-        </Rise>
+          )}
+          <Button label={t('cards.newAnother')} icon="plus" kind="ghost" onPress={() => void newCard()} busy={creating} testID="cards-new" />
+        </>
       )}
-
-      <GoalsPanel data={goals.data} />
-
-      <Rise index={4} style={{ gap: 10 }}>
-        <SectionTitle action={<More label={t('home.details')} to="/stats" />}>{t('home.weekTitle')}</SectionTitle>
-        <Row gap={12}>
-          <NumberTile icon="eye" label={cap(t('analytics:did.VIEW'))} value={number(views.total)} pct={views.pct} values={views.values} onPress={() => router.push('/stats')} />
-          <NumberTile icon="bookmark" label={cap(t('analytics:did.SAVE'))} value={number(saves.total)} pct={saves.pct} values={saves.values} onPress={() => router.push('/stats?metric=SAVE')} />
-        </Row>
-        {goals.data?.canEdit && !goals.data.goals.length ? <Button label={t('dashboard:goals.set')} icon="plus" kind="secondary" onPress={() => router.push('/crm/goals')} testID="goals-set" /> : null}
-      </Rise>
     </Screen>
   );
 }
 
-function More({ label, to, testID }: { label: ReactNode; to: Href; testID?: string }) {
+/** How much of the card is there, and the next thing worth adding. */
+function Progress({ card }: { card: FullCard }) {
+  const { t } = useTranslation();
+  const c = useColors();
+  const { percent, next } = progressOf(card);
+  if (!next) return null;
   return (
-    <Pressable accessibilityRole="link" onPress={() => router.push(to)} hitSlop={12} testID={testID}>
-      <Text tone="accent" weight="medium">
-        {label}
-      </Text>
-    </Pressable>
+    <Card>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Text weight="semibold">{t('cards.progress')}</Text>
+        <Text weight="semibold" tone="accent">
+          {percent}%
+        </Text>
+      </Row>
+      <View accessibilityRole="progressbar" accessibilityValue={{ now: percent, min: 0, max: 100 }} style={{ height: 9, borderRadius: 5, backgroundColor: c.canvas, overflow: 'hidden', marginTop: 8 }}>
+        <View style={{ width: `${percent}%`, height: '100%', borderRadius: 5, backgroundColor: c.accent }} />
+      </View>
+      <Press onPress={() => router.push({ pathname: '/card/edit/[id]', params: { id: card.id, open: STEP_OPENS[next] } })} testID="card-next" style={{ marginTop: 14 }}>
+        <Row gap={12}>
+          <View style={{ flex: 1 }}>
+            <Text weight="medium">{t(`cards.steps.${next}.title`)}</Text>
+            <Text size="sm" tone="muted">
+              {t(`cards.steps.${next}.body`)}
+            </Text>
+          </View>
+          <Forward color={c.faint} />
+        </Row>
+      </Press>
+    </Card>
+  );
+}
+
+/** Where else a card can be put. */
+function Elsewhere({ card }: { card: FullCard }) {
+  const { t } = useTranslation();
+  const rows: { key: string; icon: string; go: Href }[] = [
+    { key: 'chip', icon: 'nfc', go: { pathname: '/chip', params: { cardId: card.id } } },
+    { key: 'signature', icon: 'mail', go: `/card/signature/${card.id}` },
+  ];
+  return (
+    <View style={{ gap: 10 }}>
+      <SectionTitle>{t('cards.elsewhere')}</SectionTitle>
+      <Card padded={false}>
+        {rows.map((r, i) => (
+          <View key={r.key}>
+            {i > 0 && <Divider />}
+            <ListItem testID={`my-${r.key}`} title={t(`cards.do.${r.key}.title`)} subtitle={t(`cards.do.${r.key}.body`)} subtitleLines={2} leading={<Mark icon={r.icon} />} onPress={() => router.push(r.go)} />
+          </View>
+        ))}
+      </Card>
+    </View>
   );
 }

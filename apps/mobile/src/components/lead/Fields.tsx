@@ -19,19 +19,20 @@ export function LeadFields({ values, onChange, canManage }: { values: Values | n
   const fields = useApi<CustomFieldDef[]>('/leads/fields');
   const [managing, setManaging] = useState(false);
   const list = fields.data ?? [];
-  if (!list.length && !canManage) return null;
+  if (!list.length)
+    return canManage ? (
+      <View>
+        <Button label={t('fields.add')} icon="plus" kind="ghost" onPress={() => setManaging(true)} testID="fields-manage" />
+        <FieldsManager open={managing} fields={list} onChange={fields.reload} onClose={() => setManaging(false)} />
+      </View>
+    ) : null;
   return (
     <View style={{ gap: 10 }}>
-      <SectionTitle action={canManage && list.length > 0 ? <Quiet label={t('fields.manage')} onPress={() => setManaging(true)} testID="fields-manage" /> : undefined}>{t('fields.title')}</SectionTitle>
+      <SectionTitle action={canManage ? <Quiet label={t('fields.manage')} onPress={() => setManaging(true)} testID="fields-manage" /> : undefined}>{t('fields.title')}</SectionTitle>
       <Card style={{ gap: 14 }}>
-        {list.length ? (
-          list.map((f) => <One key={f.id} field={f} value={values?.[f.id]} onChange={(v) => onChange(f.id, v)} />)
-        ) : (
-          <>
-            <Text tone="muted">{t('fields.emptyDrawer')}</Text>
-            <Button label={t('fields.add')} icon="plus" kind="secondary" onPress={() => setManaging(true)} testID="fields-manage" />
-          </>
-        )}
+        {list.map((f) => (
+          <One key={f.id} field={f} value={values?.[f.id]} onChange={(v) => onChange(f.id, v)} />
+        ))}
       </Card>
       <FieldsManager open={managing} fields={list} onChange={fields.reload} onClose={() => setManaging(false)} />
     </View>

@@ -107,7 +107,7 @@ function ExampleCard() {
     vcardData: { fullName: t('welcome.example.name'), title: t('welcome.example.title') },
     actions: [action('a', 'WHATSAPP', 0, { phone: '+20 100 000 0000' }), action('b', 'EMAIL', 1, { email: 'hello@example.com' }), action('c', 'WEBSITE', 2, { url: 'https://instagram.com/example' })],
   };
-  return <CardFace card={card} width={WIDE} height={482} onOpen={nothing} onShare={nothing} />;
+  return <CardFace card={card} width={WIDE} onOpen={nothing} code />;
 }
 
 function ExamplePeople() {

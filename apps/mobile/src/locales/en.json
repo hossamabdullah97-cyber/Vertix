@@ -8,10 +8,11 @@
   },
   "tabs": {
     "home": "Home",
-    "leads": "Leads",
+    "leads": "Contacts",
     "cards": "My card",
     "share": "Share your card",
-    "stats": "Stats"
+    "stats": "Results",
+    "more": "Menu"
   },
   "login": {
     "title": "Sign in",
@@ -60,28 +61,35 @@
     "moreToday_other": "And {{count}} more"
   },
   "leads": {
-    "title": "Leads",
+    "title": "Contacts",
     "search": "Search by name or company",
     "filters": {
-      "all": "All",
-      "waiting": "Waiting for you",
-      "back": "Came back",
-      "hot": "Hot",
-      "warm": "Warm",
-      "cold": "Cold"
+      "all": "Everyone",
+      "waiting": "Waiting",
+      "back": "Came back to your card",
+      "hot": "Interested",
+      "warm": "A bit interested",
+      "cold": "A little interested",
+      "more": "Filter",
+      "who": "Who do you want to see?"
     },
-    "empty": "No leads yet",
+    "empty": "No contacts yet",
     "emptyBody": "People who leave their details on your card appear here.",
-    "noMatch": "No leads match",
+    "noMatch": "No contacts match",
     "unknown": "No name",
     "parts": {
       "today": "Today",
       "yesterday": "Yesterday",
       "week": "The last 7 days"
-    }
+    },
+    "add": "Add a contact",
+    "waitingCount_one": "{{count}} is waiting for you",
+    "waitingCount_other": "{{count}} are waiting for you",
+    "tasksToday_one": "You have {{count}} task today",
+    "tasksToday_other": "You have {{count}} tasks today"
   },
   "lead": {
-    "notFound": "This lead is not here any more.",
+    "notFound": "This contact is not here any more.",
     "call": "Call",
     "email": "Email",
     "cannotOpen": "This phone cannot open that.",
@@ -98,7 +106,9 @@
       "tomorrow": "Tomorrow at 10",
       "week": "Next week",
       "task": "Get back to {{name}}",
-      "done": "We’ll remind you {{when}}."
+      "done": "We’ll remind you {{when}}.",
+      "body": "A notification when you choose",
+      "other": "Or write what you will do"
     },
     "back": "Back",
     "ready": "Send the message",
@@ -106,7 +116,7 @@
     "now": {
       "waiting": "Waiting for your reply",
       "hot": "Talk to them now",
-      "fresh": "New lead",
+      "fresh": "Someone new",
       "keep": "Keep in touch"
     },
     "say": {
@@ -125,15 +135,25 @@
       "body": "We remind you on your phone when it comes, and it shows in your tasks.",
       "when": "Day and time",
       "save": "Save the meeting",
-      "task": "Meeting with {{name}}"
+      "task": "Meeting with {{name}}",
+      "set": "Set a meeting",
+      "setBody": "We remind you when it comes"
     },
     "suggested": "Suggested",
     "otherMessages": "Other messages",
     "saveContact": "Save to phone contacts",
-    "savedContact": "Saved to your phone"
+    "savedContact": "Saved to your phone",
+    "suggestedMessage": "Suggested message",
+    "readyWhatsapp": "Send it on WhatsApp",
+    "readyEmail": "Send it by email",
+    "stageBody": "How far you have got",
+    "noStage": "Not set",
+    "toDo": "Your tasks with them",
+    "saveContactBody": "Their name and number on your phone",
+    "edit": "Edit"
   },
   "add": {
-    "title": "Add a lead",
+    "title": "Add a contact",
     "noPermission": "Allow the camera in Settings to read cards.",
     "name": "Name",
     "phone": "Phone",
@@ -141,10 +161,11 @@
     "company": "Company",
     "jobTitle": "Job title",
     "note": "Note",
-    "noteHint": "Where you met, what they need.",
-    "save": "Save lead",
+    "noteHint": "Where you met, and what they need",
+    "save": "Save contact",
     "scanTitle": "Do they have a paper card?",
-    "scanBody": "Take its photo and we write their details."
+    "scanBody": "Take its photo and we write their details.",
+    "more": "Company, email and job title"
   },
   "cards": {
     "empty": "No cards yet",
@@ -154,7 +175,7 @@
     "newFirst": "Make your first card",
     "newFailed": "Could not make a card",
     "others": "The team's cards",
-    "progress": "Your card so far",
+    "progress": "Finish your card",
     "steps": {
       "photo": {
         "title": "Add your photo",
@@ -191,26 +212,29 @@
         "body": "Ready designs on your own card"
       },
       "chip": {
-        "title": "Link an NFC card",
-        "body": "One tap opens your card"
+        "title": "Plastic NFC card",
+        "body": "Hold it to any phone and your card opens there"
       },
       "signature": {
         "title": "Email signature",
-        "body": "Under every email you send"
+        "body": "Your details under every email you send"
       },
       "view": {
         "title": "See it as people do",
         "body": "The whole card on your phone"
       }
     },
-    "share": "Share your card",
-    "edit": "Edit",
+    "share": "Share the card",
+    "edit": "Edit the card",
     "newBody": "For other work, another language, or an event.",
     "moreWays_one": "and {{count}} more",
     "moreWays_other": "and {{count}} more",
     "addWay": "Add {{way}}",
     "allOthers_one": "Show it",
-    "allOthers_other": "Show all {{count}}"
+    "allOthers_other": "Show all {{count}}",
+    "elsewhere": "Put it in other places",
+    "newAnother": "Make another card",
+    "draftBody": "This card is a draft: nobody sees it until you finish and publish it."
   },
   "card": {
     "title": "Card",
@@ -302,7 +326,7 @@
   },
   "more": {
     "sections": "Workspace",
-    "app": "App",
+    "app": "App settings",
     "items": {
       "analytics": "Analytics",
       "tasks": "Tasks",
@@ -330,7 +354,67 @@
       "turnOn": "Turn on",
       "openSettings": "Settings"
     },
-    "title": "Account and workspace"
+    "title": "Account and workspace",
+    "accountBody": "Your name, photo and password",
+    "workspaceSwitch": "You are working here. Tap to switch",
+    "workspaceHere": "You are working here",
+    "groups": {
+      "daily": "Your daily work",
+      "people": "Tools for your people",
+      "workspace": "Workspace",
+      "tools": "More tools"
+    },
+    "rows": {
+      "tasks": {
+        "title": "Tasks",
+        "body": "What you have to do, and when"
+      },
+      "tags": {
+        "title": "NFC cards",
+        "body": "Your plastic cards and what each opens"
+      },
+      "occasions": {
+        "title": "Exhibitions and events",
+        "body": "Note them to see how many people each brought"
+      },
+      "goals": {
+        "title": "Goals",
+        "body": "How many people you want each week or month"
+      },
+      "companies": {
+        "title": "Companies",
+        "body": "Your contacts grouped by company"
+      },
+      "duplicates": {
+        "title": "Duplicates",
+        "body": "Join people saved twice"
+      },
+      "notes": {
+        "title": "Team notes",
+        "body": "What your team wrote about people"
+      },
+      "team": {
+        "title": "Team",
+        "body": "Add colleagues and choose what they see"
+      },
+      "settings": {
+        "title": "Workspace settings",
+        "body": "Its name, logo and language"
+      },
+      "billing": {
+        "title": "Plan and billing",
+        "body": "Your plan and what it includes"
+      },
+      "integrations": {
+        "title": "Connect other apps",
+        "body": "Send contacts to the tools you use"
+      },
+      "import": {
+        "title": "Import and export",
+        "body": "From an Excel file, or to one"
+      }
+    },
+    "toolsBody": "Goals, events, companies and duplicates"
   },
   "sources": {
     "card_form": "Card form",
@@ -352,9 +436,9 @@
     "EMPLOYEE": "Member"
   },
   "temperature": {
-    "HOT": "Hot",
-    "WARM": "Warm",
-    "COLD": "Cold"
+    "HOT": "Very interested",
+    "WARM": "Interested",
+    "COLD": "A little interested"
   },
   "stages": {
     "new": "New",
@@ -395,7 +479,7 @@
     }
   },
   "edit": {
-    "title": "Edit lead",
+    "title": "Edit contact",
     "value": "Deal value",
     "valueHint": "What the deal could be worth, in your currency.",
     "valueBad": "Write a number.",
@@ -633,6 +717,44 @@
   "shortcuts": {
     "share": "Share my card",
     "scan": "Scan a card",
-    "add": "Add a lead"
+    "add": "Add a contact"
+  },
+  "about": {
+    "card": "What people see when you share it",
+    "leads": "People who left their details, or you added",
+    "stats": "What people do with your card",
+    "more": "Your account, and the rest of the tools"
+  },
+  "results": {
+    "last": {
+      "7": "7 days",
+      "30": "30 days",
+      "90": "90 days"
+    },
+    "same": "The same as the time before",
+    "more": "{{pct}}% more than the time before",
+    "less": "{{pct}}% less than the time before",
+    "none": "No results in this time",
+    "noneBody": "Share your card, and you will see here how many opened it and what they did.",
+    "reports": "More detail",
+    "report": {
+      "cards": {
+        "title": "Each card by itself",
+        "body": "Compare your cards"
+      },
+      "leads": {
+        "title": "Contacts report",
+        "body": "Where they came from and how far they got"
+      },
+      "chips": {
+        "title": "NFC cards",
+        "body": "Which plastic card was tapped most"
+      },
+      "team": {
+        "title": "Team results",
+        "body": "How each person in your team did"
+      }
+    },
+    "from": "How did they reach your card?"
   }
 }

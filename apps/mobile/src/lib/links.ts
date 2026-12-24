@@ -29,7 +29,7 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
   if (path === '/leads' && !url.searchParams.get('view')) return withOrg('/leads');
   if (path === '/dashboard' || path === '/') return withOrg('/');
   if (path === '/notifications') return url.searchParams.get('settings') ? '/account/notifications' : '/notifications';
-  if (path === '/cards') return url.searchParams.get('new') ? '/cards?new=1' : withOrg('/cards');
+  if (path === '/cards') return url.searchParams.get('new') ? '/?new=1' : withOrg('/');
   if (path === '/leads' && url.searchParams.get('view') === 'tasks') return withOrg('/tasks');
   if (path === '/analytics') {
     const view = url.searchParams.get('view');

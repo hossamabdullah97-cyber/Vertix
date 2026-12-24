@@ -1,22 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ConnectionBar } from '@/components/ConnectionBar';
-import { FilterSheet, NOTHING, ToolsSheet, type Narrow } from '@/components/lead/Tools';
+import { FilterSheet, NOTHING, type Narrow } from '@/components/lead/Tools';
 import { LeadCard } from '@/components/people';
 import { TAB_ROOM } from '@/components/TabBar';
-import { Button, Empty, Ghost, Icon, Notice, Row, SearchField, Segmented, Text } from '@/components/ui';
-import { filterLeads, partOf, search, type Lead, type LeadFilter } from '@/lib/crm';
-import { cap, date, number } from '@/lib/format';
+import { Top } from '@/components/Top';
+import { Button, Empty, Forward, Ghost, Icon, Notice, Row, SearchField, Text } from '@/components/ui';
+import { awaitsReply, filterLeads, partOf, search, type Lead, type LeadFilter, type Task } from '@/lib/crm';
+import { cap, date } from '@/lib/format';
 import { tick } from '@/lib/haptic';
 import { useLeads, useReturn } from '@/lib/leads';
 import { useColors } from '@/lib/theme';
+import { useApi } from '@/lib/use-api';
 
-const FILTERS = ['all', 'hot', 'warm', 'cold', 'waiting', 'back'] as const;
+/** Everyone, and the two groups worth going to first; the rest is in the filter. */
+const FILTERS = ['all', 'waiting', 'hot'] as const;
 
-/** Every lead the person may see: searched, and narrowed to who needs them. */
+/** Every person who left their details or was added: found, and narrowed to who needs an answer. */
 export default function Leads() {
   const { t } = useTranslation();
   const c = useColors();
@@ -24,7 +27,8 @@ export default function Leads() {
   const [filter, setFilter] = useState<LeadFilter>(params.filter ?? 'all');
   const [q, setQ] = useState(params.q ?? '');
   const [narrow, setNarrow] = useState<Narrow>(NOTHING);
-  const [open, setOpen] = useState<'filter' | 'tools' | null>(null);
+  const [open, setOpen] = useState(false);
+  const tasks = useApi<Task[]>('/tasks');
   const { data, by, error, loading, refreshing, reload, savedAt } = useLeads();
 
   useEffect(() => {
@@ -37,7 +41,9 @@ export default function Leads() {
     }
   }, [params.q]);
   // Back from a lead that was changed, or one just added.
-  useReturn(reload);
+  useReturn(() => (void tasks.reload(), reload()));
+  const waiting = (data ?? []).filter((l) => awaitsReply(l)).length;
+  const due = (tasks.data ?? []).filter((x) => !x.completed && x.dueDate && new Date(x.dueDate).getTime() <= new Date().setHours(23, 59, 59, 999)).length;
 
   const shown = useMemo(() => {
     const list = search(filterLeads(data ?? [], filter, Date.now(), (l) => by.get(l.id)?.warmth ?? l.temperature), q).filter((l) => (!narrow.source || l.source === narrow.source) && l.value >= narrow.minValue);
@@ -68,44 +74,33 @@ export default function Leads() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: TAB_ROOM, gap: 10 }}
+        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: TAB_ROOM + 74 }}
         ListHeaderComponent={
-          <View style={{ gap: 12, paddingBottom: 4 }}>
-            <Row style={{ minHeight: 46 }} gap={10}>
-              <Row gap={9} align="baseline" style={{ flex: 1 }}>
-                <Text weight="bold" style={{ fontSize: 27, lineHeight: 40 }} accessibilityRole="header">
-                  {t('leads.title')}
-                </Text>
-                {data ? (
-                  <Text size="lg" tone="muted">
-                    {number(data.length)}
-                  </Text>
-                ) : null}
-              </Row>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('tools.title')} onPress={() => setOpen('tools')} testID="leads-tools" style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 15, backgroundColor: pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
-                <Icon name="layers" size={22} />
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('home.meet')} onPress={() => router.push('/lead/new')} testID="leads-add" style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 15, backgroundColor: c.accent, opacity: pressed ? 0.8 : 1, alignItems: 'center', justifyContent: 'center' })}>
-                <Icon name="plus" size={24} color={c.onAccent} />
-              </Pressable>
-            </Row>
+          <View style={{ gap: 14, paddingBottom: 14 }}>
+            <Top title={t('leads.title')} about={t('about.leads')} />
             <ConnectionBar savedAt={savedAt} />
-            <Row gap={10}>
-              <View style={{ flex: 1 }}>
+            {data?.length || narrowed ? (
+              <>
                 <SearchField value={q} onChange={setQ} label={t('leads.search')} testID="leads-search" />
-              </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('crm:filters.smartFilters')} onPress={() => setOpen('filter')} testID="leads-filter" style={({ pressed }) => ({ width: 50, height: 50, borderRadius: 15, backgroundColor: narrows ? c.accent : pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
-                <Icon name="filter" size={21} color={narrows ? c.onAccent : c.ink} />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18 }} keyboardShouldPersistTaps="handled">
+                  {FILTERS.map((v) => (
+                    <Chip key={v} on={filter === v} label={t(`leads.filters.${v}`)} count={v === 'waiting' ? waiting : undefined} onPress={() => (tick(), setFilter(v))} testID={`filter-${v}`} />
+                  ))}
+                  <Chip on={narrows > 0 || !FILTERS.includes(filter as (typeof FILTERS)[number])} icon="filter" label={t('leads.filters.more')} onPress={() => setOpen(true)} testID="leads-filter" />
+                </ScrollView>
+              </>
+            ) : null}
+            {due > 0 ? (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/tasks')} testID="leads-tasks" style={{ backgroundColor: c.accentSoft, borderRadius: 16, paddingHorizontal: 16, minHeight: 52, justifyContent: 'center' }}>
+                <Row gap={12}>
+                  <Icon name="check" size={20} color={c.accentText} />
+                  <Text weight="medium" style={{ flex: 1, color: c.accentText }}>
+                    {t('leads.tasksToday', { count: due })}
+                  </Text>
+                  <Forward color={c.accentText} />
+                </Row>
               </Pressable>
-            </Row>
-            <Segmented
-              value={filter}
-              onChange={(v) => {
-                tick();
-                setFilter(v);
-              }}
-              options={FILTERS.map((v) => ({ value: v, label: t(`leads.filters.${v}`) }))}
-            />
+            ) : null}
             {error && !data ? <Notice tone="danger">{error}</Notice> : null}
           </View>
         }
@@ -118,25 +113,53 @@ export default function Leads() {
             </View>
           ) : (
             <Empty
-              icon="inbox"
+              icon="people"
               title={narrowed ? t('leads.noMatch') : t('leads.empty')}
               body={narrowed ? undefined : t('leads.emptyBody')}
-              action={narrowed ? undefined : <Row style={{ marginTop: 8 }}><Button label={t('tabs.share')} icon="qr" onPress={() => router.push('/share')} /></Row>}
+              action={narrowed ? undefined : <Row style={{ marginTop: 8 }}><Button label={t('cards.share')} icon="qr" kind="secondary" onPress={() => router.push('/share')} /></Row>}
             />
           )
         }
-        renderItem={({ item }) =>
-          typeof item === 'string' ? (
-            <Text size="sm" weight="semibold" tone="muted" accessibilityRole="header" style={{ marginTop: 8, paddingHorizontal: 4 }}>
-              {partName(item)}
-            </Text>
-          ) : (
-            <LeadCard lead={item} interest={by.get(item.id)} />
-          )
-        }
+        renderItem={({ item, index }) => {
+          if (typeof item === 'string')
+            return (
+              <Text size="sm" weight="semibold" tone="muted" accessibilityRole="header" style={{ marginTop: index ? 18 : 0, marginBottom: 8, paddingHorizontal: 4 }}>
+                {partName(item)}
+              </Text>
+            );
+          const first = index === 0 || typeof rows[index - 1] === 'string';
+          const last = index === rows.length - 1 || typeof rows[index + 1] === 'string';
+          return <LeadCard lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} place={first && last ? 'only' : first ? 'first' : last ? 'last' : 'middle'} />;
+        }}
       />
-      <FilterSheet open={open === 'filter'} value={narrow} onChange={setNarrow} onClose={() => setOpen(null)} />
-      <ToolsSheet open={open === 'tools'} onClose={() => setOpen(null)} />
+      {/* The one thing done from here, by name, wherever the list is. */}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/lead/new')} testID="leads-add" style={({ pressed }) => ({ position: 'absolute', bottom: 16, end: 18, minHeight: 54, borderRadius: 27, paddingHorizontal: 22, backgroundColor: c.accent, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: 9, boxShadow: '0 10px 22px -8px rgba(11, 26, 63, 0.5)' })}>
+        <Icon name="plus" size={21} color={c.onAccent} />
+        <Text weight="semibold" style={{ color: c.onAccent }}>
+          {t('leads.add')}
+        </Text>
+      </Pressable>
+      <FilterSheet open={open} value={narrow} onChange={setNarrow} filter={filter} onFilter={setFilter} onClose={() => setOpen(false)} />
     </SafeAreaView>
+  );
+}
+
+function Chip({ on, label, count, icon, onPress, testID }: { on: boolean; label: string; count?: number; icon?: string; onPress: () => void; testID?: string }) {
+  const c = useColors();
+  const ink = on ? c.canvas : c.ink;
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} testID={testID} hitSlop={{ top: 4, bottom: 4 }} style={{ minHeight: 42, borderRadius: 21, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? c.ink : c.surface }}>
+      {icon ? <Icon name={icon} size={16} color={ink} /> : null}
+      <Text weight={on ? 'medium' : 'regular'} style={{ color: ink, fontSize: 14 }}>
+        {label}
+      </Text>
+      {count ? (
+        <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: c.badge, alignItems: 'center', justifyContent: 'center' }}>
+          <Text weight="semibold" style={{ color: '#FFFFFF', fontSize: 11, lineHeight: 15 }}>
+            {count}
+          </Text>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
