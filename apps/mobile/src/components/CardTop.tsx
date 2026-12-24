@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { faceOf, type CardFace } from '@/lib/card-face';
@@ -10,8 +10,10 @@ import { shade, textOn } from '@/web/color';
 import { isUnfinished, kindOf } from '@/web/link-kinds';
 import { Badge, Icon, initialsOf, Row, Text } from './ui';
 
-/** How many of its ways of contact are shown before the rest are counted. */
-const WAYS = 5;
+/** A way of contact's mark, and the most of them in a row; the rest are counted. */
+const MARK = 46;
+const GAP = 8;
+const WAYS = 6;
 /** Behind a photo while it loads, and at its foot. */
 const NIGHT = '#0F141C';
 
@@ -43,7 +45,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
       ) : null}
     </>
   );
-  const marks = (ink: string, center = false) => <Marks card={card} ink={ink} center={center} />;
+  const marks = (ink: string, { center = false, sides = 44 } = {}) => <Marks card={card} ink={ink} center={center} sides={sides} />;
   const large = name.length > 18 ? 27 : 31;
 
   const body = (): ReactNode => {
@@ -57,7 +59,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
             <View style={{ alignItems: 'center', paddingHorizontal: 22, paddingBottom: foot, marginTop: -66 }}>
               <Portrait face={face} name={name} size={132} ring={face.surface} />
               <View style={{ marginTop: 10, alignItems: 'center' }}>{words(face.ink, large - 3, true)}</View>
-              {marks(face.ink, true)}
+              {marks(face.ink, { center: true })}
             </View>
           </>
         );
@@ -71,7 +73,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
               <View style={{ flex: 1, minWidth: 0 }}>{words(face.onPanel, 23)}</View>
               <Portrait face={face} name={name} size={82} tile />
             </Row>
-            <View style={{ paddingHorizontal: 22, paddingBottom: foot }}>{marks(face.ink, true)}</View>
+            <View style={{ paddingHorizontal: 22, paddingBottom: foot }}>{marks(face.ink, { center: true })}</View>
           </>
         );
       case 'split':
@@ -145,7 +147,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
                   <View style={{ flex: 1, minWidth: 0 }}>{words(ink, large - 5)}</View>
                   <Portrait face={face} name={name} size={84} tile />
                 </Row>
-                {marks(ink)}
+                {marks(ink, { sides: bare ? 44 : 66 })}
               </View>
             </View>
           </>
@@ -169,15 +171,17 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
 }
 
 /** How the card is reached: a mark for each kind, three WhatsApp numbers being WhatsApp. */
-function Marks({ card, ink, center }: { card: FullCard; ink: string; center: boolean }) {
+function Marks({ card, ink, center, sides }: { card: FullCard; ink: string; center: boolean; /** What stands beside the row, across the phone. */ sides: number }) {
+  const { width } = useWindowDimensions();
   const ways = (card.actions ?? []).filter((a) => a.isActive && !isUnfinished(a) && a.type !== 'SAVE_CONTACT').sort((a, b) => a.order - b.order);
   const kinds = [...new Map(ways.map((x) => [kindOf(x).key, kindOf(x)])).values()];
   if (!kinds.length) return null;
   const light = ink.toUpperCase() === '#FFFFFF';
-  const round = { width: 46, height: 46, borderRadius: 23, borderWidth: light ? 0.5 : 0, borderColor: 'rgba(255, 255, 255, 0.3)', backgroundColor: light ? 'rgba(255, 255, 255, 0.18)' : 'rgba(11, 15, 25, 0.07)', alignItems: 'center', justifyContent: 'center' } as const;
-  const shown = kinds.slice(0, kinds.length > WAYS + 1 ? WAYS : WAYS + 1);
+  const round = { width: MARK, height: MARK, borderRadius: MARK / 2, borderWidth: light ? 0.5 : 0, borderColor: 'rgba(255, 255, 255, 0.3)', backgroundColor: light ? 'rgba(255, 255, 255, 0.18)' : 'rgba(11, 15, 25, 0.07)', alignItems: 'center', justifyContent: 'center' } as const;
+  const fit = Math.max(2, Math.min(WAYS, Math.floor((width - sides + GAP) / (MARK + GAP))));
+  const shown = kinds.slice(0, kinds.length > fit ? fit - 1 : fit);
   return (
-    <Row gap={8} style={{ marginTop: 16, justifyContent: center ? 'center' : 'flex-start' }}>
+    <Row gap={GAP} style={{ marginTop: 16, justifyContent: center ? 'center' : 'flex-start' }}>
       {shown.map((k) => (
         <View key={k.key} style={round}>
           <Icon name={k.icon} size={22} color={ink} />
