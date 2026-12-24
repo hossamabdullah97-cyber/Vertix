@@ -50,6 +50,8 @@ export class HealthController {
     return {
       status: db === 'up' ? 'ok' : 'degraded',
       db,
+      // Whether migrations can be applied where this runs, once looked at (scripts/hostinger/api.js).
+      migrations: (globalThis as { vertexMigrations?: string }).vertexMigrations,
       version: VERSION,
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),

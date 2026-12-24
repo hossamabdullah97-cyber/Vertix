@@ -8,7 +8,7 @@
 // 503 that says nothing. It answers 503 itself, naming the stage and the error
 // code (never an address, a name or a password), and tries again by itself.
 const { spawn } = require('node:child_process');
-const { readdirSync } = require('node:fs');
+const { chmodSync, readdirSync, statSync } = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
@@ -42,17 +42,37 @@ async function migrate() {
     console.error(e);
     asked = `, asked: ${codeOf(e)}`;
   }
-  const failed = await runTool();
+  const failed = await runTool(['migrate', 'deploy']);
   return failed && `${failed}${asked}`;
 }
 
-function runTool() {
+/**
+ * The program Prisma's tool hands the work to, which stands in the package as a
+ * file of its own. Copied without its permission to run, it is given it back.
+ */
+function engine() {
+  try {
+    const cli = require.resolve('prisma/package.json', { paths: [db] });
+    const dir = path.dirname(require.resolve('@prisma/engines/package.json', { paths: [cli] }));
+    const name = readdirSync(dir).find((f) => f.startsWith('schema-engine'));
+    if (!name) return 'engine missing';
+    const file = path.join(dir, name);
+    const { mode, size } = statSync(file);
+    if (!(mode & 0o100)) chmodSync(file, 0o755);
+    return `engine ${(mode & 0o777).toString(8)} ${Math.round(size / 1e6)} MB`;
+  } catch (e) {
+    return `engine ${codeOf(e)}`;
+  }
+}
+
+function runTool(command) {
+  const has = engine();
   return new Promise((done) => {
     let said = '';
     let child;
     try {
       const prisma = require.resolve('prisma/build/index.js', { paths: [db] });
-      child = spawn(process.execPath, [prisma, 'migrate', 'deploy', '--schema', path.join(db, 'prisma/schema.prisma')], { cwd: db, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(process.execPath, [prisma, ...command, '--schema', path.join(db, 'prisma/schema.prisma')], { cwd: db, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) {
       return done(codeOf(e));
     }
@@ -64,19 +84,19 @@ function runTool() {
     }
     child.on('error', (e) => done(codeOf(e)));
     // P1001 and its like say which failure it was; a signal means it was killed (out of memory, too many processes).
-    child.on('close', (code, signal) => done(code === 0 ? null : (/\bP\d{4}\b/.exec(said)?.[0] ?? signal ?? `exit ${code}: ${firstError(said)}`)));
+    child.on('close', (code, signal) => done(code === 0 ? null : (/\bP\d{4}\b/.exec(said)?.[0] ?? signal ?? `exit ${code}: ${firstError(said)} (${has})`)));
   });
 }
 
-/** The line of the tool's own failure (it never reached the database), without addresses or folders. */
+/** What the tool said of its own failure (it never reached the database), without addresses or folders. */
 const firstError = (said) =>
-  (said.split('\n').find((l) => /error|cannot|unable|denied|EAGAIN|ENOENT|killed/i.test(l) && !/deprecated/i.test(l)) ?? 'no message')
+  (said.split('\n').filter((l) => l.trim() && !/deprecated|pris\.ly|Prisma schema loaded|^Datasource/i.test(l)).slice(0, 4).join(' | ') || 'no message')
     .replace(/\u001b\[[0-9;]*m/g, '')
     .replace(/\w+:\/\/\S+/g, '<address>')
     .replace(/(?:\/[^\s/:'"`]+)+\//g, '')
     .replace(/\S+@\S+/g, '<…>')
     .trim()
-    .slice(0, 160);
+    .slice(0, 300);
 
 /** Its code, and the settings it names (JWT_SECRET): names only, as the rest may hold values. */
 const codeOf = (e) => {
@@ -127,6 +147,8 @@ async function start() {
   } catch (e) {
     return failed(e);
   }
+  // Whether the tool works, known before a migration needs it: /api/health says it.
+  setTimeout(() => void runTool(['migrate', 'status']).then((bad) => (globalThis.vertexMigrations = bad ?? 'ok')), 20_000).unref();
   // The website, so it stays awake; it pings this API back (keep-awake.cjs).
   require('./keep-awake.cjs').keepAwake(`${(process.env.APP_PUBLIC_URL || '').replace(/\/$/, '')}/healthz`, 'the website');
 }
