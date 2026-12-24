@@ -248,7 +248,8 @@ export class MembersService {
       : input.status === 'ACTIVE' ? 'member.reactivated'
       : input.role ? 'member.role_changed'
       : 'member.team_changed';
-    await this.audit.log(tenant, action, { targetType: 'membership', targetId: id, metadata: { role: input.role, status: input.status, teamId: input.teamId } });
+    const who = await this.db.user.findUnique({ where: { id: target.userId }, select: { name: true, email: true } });
+    await this.audit.log(tenant, action, { targetType: 'membership', targetId: id, metadata: { role: input.role, status: input.status, teamId: input.teamId, name: who?.name || who?.email } });
 
     // Notify the affected member about role/status changes (not team moves).
     if (input.status || input.role) {
@@ -283,7 +284,7 @@ export class MembersService {
     }
     const removed = await this.db.user.findUnique({ where: { id: target.userId }, select: { name: true, email: true } });
     await this.db.membership.softDelete({ id });
-    await this.audit.log(tenant, 'member.removed', { targetType: 'membership', targetId: id, metadata: { role: target.role } });
+    await this.audit.log(tenant, 'member.removed', { targetType: 'membership', targetId: id, metadata: { role: target.role, name: removed?.name || removed?.email } });
     await this.notifications.notifyOrgAdmins(tenant.orgId, tenant.userId, {
       type: 'member.removed',
       category: 'ORGANIZATION',

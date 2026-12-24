@@ -320,6 +320,8 @@
       "department_deleted": "deleted the department",
       "org_branding_updated": "updated the workspace branding",
       "approval_requested": "requested approval for",
+      "approval_approved": "approved a request",
+      "approval_rejected": "declined a request",
       "apikey_created": "created an API key",
       "apikey_revoked": "revoked an API key",
       "apikey_rotated": "rotated an API key",

@@ -5,49 +5,8 @@ import { useTranslation } from 'react-i18next';
 import type { Member, Role } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber } from '@/lib/format';
+import { ROLE_GUIDE, ROLES } from '@/lib/role-guide';
 import { Icon } from '@/components/Icon';
-
-const ROLES: Role[] = ['OWNER', 'ADMIN', 'MANAGER', 'EMPLOYEE'];
-
-/**
- * What each role may do. This mirrors the API's @Roles guards; it is a
- * description, not a switchboard, because the four roles are fixed today.
- */
-const GROUPS: { key: string; perms: { key: string; allow: Role[] }[] }[] = [
-  {
-    key: 'people',
-    perms: [
-      { key: 'viewMembers', allow: ['OWNER', 'ADMIN', 'MANAGER'] },
-      { key: 'invite', allow: ['OWNER', 'ADMIN'] },
-      { key: 'changeRoles', allow: ['OWNER', 'ADMIN'] },
-      { key: 'remove', allow: ['OWNER', 'ADMIN'] },
-    ],
-  },
-  {
-    key: 'teams',
-    perms: [
-      { key: 'viewTeams', allow: ['OWNER', 'ADMIN', 'MANAGER'] },
-      { key: 'manageTeams', allow: ['OWNER', 'ADMIN'] },
-    ],
-  },
-  {
-    key: 'workspace',
-    perms: [
-      { key: 'chips', allow: ['OWNER', 'ADMIN', 'MANAGER'] },
-      { key: 'branding', allow: ['OWNER', 'ADMIN'] },
-      { key: 'activity', allow: ['OWNER', 'ADMIN'] },
-      { key: 'billing', allow: ['OWNER', 'ADMIN'] },
-      { key: 'ownership', allow: ['OWNER'] },
-    ],
-  },
-  {
-    key: 'own',
-    perms: [
-      { key: 'ownCards', allow: ['OWNER', 'ADMIN', 'MANAGER', 'EMPLOYEE'] },
-      { key: 'ownLeads', allow: ['OWNER', 'ADMIN', 'MANAGER', 'EMPLOYEE'] },
-    ],
-  },
-];
 
 export function RolesView({ myRole, members }: { myRole?: Role; members: Member[] }) {
   const { t } = useTranslation('teams');
@@ -83,7 +42,7 @@ export function RolesView({ myRole, members }: { myRole?: Role; members: Member[
               </tr>
             </thead>
             <tbody>
-              {GROUPS.map((g) => (
+              {ROLE_GUIDE.map((g) => (
                 <Fragment key={g.key}>
                   <tr className="[&>td]:!bg-elevated hover:[&>td]:!bg-elevated">
                     <td colSpan={ROLES.length + 1} className="!py-2.5 text-sm font-semibold text-muted">

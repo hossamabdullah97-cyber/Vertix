@@ -37,7 +37,12 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
   }
   if (path === '/follow-ups') return withOrg('/follow-ups');
   if (path === '/tags') return withOrg('/chips');
-  if (path === '/team') return withOrg('/team');
+  if (path === '/team') {
+    // A person, a team or one side of the page, as the website's own links name them.
+    const to = new URLSearchParams([...url.searchParams].filter(([k]) => ['view', 'member', 'team', 'org'].includes(k)));
+    return to.size ? `/team?${to}` : '/team';
+  }
+  if (path === '/workspace' && url.searchParams.get('section') === 'files') return withOrg('/company/files');
   if (path === '/workspace' && !url.searchParams.get('section')) return withOrg('/workspace');
   if (path === '/billing') return withOrg('/billing');
   if (path === '/account' || path === '/invitations' || path === '/help') return path;

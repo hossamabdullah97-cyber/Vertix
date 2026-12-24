@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, View } from 'react-native';
+import { Alert, Image, Linking, Platform, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
@@ -9,7 +9,7 @@ import { toast } from '@/components/Toast';
 import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
-import { Badge, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
+import { Avatar, Badge, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
@@ -35,7 +35,7 @@ interface Entry {
 }
 
 /** Everything that is not one's card, people or results, under what it is for. */
-const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?: boolean; rows: Entry[] }[] = [
+const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?: boolean; /** Only in one's own workspace. */ own?: boolean; rows: Entry[] }[] = [
   {
     key: 'daily',
     rows: [
@@ -45,9 +45,10 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
     ],
   },
   {
+    // Whoever is on their own: in a company these are on its page.
     key: 'workspace',
+    own: true,
     rows: [
-      { key: 'team', icon: 'people', to: '/team', allow: (me) => canOpen(me, '/team') },
       { key: 'settings', icon: 'settings', to: '/workspace', allow: (me) => canOpen(me, '/workspace') },
       { key: 'billing', icon: 'wallet', to: '/billing', allow: (me) => canOpen(me, '/billing') },
       { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, allow: (me) => canOpen(me, '/integrations') },
@@ -72,6 +73,11 @@ export default function More() {
   const { t } = useTranslation();
   const { me, workspace, workspaces, signOut } = useSession();
   const invites = useApi<unknown[]>('/invitations');
+  const own = workspace?.org.kind === 'PERSONAL';
+  const org = useApi<{ branding: Record<string, unknown> | null }>(workspace && !own ? '/orgs/current' : null);
+  const logo = typeof org.data?.branding?.logo === 'string' ? org.data.branding.logo : '';
+  // Whoever runs any part of the company.
+  const runs = !own && ['/team', '/workspace', '/integrations', '/billing'].some((p) => canOpen(me, p));
   const [restart, setRestart] = useState(false);
   const [widget, setWidget] = useState(false);
   const [tools, setTools] = useState(false);
@@ -133,14 +139,19 @@ export default function More() {
       <Top title={t('tabs.more')} />
       <Card padded={false}>
         <ListItem title={me?.name || me?.email || ''} subtitle={t('more.items.account')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />} onPress={() => router.push('/account')} testID="more-account" />
-        <Divider />
-        <ListItem
-          title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : (workspace?.org.name ?? '')}
-                    leading={<Mark icon="briefcase" />}
-          trailing={workspaces.length > 1 ? undefined : role ? <Badge label={t(`roles.${role}`)} /> : undefined}
-          onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
-          testID="workspace-switch"
-        />
+        {workspaces.length > 1 || !runs ? (
+          <>
+            <Divider />
+            <ListItem
+              title={own ? t('workspaces.personal') : (workspace?.org.name ?? '')}
+              subtitle={workspaces.length > 1 ? t('company.switch') : undefined}
+              leading={<Mark icon="briefcase" />}
+              trailing={workspaces.length > 1 ? undefined : role ? <Badge label={t(`roles.${role}`)} /> : undefined}
+              onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
+              testID="workspace-switch"
+            />
+          </>
+        ) : null}
         {invites.data?.length ? (
           <>
             <Divider />
@@ -149,7 +160,22 @@ export default function More() {
         ) : null}
       </Card>
 
-      {GROUPS.map((g) => {
+      {runs || own ? (
+        <View style={{ gap: 10 }}>
+          <SectionTitle>{t('company.title')}</SectionTitle>
+          <Card padded={false}>
+            <ListItem
+              title={own ? t('company.start.title') : (workspace?.org.name ?? '')}
+              subtitle={t(own ? 'company.start.short' : 'company.short')}
+              leading={own ? <Mark icon="building" size={54} /> : logo ? <Image source={{ uri: logo }} resizeMode="contain" style={{ width: 54, height: 54, borderRadius: 17, backgroundColor: '#FFFFFF' }} accessibilityIgnoresInvertColors /> : <Avatar name={workspace?.org.name} size={54} />}
+              onPress={() => router.push('/company')}
+              testID="more-company"
+            />
+          </Card>
+        </View>
+      ) : null}
+
+      {GROUPS.filter((g) => !g.own || own).map((g) => {
         const rows = g.rows.filter((s) => (!s.allow || s.allow(me)) && (!s.team || workspace?.org.kind !== 'PERSONAL'));
         if (g.folded && !tools)
           return (

@@ -107,7 +107,7 @@ export class ApprovalsService {
     await this.audit.log(tenant, `approval.${input.status.toLowerCase()}`, {
       targetType: 'approval',
       targetId: id,
-      metadata: { type: request.type, status: input.status, comment: input.comment },
+      metadata: { type: request.type, title: request.title, status: input.status, comment: input.comment },
     });
 
     return resolved;

@@ -380,6 +380,8 @@
       "department_deleted": "حذف القسم",
       "org_branding_updated": "حدّث هوية مساحة العمل",
       "approval_requested": "طلب الموافقة على",
+      "approval_approved": "وافق على طلب",
+      "approval_rejected": "رفض طلب",
       "apikey_created": "أنشأ مفتاح API",
       "apikey_revoked": "ألغى مفتاح API",
       "apikey_rotated": "جدّد مفتاح API",
