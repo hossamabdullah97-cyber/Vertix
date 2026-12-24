@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FollowUpsModule } from '../follow-ups/follow-ups.module';
 import { TasksModule } from '../tasks/tasks.module';
 import { LeadsService } from './leads.service';
 import { LeadTimelineService } from './lead-timeline.service';
@@ -16,7 +17,7 @@ import { CustomFieldsService } from './custom-fields.service';
 import { AuditService } from '../organizations/audit.service';
 
 @Module({
-  imports: [IntegrationsModule, TasksModule],
+  imports: [IntegrationsModule, TasksModule, FollowUpsModule],
   controllers: [LeadsController],
   providers: [LeadsService, AuthThrottleService, FollowUpService, LeadMergeService, LeadImportService, LeadNotesService, LeadTimelineService, LeadFeedService, LeadPagesService, InterestService, CustomFieldsService, AuditService],
 })

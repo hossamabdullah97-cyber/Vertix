@@ -17,6 +17,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { BillingModule } from './billing/billing.module';
 import { MailModule } from './mail/mail.module';
 import { LeadsModule } from './leads/leads.module';
+import { FollowUpsModule } from './follow-ups/follow-ups.module';
 import { TasksModule } from './tasks/tasks.module';
 import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
@@ -63,6 +64,7 @@ import { UsageModule } from './usage/usage.module';
     BillingModule,
     LeadsModule,
     TasksModule,
+    FollowUpsModule,
     MessagesModule,
     ReportsModule,
     UploadsModule,

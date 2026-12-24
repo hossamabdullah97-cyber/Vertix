@@ -67,6 +67,16 @@ function describe(n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata'>, 
         tag: leadId ? `follow-${leadId}` : 'follow-up',
       };
     }
+    case 'lead.follow_up_due': {
+      const leadId = s(m.leadId);
+      const name = s(m.name);
+      return {
+        title: ar ? (name ? `حان وقت مراسلة ${name}` : 'حان وقت المتابعة') : name ? `Time to write to ${name}` : 'Time to follow up',
+        body: [s(m.company), ar ? 'رسالتك جاهزة، أرسلها بلمسة.' : 'Your message is ready to send.'].filter(Boolean).join(' · '),
+        url: leadId ? `/leads?lead=${encodeURIComponent(leadId)}` : '/leads',
+        tag: leadId ? `follow-${leadId}` : 'follow-up',
+      };
+    }
     case 'lead.returned': {
       const leadId = s(m.leadId);
       const name = s(m.name);
