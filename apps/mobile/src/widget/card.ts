@@ -1,4 +1,5 @@
 import { Platform, TurboModuleRegistry } from 'react-native';
+import type { QrDots } from '@/web/qr-art';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /** What the phone's home screen shows: the person's own card, as it was last seen in the app. */
@@ -9,6 +10,8 @@ export interface WidgetCard {
   /** The card's colour, deep enough for white words. */
   color: string;
   hint: string;
+  /** How its code is drawn; absent on one kept before codes had a look. */
+  code?: { color: string; dots: QrDots };
 }
 
 export const WIDGET = 'ShareCard';

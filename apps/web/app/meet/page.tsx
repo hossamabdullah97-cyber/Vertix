@@ -10,7 +10,7 @@ import type { Lead } from '@/lib/crm';
 import type { Occasion } from '@/lib/occasions';
 import { useStoredTheme } from '@/lib/useStoredTheme';
 import { keepThisPage } from '@/lib/sw';
-import { QRCode } from '@/components/QRCode';
+import { CardQR } from '@/components/QRCode';
 import { Icon } from '@/components/Icon';
 import { AddLead } from '@/components/crm/AddLead';
 
@@ -192,7 +192,7 @@ export default function MeetPage() {
           <div className="flex flex-1 flex-col items-center">
             <p className="text-center text-md text-muted">{t('meet.qrHint')}</p>
             <div className="mt-4 w-full max-w-[340px] rounded-[30px] bg-white p-6">
-              <QRCode value={`${url}?via=qr`} size={300} />
+              <CardQR key={card.slug} slug={card.slug} url={`${url}?via=qr`} size={292} />
             </div>
             <p className="mt-4 text-center text-2xl font-semibold">{nameOf(card) || card.slug}</p>
             <p dir="ltr" className="mt-0.5 max-w-full truncate text-sm text-muted">

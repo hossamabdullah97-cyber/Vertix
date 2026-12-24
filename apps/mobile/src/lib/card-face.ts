@@ -1,6 +1,7 @@
 import { luminance, shade, textOn } from '@/web/color';
 import type { Layout, Look } from '@/web/look';
 import { brandOf, buildProfile } from '@/web/profile';
+import { qrColor, qrMarkOf, type QrLook } from '@/web/qr-art';
 import { teamLookOf, withTeamLook } from '@/web/team-look';
 import type { FullCard } from './card-editor';
 import type { EditorOrg } from './studio';
@@ -28,6 +29,8 @@ export interface CardFace {
   onPanel: string;
   /** What is written at the very top, the phone's own clock included: white or near-black. */
   top: '#FFFFFF' | '#14171C';
+  /** How its QR code is drawn, in which colour, and what stands in its middle. */
+  code: QrLook & { color: string; picture: string };
   /** The card's colour, deep enough to be read on white. */
   deep: string;
 }
@@ -68,6 +71,7 @@ export function faceOf(card: Pick<FullCard, 'slug' | 'theme' | 'vcardData' | 'se
     panel,
     onPanel: written(panel),
     top: photo || (p.layout !== 'minimal' && look.cover === 'constellation') ? WHITE : p.layout === 'minimal' ? ink : written(look.accent),
+    code: { ...p.qr, color: qrColor(p.qr.ink, look.accent), picture: qrMarkOf(p.qr, { logo: p.brand?.logo, avatar: p.avatar }) },
     deep: luminance(look.accent) > 0.3 ? shade(look.accent, -110) : look.accent,
   };
 }

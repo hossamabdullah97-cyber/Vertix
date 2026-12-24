@@ -372,7 +372,7 @@ export function PublicProfile({
       )}
 
       <BottomSheet open={sheet === 'share'} onClose={() => setSheet(null)} contained={preview} title={t.shareTitle} closeLabel={t.close}>
-        <ShareBody slug={profile.slug} name={profile.name} t={t} preview={preview} />
+        <ShareBody profile={profile} t={t} preview={preview} />
       </BottomSheet>
       <BottomSheet open={sheet === 'exchange'} onClose={() => setSheet(null)} contained={preview} title={fill(t.exchangeTitle, { name: profile.name })} closeLabel={t.close}>
         <ExchangeBody profile={profile} t={t} preview={preview} tagUid={query.t} vcardUrl={vcardUrl} />
@@ -1214,7 +1214,8 @@ function BottomSheet({
 /** How long a sheet takes to slide away; matches p-sheet-out. */
 const SHEET_OUT_MS = 200;
 
-function ShareBody({ slug, name, t, preview }: { slug: string; name: string; t: ProfileStrings; preview: boolean }) {
+function ShareBody({ profile, t, preview }: { profile: ProfileData; t: ProfileStrings; preview: boolean }) {
+  const { slug, name } = profile;
   const [url, setUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -1250,7 +1251,7 @@ function ShareBody({ slug, name, t, preview }: { slug: string; name: string; t: 
     <div className="text-center">
       <p className="text-base text-[var(--p-muted)]">{t.shareHint}</p>
       <div className="mx-auto mt-4 w-fit rounded-[16px] bg-white p-3 ring-1 ring-inset ring-black/5">
-        <QRCode value={url || `/c/${slug}`} size={196} />
+        <QRCode value={url || `/c/${slug}`} size={196} look={profile.qr} accent={profile.accent} logo={profile.brand?.logo} avatar={profile.avatar} />
       </div>
       <p dir="ltr" className="mx-auto mt-3 max-w-full truncate font-mono text-xs text-[var(--p-faint)]">
         {url.replace(/^https?:\/\//, '')}

@@ -182,7 +182,7 @@ export default async function CardPage(
         <div className="w-full max-w-[440px] overflow-hidden overflow-clip sm:rounded-[30px] sm:shadow-[0_0_0_1px_var(--p-line),0_24px_48px_-24px_rgba(0,0,0,0.25)]">
           <PublicProfile profile={profile} query={{ p: searchParams.p, code: searchParams.code, t: searchParams.t }} />
         </div>
-        <CardCompanion slug={card.slug} lang={profile.lang} variant={searchParams.p} />
+        <CardCompanion profile={profile} variant={searchParams.p} />
       </div>
     </main>
   );

@@ -1,3 +1,5 @@
+import { pictures } from './pictures';
+
 /** The part of a photo to keep, in shares of its width and height as it is seen. */
 export interface Part {
   x: number;
@@ -21,12 +23,8 @@ export function readPart(raw: string): Part | null {
  * machine has no image library: the photo is then kept as it came.
  */
 export async function cut(bytes: Buffer, part: Part): Promise<Buffer | null> {
-  let sharp: (typeof import('sharp'))['default'];
-  try {
-    sharp = (await import('sharp')).default;
-  } catch {
-    return null;
-  }
+  const { sharp } = await pictures();
+  if (!sharp) return null;
   const { autoOrient } = await sharp(bytes).metadata();
   const [W, H] = [autoOrient.width, autoOrient.height];
   const left = Math.min(W - 1, Math.round(part.x * W));

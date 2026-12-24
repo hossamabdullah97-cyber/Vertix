@@ -7,6 +7,7 @@ import { identityOf, lookOf, type FullCard } from '@/lib/card-editor';
 import { cardName, cardUrl } from '@/lib/cards';
 import { reportError } from '@/lib/errors';
 import { useSession } from '@/lib/session';
+import { qrColor, qrLookOf } from '@/web/qr-art';
 import { ground } from '@/lib/tint';
 import { useApi } from '@/lib/use-api';
 import { setWidgetCard } from '@/widget/card';
@@ -46,7 +47,7 @@ export function OnPhone() {
   useEffect(() => {
     if (!known) return;
     const who = card && identityOf(card);
-    void setWidgetCard(card && who ? { name: cardName(card), role: who.title.trim() || who.company.trim(), url: `${cardUrl(card.slug)}?via=qr`, color: ground(lookOf(card).accent, '#1557E6'), hint: t('widget.hint') } : null).catch(reportError);
+    void setWidgetCard(card && who ? { name: cardName(card), role: who.title.trim() || who.company.trim(), url: `${cardUrl(card.slug)}?via=qr`, color: ground(lookOf(card).accent, '#1557E6'), hint: t('widget.hint'), code: { color: qrColor(qrLookOf(card.theme).ink, lookOf(card).accent), dots: qrLookOf(card.theme).dots } } : null).catch(reportError);
   }, [known, card, t]);
   // Signed out: nobody's code stays on the home screen.
   useEffect(() => () => void setWidgetCard(null).catch(() => undefined), []);

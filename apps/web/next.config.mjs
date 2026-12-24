@@ -43,6 +43,9 @@ const nextConfig = {
     // for both): one worker, slower but leaving room for the site serving.
     ...(process.env.GENTLE_BUILD === '1' ? { cpus: 1, workerThreads: false } : {}),
   },
+  // The library that draws a card's QR code as a picture: its WebAssembly half, which runs where a
+  // host does not let its own program (Hostinger), is asked for by name only once the other failed.
+  outputFileTracingIncludes: { '/c/[[]slug[]]/qr': ['./node_modules/@img/sharp-wasm32/**/*', '../../node_modules/.pnpm/@img+sharp-*/**/*', '../../node_modules/.pnpm/@emnapi+runtime*/**/*', '../../node_modules/.pnpm/node_modules/@img/*'] },
   ...(standalone ? { outputFileTracingRoot: path.join(dirname, '../../') } : {}),
   ...(standalone ? { output: 'standalone' } : {}),
 };
