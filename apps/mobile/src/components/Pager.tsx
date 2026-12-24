@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { FlatList, I18nManager, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
@@ -6,9 +6,19 @@ import { useColors } from '@/lib/theme';
 import { Row, Text } from './ui';
 
 /** Whole pages side by side, one at a time under the finger, from the side the language starts at. */
-export function Pager<T>({ pages, keyOf, onAt, render, style, testID }: { pages: T[]; keyOf: (page: T, i: number) => string; onAt: (i: number) => void; render: (page: T, i: number, width: number) => ReactElement; style?: StyleProp<ViewStyle>; testID?: string }) {
+export function Pager<T>({ pages, keyOf, onAt, go, render, style, testID }: { /** Turns to a page from outside; a new object each time. */ go?: { to: number } | null; pages: T[]; keyOf: (page: T, i: number) => string; onAt: (i: number) => void; render: (page: T, i: number, width: number) => ReactElement; style?: StyleProp<ViewStyle>; testID?: string }) {
   const [w, setW] = useState(0);
   const [now, setNow] = useState(0);
+  const list = useRef<FlatList<T>>(null);
+  useEffect(() => {
+    if (!go || !w || go.to >= pages.length) return;
+    if (Platform.OS === 'web' && currentLang() === 'ar') list.current?.scrollToOffset({ offset: -w * go.to, animated: false });
+    else list.current?.scrollToIndex({ index: go.to, animated: false });
+    setNow(go.to);
+    onAt(go.to);
+    // Only when it is asked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go]);
   // The phone counts from the left whatever the language; a browser counts backwards from the right.
   const follow = ({ nativeEvent: e }: NativeSyntheticEvent<NativeScrollEvent>) => {
     const rtl = Platform.OS === 'web' ? currentLang() === 'ar' : I18nManager.isRTL;
@@ -23,6 +33,7 @@ export function Pager<T>({ pages, keyOf, onAt, render, style, testID }: { pages:
     <View style={style} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && (
         <FlatList
+          ref={list}
           horizontal
           pagingEnabled
           data={pages}

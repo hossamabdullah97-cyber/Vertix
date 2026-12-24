@@ -8,20 +8,20 @@ import { useColors } from '@/lib/theme';
 import { Icon, Row, Text } from './ui';
 
 /** The phone's own clock and battery in white, while a screen that is blue or black at its top is looked at. */
-export function LightBar() {
-  return useIsFocused() ? <StatusBar style="light" /> : null;
+export function LightBar({ pale = false }: { /** The top is pale, so they stay dark. */ pale?: boolean }) {
+  return useIsFocused() ? <StatusBar style={pale ? 'dark' : 'light'} /> : null;
 }
 
 /** A square mark on the blue (or on black): back, close, edit. */
-export function GlassButton({ icon, label, onPress, badge, flip = false, word, testID }: { icon: string; label: string; onPress: () => void; badge?: number; /** Written beside it. */ word?: string; /** Turned the way the language reads. */ flip?: boolean; testID?: string }) {
+export function GlassButton({ icon, label, onPress, badge, flip = false, word, pale = false, testID }: { icon: string; label: string; onPress: () => void; badge?: number; /** Written beside it. */ word?: string; /** On a pale ground. */ pale?: boolean; /** Turned the way the language reads. */ flip?: boolean; testID?: string }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} testID={testID} hitSlop={4} style={({ pressed }) => ({ minWidth: 46, height: 46, paddingHorizontal: word ? 15 : 0, flexDirection: 'row', gap: 7, borderRadius: 23, borderWidth: 0.5, borderColor: 'rgba(255, 255, 255, 0.3)', backgroundColor: pressed ? 'rgba(20, 28, 48, 0.5)' : 'rgba(20, 28, 48, 0.28)', alignItems: 'center', justifyContent: 'center' })}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} testID={testID} hitSlop={4} style={({ pressed }) => ({ minWidth: 46, height: 46, paddingHorizontal: word ? 15 : 0, flexDirection: 'row', gap: 7, borderRadius: 23, borderWidth: 0.5, borderColor: pale ? 'transparent' : 'rgba(255, 255, 255, 0.3)', backgroundColor: pale ? (pressed ? 'rgba(11, 15, 25, 0.14)' : 'rgba(11, 15, 25, 0.06)') : pressed ? 'rgba(20, 28, 48, 0.5)' : 'rgba(20, 28, 48, 0.28)', alignItems: 'center', justifyContent: 'center' })}>
       <View style={flip && currentLang() === 'ar' ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icon name={icon} size={word ? 18 : 21} color="#FFFFFF" />
+        <Icon name={icon} size={word ? 18 : 21} color={pale ? '#14171C' : '#FFFFFF'} />
       </View>
       {word ? (
-        <Text weight="medium" style={{ color: '#FFFFFF', fontSize: 14, lineHeight: 21 }}>
+        <Text weight="medium" style={{ color: pale ? '#14171C' : '#FFFFFF', fontSize: 14, lineHeight: 21 }}>
           {word}
         </Text>
       ) : null}

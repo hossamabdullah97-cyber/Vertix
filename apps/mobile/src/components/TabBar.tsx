@@ -45,7 +45,8 @@ export function TabBar({ state, navigation }: Props) {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', start: 0, end: 0, bottom: 0, paddingHorizontal: 16, paddingBottom: foot, paddingTop: 34 }}>
       {/* The page fades out under it, rather than being cut by it. */}
-      <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 10 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" viewBox="0 0 10 100" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={c.page} stopOpacity={0} />
@@ -55,6 +56,7 @@ export function TabBar({ state, navigation }: Props) {
         </Defs>
         <Rect width="10" height="100" fill="url(#foot)" />
       </Svg>
+      </View>
       <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10 }}>
       <View accessibilityRole="tablist" style={{ flex: 1, height: TALL, borderRadius: TALL / 2, backgroundColor: c.bar, boxShadow: FLOAT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
         {PLACES.map((p) => {

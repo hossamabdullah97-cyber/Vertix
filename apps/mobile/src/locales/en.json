@@ -250,8 +250,19 @@
       "SAVE": "saved your number",
       "LEADS": "new contacts"
     },
-    "anotherRow": "Another card",
-    "scanRow": "Scan a paper card"
+    "scanRow": "Scan a paper card",
+    "mine": "Your cards",
+    "which": "Card {{at}} of {{total}}",
+    "all": "All your cards",
+    "unnamed": "Card without a name",
+    "draftLine": "Draft: nobody sees it",
+    "delete": "Delete",
+    "deleteThis": "Delete this card",
+    "deleteDraft": "Delete this draft",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "Its page and its code stop opening, and an NFC card linked to it opens nothing.",
+    "deleteDraftBody": "Nobody sees it yet, so nothing else changes.",
+    "deleted": "Card deleted"
   },
   "card": {
     "title": "Card",
