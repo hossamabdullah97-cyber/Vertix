@@ -1,7 +1,9 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18nManager, Platform } from 'react-native';
+import { reloadAppAsync } from 'expo';
 import * as Localization from 'expo-localization';
+import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import en from '../locales/en.json';
 import ar from '../locales/ar.json';
@@ -38,6 +40,9 @@ import teamsAr from '../locales/web/ar/teams.json';
 
 export type Lang = 'en' | 'ar';
 const KEY = 'vertex_locale';
+/** The language the app last started again for, so it never does so in a loop. */
+const TRIED = 'vertex_turned_for';
+const BACK = 'vertex_come_back';
 
 /** The language chosen in the app, else the phone's when it is Arabic, else English. */
 export async function startI18n(): Promise<Lang> {
@@ -60,34 +65,74 @@ export async function startI18n(): Promise<Lang> {
     interpolation: { escapeValue: false },
     returnNull: false,
   });
-  applyDirection(lang);
+  if (!turned(lang)) {
+    // A first start in Arabic, or one that kept the other direction: turned before anything is
+    // shown, once. A phone that still does not turn goes on as it is.
+    const tried = await AsyncStorage.getItem(TRIED).catch(() => lang);
+    if (tried !== lang) {
+      await AsyncStorage.setItem(TRIED, lang).catch(() => undefined);
+      await restartApp();
+    }
+  } else void AsyncStorage.removeItem(TRIED).catch(() => undefined);
   return lang;
 }
 
-/** Arabic reads right to left. On a phone the layout flips on the next start, as React Native requires. */
-function applyDirection(lang: Lang) {
+/**
+ * Lays the app out in this language's direction, and says whether it is now.
+ * A phone reads the direction only when the app starts, so there it is kept
+ * for the next start.
+ */
+function turned(lang: Lang): boolean {
   const rtl = lang === 'ar';
   if (Platform.OS === 'web') {
     if (typeof document !== 'undefined') {
       document.documentElement.dir = rtl ? 'rtl' : 'ltr';
       document.documentElement.lang = lang;
     }
-    return;
+    return true;
   }
-  I18nManager.allowRTL(true);
-  if (I18nManager.isRTL !== rtl) I18nManager.forceRTL(rtl);
+  // Both: allowed alone, a phone set to Arabic would keep an English app right to left.
+  I18nManager.allowRTL(rtl);
+  I18nManager.forceRTL(rtl);
+  return I18nManager.isRTL === rtl;
 }
 
-/** Whether the layout already reads in this language's direction (else it does after a restart). */
-export function directionReady(lang: Lang): boolean {
-  if (Platform.OS === 'web') return true;
-  return I18nManager.isRTL === (lang === 'ar');
+/** Starts the app's code again, in place. It only ever answers when it could not. */
+async function restartApp(): Promise<void> {
+  try {
+    if (Updates.isEnabled && !__DEV__) await Updates.reloadAsync();
+    else await reloadAppAsync('language');
+    // The new start takes over from here; one that never comes must not leave the app waiting.
+    await new Promise((r) => setTimeout(r, 4000));
+  } catch {
+    // the caller goes on without it
+  }
 }
 
-export async function setLang(lang: Lang) {
+/**
+ * The language, and with it the direction. When the direction changes the app
+ * starts again in it, coming back to `back`; false when it could not and the
+ * person has to close it.
+ */
+export async function setLang(lang: Lang, back?: string): Promise<boolean> {
   await AsyncStorage.setItem(KEY, lang).catch(() => undefined);
+  if (!turned(lang)) {
+    await AsyncStorage.multiSet([[TRIED, lang], ...(back ? [[BACK, back] as [string, string]] : [])]).catch(() => undefined);
+    // The words wait for the new start, so the screen is never half one language and half the other.
+    await restartApp();
+    await AsyncStorage.removeItem(BACK).catch(() => undefined);
+    await i18n.changeLanguage(lang);
+    return false;
+  }
   await i18n.changeLanguage(lang);
-  applyDirection(lang);
+  return true;
+}
+
+/** Where the person was when the language changed, told once. */
+export async function comeBack(): Promise<string | null> {
+  const to = await AsyncStorage.getItem(BACK).catch(() => null);
+  if (to) await AsyncStorage.removeItem(BACK).catch(() => undefined);
+  return to;
 }
 
 export function currentLang(): Lang {
