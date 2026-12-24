@@ -12,7 +12,7 @@ import ts from 'typescript';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const web = join(app, '../web');
-const RULES = ['accounts', 'actions', 'analytics', 'apiErrors', 'brandIcons', 'card-preview', 'card-text', 'color', 'contact-sync', 'covers', 'crm', 'format', 'help', 'lead-lists', 'link-kinds', 'look', 'mentions', 'notifications', 'occasions', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'qr-art', 'signature', 'templates', 'timeline', 'work'];
+const RULES = ['accounts', 'actions', 'analytics', 'apiErrors', 'brandIcons', 'card-preview', 'card-text', 'color', 'contact-sync', 'covers', 'crm', 'format', 'help', 'import-members', 'lead-lists', 'link-kinds', 'look', 'mentions', 'notifications', 'occasions', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'qr-art', 'role-guide', 'signature', 'templates', 'timeline', 'work'];
 const WORDS = ['analytics', 'billing', 'cardEditor', 'cards', 'common', 'crm', 'dashboard', 'integrations', 'nav', 'nfc', 'notifications', 'organizations', 'paymentLinks', 'settings', 'teams'];
 
 /** The same file, reading its neighbours here and the website's address from the app's settings. */

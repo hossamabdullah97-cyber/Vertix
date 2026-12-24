@@ -57,7 +57,7 @@ export function ActivityView() {
   const describe = (a: string) => t(`activity.actions.${a.replace('.', '_')}`, a.replace(/[._]/g, ' '));
   const target = (l: AuditEntry) => {
     const m = l.metadata ?? {};
-    return (m.email as string) || (m.name as string) || '';
+    return (m.email as string) || (m.name as string) || (m.title as string) || '';
   };
 
   if (logs === null) return <div className="v-skeleton mt-4 h-64 w-full rounded-[20px]" />;

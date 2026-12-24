@@ -11,9 +11,10 @@ import { api } from '@/lib/api';
 import { ltr } from '@/lib/card-editor';
 import { sure } from '@/lib/say';
 import { useSession } from '@/lib/session';
+import { saveFile } from '@/lib/save-file';
 import { pickAndUpload } from '@/lib/upload';
 import { useApi } from '@/lib/use-api';
-import { can, canChangeRoles } from '@/web/permissions';
+import { can, canChangeRoles, canOpen } from '@/web/permissions';
 
 interface Org {
   id: string;
@@ -65,6 +66,20 @@ export default function WorkspaceSettings() {
       if (url) await save('logo', { branding: { logo: url } });
     } catch (e) {
       setError((e as Error).message);
+    }
+  }
+
+  /** Everything in the workspace, as one file. */
+  async function keepAll() {
+    setBusy('export');
+    setError(null);
+    try {
+      const all = await api<unknown>('/orgs/current/export');
+      if (await saveFile(`vertex-export-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(all, null, 2), 'application/json')) toast(t('translation:company.exported'));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -129,11 +144,23 @@ export default function WorkspaceSettings() {
         {own && me?.role === 'OWNER' ? <Convert onDone={async () => (await org.reload(), await refresh())} /> : null}
 
         <Card padded={false}>
-          <Setting icon="image" title={t('sections.files')} now={t('translation:workspace.files')} onPress={() => router.push({ pathname: '/web', params: { path: '/workspace?section=files', title: t('sections.files') } })} />
+          <Setting icon="image" title={t('sections.files')} now={t('translation:workspace.files')} onPress={() => router.push('/company/files')} testID="workspace-files" />
+          {canOpen(me, '/billing') ? (
+            <>
+              <Divider />
+              <Setting icon="wallet" title={t('general.plan')} now={t(`plans.${o.plan}`, { defaultValue: o.plan })} onPress={() => router.push('/billing')} />
+            </>
+          ) : null}
           {canChangeRoles(me) && !own ? (
             <>
               <Divider />
               <Setting icon="lock" title={t('sections.sso')} now={t('translation:workspace.sso')} onPress={() => router.push({ pathname: '/web', params: { path: '/workspace?section=sso', title: t('sections.sso') } })} />
+            </>
+          ) : null}
+          {me?.role === 'OWNER' ? (
+            <>
+              <Divider />
+              <Setting icon="download" title={t('export.title')} now={busy === 'export' ? t('export.preparing') : t('export.hint')} onPress={busy ? undefined : () => void keepAll()} testID="workspace-export" />
             </>
           ) : null}
           <Divider />

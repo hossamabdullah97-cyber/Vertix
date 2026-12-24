@@ -128,7 +128,7 @@ function Navigator() {
           <Stack.Screen name="follow-ups" options={{ title: t('followUps.title') }} />
           <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
-          {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
+          {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'company/index', 'company/files', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
             <Stack.Screen key={name} name={name} options={{ title: '' }} />
           ))}
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />

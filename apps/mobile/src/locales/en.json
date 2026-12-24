@@ -718,9 +718,6 @@
   "plan": {
     "onWeb": "The plan is chosen and paid for on the website."
   },
-  "team": {
-    "rolesOnWeb": "Roles with the access you choose, and people from a file"
-  },
   "update": {
     "ready": "A new version of the app is ready",
     "now": "Update now",
@@ -941,5 +938,126 @@
     "use": "Use photo",
     "larger": "Zoom in",
     "smaller": "Zoom out"
+  },
+  "company": {
+    "title": "Organisation",
+    "short": "Team, departments, roles, your look and settings",
+    "switch": "Go to another workspace",
+    "yourRole": "Your role here: {{role}}",
+    "figures": {
+      "people": "People",
+      "cards": "Live cards",
+      "leads": "Leads in 30 days"
+    },
+    "waiting": "Waiting for you",
+    "approved": "Approved",
+    "rejected": "Declined",
+    "without_zero": "Everyone has a card",
+    "without_one": "1 person has no card",
+    "without_other": "{{value}} people have no card",
+    "withoutHint": "See who they are and remind them",
+    "best": "Best this month",
+    "did": "Taps on their cards: {{scans}}",
+    "thisMonth": "Last 30 days",
+    "parts": {
+      "people": "People",
+      "work": "Work",
+      "brand": "Look",
+      "run": "Running it"
+    },
+    "rows": {
+      "members": {
+        "title": "Team",
+        "body": "Who is with you, and what each one sees"
+      },
+      "teams": {
+        "title": "Teams and departments",
+        "body": "People in teams, each with a lead"
+      },
+      "roles": {
+        "title": "Roles and permissions",
+        "body": "What each role may do, and ones you make"
+      },
+      "activity": {
+        "title": "Activity log",
+        "body": "Who changed what, and when"
+      },
+      "results": {
+        "title": "Team results",
+        "body": "Each person’s leads and taps"
+      },
+      "chips": {
+        "title": "NFC chips",
+        "body": "Which chip is with whom"
+      },
+      "integrations": {
+        "title": "Integrations",
+        "body": "Connect your other software"
+      },
+      "look": {
+        "title": "Company look",
+        "body": "One look for everyone’s cards",
+        "none": "Each card has its own look now. Set the logo and colours for everyone."
+      },
+      "files": {
+        "title": "Company files",
+        "body": "Logos and pictures everyone uses"
+      },
+      "settings": {
+        "title": "Company settings",
+        "body": "Name, logo, security and data export"
+      },
+      "billing": {
+        "title": "Plan and invoices",
+        "body": "Your plan and how much is used"
+      },
+      "sso": {
+        "title": "Company sign-in",
+        "body": "Single sign-on with company accounts"
+      }
+    },
+    "start": {
+      "title": "For companies and teams",
+      "short": "Make a space for your company and add your team",
+      "body": "Turn your account into a space for your company, and run your team’s cards and leads from one place.",
+      "gains": {
+        "people": {
+          "title": "Your whole team with you",
+          "body": "Invite them by email or from an Excel file, in teams and departments."
+        },
+        "look": {
+          "title": "One look for the company",
+          "body": "Your logo and colours on every card, changed once for everyone."
+        },
+        "leads": {
+          "title": "Who brings in leads?",
+          "body": "Each person’s and each team’s leads on one page."
+        },
+        "roles": {
+          "title": "The right access for each",
+          "body": "Choose who runs it, who sees it and who only has their own card."
+        }
+      },
+      "already": "You are also in {{name}}. Go to it to run it.",
+      "go": "Create the company space",
+      "sure": "Turn your account into a company space?",
+      "sureBody": "This cannot be undone. Your cards, leads and chips stay as they are.",
+      "keeps": "Your cards, leads and chips stay as they are. It cannot be made a personal space again."
+    },
+    "importShort": "Import",
+    "importHint": "From your phone’s files, up to {{max}} people at a time.",
+    "paste": "Or paste addresses",
+    "pasteLabel": "One email address per line",
+    "pasteHint": "You can write a name beside each address, or paste a table copied from Excel.",
+    "pasteLook": "Look them over",
+    "pasted": "What you pasted",
+    "pasteNone": "There is no email address in what you pasted.",
+    "moreRows_one": "and 1 more row",
+    "moreRows_other": "and {{value}} more rows",
+    "resend": "Send the invitation again",
+    "full": "Your plan has room for {{value}} people, and every place is taken.",
+    "roleSaved": "Role saved",
+    "roleDeleted": "Role deleted",
+    "exported": "File saved"
   }
 }
