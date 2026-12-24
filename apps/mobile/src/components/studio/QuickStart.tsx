@@ -204,10 +204,13 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
           )}
           {stage === 'photo' && (
             <View style={{ alignItems: 'center', gap: 18, paddingTop: 10 }}>
-              <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('infoPart.photo')} testID="quickstart-avatar" style={({ pressed }) => ({ width: 132, height: 132, borderRadius: 66, backgroundColor: pressed ? c.elevated : c.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' })}>
+              <Pressable onPress={photo.library} accessibilityRole="button" accessibilityLabel={t('infoPart.photo')} testID="quickstart-avatar" style={({ pressed }) => ({ width: 132, height: 132, borderRadius: 66, backgroundColor: pressed ? c.elevated : c.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' })}>
                 {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: 132, height: 132 }} /> : <Icon name="camera" size={30} color={c.muted} />}
               </Pressable>
-              <Button small kind="secondary" label={t(avatar ? 'translation:first.photo.change' : 'translation:first.photo.pick')} onPress={photo.open} busy={photo.busy} />
+              <Row gap={10}>
+                <Button small kind="secondary" icon="image" label={t(avatar ? 'translation:first.photo.change' : 'translation:first.photo.pick')} onPress={photo.library} busy={photo.busy} testID="quickstart-library" />
+                {Platform.OS === 'web' ? null : <Button small kind="secondary" icon="camera" label={t('translation:editor.takePhoto')} onPress={photo.camera} disabled={photo.busy} testID="quickstart-camera" />}
+              </Row>
               {photo.problem ? <Notice tone="danger">{photo.problem}</Notice> : null}
             </View>
           )}

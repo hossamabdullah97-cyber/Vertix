@@ -913,5 +913,12 @@
       "save": "Save messages",
       "saved": "Messages saved"
     }
+  },
+  "crop": {
+    "title": "Frame your photo",
+    "hint": "Drag to move it, pinch to zoom.",
+    "use": "Use photo",
+    "larger": "Zoom in",
+    "smaller": "Zoom out"
   }
 }

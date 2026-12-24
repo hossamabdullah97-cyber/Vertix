@@ -22,7 +22,7 @@ async function set() {
   if (!on) return;
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted' || (await pushState().catch(() => 'off')) === 'on') return Notifications.cancelAllScheduledNotificationsAsync();
-  const [tasks, followUps] = await Promise.all([api<Task[]>('/tasks'), api<FollowUp[]>('/follow-ups')]);
+  const [tasks, followUps] = await Promise.all([api<Task[]>('/tasks'), api<FollowUp[]>('/follow-ups').catch(() => [])]);
   if (!on) return;
   const words = (r: Reminder) => (r.kind === 'task' ? { title: r.title, body: r.name ?? undefined } : { title: i18n.t('followUps.notify', { name: r.name || i18n.t('leads.unknown') }), body: i18n.t('followUps.notifyBody') });
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: currentLang() === 'ar' ? 'العملاء والتنبيهات' : 'Leads and alerts', importance: Notifications.AndroidImportance.HIGH, lightColor: '#2563EB' });

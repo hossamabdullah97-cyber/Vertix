@@ -2,6 +2,7 @@ import { apiErrorText } from '@/web/apiErrors';
 import { Platform } from 'react-native';
 import i18next from 'i18next';
 import { API_BASE } from './config';
+import { sendForm } from './send-form';
 import { secrets } from './storage';
 import { whole } from './whole';
 
@@ -99,18 +100,17 @@ async function send(path: string, init: Init = {}, token: string | null, org: st
   const { json, orgId, ...rest } = init;
   if (orgId !== undefined) org = orgId;
   const isForm = typeof FormData !== 'undefined' && rest.body instanceof FormData;
-  return fetch(`${API_BASE}${path}`, {
-    ...rest,
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-    headers: {
-      Accept: 'application/json',
-      ...(json !== undefined || (rest.body && !isForm) ? { 'Content-Type': 'application/json' } : {}),
-      ...(USER_AGENT ? { 'User-Agent': USER_AGENT } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(org ? { 'x-organization-id': org } : {}),
-      ...((rest.headers as Record<string, string>) ?? {}),
-    },
-  });
+  const url = `${API_BASE}${path}`;
+  const headers = {
+    Accept: 'application/json',
+    ...(json !== undefined || (rest.body && !isForm) ? { 'Content-Type': 'application/json' } : {}),
+    ...(USER_AGENT ? { 'User-Agent': USER_AGENT } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(org ? { 'x-organization-id': org } : {}),
+    ...((rest.headers as Record<string, string>) ?? {}),
+  };
+  if (isForm && Platform.OS !== 'web') return sendForm(url, { method: rest.method, headers, body: rest.body as FormData });
+  return fetch(url, { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body, headers });
 }
 
 /** What the server refused, in the reader's language, by the website's own list (src/web/apiErrors.ts). */

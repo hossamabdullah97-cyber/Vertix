@@ -58,7 +58,7 @@ export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead> })
         <View style={{ flex: 1 }}>
           <Text weight="medium">{t('infoPart.photo')}</Text>
           <Row gap={18}>
-            <Quiet label={photo.busy ? t('upload.uploading') : t(avatar ? 'upload.replace' : 'infoPart.choose')} onPress={photo.open} />
+            <Quiet label={photo.busy ? t('upload.uploading') : t(avatar ? 'upload.replace' : 'infoPart.choose')} onPress={photo.library} />
             {avatar ? <Quiet label={t('upload.remove')} tone="muted" onPress={() => setVcard({ avatar: '' })} /> : null}
           </Row>
         </View>

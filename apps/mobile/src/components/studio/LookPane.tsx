@@ -292,7 +292,7 @@ function CoverPart() {
     <>
       <Part title={t('look.coverPhoto')}>
         <Swipe label={t('look.coverPhoto')} at={at ? READY_COVERS.indexOf(at) + (mine ? 2 : 1) : undefined}>
-          <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('coverPart.upload')} testID="cover-upload" style={[tile, { borderRadius: 16, alignItems: 'center', justifyContent: 'center' }]}>
+          <Pressable onPress={photo.library} accessibilityRole="button" accessibilityLabel={t('coverPart.upload')} testID="cover-upload" style={[tile, { borderRadius: 16, alignItems: 'center', justifyContent: 'center' }]}>
             {photo.busy ? <ActivityIndicator color={c.muted} /> : <Icon name="camera" size={23} />}
           </Pressable>
           {mine ? picture('mine', mine, coverImage === mine, t('coverPart.mine'), () => onCover(mine, true)) : null}

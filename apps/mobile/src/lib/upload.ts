@@ -3,12 +3,15 @@ import { requireOptionalNativeModule } from 'expo';
 import * as ImagePicker from 'expo-image-picker';
 import i18next from 'i18next';
 import { api } from './api';
+import { cropPhoto } from './crop';
 
 export type ImageSource = 'camera' | 'library';
 export interface Picked {
   uri: string;
   name: string;
   type: string;
+  /** The part of it to keep, for the server to cut ("x,y,w,h", apps/api uploads/cut.ts). */
+  crop?: string;
 }
 
 /** The phone's own photo picker hands over only what is chosen, so it needs no permission; the camera does. */
@@ -22,21 +25,30 @@ const pickedOf = (a: ImagePicker.ImagePickerAsset): Picked => {
 export async function sendFile(path: string, f: Picked): Promise<{ url: string }> {
   const form = new FormData();
   if (Platform.OS === 'web') form.append('file', await (await fetch(f.uri)).blob(), f.name);
-  else form.append('file', f as unknown as Blob);
+  else form.append('file', { uri: f.uri, name: f.name, type: f.type } as unknown as Blob);
   return api<{ url: string }>(path, { method: 'POST', body: form });
 }
-export const uploadImage = async (f: Picked) => (await sendFile('/uploads', f)).url;
+export const uploadImage = async (f: Picked) => (await sendFile(f.crop ? `/uploads?crop=${f.crop}` : '/uploads', f)).url;
 
 /**
  * A photo the person picks (or takes), cropped to the shape it goes in; null
- * when they changed their mind or refused access.
+ * when they changed their mind or refused access. An iPhone frames it itself;
+ * on Android the app does (components/Cropper), where the phone's own way has
+ * no more to say "done" with than a small word in a corner.
  */
 export async function pickPhoto(source: ImageSource, aspect?: [number, number]): Promise<Picked | null> {
   if (!(await allowed(source))) return null;
+  const frames = Platform.OS === 'android' && !!aspect;
   // Edited and below full quality, so iOS hands over a JPEG rather than HEIC (which the server does not take).
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.8 };
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: Platform.OS !== 'android', aspect, quality: 0.8, base64: frames };
   const got = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-  return got.canceled || !got.assets[0] ? null : pickedOf(got.assets[0]);
+  const a = got.canceled ? null : got.assets[0];
+  if (!a) return null;
+  if (!frames || !a.base64) return pickedOf(a);
+  const framed = await cropPhoto({ uri: a.uri, data: `data:${a.mimeType ?? 'image/jpeg'};base64,${a.base64}`, ratio: aspect[0] / aspect[1] });
+  if (!framed) return null;
+  const { cut, part } = framed;
+  return cut ? fileFromData(cut, `photo-${Date.now()}.jpg`) : { ...pickedOf(a), crop: [part.x, part.y, part.w, part.h].map((v) => Math.max(0, Math.min(1, v)).toFixed(5)).join(',') };
 }
 
 export async function pickAndUpload(source: ImageSource, aspect: [number, number]): Promise<string | null> {

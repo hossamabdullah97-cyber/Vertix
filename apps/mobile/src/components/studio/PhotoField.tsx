@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Image, Platform, Pressable, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Image, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { pickPhoto, uploadImage, type ImageSource } from '@/lib/upload';
 import { useColors } from '@/lib/theme';
+import { askWhere } from '../Sources';
 import { Icon, Text, useFill } from '../ui';
 
 /** Asks where a photo comes from: the camera, or the phone's photos. */
@@ -10,11 +11,7 @@ export function askSource(title: string, words: { camera: string; library: strin
   // A computer's browser has only files to offer.
   if (Platform.OS === 'web') return then('library');
   if (Platform.OS === 'ios') return ActionSheetIOS.showActionSheetWithOptions({ title, options: [words.camera, words.library, words.cancel], cancelButtonIndex: 2 }, (i) => i < 2 && then(i ? 'library' : 'camera'));
-  Alert.alert(title, undefined, [
-    { text: words.cancel, style: 'cancel' },
-    { text: words.library, onPress: () => then('library') },
-    { text: words.camera, onPress: () => then('camera') },
-  ]);
+  askWhere(title, then);
 }
 
 /** Picks a photo for a place on the card, uploads it, and hands back its address (and where it is on this phone, for its colours). */
@@ -36,7 +33,10 @@ export function usePhoto(title: string, aspect: [number, number] | undefined, on
     }
   };
   const open = () => !busy && askSource(title, { camera: t('editor.takePhoto'), library: t('editor.choosePhoto'), cancel: t('common.cancel') }, (s) => void from(s));
-  return { busy, problem, open };
+  /** Straight to the phone's photos, or to its camera, for a button that says which. */
+  const library = () => void (!busy && from('library'));
+  const camera = () => void (!busy && from('camera'));
+  return { busy, problem, open, library, camera };
 }
 
 /** One picture of an entry: tapped to choose it, or to change it. */

@@ -18,6 +18,8 @@ import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
 import { OnPhone } from '@/components/OnPhone';
 import { Reading } from '@/components/Reading';
+import { Cropper } from '@/components/Cropper';
+import { Sources } from '@/components/Sources';
 import { Toasts } from '@/components/Toast';
 import { UpdateBar } from '@/components/UpdateBar';
 import { LockScreen } from '@/components/LockScreen';
@@ -147,6 +149,8 @@ function Navigator() {
       {signedIn && <OnPhone />}
       <UpdateBar />
       <Toasts />
+      <Sources />
+      <Cropper />
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}
     </>
   );
