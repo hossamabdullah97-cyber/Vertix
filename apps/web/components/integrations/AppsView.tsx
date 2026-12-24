@@ -6,49 +6,18 @@ import type { TFunction } from 'i18next';
 import { authFetch } from '@/lib/client';
 import { formatRelativeTime } from '@/lib/format';
 import { readableOn } from '@/lib/color';
+import { AUDIENCE_APPS, BRAND, CHANNEL_APPS, RANK, stateOf, VIA_AUTOMATION, VIA_WEBHOOK, type AppState, type Provider } from '@/lib/integrations';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { SearchField } from '@/components/ui/Page';
 import { Sheet } from '@/components/ui/Sheet';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { CopyField, Field, Notice, SheetSection, Toggle, iso, type Handoff } from './shared';
-import { CHANNEL_APPS, ChannelSettings, ChannelSetup } from './ChannelSetup';
-import { AUDIENCE_APPS, AudienceSettings, AudienceSetup } from './AudienceSetup';
+import { ChannelSettings, ChannelSetup } from './ChannelSetup';
+import { AudienceSettings, AudienceSetup } from './AudienceSetup';
 import { ZapierSetup } from './ZapierSetup';
 
-interface Connection {
-  status: 'CONNECTED' | 'DISCONNECTED' | 'ERROR' | 'SYNCING' | 'REQUIRES_REAUTH';
-  account: string | null;
-  lastSyncAt: string | null;
-  lastError: string | null;
-}
-interface Provider {
-  key: string;
-  name: string;
-  category: string;
-  description: string;
-  status: 'available' | 'coming_soon';
-  scopes: string[];
-  popular?: boolean;
-  connection: Connection | null;
-  supportsOAuth?: boolean;
-  oauthAppConfigured?: boolean;
-  crmSyncable?: boolean;
-}
-
-type State = 'connected' | 'attention' | 'ready' | 'ownApp' | 'soon';
-const RANK: Record<State, number> = { connected: 0, attention: 1, ready: 2, ownApp: 3, soon: 4 };
-
-function stateOf(p: Provider): State {
-  const s = p.connection?.status;
-  if (s === 'CONNECTED' || s === 'SYNCING') return 'connected';
-  if (s === 'ERROR' || s === 'REQUIRES_REAUTH') return 'attention';
-  if (p.status === 'available') return 'ready';
-  if (p.supportsOAuth) return 'ownApp';
-  return 'soon';
-}
-
-const DOT: Record<State, string> = {
+const DOT: Record<AppState, string> = {
   connected: 'bg-emerald-500',
   attention: 'bg-amber-500',
   ready: 'bg-accent',
@@ -56,26 +25,12 @@ const DOT: Record<State, string> = {
   soon: '',
 };
 
-/** Each app's own colour, behind its initial. */
-const BRAND: Record<string, string> = {
-  hubspot: '#ff7a59', salesforce: '#00a1e0', zoho_crm: '#e42527', pipedrive: '#017737', dynamics: '#0b53ce',
-  mailchimp: '#ffe01b', brevo: '#0b996e', klaviyo: '#232426', activecampaign: '#356ae6',
-  slack: '#4a154b', ms_teams: '#5059c9', whatsapp_business: '#25d366', telegram: '#26a5e4',
-  google_calendar: '#4285f4', outlook_calendar: '#0078d4', calendly: '#006bff',
-  google_workspace: '#4285f4', microsoft_365: '#d83b01', notion: '#191919', trello: '#0079bf', asana: '#f06a6a', clickup: '#7b68ee',
-  google_drive: '#1fa463', onedrive: '#0364b8', dropbox: '#0061ff',
-  zapier: '#ff4f00', make: '#6d00cc', n8n: '#ea4b71',
-  google_analytics: '#e37400', google_tag_manager: '#246fdb', meta_pixel: '#0866ff', linkedin_insight: '#0a66c2',
-};
 
 /** The app's description in the page's language; the API's text is English. */
 function describe(t: TFunction, p: Provider): string {
   return t(`integrations:apps.descriptions.${p.key}`, { defaultValue: p.description });
 }
 
-/** Tools that already take our webhooks, and the one an automation can post to. */
-const VIA_WEBHOOK = new Set(['make', 'n8n']);
-const VIA_AUTOMATION: Record<string, string> = { slack: 'new-lead-slack' };
 
 function AppLogo({ p, size = 36 }: { p: Provider; size?: number }) {
   const bg = BRAND[p.key] ?? '#64748b';

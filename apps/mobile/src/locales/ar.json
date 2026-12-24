@@ -737,7 +737,10 @@
     "occasions": "المناسبات",
     "occasionsBody": "المعارض والحملات على رسوم الأداء",
     "import": "استيراد وتصدير",
-    "importBody": "من ملف Excel أو إليه"
+    "importBody": "من ملف Excel أو إليه",
+    "leaveSecret": "اتركه",
+    "ownApp": "بتطبيقك الخاص",
+    "comma": "، "
   },
   "account": {
     "saved": "تم الحفظ",

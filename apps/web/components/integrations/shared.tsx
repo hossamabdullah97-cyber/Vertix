@@ -6,18 +6,6 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Icon } from '@/components/Icon';
 
-/**
- * The events the product actually sends, grouped the way people think of them.
- * The API's catalogue also lists a few that nothing emits yet; they are left
- * out of the pickers so no one subscribes to silence.
- */
-export const EVENT_GROUPS: { key: 'leads' | 'cards' | 'nfc' | 'team'; events: string[] }[] = [
-  { key: 'leads', events: ['lead.created', 'lead.updated', 'meeting.requested', 'quote.requested'] },
-  { key: 'cards', events: ['card.viewed', 'contact.saved'] },
-  { key: 'nfc', events: ['nfc.tapped'] },
-  { key: 'team', events: ['member.added'] },
-];
-export const LIVE_EVENTS = EVENT_GROUPS.flatMap((g) => g.events);
 
 /** A readable name for an event key, or the key itself when it has none. */
 export function eventLabel(t: TFunction, key: string): string {
@@ -30,6 +18,8 @@ export function eventLabel(t: TFunction, key: string): string {
  * in the other script keeps its place inside a translated sentence.
  */
 export const iso = (v: string) => `\u2068${v}\u2069`;
+
+export { EVENT_GROUPS, LIVE_EVENTS } from '@/lib/integrations';
 
 export type Role = 'OWNER' | 'ADMIN' | 'MANAGER' | 'EMPLOYEE';
 

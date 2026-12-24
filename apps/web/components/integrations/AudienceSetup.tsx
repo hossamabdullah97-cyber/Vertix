@@ -3,18 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
+import { KEY_PAGE } from '@/lib/integrations';
 import { Icon } from '@/components/Icon';
 import { Field, Notice, SheetSection, Toggle, iso } from './shared';
 
-/** Email-marketing tools connected with a key (AudienceService in the API): leads go to one of their lists. */
-export const AUDIENCE_APPS = new Set(['brevo', 'activecampaign', 'klaviyo']);
-
-/** Where each tool shows the key, for the steps. */
-const KEY_PAGE: Record<string, string> = {
-  brevo: 'https://app.brevo.com/settings/keys/api',
-  activecampaign: 'https://www.activecampaign.com/login',
-  klaviyo: 'https://www.klaviyo.com/settings/account/api-keys',
-};
 
 interface List {
   id: string;

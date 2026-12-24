@@ -7,9 +7,6 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { Field, Notice, SheetSection, Toggle, eventLabel, iso } from './shared';
 
-/** Apps that post to a chat or a channel (ChannelsService in the API), set up here rather than through OAuth. */
-export const CHANNEL_APPS = new Set(['telegram', 'ms_teams']);
-
 interface Settings {
   connected: boolean;
   status: string;

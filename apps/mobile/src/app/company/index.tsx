@@ -118,7 +118,7 @@ function Hub() {
       rows: [
         { key: 'results', icon: 'bars-up', to: '/stats/team', show: can(me, 'analytics') },
         { key: 'chips', icon: 'nfc', to: '/chips', show: can(me, 'chips') },
-        { key: 'integrations', icon: 'layers', to: web('/integrations', t('nav:items.integrations')), show: canOpen(me, '/integrations') },
+        { key: 'integrations', icon: 'layers', to: '/company/integrations', show: canOpen(me, '/integrations') },
       ],
     },
     {

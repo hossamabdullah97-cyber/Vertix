@@ -24,11 +24,13 @@ describe('appRoute', () => {
   });
 
   it('opens a page without its own screen in the website view', () => {
-    expect(appRoute('/integrations?tab=webhooks')).toBe('/web?path=%2Fintegrations%3Ftab%3Dwebhooks');
+    expect(appRoute('/developers')).toBe('/web?path=%2Fdevelopers');
     expect(appRoute('/workspace?section=files&org=o1')).toBe('/company/files?org=o1');
     expect(appRoute('/team?view=roles')).toBe('/team?view=roles');
     expect(appRoute('/team?team=t1&org=o1&x=1')).toBe('/team?team=t1&org=o1');
     expect(appRoute('/team')).toBe('/team');
+    expect(appRoute('/integrations?tab=webhooks&org=o1')).toBe('/company/integrations?tab=webhooks&org=o1');
+    expect(appRoute('vertexconnect://company/integrations?connected=hubspot')).toBe('/company/integrations?connected=hubspot');
     expect(appRoute('/workspace?section=sso')).toBe('/web?path=%2Fworkspace%3Fsection%3Dsso');
   });
 

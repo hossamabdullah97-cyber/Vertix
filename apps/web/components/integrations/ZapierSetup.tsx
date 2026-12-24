@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
+import { isZapierHook, ZAP_EVENTS } from '@/lib/integrations';
 import { Icon } from '@/components/Icon';
 import { Field, Notice, SheetSection, eventLabel } from './shared';
-
-/** The events a Zap can start from (apps/api/src/integrations/zapier/zapier.service.ts). */
-const ZAP_EVENTS = ['lead.created', 'meeting.requested', 'quote.requested', 'contact.saved', 'card.viewed', 'nfc.tapped'] as const;
 
 interface Hook {
   id: string;
@@ -15,16 +13,6 @@ interface Hook {
   events: string[];
   enabled: boolean;
   createdAt: string;
-}
-
-/** Zapier's own hook addresses only. */
-export function isZapierHook(url: string): boolean {
-  try {
-    const u = new URL(url.trim());
-    return u.protocol === 'https:' && /(^|\.)zapier\.com$/i.test(u.hostname);
-  } catch {
-    return false;
-  }
 }
 
 /**

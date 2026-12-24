@@ -4,32 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
 import { formatRelativeTime } from '@/lib/format';
+import { ACTIONS, EVENT_GROUPS, fieldsFor, isHookUrl, isPlaceholderUrl, OPERATORS, type Action, type AutomationDraft as Draft, type Condition } from '@/lib/integrations';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { EVENT_GROUPS, Empty, Field, Intro, ListSkeleton, Notice, Toggle, eventLabel, type Handoff } from './shared';
+import { Empty, Field, Intro, ListSkeleton, Notice, Toggle, eventLabel, type Handoff } from './shared';
 
-type Operator = 'equals' | 'not_equals' | 'contains' | 'not_contains' | 'exists' | 'not_exists' | 'gt' | 'lt';
-type ActionType = 'notify' | 'task' | 'webhook';
-interface Condition {
-  field: string;
-  operator: Operator | string;
-  value?: unknown;
-}
-interface Action {
-  type: ActionType | string;
-  config: Record<string, unknown>;
-}
-interface Draft {
-  id?: string;
-  name: string;
-  trigger: string;
-  matchType: 'ALL' | 'ANY';
-  conditions: Condition[];
-  actions: Action[];
-}
 interface Automation extends Required<Omit<Draft, 'id'>> {
   id: string;
   enabled: boolean;
@@ -49,23 +31,7 @@ interface Run {
   createdAt: string;
 }
 
-const OPERATORS: Operator[] = ['equals', 'not_equals', 'contains', 'not_contains', 'exists', 'not_exists', 'gt', 'lt'];
-const ACTIONS: ActionType[] = ['notify', 'task', 'webhook'];
 const ACTION_ICON: Record<string, string> = { notify: 'bell', task: 'list', webhook: 'send' };
-
-/** The fields an event's data carries, for the condition picker. */
-function fieldsFor(trigger: string): string[] {
-  if (trigger === 'lead.updated') return ['name', 'temperature', 'value', 'stageChanged'];
-  if (trigger.startsWith('lead.') || trigger === 'meeting.requested' || trigger === 'quote.requested')
-    return ['name', 'email', 'phone', 'company', 'source', 'intent', 'temperature', 'cardSlug'];
-  if (trigger === 'card.viewed' || trigger === 'contact.saved') return ['slug'];
-  if (trigger === 'nfc.tapped') return ['tagUid', 'cardSlug'];
-  if (trigger === 'member.added') return ['email', 'role'];
-  return [];
-}
-
-/** Template webhook URLs are placeholders; the owner types their own. */
-const isPlaceholderUrl = (u: unknown) => typeof u === 'string' && /X{4}|example\.com/.test(u);
 
 export function AutomationsView({ canManage, handoff, onHandled }: { canManage: boolean; handoff: Handoff; onHandled: () => void }) {
   const { t } = useTranslation('integrations');
@@ -320,7 +286,7 @@ function Builder({
     setErr('');
     if (!d.name.trim()) return setErr(t('automations.form.needName'));
     if (!d.actions.length) return setErr(t('automations.form.needAction'));
-    if (d.actions.some((a) => a.type === 'webhook' && !/^https:\/\/|^http:\/\/localhost/.test(String(a.config.url ?? '').trim()))) return setErr(t('automations.form.needUrl'));
+    if (d.actions.some((a) => a.type === 'webhook' && !isHookUrl(String(a.config.url ?? '')))) return setErr(t('automations.form.needUrl'));
     setBusy(true);
     const body = JSON.stringify({ name: d.name.trim(), trigger: d.trigger, matchType: d.matchType, conditions: d.conditions, actions: d.actions });
     try {
