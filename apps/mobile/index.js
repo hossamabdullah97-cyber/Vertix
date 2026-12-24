@@ -1,3 +1,4 @@
+import './src/lib/engine';
 import 'expo-router/entry';
 import { hasWidget } from './src/widget/card';
 

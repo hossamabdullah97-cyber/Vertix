@@ -28,7 +28,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   const { height } = useWindowDimensions();
   const [at, setAt] = useState(0);
   const other = currentLang() === 'ar' ? 'en' : 'ar';
-  const art = Math.max(250, Math.min(400, height - 440));
+  const art = Math.max(250, Math.min(370, height - 440));
   return (
     <View style={{ flex: 1, backgroundColor: c.brand, paddingTop: Math.max(top, 14) + 6, paddingBottom: Math.max(bottom, 16) + 8 }}>
       <LightBar />

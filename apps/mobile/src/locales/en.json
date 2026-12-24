@@ -51,7 +51,7 @@
     "calmBody": "People who leave their details on your card, or come back to it, show here.",
     "morning": "Good morning",
     "evening": "Good evening",
-    "scan": "Paper card",
+    "scan": "Scan a card",
     "code": "QR code",
     "todayTitle": "Talk to them today",
     "weekTitle": "This week",
@@ -494,7 +494,7 @@
     }
   },
   "scan": {
-    "title": "Scan a paper card",
+    "title": "Scan a card",
     "library": "Choose a photo from your phone",
     "hint": "Photograph the card up close",
     "langs": "Arabic or English, best in good light.",
