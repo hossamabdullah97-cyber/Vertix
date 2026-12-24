@@ -4,6 +4,8 @@ import { DEFAULT_PLAN } from './default-plan';
 import { morningAfter, nextTime } from './follow-up-times';
 import { EMAILS_A_DAY, FollowUpsService } from './follow-ups.service';
 
+/** The column itself, as Prisma names one to compare another with. */
+const STEP = { name: 'step' };
 const NOON = new Date('2026-12-27T10:00:00Z');
 const tenant = { orgId: 'org1', userId: 'u1', role: 'OWNER' } as never;
 
@@ -28,7 +30,7 @@ function setup(o: Over = {}) {
     ...o.row,
   };
   const db = {
-    followUp: { findMany: jest.fn(async () => [row]), findFirst: jest.fn(async () => row), findUnique: jest.fn(async () => ({ leadId: 'L1' })), updateMany: jest.fn(async (_: { data: Record<string, unknown> }) => ({ count: o.claimed ?? 1 })), upsert: jest.fn(async (_: { create: Record<string, unknown> }) => row) },
+    followUp: { fields: { step: STEP }, findMany: jest.fn(async (_: { where?: Record<string, unknown> }) => [row]), findFirst: jest.fn(async () => row), findUnique: jest.fn(async () => ({ leadId: 'L1' })), updateMany: jest.fn(async (_: { data: Record<string, unknown> }) => ({ count: o.claimed ?? 1 })), upsert: jest.fn(async (_: { create: Record<string, unknown> }) => row) },
     lead: { findFirst: jest.fn(async () => ({ id: 'L1', phone: row.lead.phone, email: row.lead.email })), updateMany: jest.fn(async () => ({ count: 1 })) },
     leadActivity: { create: jest.fn(async (_: { data: Record<string, unknown> }) => ({})), findFirst: jest.fn(async () => (o.meeting ? { id: 'a1' } : null)), count: jest.fn(async () => o.sentToday ?? 0) },
     organization: { findUnique: jest.fn(async () => ({ settings: { other: 1 } })), update: jest.fn(async (_: { data: unknown }) => ({})) },
@@ -74,8 +76,8 @@ describe('FollowUpsService', () => {
     await expect(one.service.sweep(NOON)).resolves.toEqual({ sent: 0, told: 1 });
     expect(one.notifications.notify).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1', type: 'lead.follow_up_due', metadata: expect.objectContaining({ leadId: 'L1', step: 1, total: 3 }) }));
     expect(one.mail.send).not.toHaveBeenCalled();
-    const told = setup({ row: { notifiedStep: 0 } });
-    await expect(told.service.sweep(NOON)).resolves.toEqual({ sent: 0, told: 0 });
+    // The database leaves out those told already, however many they are.
+    expect(one.db.followUp.findMany.mock.calls[0]![0].where).toMatchObject({ status: 'ON', nextAt: { lte: NOON }, notifiedStep: { lt: STEP } });
     const elsewhere = setup({ claimed: 0 });
     await expect(elsewhere.service.sweep(NOON)).resolves.toEqual({ sent: 0, told: 0 });
   });

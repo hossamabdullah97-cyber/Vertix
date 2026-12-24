@@ -225,10 +225,8 @@ export class FollowUpsService implements OnModuleInit, OnModuleDestroy {
     const out = { sent: 0, told: 0 };
     const hour = hourIn(this.zone, now);
     if (hour < DAY_STARTS || hour >= DAY_ENDS) return out;
-    const due = (await this.db.followUp.findMany({ where: { ...LIVE_ORG, status: 'ON', nextAt: { lte: now } }, orderBy: { nextAt: 'asc' }, take: PER_SWEEP * 4, select: SELECT }))
-      // Told once already: it waits for its owner.
-      .filter((r) => r.notifiedStep < r.step)
-      .slice(0, PER_SWEEP);
+    // Those told once already wait for their owner; left out here, so however many wait, a new one is still reached.
+    const due = await this.db.followUp.findMany({ where: { ...LIVE_ORG, status: 'ON', nextAt: { lte: now }, notifiedStep: { lt: this.prisma.client.followUp.fields.step } }, orderBy: { nextAt: 'asc' }, take: PER_SWEEP, select: SELECT });
     for (const row of due) {
       const why = await this.over(row);
       if (why) {
