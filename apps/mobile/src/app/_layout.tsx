@@ -12,6 +12,7 @@ import { startI18n } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
 import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
+import { OnPhone } from '@/components/OnPhone';
 import { Reading } from '@/components/Reading';
 import { Toasts } from '@/components/Toast';
 import { UpdateBar } from '@/components/UpdateBar';
@@ -135,6 +136,7 @@ function Navigator() {
           <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      {signedIn && <OnPhone />}
       <UpdateBar />
       <Toasts />
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}

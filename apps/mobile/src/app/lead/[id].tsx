@@ -11,8 +11,10 @@ import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
 import { leadName, Ring, RoundAction, Score, useSign } from '@/components/people';
 import { TimeField } from '@/components/studio/TimeField';
-import { Avatar, Button, Card, Divider, Icon, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
+import { Avatar, Button, Card, Divider, Icon, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
+import { toast } from '@/components/Toast';
+import { canSaveContacts, saveContact } from '@/lib/phone';
 import { reachOut, type Channel } from '@/lib/reach';
 import { ConnectionBar } from '@/components/ConnectionBar';
 import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type Task } from '@/lib/crm';
@@ -213,6 +215,12 @@ export default function LeadScreen() {
       <ConnectionBar savedAt={lead.savedAt} />
       {kept ? <Notice>{t('offline.kept')}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
+
+      {canSaveContacts && (l.phone || l.email) ? (
+        <Card padded={false}>
+          <ListItem title={t('lead.saveContact')} leading={<Icon name="user-plus" size={21} color={c.accentText} />} onPress={() => void saveContact(l).then((done) => done && toast(t('lead.savedContact')), () => setError(t('lead.cannotOpen')))} testID="lead-save-contact" />
+        </Card>
+      ) : null}
 
       {stages.data && stages.data.length > 0 && (
         <View style={{ gap: 10 }}>

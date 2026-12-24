@@ -128,7 +128,9 @@
       "task": "Meeting with {{name}}"
     },
     "suggested": "Suggested",
-    "otherMessages": "Other messages"
+    "otherMessages": "Other messages",
+    "saveContact": "Save to phone contacts",
+    "savedContact": "Saved to your phone"
   },
   "add": {
     "title": "Add a lead",
@@ -508,7 +510,17 @@
     "failed": "We couldn’t read it",
     "failedBody": "Hold the phone closer, away from glare, and take it again.",
     "notCard": "This doesn’t look like a business card",
-    "offline": "Reading a card needs the internet. Check the connection, or type the details yourself."
+    "offline": "Reading a card needs the internet. Check the connection, or type the details yourself.",
+    "mode": {
+      "paper": "Paper card",
+      "code": "QR code"
+    },
+    "codeHint": "Point the camera at the code",
+    "codeBody": "The code on their card, or on their phone.",
+    "codeUnknown": "There are no contact details in this code.",
+    "snap": "Take the photo",
+    "torchOn": "Turn the light on",
+    "torchOff": "Turn the light off"
   },
   "share": {
     "title": "Share your card",
@@ -608,5 +620,16 @@
       "clicked": "Tapped a link",
       "tapped": "Tapped a chip"
     }
+  },
+  "widget": {
+    "add": "Put your code on the home screen",
+    "body": "There without opening the app",
+    "failed": "On your home screen: press and hold, then Widgets, and choose Vertex Connect.",
+    "hint": "Tap to share your card"
+  },
+  "shortcuts": {
+    "share": "Share my card",
+    "scan": "Scan a card",
+    "add": "Add a lead"
   }
 }

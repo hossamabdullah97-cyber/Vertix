@@ -13,6 +13,7 @@ import { enablePush, pushState, type PushState } from '@/lib/push';
 import { pendingCount } from '@/lib/outbox';
 import { lockAvailable, lockEnabled, setLockEnabled } from '@/lib/lock';
 import { useSession, type Me } from '@/lib/session';
+import { hasWidget, pinWidget } from '@/widget/card';
 import { canOpen } from '@/web/permissions';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
@@ -193,6 +194,12 @@ export default function More() {
             testID="more-language"
           />
           <Divider />
+          {hasWidget && (
+            <>
+              <ListItem title={t('widget.add')} subtitle={t('widget.body')} leading={<Icon name="qr" size={20} color={c.accentText} />} onPress={() => void pinWidget().then((ok) => !ok && Alert.alert(t('widget.add'), t('widget.failed')), () => Alert.alert(t('widget.add'), t('widget.failed')))} testID="more-widget" />
+              <Divider />
+            </>
+          )}
           <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => router.push('/help')} testID="more-help" />
           <Divider />
           <ListItem title={t('more.privacy')} leading={<Icon name="shield" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
