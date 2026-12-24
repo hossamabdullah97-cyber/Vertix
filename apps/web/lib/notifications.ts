@@ -117,7 +117,7 @@ export function describe(n: Notif, t: TFunction, locale: Locale = 'en'): { title
       };
     }
     case 'member.joined':
-      return { title: t('notifications:types.memberJoined', { name: iso(n.body ?? '') }), body: role(m.role) ? t('notifications:types.memberAddedBody', { role: role(m.role) }) : '' };
+      return { title: t('notifications:types.memberJoined', { name: iso(n.body ?? '') }), body: role(m.role) ? t('notifications:types.memberJoinedBody', { role: role(m.role) }) : '' };
     case 'member.declined':
       return { title: t('notifications:types.memberDeclined', { name: iso(n.body ?? '') }), body: '' };
     case 'card.moved_in':

@@ -72,11 +72,12 @@ export function AreaChart({ values, height, labels, label, dot = true }: { value
 export function Change({ pct, big = false }: { pct: number | null; big?: boolean }) {
   const c = useColors();
   if (pct === null) return null;
-  const up = pct >= 0;
+  const same = Math.round(Math.abs(pct)) === 0;
+  const up = pct > 0;
   return (
-    <View style={{ backgroundColor: up ? c.successSoft : c.dangerSoft, borderRadius: 8, paddingHorizontal: 7 }}>
-      <Text weight="semibold" style={{ color: up ? c.success : c.danger, fontSize: big ? 14 : 12, lineHeight: big ? 24 : 20 }}>
-        {`\u2066${up ? '+' : '−'}${Math.min(999, Math.round(Math.abs(pct)))}%\u2069`}
+    <View style={{ backgroundColor: same ? c.canvas : up ? c.successSoft : c.dangerSoft, borderRadius: 8, paddingHorizontal: 7 }}>
+      <Text weight="semibold" style={{ color: same ? c.muted : up ? c.success : c.danger, fontSize: big ? 14 : 12, lineHeight: big ? 24 : 20 }}>
+        {`\u2066${same ? '' : up ? '+' : '−'}${Math.min(999, Math.round(Math.abs(pct)))}%\u2069`}
       </Text>
     </View>
   );

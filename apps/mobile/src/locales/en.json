@@ -3,7 +3,8 @@
     "cancel": "Cancel",
     "offline": "No connection. Check your internet and try again.",
     "close": "Close",
-    "undo": "Undo"
+    "undo": "Undo",
+    "loading": "Loading…"
   },
   "tabs": {
     "home": "Home",

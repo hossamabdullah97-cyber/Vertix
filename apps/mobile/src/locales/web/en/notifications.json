@@ -89,6 +89,7 @@
     "webhookFailedBody": "“{{event}}” failed after several attempts.",
     "memberAdded": "You were added to the workspace",
     "memberAddedBody": "Your role: {{role}}",
+    "memberJoinedBody": "Role: {{role}}",
     "roleChanged": "Your role changed",
     "roleChangedBody": "You're now {{role}}.",
     "suspended": "Your access was suspended",

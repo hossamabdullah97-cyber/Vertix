@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Field, Icon, Loading, Notice, Row, Screen, Text } from '@/components/ui';
+import { Button, Card, Field, Icon, LoadingPage, Notice, Row, Screen, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ltr } from '@/lib/card-editor';
 import { currentLang } from '@/lib/i18n';
@@ -30,7 +30,7 @@ export default function DeleteAccount() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const p = plan.data;
-  if (!p) return plan.error ? <Notice tone="danger">{plan.error}</Notice> : <Loading />;
+  if (!p) return plan.error ? <Notice tone="danger">{plan.error}</Notice> : <LoadingPage />;
   const names = (list: { name: string }[]) => list.map((x) => x.name).join(currentLang() === 'ar' ? '، ' : ', ');
   const ready = !p.blockers.length && email.trim().toLowerCase() === (me?.email ?? '').toLowerCase() && (!p.hasPassword || password) && (!p.twoFactor || code.trim());
   async function remove() {

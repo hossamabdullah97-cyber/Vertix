@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Loading, Notice, Screen, Segmented, Text } from '@/components/ui';
+import { Button, Field, LoadingPage, Notice, Screen, Segmented, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
 import type { Lead } from '@/lib/crm';
 import { useApi } from '@/lib/use-api';
@@ -33,7 +33,7 @@ export default function EditLead() {
     }
   }, [lead.data, form]);
 
-  if (!form) return lead.error ? <Notice tone="danger">{lead.error}</Notice> : <Loading />;
+  if (!form) return lead.error ? <Notice tone="danger">{lead.error}</Notice> : <LoadingPage />;
   const set = (k: keyof Form) => (v: string) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const value = form.value.trim() === '' ? 0 : Number(form.value.replace(/[,\s]/g, ''));
   const valueBad = !Number.isFinite(value) || value < 0;

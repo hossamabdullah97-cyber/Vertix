@@ -7,10 +7,10 @@ import { runUpdate, useUpdateReady, useUpdateWatch } from '@/lib/updates';
 import { useColors } from '@/lib/theme';
 import { Icon, Text } from './ui';
 
-/** Where someone may be in the middle of something a restart would lose. */
-const BUSY = /^\/(card\/edit|lead\/new|lead\/edit|scan|chip$|share|account|web|register|forgot|login)/;
+/** The app's own four places: nobody is in the middle of something there that a restart would lose. */
+const PLACES = ['/', '/leads', '/stats', '/cards'];
 
-/** Over every screen, once a new version of the app is on the phone: run it now, or leave it for the next start. */
+/** Above the bar of the app's places, once a new version is on the phone: run it now, or leave it for the next start. */
 export function UpdateBar() {
   useUpdateWatch();
   const ready = useUpdateReady();
@@ -20,9 +20,9 @@ export function UpdateBar() {
   const insets = useSafeAreaInsets();
   const c = useColors();
   const { t } = useTranslation();
-  if (!ready || later || BUSY.test(path)) return null;
+  if (!ready || later || !PLACES.includes(path)) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', start: 12, end: 12, top: insets.top + 8, alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', start: 12, end: 12, bottom: Math.max(insets.bottom, 14) + 72 + 30, alignItems: 'center' }}>
       <View accessibilityLiveRegion="polite" testID="update-bar" style={{ width: '100%', maxWidth: 480, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingStart: 14, paddingEnd: 4, paddingVertical: 6, elevation: 6, shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 4 } }}>
         <Icon name="download" size={20} color={c.accentText} />
         <Text size="sm" weight="medium" style={{ flex: 1 }}>
