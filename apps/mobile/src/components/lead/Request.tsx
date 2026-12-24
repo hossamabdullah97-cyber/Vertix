@@ -13,8 +13,10 @@ type Decision = 'ACCEPT' | 'DECLINE';
 
 /** The meeting a visitor asked for through the card's form, if any. */
 export const meetingAsked = (activities: LeadActivity[]) => activities.find((a) => a.type === 'MEETING' && typeof a.metadata?.meetingAt === 'string' && !a.metadata.manual) ?? null;
+/** Where a lead's first note was written by whoever added them. */
+const BY_HAND = new Set(['manual', 'in_person', 'card_scan', 'zapier']);
 /** What they wrote themselves when they left their details. */
-export const wroteItself = (a: LeadActivity) => (a.type === 'NOTE' && a.metadata?.manual !== true && !a.metadata?.by && typeof a.metadata?.note === 'string' && a.metadata.note.trim() ? a.metadata.note.trim() : null);
+export const wroteItself = (a: LeadActivity) => (a.type === 'NOTE' && a.metadata?.manual !== true && !a.metadata?.by && !BY_HAND.has(String(a.metadata?.source ?? '')) && typeof a.metadata?.note === 'string' && a.metadata.note.trim() ? a.metadata.note.trim() : null);
 
 /** A visitor's own words, as they left them on the card. */
 export function TheirWords({ text, when }: { text: string; when: string }) {

@@ -8,6 +8,7 @@ import { normalizeUid } from '@vertex/shared';
 import type { Prisma, TenantContext } from '@vertex/db';
 import { CardScanError, CardScanner } from './card-scan';
 import { leadsVisibleTo } from './lead-visibility';
+import { TaskRemindersService } from '../tasks/task-reminders.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { LeadAlertsService } from '../notifications/lead-alerts.service';
@@ -57,6 +58,7 @@ export class LeadsService {
     private readonly mail: MailService,
     @Optional() private readonly fields?: CustomFieldsService,
     @Optional() private readonly calendar?: GoogleCalendarService,
+    @Optional() private readonly reminders?: TaskRemindersService,
   ) {}
 
   private get db() {
@@ -386,6 +388,8 @@ export class LeadsService {
         value: true,
         temperature: true,
         source: true,
+        metAt: true,
+        photoUrl: true,
         stageId: true,
         assignedTo: true,
         firstContactedAt: true,
@@ -412,6 +416,8 @@ export class LeadsService {
         value: true,
         temperature: true,
         source: true,
+        metAt: true,
+        photoUrl: true,
         stageId: true,
         assignedTo: true,
         firstContactedAt: true,
@@ -660,21 +666,38 @@ export class LeadsService {
 
   /** A lead someone adds themselves (typed, or read from a paper card), assigned to them. */
   async create(tenant: TenantContext, input: CreateLeadInput) {
+    const now = new Date();
     const stage = await this.db.pipelineStage.findFirst({ orderBy: { order: 'asc' }, select: { id: true } });
-    const lead = await this.db.lead.create({
-      data: {
-        orgId: tenant.orgId,
-        assignedTo: tenant.userId,
-        stageId: stage?.id,
-        name: input.name || undefined,
-        email: input.email || undefined,
-        phone: input.phone || undefined,
-        company: input.company || undefined,
-        source: input.source,
-        temperature: 'WARM',
-      },
-      select: { id: true, name: true, email: true, phone: true, company: true, score: true, value: true, temperature: true, source: true, stageId: true, createdAt: true, card: { select: { slug: true } } },
-    });
+    const select = { id: true, name: true, email: true, phone: true, company: true, score: true, value: true, temperature: true, source: true, metAt: true, photoUrl: true, stageId: true, createdAt: true, card: { select: { slug: true } } } as const;
+    const make = () =>
+      this.db.lead.create({
+        data: {
+          ...(input.id ? { id: input.id } : {}),
+          orgId: tenant.orgId,
+          assignedTo: tenant.userId,
+          stageId: stage?.id,
+          name: input.name || undefined,
+          email: input.email || undefined,
+          phone: input.phone || undefined,
+          company: input.company || undefined,
+          source: input.source,
+          temperature: input.temperature ?? 'WARM',
+          metAt: input.metAt || undefined,
+          photoUrl: input.photoUrl,
+          ...(input.contacted ? { firstContactedAt: now, lastContactedAt: now } : {}),
+        },
+        select,
+      });
+    let lead: Awaited<ReturnType<typeof make>>;
+    try {
+      lead = await make();
+    } catch (e) {
+      if (!input.id || (e as { code?: string }).code !== 'P2002') throw e;
+      // Sent before, and the answer lost on the way: it is there already, with all that came with it.
+      const there = await this.db.lead.findFirst({ where: { id: input.id, assignedTo: tenant.userId }, select });
+      if (!there) throw new ConflictException('This lead was already added');
+      return there;
+    }
     // What the lead record has no column for is kept as its first note.
     const lines = [
       input.title && `${input.title}`,
@@ -684,8 +707,17 @@ export class LeadsService {
     ].filter(Boolean);
     if (lines.length) {
       await this.db.leadActivity.create({
-        data: { leadId: lead.id, type: 'NOTE', metadata: { note: lines.join('\n'), title: input.title ?? null, website: input.website ?? null, address: input.address ?? null, source: input.source } },
+        data: { leadId: lead.id, type: 'NOTE', metadata: { note: lines.join('\n'), by: tenant.userId, title: input.title ?? null, website: input.website ?? null, address: input.address ?? null, source: input.source } },
       });
+    }
+    // Written to as they were added: on the record like any other contact.
+    if (input.contacted) await this.db.leadActivity.create({ data: { leadId: lead.id, type: input.contacted, metadata: { note: null, by: tenant.userId, manual: true } } });
+    if (input.remind) {
+      const task = await this.db.task.create({
+        data: { orgId: tenant.orgId, assignedTo: tenant.userId, leadId: lead.id, title: input.remind.title, dueDate: new Date(input.remind.at) },
+        select: { id: true, completed: true, dueDate: true },
+      });
+      this.reminders?.watch(task);
     }
     void this.webhooks.emit(tenant.orgId, 'lead.created', { leadId: lead.id, name: lead.name, email: lead.email, phone: lead.phone, company: lead.company, source: input.source }).catch(() => undefined);
     return lead;
@@ -711,6 +743,8 @@ export class LeadsService {
       email?: string | null;
       phone?: string | null;
       company?: string | null;
+      metAt?: string | null;
+      photoUrl?: string | null;
       /** The workspace's own fields, by field id; an empty value clears one. */
       customFields?: Record<string, unknown>;
     },
@@ -742,9 +776,11 @@ export class LeadsService {
         ...(input.email !== undefined ? { email: input.email } : {}),
         ...(input.phone !== undefined ? { phone: input.phone } : {}),
         ...(input.company !== undefined ? { company: input.company } : {}),
+        ...(input.metAt !== undefined ? { metAt: input.metAt } : {}),
+        ...(input.photoUrl !== undefined ? { photoUrl: input.photoUrl } : {}),
         ...(customFields !== undefined ? { customFields } : {}),
       },
-      select: { id: true, stageId: true, temperature: true, value: true, name: true, email: true, phone: true, company: true, customFields: true },
+      select: { id: true, stageId: true, temperature: true, value: true, name: true, email: true, phone: true, company: true, metAt: true, photoUrl: true, customFields: true },
     });
 
     // Record a STAGE_CHANGE activity so the timeline reflects real movement.

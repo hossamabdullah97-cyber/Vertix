@@ -13,7 +13,8 @@ import { activeOrg, api, ApiError } from './api';
  * - a change (PATCH, PUT, DELETE) whose connection failed on the way waits too,
  *   since sending it twice does no harm;
  * - a new record (POST) whose connection failed is not sent again: it may have
- *   arrived, and a second one would be a duplicate.
+ *   arrived, and a second one would be a duplicate; unless it carries an id of
+ *   its own (`once`), by which the API knows it.
  * A change the API refuses when it finally arrives is dropped and counted.
  */
 
@@ -77,16 +78,17 @@ export const isTemporary = (err: unknown) => [0, 429, 502, 503, 504].includes((e
  * A change, sent now if it can be, else kept to send later. Callers show
  * "saved on this phone" for a queued one.
  */
-export async function write<T>(path: string, init: { method: 'POST' | 'PATCH' | 'PUT' | 'DELETE'; json?: unknown }): Promise<Written<T>> {
+export async function write<T>(path: string, init: { method: 'POST' | 'PATCH' | 'PUT' | 'DELETE'; json?: unknown; once?: boolean }): Promise<Written<T>> {
   const keep = async () => {
     await hold({ path, method: init.method, body: init.json === undefined ? null : JSON.stringify(init.json), orgId: await activeOrg() });
     return { queued: true } as const;
   };
   if (!(await isOnline())) return keep();
   try {
-    return { queued: false, data: await api<T>(path, init) };
+    const { once: _once, ...sent } = init;
+    return { queued: false, data: await api<T>(path, sent) };
   } catch (e) {
-    if (e instanceof ApiError && e.status === 0 && init.method !== 'POST') return keep();
+    if (e instanceof ApiError && e.status === 0 && (init.method !== 'POST' || init.once)) return keep();
     throw e;
   }
 }

@@ -117,7 +117,7 @@ function Navigator() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="lead/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="lead/new" options={{ title: t('add.title') }} />
+          <Stack.Screen name="lead/new" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="scan" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#101216' } }} />
           <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
           <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />

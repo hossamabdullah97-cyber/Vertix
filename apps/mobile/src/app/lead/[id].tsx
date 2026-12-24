@@ -13,6 +13,7 @@ import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
 import { leadName, RoundAction, useSign } from '@/components/people';
 import { Mark } from '@/components/Setting';
+import { usePhoto } from '@/components/studio/PhotoField';
 import { TimeField } from '@/components/studio/TimeField';
 import { Badge, Button, Card, faceColor, Icon, initialsOf, ListItem, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
@@ -73,6 +74,7 @@ export default function LeadScreen() {
   /** Something written here waits on the phone for a connection. */
   const [kept, setKept] = useState(false);
 
+  const photo = usePhoto(t('moment.addPhoto'), [1, 1], (photoUrl) => void patch({ photoUrl }));
   const [writing, setWriting] = useState(false);
   const [picking, setPicking] = useState<'stage' | 'remind' | null>(null);
   const [meeting, setMeeting] = useState<string | null>(null);
@@ -101,10 +103,10 @@ export default function LeadScreen() {
     }
   }
 
-  async function patch(change: { stageId?: string; customFields?: Record<string, CustomFieldValue | null> }) {
+  async function patch(change: { stageId?: string; photoUrl?: string; customFields?: Record<string, CustomFieldValue | null> }) {
     if (!l) return;
     const customFields = { ...l.customFields, ...change.customFields } as Lead['customFields'];
-    lead.setData({ ...l, stageId: change.stageId ?? l.stageId, customFields });
+    lead.setData({ ...l, stageId: change.stageId ?? l.stageId, photoUrl: change.photoUrl ?? l.photoUrl, customFields });
     try {
       const r = await write(`/leads/${id}`, { method: 'PATCH', json: change });
       if (r.queued) setKept(true);
@@ -163,11 +165,14 @@ export default function LeadScreen() {
   ];
   const tall = Math.max(top, 14) + 290;
   const hero = (
-    <PersonStage color={faceColor(name)} initials={initialsOf(name)} height={tall} lift={LAP}>
+    <PersonStage photo={l.photoUrl} color={faceColor(name)} initials={initialsOf(name)} height={tall} lift={LAP}>
       <LightBar />
       <Row style={{ paddingTop: Math.max(top, 12) + 6, paddingHorizontal: 16, justifyContent: 'space-between' }}>
         <GlassButton icon="back" flip label={t('lead.back')} onPress={leave} testID="lead-back" />
-        <GlassButton icon="pen" word={t('lead.edit')} label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
+        <Row gap={8}>
+          {l.photoUrl ? null : <GlassButton icon="camera" label={t('moment.addPhoto')} onPress={() => photo.open()} testID="lead-photo" />}
+          <GlassButton icon="pen" word={t('lead.edit')} label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
+        </Row>
       </Row>
       <View style={{ position: 'absolute', start: 22, end: 22, bottom: LAP + 14 }}>
         <Text weight="bold" numberOfLines={1} accessibilityRole="header" style={{ color: '#FFFFFF', fontSize: 27, lineHeight: 40 }}>
@@ -197,7 +202,7 @@ export default function LeadScreen() {
                 {t(waiting !== null && waiting >= 24 ? 'lead.now.waiting' : seen?.warmth === 'HOT' ? 'lead.now.hot' : waiting !== null ? 'lead.now.fresh' : 'lead.now.keep')}
               </Text>
               <Text size="sm" tone="muted">
-                {[seen ? `${say(seen.sign)}${comma}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
+                {[seen ? `${say(seen.sign, l.metAt)}${comma}${relative(seen.sign.at)}` : null, waiting !== null && waiting >= 24 ? t('lead.waiting', { count: Math.floor(waiting / 24) }) : null].filter(Boolean).join('. ')}
               </Text>
             </View>
           </Row>

@@ -14,6 +14,8 @@ const SELECT = {
   value: true,
   temperature: true,
   source: true,
+  metAt: true,
+  photoUrl: true,
   stageId: true,
   assignedTo: true,
   firstContactedAt: true,

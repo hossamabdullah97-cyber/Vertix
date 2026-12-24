@@ -9,6 +9,9 @@ export interface Lead {
   value: number;
   temperature: 'COLD' | 'WARM' | 'HOT';
   source: string;
+  /** Where they were met, in the owner's words. */
+  metAt?: string | null;
+  photoUrl?: string | null;
   stageId: string | null;
   assignedTo?: string | null;
   firstContactedAt?: string | null;

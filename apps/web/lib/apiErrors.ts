@@ -164,6 +164,7 @@ export const AR_MESSAGES: Record<string, string> = {
   'That time is no longer free': 'هذا الموعد لم يعد متاحاً',
   'Someone else has asked for this time since': 'طلب شخص آخر هذا الموعد في هذه الأثناء',
   'This meeting time has passed': 'موعد هذا الاجتماع قد مضى',
+  'This lead was already added': 'أُضيف هذا العميل من قبل',
   'This lead has no meeting request': 'لا يوجد طلب اجتماع لهذا العميل',
   'Already accepted': 'تم قبوله بالفعل',
   'Already declined': 'تم رفضه بالفعل',
