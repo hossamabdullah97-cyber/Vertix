@@ -161,7 +161,7 @@ function Group({ title, items, onOpen }: { title: string; items: Provider[]; onO
         {title}
         <span className="tabular text-sm font-normal text-muted">{items.length}</span>
       </h2>
-      <div className="grid grid-cols-[minmax(0,1fr)] max-md:divide-y max-md:divide-line md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] max-md:divide-y max-md:divide-line md:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] md:gap-3">
         {items.map((p) => (
           <Tile key={p.key} p={p} onOpen={() => onOpen(p.key)} />
         ))}
@@ -177,7 +177,7 @@ function Tile({ p, onOpen }: { p: Provider; onOpen: () => void }) {
     // On a phone a line of a list, so the many apps are gone through quickly; wider, a card with what it does.
     <button
       onClick={onOpen}
-      className="flex min-w-0 items-center gap-3.5 py-3 text-start outline-none focus-visible:shadow-[var(--v-ring)] md:items-start md:rounded-[22px] md:bg-surface md:p-5"
+      className="flex min-w-0 items-center gap-3.5 py-3 text-start outline-none focus-visible:shadow-[var(--v-ring)] md:items-start md:rounded-[20px] md:bg-surface md:p-4"
     >
       <AppLogo p={p} size={44} />
       <span className="min-w-0 flex-1">
@@ -186,7 +186,7 @@ function Tile({ p, onOpen }: { p: Provider; onOpen: () => void }) {
           {DOT[state] && <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[state]}`} />}
           {t(`apps.state.${state}`)}
         </span>
-        <span className="mt-2 line-clamp-2 text-base leading-snug text-muted max-md:hidden">{describe(t, p)}</span>
+        <span className="mt-1.5 line-clamp-3 text-base leading-snug text-muted max-md:hidden">{describe(t, p)}</span>
       </span>
       <Icon name="chevron-down" size={16} className="shrink-0 -rotate-90 text-muted rtl:rotate-90 md:hidden" />
     </button>
