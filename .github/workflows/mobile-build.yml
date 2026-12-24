@@ -110,4 +110,5 @@ jobs:
         run: |
           $EAS build:list --limit 6 --json --non-interactive > /tmp/builds.json
           jq -r '.[] | [.id, .platform, .buildProfile, .status, (.gitCommitHash // "")[0:7], .createdAt, (.artifacts.applicationArchiveUrl // "-"), (.error.message // "")] | @tsv' /tmp/builds.json
-          $EAS channel:view "$PROFILE" --non-interactive
+          # The small install file takes its updates from the preview channel.
+          $EAS channel:view "${PROFILE/phone/preview}" --non-interactive
