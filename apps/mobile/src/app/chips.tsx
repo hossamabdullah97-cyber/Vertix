@@ -83,7 +83,7 @@ export default function Chips() {
       )}
       {all.length > 5 && <SearchField value={q} onChange={setQ} label={t('search')} />}
       {all.length > 1 && <Segmented<Filter> value={filter} onChange={setFilter} options={(['all', 'ACTIVE', 'UNASSIGNED', 'DISABLED'] as const).map((f) => ({ value: f, label: t(`filters.${f}`) }))} />}
-      {chips.data && !all.length ? <Empty icon="nfc" title={t('summary.chips', { count: 0 })} body={t('link.subtitle')} /> : null}
+      {chips.data && !all.length ? <Empty icon="nfc" title={t('translation:chips.none')} body={t('link.subtitle')} /> : null}
       {chips.data && all.length > 0 && !shown.length ? <Empty icon="search" title={t('empty.noMatch')} /> : null}
       {shown.map((x) => (
         <Press key={x.id} onPress={() => setOpen(x.id)} testID="chip-row">

@@ -13,7 +13,8 @@ import { enablePush, pushState, type PushState } from '@/lib/push';
 import { pendingCount } from '@/lib/outbox';
 import { lockAvailable, lockEnabled, setLockEnabled } from '@/lib/lock';
 import { useSession, type Me } from '@/lib/session';
-import { hasWidget, pinWidget } from '@/widget/card';
+import { WidgetSheet } from '@/components/WidgetSheet';
+import { hasWidget } from '@/widget/card';
 import { canOpen } from '@/web/permissions';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
@@ -44,6 +45,7 @@ export default function More() {
   const { me, workspace, workspaces, signOut } = useSession();
   const invites = useApi<unknown[]>('/invitations');
   const [restart, setRestart] = useState(false);
+  const [widget, setWidget] = useState(false);
   const role = workspace?.role ?? me?.role;
   const lang = currentLang();
   const [push, setPush] = useState<PushState>('unavailable');
@@ -196,7 +198,7 @@ export default function More() {
           <Divider />
           {hasWidget && (
             <>
-              <ListItem title={t('widget.add')} subtitle={t('widget.body')} leading={<Icon name="qr" size={20} color={c.accentText} />} onPress={() => void pinWidget().then((ok) => !ok && Alert.alert(t('widget.add'), t('widget.failed')), () => Alert.alert(t('widget.add'), t('widget.failed')))} testID="more-widget" />
+              <ListItem title={t('widget.add')} subtitle={t('widget.body')} leading={<Icon name="qr" size={20} color={c.accentText} />} onPress={() => setWidget(true)} testID="more-widget" />
               <Divider />
             </>
           )}
@@ -220,6 +222,7 @@ export default function More() {
         {restart && <Notice>{t('more.restart')}</Notice>}
       </View>
 
+      {hasWidget && <WidgetSheet open={widget} onClose={() => setWidget(false)} />}
       <Button label={t('more.signOut')} kind="danger" icon="logout" onPress={confirmSignOut} testID="more-sign-out" />
       <Button label={t('more.deleteAccount')} kind="ghost" onPress={() => router.push('/account/delete')} />
     </Screen>

@@ -568,7 +568,8 @@
     "byNumber": "Add by serial number",
     "taps_one": "1 tap",
     "taps_other": "{{value}} taps",
-    "taps_zero": "Not tapped yet"
+    "taps_zero": "Not tapped yet",
+    "none": "No chips yet"
   },
   "workspace": {
     "files": "Shared logos and pictures",
@@ -625,7 +626,9 @@
     "add": "Put your code on the home screen",
     "body": "There without opening the app",
     "failed": "On your home screen: press and hold, then Widgets, and choose Vertex Connect.",
-    "hint": "Tap to share your card"
+    "hint": "Tap to share your card",
+    "about": "Your card's code on your home screen, for the person in front of you to scan. A tap on it opens sharing.",
+    "put": "Put it there"
   },
   "shortcuts": {
     "share": "Share my card",
