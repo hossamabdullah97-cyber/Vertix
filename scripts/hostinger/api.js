@@ -1,11 +1,14 @@
 // Hostinger's entry file for the API (built by build.mjs api). As the Docker
 // image does, pending database migrations go first: a failed one keeps the
-// API from starting on a schema its code does not match.
+// API from starting on a schema its code does not match. The database is asked
+// which it has, so Prisma's command-line tool runs only when there is one to
+// apply: a start with nothing to apply does not depend on that tool working.
 //
 // When it cannot start, it does not just stop: Hostinger then answers a bare
 // 503 that says nothing. It answers 503 itself, naming the stage and the error
 // code (never an address, a name or a password), and tries again by itself.
 const { spawn } = require('node:child_process');
+const { readdirSync } = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
@@ -15,7 +18,35 @@ const root = path.join(__dirname, '../..');
 const db = path.join(root, 'packages/db');
 const startedAt = Date.now();
 
-function migrate() {
+/** Whether the database already has every migration in the repository; throws when it cannot be asked. */
+async function upToDate() {
+  const { PrismaClient } = require(require.resolve('@prisma/client', { paths: [db] }));
+  const client = new PrismaClient({ log: [] });
+  try {
+    const rows = await client.$queryRawUnsafe('SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL');
+    const has = new Set(rows.map((r) => r.migration_name));
+    const all = readdirSync(path.join(db, 'prisma/migrations'), { withFileTypes: true }).filter((d) => d.isDirectory());
+    return all.length > 0 && all.every((d) => has.has(d.name));
+  } finally {
+    await client.$disconnect().catch(() => undefined);
+  }
+}
+
+/** What stopped the migrations, or null when the database is ready. */
+async function migrate() {
+  let asked = '';
+  try {
+    if (await upToDate()) return null;
+  } catch (e) {
+    // A new database has no list yet: the tool makes it.
+    console.error(e);
+    asked = `, asked: ${codeOf(e)}`;
+  }
+  const failed = await runTool();
+  return failed && `${failed}${asked}`;
+}
+
+function runTool() {
   return new Promise((done) => {
     let said = '';
     let child;
@@ -33,9 +64,19 @@ function migrate() {
     }
     child.on('error', (e) => done(codeOf(e)));
     // P1001 and its like say which failure it was; a signal means it was killed (out of memory, too many processes).
-    child.on('close', (code, signal) => done(code === 0 ? null : (/\bP\d{4}\b/.exec(said)?.[0] ?? signal ?? `exit ${code}`)));
+    child.on('close', (code, signal) => done(code === 0 ? null : (/\bP\d{4}\b/.exec(said)?.[0] ?? signal ?? `exit ${code}: ${firstError(said)}`)));
   });
 }
+
+/** The line of the tool's own failure (it never reached the database), without addresses or folders. */
+const firstError = (said) =>
+  (said.split('\n').find((l) => /error|cannot|unable|denied|EAGAIN|ENOENT|killed/i.test(l) && !/deprecated/i.test(l)) ?? 'no message')
+    .replace(/\u001b\[[0-9;]*m/g, '')
+    .replace(/\w+:\/\/\S+/g, '<address>')
+    .replace(/(?:\/[^\s/:'"`]+)+\//g, '')
+    .replace(/\S+@\S+/g, '<…>')
+    .trim()
+    .slice(0, 160);
 
 /** Its code, and the settings it names (JWT_SECRET): names only, as the rest may hold values. */
 const codeOf = (e) => {
