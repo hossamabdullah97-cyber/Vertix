@@ -69,7 +69,7 @@ export default function Chips() {
   return (
     <Screen edges={[]} contentStyle={{ gap: 12 }} refreshControl={<RefreshControl refreshing={chips.refreshing} onRefresh={chips.reload} tintColor={c.accent} colors={[c.accent]} />}>
       <Stack.Screen options={{ title: t('title') }} />
-      <Button label={t('addSheet.title')} icon="nfc" onPress={() => router.push({ pathname: '/share', params: { way: 'nfc' } })} testID="chips-link" />
+      <Button small style={{ alignSelf: 'flex-start' }} label={t('addSheet.title')} icon="nfc" onPress={() => router.push({ pathname: '/share', params: { way: 'nfc' } })} testID="chips-link" />
       <Row gap={18} style={{ justifyContent: 'center' }}>
         {stock && <Quiet label={t('translation:chips.byNumber')} onPress={() => setAdding(true)} testID="chips-add" />}
         <Quiet label={t('translation:chip.read')} tone="muted" onPress={() => router.push('/chip')} />
@@ -77,7 +77,7 @@ export default function Chips() {
       {chips.error && !chips.data ? <Notice tone="danger">{chips.error}</Notice> : null}
       {chips.loading && !chips.data ? [0, 1, 2].map((i) => <Ghost key={i} height={80} />) : null}
       {all.length > 0 && (
-        <Text tone="muted" style={{ textAlign: 'center' }}>
+        <Text size="sm" tone="muted">
           {[t('summary.chips', { count: all.length, value: number(all.length) }), t('summary.taps', { count: taps, value: number(taps) })].join(' · ')}
         </Text>
       )}
@@ -87,18 +87,18 @@ export default function Chips() {
       {chips.data && all.length > 0 && !shown.length ? <Empty icon="search" title={t('empty.noMatch')} /> : null}
       {shown.map((x) => (
         <Press key={x.id} onPress={() => setOpen(x.id)} testID="chip-row">
-          <Card style={{ paddingVertical: 14 }}>
+          <Card>
             <Row gap={13}>
               <Mark icon="nfc" />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight="semibold" numberOfLines={1}>
+                <Text weight="medium" numberOfLines={1}>
                   {nameOf(x) ?? t('table.notLinked')}
                 </Text>
                 <Text size="sm" tone="muted" numberOfLines={1}>
                   {[x.assignedUser?.name || x.assignedUser?.email, t('translation:chips.taps', { count: x.activationCount ?? 0, value: number(x.activationCount ?? 0) })].filter(Boolean).join(' · ')}
                 </Text>
               </View>
-              {x.status !== 'ACTIVE' ? <Badge label={t(`status.${x.status.toLowerCase()}`)} tone={x.status === 'DISABLED' ? 'danger' : 'warning'} /> : <Forward color={c.faint} />}
+              {x.status !== 'ACTIVE' ? <Badge label={t(`status.${x.status.toLowerCase()}`)} tone={x.status === 'DISABLED' ? 'danger' : 'warning'} /> : <Forward color={c.lineStrong} size={14} />}
             </Row>
           </Card>
         </Press>
@@ -135,7 +135,7 @@ function One({ chip: x, cards, members, stock, owner, personal, onChange, onClos
       </Text>
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <Row gap={10}>
-        <Card style={{ flex: 1, paddingVertical: 14 }}>
+        <Card tile style={{ flex: 1, paddingVertical: 14 }}>
           <Text size="xl" weight="bold">
             {number(x.activationCount ?? 0)}
           </Text>
@@ -143,7 +143,7 @@ function One({ chip: x, cards, members, stock, owner, personal, onChange, onClos
             {t('table.taps')}
           </Text>
         </Card>
-        <Card style={{ flex: 1, paddingVertical: 14 }}>
+        <Card tile style={{ flex: 1, paddingVertical: 14 }}>
           <Text size="lg" weight="semibold" style={{ lineHeight: 34 }} numberOfLines={1}>
             {x.lastScanAt ? relative(x.lastScanAt) : t('table.never')}
           </Text>

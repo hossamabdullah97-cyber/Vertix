@@ -24,15 +24,15 @@ import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { PATHS } from './icon-paths';
-import { fonts, radius, useColors, useShadow } from '@/lib/theme';
+import { fonts, radius, useColors } from '@/lib/theme';
 import { currentLang } from '@/lib/i18n';
 
-/** Whether this is on a grey tile, where a field or a quiet button is white to stand out. */
+/** Whether this is on a soft tile, where a field or a quiet button is white to stand out. */
 export const OnTile = createContext(false);
 /** What a field, a chip or a quiet button is filled with here. */
 export function useFill() {
   const c = useColors();
-  return c.canvas;
+  return useContext(OnTile) ? c.page : c.canvas;
 }
 
 // ---------------------------------------------------------------- icon
@@ -61,7 +61,7 @@ export function Logo({ size = 44 }: { size?: number }) {
 export function Icon({ name, size = 20, color }: { name: string; size?: number; color?: string }) {
   const c = useColors();
   return (
-    <Svg width={size} height={size} style={{ flexShrink: 0 }} viewBox="0 0 24 24" fill="none" stroke={color ?? c.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} style={{ flexShrink: 0 }} viewBox="0 0 24 24" fill="none" stroke={color ?? c.ink} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
       <Path d={PATHS[name] ?? PATHS.link} />
     </Svg>
   );
@@ -80,7 +80,7 @@ export function Forward({ color, size = 16 }: { color?: string; size?: number })
 
 type Tone = 'ink' | 'muted' | 'faint' | 'accent' | 'danger' | 'success' | 'warning' | 'onAccent';
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
-const SIZES: Record<Size, [number, number]> = { xs: [12, 18], sm: [13, 20], md: [15, 23], lg: [18, 27], xl: [24, 34], xxl: [30, 41] };
+const SIZES: Record<Size, [number, number]> = { xs: [11.5, 17], sm: [12.5, 19], md: [14, 21], lg: [16, 24], xl: [20, 30], xxl: [25, 36] };
 
 /**
  * The side the app reads from, whatever script the words are in: an Arabic
@@ -136,13 +136,15 @@ export function Screen({
   );
 }
 
-/** A white card standing on the grey page. */
-export function Card({ children, style, padded = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean }) {
+/**
+ * Things that belong together. They stand on the page itself, with room around
+ * them and no box; `tile` gives a soft ground to the one or two worth stopping at.
+ */
+export function Card({ children, style, tile = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; tile?: boolean; /** Rows and forms alike reach the page's own edge. */ padded?: boolean }) {
   const c = useColors();
-  const shadow = useShadow();
   return (
-    <OnTile.Provider value>
-      <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden', boxShadow: shadow }, padded && { padding: 20 }, style]}>{children}</View>
+    <OnTile.Provider value={tile}>
+      <View style={[tile && { backgroundColor: c.soft, borderRadius: radius.lg, padding: 16, overflow: 'hidden' }, style]}>{children}</View>
     </OnTile.Provider>
   );
 }
@@ -151,7 +153,7 @@ export function Card({ children, style, padded = true }: { children: ReactNode; 
 export function PageTitle({ title, action, testID }: { title: string; action?: ReactNode; testID?: string }) {
   return (
     <Row style={{ justifyContent: 'space-between', minHeight: 44 }} gap={12}>
-      <Text size="xl" weight="bold" style={{ flex: 1, fontSize: 27, lineHeight: 40 }} numberOfLines={1} testID={testID} accessibilityRole="header">
+      <Text size="xl" weight="bold" style={{ flex: 1, fontSize: 20, lineHeight: 30 }} numberOfLines={1} testID={testID} accessibilityRole="header">
         {title}
       </Text>
       {action}
@@ -165,13 +167,14 @@ export function Row({ children, gap = 8, style, align = 'center' }: { children: 
 
 export function Divider() {
   const c = useColors();
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.line }} />;
+  // On the page, room does what a line would.
+  return useContext(OnTile) ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.line }} /> : null;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <Row style={{ justifyContent: 'space-between' }}>
-      <Text size="lg" weight="semibold" accessibilityRole="header">
+      <Text size="sm" weight="medium" tone="faint" accessibilityRole="header">
         {children}
       </Text>
       {action}
@@ -185,7 +188,7 @@ export function SearchField({ value, onChange, label, testID }: { value: string;
   const fill = useFill();
   return (
     <Row gap={10} style={{ backgroundColor: fill, borderRadius: radius.md, paddingHorizontal: 16 }}>
-      <Icon name="search" size={18} color={c.faint} />
+      <Icon name="search" size={17} color={c.faint} />
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -194,7 +197,7 @@ export function SearchField({ value, onChange, label, testID }: { value: string;
         accessibilityLabel={label}
         autoCorrect={false}
         returnKeyType="search"
-        style={{ flex: 1, minWidth: 0, minHeight: 50, color: c.ink, fontFamily: fonts.regular, fontSize: 16, textAlign: 'auto' }}
+        style={{ flex: 1, minWidth: 0, minHeight: 44, color: c.ink, fontFamily: fonts.regular, fontSize: 14, textAlign: 'auto' }}
         testID={testID}
       />
     </Row>
@@ -232,70 +235,85 @@ export function Button({
   const bg = kind === 'primary' ? c.accent : kind === 'whatsapp' ? c.whatsapp : kind === 'danger' ? c.dangerSoft : kind === 'secondary' ? fill : kind === 'white' ? '#FFFFFF' : kind === 'glass' ? 'rgba(255, 255, 255, 0.16)' : 'transparent';
   const fg = kind === 'primary' || kind === 'whatsapp' || kind === 'glass' ? '#FFFFFF' : kind === 'white' ? '#10141C' : kind === 'danger' ? c.danger : kind === 'ghost' ? c.accentText : c.ink;
   const off = disabled || busy;
+  // Not ready yet: quiet, rather than a pale copy of itself.
+  const waits = disabled && !busy && (kind === 'primary' || kind === 'whatsapp');
+  const ink = waits ? c.faint : fg;
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled: off, busy }}
       onPress={off ? undefined : onPress}
+      hitSlop={small ? 5 : undefined}
       style={({ pressed }) => [
         {
-          minHeight: small ? 44 : 54,
-          paddingHorizontal: small ? 14 : 18,
+          minHeight: small ? 38 : 48,
+          paddingHorizontal: small ? 14 : 20,
           borderRadius: radius.pill,
-          backgroundColor: bg,
+          backgroundColor: waits ? c.canvas : bg,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          opacity: off ? 0.5 : pressed ? 0.8 : 1,
+          opacity: off && !waits ? 0.5 : pressed ? 0.8 : 1,
         },
         style,
       ]}
     >
-      {busy ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={small ? 16 : 18} color={fg} /> : null}
-      <RNText style={{ color: fg, fontFamily: fonts.medium, fontSize: small ? 14 : 16 }} numberOfLines={1}>{label}</RNText>
+      {busy ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={small ? 15 : 17} color={ink} /> : null}
+      <RNText style={{ color: ink, fontFamily: fonts.medium, fontSize: small ? 13 : 14.5 }} numberOfLines={1}>{label}</RNText>
     </Pressable>
   );
 }
 
-export const Field = forwardRef<TextInput, TextInputProps & { label: string; /** The page's own heading asks for it: the label is only read aloud. */ asked?: boolean; hint?: string; error?: string | null }>(function Field({ label, asked = false, hint, error, style, ...rest }, ref) {
+/**
+ * What is typed, with its name inside the same shape: in the middle while it is
+ * empty, small above the words once there are some. One line tall, not two.
+ */
+export const Field = forwardRef<TextInput, TextInputProps & { label: string; hint?: string; error?: string | null }>(function Field({ label, hint, error, style, onFocus, onBlur, placeholder, ...rest }, ref) {
   const c = useColors();
   const fill = useFill();
+  const [here, setHere] = useState(false);
+  const up = here || !!(rest.value ?? rest.defaultValue) || !!rest.multiline;
   return (
-    <View style={{ gap: 7 }}>
-      {!asked && (
-        <Text size="sm" tone="muted">
-          {label}
-        </Text>
-      )}
-      <TextInput
-        ref={ref}
-        placeholderTextColor={c.faint}
-        accessibilityLabel={label}
-        {...rest}
-        style={[
-          {
-            minHeight: 52,
-            borderRadius: radius.md,
-            borderWidth: 1.5,
-            borderColor: error ? c.danger : fill,
-            backgroundColor: fill,
-            paddingHorizontal: 16,
-            color: c.ink,
-            fontFamily: fonts.regular,
-            fontSize: 16,
-            textAlign: rest.keyboardType === 'email-address' || rest.secureTextEntry ? 'left' : 'auto',
-          } as TextStyle,
-          style,
-        ]}
-      />
+    <View style={{ gap: 6 }}>
+      <View style={{ borderRadius: radius.md, backgroundColor: fill, borderWidth: 1.5, borderColor: error ? c.danger : here ? c.accent : fill }}>
+        <View pointerEvents="none" style={{ position: 'absolute', start: 14, end: 14, top: up ? 7 : 0, bottom: up ? undefined : 0, justifyContent: 'center' }}>
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.3} tone="faint" style={up ? { fontSize: 11, lineHeight: 16 } : undefined}>
+            {label}
+          </Text>
+        </View>
+        <TextInput
+          ref={ref}
+          placeholderTextColor={c.faint}
+          accessibilityLabel={label}
+          placeholder={up ? placeholder : undefined}
+          {...rest}
+          onFocus={(e) => (setHere(true), onFocus?.(e))}
+          onBlur={(e) => (setHere(false), onBlur?.(e))}
+          style={[
+            {
+              minHeight: 53,
+              paddingHorizontal: 14,
+              paddingTop: 21,
+              paddingBottom: 5,
+              color: c.ink,
+              fontFamily: fonts.regular,
+              fontSize: 14.5,
+              textAlign: rest.keyboardType === 'email-address' || rest.secureTextEntry ? 'left' : 'auto',
+              ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}),
+            } as TextStyle,
+            style,
+            rest.multiline ? { paddingTop: 24 } : null,
+          ]}
+        />
+      </View>
       {error ? (
-        <Text size="xs" tone="danger">
+        <Text size="xs" tone="danger" style={{ paddingHorizontal: 4 }}>
           {error}
         </Text>
       ) : hint ? (
-        <Text size="xs" tone="faint">
+        <Text size="xs" tone="faint" style={{ paddingHorizontal: 4 }}>
           {hint}
         </Text>
       ) : null}
@@ -324,11 +342,11 @@ export function ListItem({
   const c = useColors();
   const tile = useContext(OnTile);
   return (
-    <Pressable testID={testID} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} style={({ pressed }) => ({ backgroundColor: pressed && onPress ? c.elevated : 'transparent' })}>
-      <Row gap={14} style={{ paddingHorizontal: tile ? 18 : 0, paddingVertical: 13, minHeight: 60 }}>
+    <Pressable testID={testID} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} style={({ pressed }) => ({ backgroundColor: pressed && onPress ? c.canvas : 'transparent', borderRadius: 14, marginHorizontal: tile ? 0 : -10, paddingHorizontal: tile ? 0 : 10 })}>
+      <Row gap={14} style={{ paddingVertical: 8, minHeight: 50 }}>
         {leading}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text weight="medium" numberOfLines={1}>
+          <Text numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
@@ -337,7 +355,7 @@ export function ListItem({
             </Text>
           ) : null}
         </View>
-        {trailing ?? (onPress ? <Forward color={c.faint} /> : null)}
+        {trailing ? <View>{trailing}</View> : onPress ? <Forward color={c.lineStrong} size={14} /> : null}
       </Row>
     </Pressable>
   );
@@ -382,10 +400,10 @@ export function Empty({ icon, title, body, action }: { icon: string; title: stri
   const fill = useFill();
   return (
     <View style={{ alignItems: 'center', paddingVertical: 36, paddingHorizontal: 24, gap: 10 }}>
-      <View style={{ width: 60, height: 60, borderRadius: 20, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={26} color={c.faint} />
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={22} color={c.faint} />
       </View>
-      <Text weight="semibold" style={{ textAlign: 'center' }}>
+      <Text weight="medium" style={{ textAlign: 'center' }}>
         {title}
       </Text>
       {body ? (
@@ -412,10 +430,10 @@ export function Segmented<T extends string>({ value, options, onChange, wrap = f
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            hitSlop={{ top: 4, bottom: 4 }}
-            style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : fill }}
+            hitSlop={{ top: 6, bottom: 6 }}
+            style={{ paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: 18, backgroundColor: on ? c.ink : fill }}
           >
-            <RNText style={{ color: on ? c.page : c.ink, fontFamily: on ? fonts.medium : fonts.regular, fontSize: 14 }}>{o.label}</RNText>
+            <RNText style={{ color: on ? c.page : c.ink, fontFamily: on ? fonts.medium : fonts.regular, fontSize: 13 }}>{o.label}</RNText>
           </Pressable>
         );
       })}
@@ -455,9 +473,9 @@ export function Toggle({ value, onChange, label, disabled, testID }: { value: bo
 /** A row with a title, a line under it, and a switch. */
 export function ToggleRow({ title, hint, value, onChange, disabled, testID }: { title: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; testID?: string }) {
   return (
-    <Row gap={12} style={{ paddingHorizontal: 18, paddingVertical: 13, minHeight: 60 }}>
+    <Row gap={12} style={{ paddingVertical: 8, minHeight: 50 }}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text weight="medium">{title}</Text>
+        <Text>{title}</Text>
         {hint ? (
           <Text size="xs" tone="faint">
             {hint}
@@ -525,7 +543,7 @@ export function Ghost({ height, style }: { height: number; style?: StyleProp<Vie
     go.start();
     return () => go.stop();
   }, [at]);
-  return <Animated.View accessible={false} style={[{ height, borderRadius: radius.lg, backgroundColor: c.surface, opacity: at }, style]} />;
+  return <Animated.View accessible={false} style={[{ height, borderRadius: radius.lg, backgroundColor: c.canvas, opacity: at }, style]} />;
 }
 
 /** A page about to open: what most of them are made of, a wide block and rows under it. */
@@ -535,7 +553,7 @@ export function LoadingPage({ rows = 4 }: { rows?: number }) {
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')} style={{ flex: 1, padding: 18, gap: 12 }}>
       <Ghost height={150} style={{ marginBottom: 6 }} />
       {Array.from({ length: rows }, (_, i) => (
-        <Ghost key={i} height={76} />
+        <Ghost key={i} height={52} />
       ))}
     </View>
   );
@@ -552,7 +570,7 @@ export function Loading() {
 
 export function Notice({ tone = 'neutral', children }: { tone?: 'neutral' | 'danger' | 'success' | 'warning'; children: ReactNode }) {
   const c = useColors();
-  const bg = tone === 'danger' ? c.dangerSoft : tone === 'success' ? c.successSoft : tone === 'warning' ? c.warningSoft : c.surface;
+  const bg = tone === 'danger' ? c.dangerSoft : tone === 'success' ? c.successSoft : tone === 'warning' ? c.warningSoft : c.canvas;
   const fg = tone === 'danger' ? 'danger' : tone === 'success' ? 'success' : tone === 'warning' ? 'warning' : 'muted';
   return (
     <View accessibilityRole={tone === 'danger' ? 'alert' : undefined} style={{ backgroundColor: bg, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 13 }}>

@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { AuthTop } from '@/components/AuthTop';
 import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { ApiError, register } from '@/lib/api';
 import { WEB_BASE } from '@/lib/config';
@@ -48,7 +48,7 @@ export default function Register() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['bottom']} hero={<AuthTop title={t('register.title')} body={t('register.subtitle')} />} contentStyle={{ marginTop: -AUTH_LAP, gap: 18 }}>
+      <Screen edges={['bottom']} hero={<AuthTop title={t('register.title')} body={t('register.subtitle')} />} contentStyle={{ paddingHorizontal: 22, paddingTop: 26, gap: 18 }}>
         <Card style={{ gap: 16 }}>
           <Row gap={10}>
             {(['personal', 'team'] as const).map((k) => (

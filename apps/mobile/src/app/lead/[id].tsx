@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { leave } from '@/components/Blue';
@@ -8,7 +8,7 @@ import { LeadFields } from '@/components/lead/Fields';
 import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
 import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
-import { Interested, leadName, useSign } from '@/components/people';
+import { Interested, leadName, RoundAction, useSign } from '@/components/people';
 import { Mark } from '@/components/Setting';
 import { RoundButton } from '@/components/studio/parts';
 import { TimeField } from '@/components/studio/TimeField';
@@ -23,7 +23,7 @@ import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
 import { useReturn } from '@/lib/leads';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
 import { date, relative } from '@/lib/format';
-import { radius, useColors } from '@/lib/theme';
+import { useColors } from '@/lib/theme';
 import { remindAt } from '@/lib/tasks';
 import { currentLang } from '@/lib/i18n';
 import { useApi } from '@/lib/use-api';
@@ -158,34 +158,29 @@ export default function LeadScreen() {
   return (
     <Screen contentStyle={{ paddingTop: 10, gap: 22 }} refreshControl={<RefreshControl refreshing={timeline.refreshing} onRefresh={() => (void lead.reload(), void interest.reload(), void timeline.reload())} tintColor={c.accent} colors={[c.accent]} />}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <RoundButton icon="arrow-left" flip label={t('lead.back')} onPress={leave} size={46} testID="lead-back" />
+        <RoundButton icon="arrow-left" flip label={t('lead.back')} onPress={leave} size={40} testID="lead-back" />
         <Button kind="secondary" small icon="pen" label={t('lead.edit')} onPress={() => router.push(`/lead/edit/${id}`)} testID="lead-edit" />
       </Row>
       <View style={{ alignItems: 'center', gap: 4, marginTop: -8 }}>
-        <Avatar name={name} size={84} />
-        <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 24, lineHeight: 36, textAlign: 'center', marginTop: 8 }}>
+        <Avatar name={name} size={72} />
+        <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 20, lineHeight: 30, textAlign: 'center', marginTop: 8 }}>
           {name}
         </Text>
-        <Text tone="muted" style={{ textAlign: 'center' }}>
+        <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
           {[l.company, l.phone ? ltr(l.phone) : l.email].filter(Boolean).join(' · ') || t(`sources.${l.source}`, { defaultValue: l.source })}
         </Text>
       </View>
-      <Row gap={10}>
+      <Row gap={0} align="flex-start" style={{ paddingHorizontal: 30 }}>
         {ways.map((w) => (
-          <Pressable key={w.key} disabled={!w.to} onPress={w.go} accessibilityRole="button" accessibilityState={{ disabled: !w.to }} testID={`lead-${w.key}`} style={({ pressed }) => ({ flex: 1, minHeight: 80, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.canvas : c.surface, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: w.to ? 1 : 0.4 })}>
-            <Icon name={w.icon} size={24} color={w.key === 'whatsapp' ? c.success : c.ink} />
-            <Text size="sm" weight="medium" numberOfLines={1}>
-              {t(`lead.${w.key}`)}
-            </Text>
-          </Pressable>
+          <RoundAction key={w.key} icon={w.icon} label={t(`lead.${w.key}`)} disabled={!w.to} onPress={w.go} testID={`lead-${w.key}`} />
         ))}
       </Row>
       {/* What to do now, and the words to do it with. */}
       <Rise>
-        <Card style={{ gap: 14 }}>
-          <View style={{ gap: 6 }}>
+        <Card tile style={{ gap: 12 }}>
+          <View style={{ gap: 3 }}>
             <Row gap={10} style={{ justifyContent: 'space-between' }}>
-              <Text size="lg" weight="semibold" style={{ flex: 1 }}>
+              <Text weight="medium" style={{ flex: 1 }}>
                 {t(waiting !== null && waiting >= 24 ? 'lead.now.waiting' : seen?.warmth === 'HOT' ? 'lead.now.hot' : waiting !== null ? 'lead.now.fresh' : 'lead.now.keep')}
               </Text>
               {seen ? <Interested warmth={seen.warmth} /> : null}
@@ -196,17 +191,16 @@ export default function LeadScreen() {
           </View>
           {wa || l.email ? (
             <>
-              <View style={{ backgroundColor: c.canvas, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, gap: 4 }}>
-                <Text size="sm" weight="medium" tone="muted">
-                  {t('lead.suggestedMessage')}
-                </Text>
-                <Text size="sm">{message}</Text>
-              </View>
-              <Button label={t(wa ? 'lead.readyWhatsapp' : 'lead.readyEmail')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
-              <Button label={t('lead.otherMessages')} kind="ghost" small onPress={() => setWriting(true)} testID="lead-compose" style={{ marginTop: -6, marginBottom: -8 }} />
+              <Text size="sm" style={{ backgroundColor: c.page, borderRadius: 16, borderBottomStartRadius: 5, paddingHorizontal: 14, paddingVertical: 11, overflow: 'hidden' }}>
+                {message}
+              </Text>
+              <Row gap={8} style={{ flexWrap: 'wrap' }}>
+                <Button small label={t(wa ? 'lead.readyWhatsapp' : 'lead.readyEmail')} icon={wa ? 'whatsapp' : 'mail'} kind={wa ? 'whatsapp' : 'primary'} onPress={() => void reach(wa ? 'WHATSAPP' : 'EMAIL', message)} testID="lead-ready" />
+                <Button small label={t('lead.otherMessages')} kind="ghost" onPress={() => setWriting(true)} testID="lead-compose" />
+              </Row>
             </>
           ) : (
-            <Button label={t('lead.addNumber')} icon="phone" onPress={() => router.push(`/lead/edit/${id}`)} />
+            <Button small label={t('lead.addNumber')} icon="phone" onPress={() => router.push(`/lead/edit/${id}`)} />
           )}
         </Card>
       </Rise>
@@ -235,17 +229,17 @@ export default function LeadScreen() {
       <Card padded={false}>
         {stages.data?.length ? (
           <>
-            <ListItem title={t('lead.stage')} subtitle={t('lead.stageBody')} leading={<Mark icon="chart-bar" />} trailing={<Badge label={stage ? stageName(stage) : t('lead.noStage')} tone="accent" />} onPress={() => setPicking('stage')} testID="lead-stage" />
+            <ListItem title={t('lead.stage')} leading={<Mark icon="chart-bar" />} trailing={<Badge label={stage ? stageName(stage) : t('lead.noStage')} tone="accent" />} onPress={() => setPicking('stage')} testID="lead-stage" />
             <Divider />
           </>
         ) : null}
-        <ListItem title={t('lead.remind.title')} subtitle={t('lead.remind.body')} leading={<Mark icon="bell" />} onPress={() => setPicking('remind')} testID="lead-remind" />
+        <ListItem title={t('lead.remind.title')} leading={<Mark icon="bell" />} onPress={() => setPicking('remind')} testID="lead-remind" />
         <Divider />
-        <ListItem title={t('lead.meet.set')} subtitle={t('lead.meet.setBody')} leading={<Mark icon="calendar" />} onPress={() => setMeeting(remindAt('tomorrow').toISOString())} testID="lead-meet" />
+        <ListItem title={t('lead.meet.set')} leading={<Mark icon="calendar" />} onPress={() => setMeeting(remindAt('tomorrow').toISOString())} testID="lead-meet" />
         {canSaveContacts && (l.phone || l.email) ? (
           <>
             <Divider />
-            <ListItem title={t('lead.saveContact')} subtitle={t('lead.saveContactBody')} leading={<Mark icon="user-plus" />} onPress={() => void saveContact(l).then((done) => done && toast(t('lead.savedContact')), () => setError(t('lead.cannotOpen')))} testID="lead-save-contact" />
+            <ListItem title={t('lead.saveContact')} leading={<Mark icon="user-plus" />} onPress={() => void saveContact(l).then((done) => done && toast(t('lead.savedContact')), () => setError(t('lead.cannotOpen')))} testID="lead-save-contact" />
           </>
         ) : null}
       </Card>

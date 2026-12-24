@@ -57,10 +57,10 @@ function Shown({ path, head, draw }: { path: string; head: ReactNode; draw: (dat
 function Figures({ items }: { items: { label: string; value: string }[] }) {
   const c = useColors();
   return (
-    <Row gap={8} style={{ flexWrap: 'wrap', marginTop: 12 }}>
+    <Row gap={0} style={{ flexWrap: 'wrap', marginTop: 10, rowGap: 12 }}>
       {items.map((x) => (
-        <View key={x.label} style={{ flexGrow: 1, flexBasis: '30%', backgroundColor: c.canvas, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 9 }}>
-          <Text size="lg" weight="semibold">
+        <View key={x.label} style={{ width: '33.33%' }}>
+          <Text size="lg" weight="medium">
             {x.value}
           </Text>
           <Text size="xs" tone="muted" numberOfLines={1}>

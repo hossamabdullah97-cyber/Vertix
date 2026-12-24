@@ -69,7 +69,7 @@ export default function Occasions() {
             <Quiet label={t('occasions.cancel')} tone="muted" onPress={() => setDraft(null)} />
           </Card>
         ) : may ? (
-          <Button label={t('occasions.addTitle')} icon="plus" onPress={() => setDraft({ name: '', startsOn: now, endsOn: now })} testID="occasion-add" />
+          <Button small style={{ alignSelf: 'flex-start' }} label={t('occasions.addTitle')} icon="plus" onPress={() => setDraft({ name: '', startsOn: now, endsOn: now })} testID="occasion-add" />
         ) : null}
         {!groups.length && !draft ? <Empty icon="calendar" title={t(may ? 'occasions.empty' : 'occasions.emptyViewer')} /> : null}
         {groups.map((g) => (

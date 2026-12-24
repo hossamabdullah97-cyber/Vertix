@@ -6,7 +6,7 @@ import { fonts, radius, useColors } from '@/lib/theme';
 import { currentLang } from '@/lib/i18n';
 import { sameColor } from '@/web/covers';
 import { HEX } from '@/web/look';
-import { Icon, OnTile, Row, Text, Toggle, useFill } from '../ui';
+import { Icon, Row, Text, Toggle, useFill } from '../ui';
 
 /** The small parts the editor is made of, as the website's Studio has them (apps/web/components/studio/lookParts.tsx, parts.tsx). */
 
@@ -65,24 +65,25 @@ export function Swipe({ label, children, at, inset = 18 }: { label: string; chil
 /** What is in use is ringed in ink, with a line of the page between. */
 export function useRing() {
   const c = useColors();
-  const page = useFill() === c.canvas ? c.surface : c.canvas;
+  const page = c.page;
   return (on: boolean, r: number) => ({ borderRadius: r, boxShadow: on ? `0 0 0 3px ${page}, 0 0 0 5.5px ${c.ink}` : undefined });
 }
 
 /** One choice said in a word. */
 export function Word({ on, onPick, children, testID }: { on: boolean; onPick: () => void; children: ReactNode; testID?: string }) {
-  const ring = useRing();
-  const fill = useFill();
+  const c = useColors();
   return (
-    <Pressable onPress={onPick} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={[{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, backgroundColor: fill }, ring(on, radius.md)]}>
-      <Text numberOfLines={1}>{children}</Text>
+    <Pressable hitSlop={{ top: 6, bottom: 6 }} onPress={onPick} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={[{ minHeight: 36, justifyContent: 'center', borderRadius: 18, paddingHorizontal: 15, backgroundColor: on ? c.ink : c.canvas }]}>
+      <Text size="sm" weight={on ? 'medium' : 'regular'} numberOfLines={1} style={{ color: on ? c.page : c.ink }}>
+        {children}
+      </Text>
     </Pressable>
   );
 }
 
-export function Swatch({ color, on, onPick, size = 44, testID }: { color: string; on: boolean; onPick: () => void; size?: number; testID?: string }) {
+export function Swatch({ color, on, onPick, size = 38, testID }: { color: string; on: boolean; onPick: () => void; size?: number; testID?: string }) {
   const ring = useRing();
-  return <Pressable onPress={onPick} accessibilityRole="button" accessibilityLabel={color} accessibilityState={{ selected: on }} testID={testID} style={[{ width: size, height: size, backgroundColor: color, borderWidth: 1, borderColor: 'rgba(20, 23, 28, 0.15)' }, ring(on, 13)]} />;
+  return <Pressable onPress={onPick} accessibilityRole="button" accessibilityLabel={color} accessibilityState={{ selected: on }} testID={testID} style={[{ width: size, height: size, backgroundColor: color, borderWidth: 1, borderColor: 'rgba(20, 23, 28, 0.15)' }, ring(on, size / 2)]} />;
 }
 
 /** Colours to pick from, and any other by eye or by its code: a company knows its own. */
@@ -247,17 +248,15 @@ export function SwitchRow({ on, onChange, title, hint, testID }: { on: boolean; 
 export function Opens({ icon, title, now, open, onOpen, mark, children, testID }: { icon: string; title: string; now: string; open: boolean; onOpen: (open: boolean) => void; /** What stands at its end; a chevron by default. */ mark?: ReactNode; children?: ReactNode; testID?: string }) {
   const c = useColors();
   return (
-    <View style={{ borderBottomWidth: 1, borderBottomColor: c.line }} testID={testID}>
+    <View testID={testID}>
       <Pressable onPress={() => onOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} testID={testID && `${testID}-head`}>
-        <Row gap={14} style={{ minHeight: 70 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={icon} size={20} />
-          </View>
+        <Row gap={14} style={{ minHeight: 56 }}>
+          <Icon name={icon} size={21} />
           <View style={{ flex: 1 }}>
-            <Text weight="medium" numberOfLines={1}>
+            <Text numberOfLines={1}>
               {title}
             </Text>
-            <Text size="sm" tone="muted" numberOfLines={1}>
+            <Text size="xs" tone="faint" numberOfLines={1}>
               {now}
             </Text>
           </View>
@@ -281,12 +280,12 @@ export function Fold({ title, hint, icon, open: start = false, children, testID 
     if (start) setOpen(true);
   }, [start]);
   return (
-    <View style={{ borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}>
+    <View>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} testID={testID}>
-        <Row gap={12} style={{ minHeight: 60, paddingHorizontal: 16, paddingVertical: 10 }}>
-          {icon ? <Icon name={icon} size={19} color={c.muted} /> : null}
+        <Row gap={14} style={{ minHeight: 54 }}>
+          {icon ? <Icon name={icon} size={21} /> : null}
           <View style={{ flex: 1 }}>
-            <Text weight="medium">{title}</Text>
+            <Text>{title}</Text>
             {hint ? (
               <Text size="xs" tone="muted" numberOfLines={1}>
                 {hint}
@@ -299,10 +298,7 @@ export function Fold({ title, hint, icon, open: start = false, children, testID 
         </Row>
       </Pressable>
       {open && (
-        // White inside, so the grey fields stand out.
-        <OnTile.Provider value={false}>
-          <View style={{ marginHorizontal: 6, marginBottom: 6, borderRadius: 14, backgroundColor: c.canvas, paddingHorizontal: 14, paddingVertical: 16, gap: 16 }}>{children}</View>
-        </OnTile.Provider>
+        <View style={{ paddingTop: 6, paddingBottom: 18, gap: 16 }}>{children}</View>
       )}
     </View>
   );
@@ -338,7 +334,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
               </Text>
               {search && (
                 <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
-                  <TextInput value={query} onChangeText={setQuery} autoCorrect={false} accessibilityLabel={label} style={{ height: 48, borderRadius: radius.md, backgroundColor: c.canvas, paddingHorizontal: 16, color: c.ink, fontFamily: fonts.regular, fontSize: 16 }} />
+                  <TextInput value={query} onChangeText={setQuery} autoCorrect={false} accessibilityLabel={label} style={{ height: 48, borderRadius: radius.md, backgroundColor: c.canvas, paddingHorizontal: 16, color: c.ink, fontFamily: fonts.regular, fontSize: 15 }} />
                 </View>
               )}
               <FlatList

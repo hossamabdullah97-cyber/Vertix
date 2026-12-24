@@ -48,7 +48,7 @@ const PLACES: Record<string, Place> = {
 /** The small card over the form, and as tall as a phone's screen shows it. */
 const SMALL = 280;
 const CARD_HEIGHT = 780;
-const GROUPS = 64;
+const GROUPS = 52;
 
 /**
  * The card editor: what the card says on one page, how it looks on the other,
@@ -189,8 +189,8 @@ function Editor({ start }: { start: Place }) {
   const small = y.interpolate({ inputRange: [0, tall / 2], outputRange: [1, 0.5], extrapolate: 'clamp' });
 
   const title = (part: PartOf, hint?: string) => (
-    <View style={{ marginBottom: 14 }}>
-      <Text size="lg" weight="semibold" accessibilityRole="header" style={{ fontSize: 20, lineHeight: 30 }}>
+    <View style={{ marginBottom: 12 }}>
+      <Text size="lg" weight="semibold" accessibilityRole="header">
         {t(`pages.titles.${part}`)}
       </Text>
       {hint ? (
@@ -201,7 +201,7 @@ function Editor({ start }: { start: Place }) {
     </View>
   );
   const chip = (key: string, label: string, on: boolean, press: () => void, testID: string) => (
-    <Pressable key={key} onPress={press} accessibilityRole={look ? 'tab' : 'button'} accessibilityState={{ selected: on }} testID={testID} style={{ flexGrow: 1, minHeight: 44, borderRadius: 14, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.surface }}>
+    <Pressable key={key} onPress={press} accessibilityRole={look ? 'tab' : 'button'} accessibilityState={{ selected: on }} testID={testID} style={{ flexGrow: 1, minHeight: 34, borderRadius: 17, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.canvas }} hitSlop={{ top: 6, bottom: 6 }}>
       <Text size="sm" weight="medium" numberOfLines={1} style={{ color: on ? c.page : c.ink }}>
         {label}
       </Text>
@@ -210,12 +210,12 @@ function Editor({ start }: { start: Place }) {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
-      <Row gap={4} style={{ height: 62, paddingEnd: 8, paddingStart: 4 }}>
+      <Row gap={4} style={{ height: 54, paddingEnd: 8, paddingStart: 4 }}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
           <BackArrow />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 17, lineHeight: 24 }}>
+          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 15, lineHeight: 22 }}>
             {name}
           </Text>
           <Pressable onPress={s.saveState === 'failed' ? s.retry : undefined} disabled={s.saveState !== 'failed'} testID="save-state">
@@ -242,11 +242,11 @@ function Editor({ start }: { start: Place }) {
           </Text>
         </Row>
       ) : (
-        <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.line }}>
+        <View style={{ borderBottomWidth: 1, borderColor: c.line }}>
           <Row gap={0}>
             {(['data', 'look'] as const).map((p) => (
-              <Pressable key={p} onPress={() => open({ page: p })} accessibilityRole="tab" accessibilityState={{ selected: page === p }} testID={`page-${p}`} style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: page === p ? c.ink : 'transparent' }}>
-                <Text tone={page === p ? 'ink' : 'muted'} style={{ fontFamily: page === p ? fonts.semibold : fonts.regular, fontSize: 16 }}>
+              <Pressable key={p} onPress={() => open({ page: p })} accessibilityRole="tab" accessibilityState={{ selected: page === p }} testID={`page-${p}`} style={{ flex: 1, height: 42, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: page === p ? c.ink : 'transparent' }}>
+                <Text tone={page === p ? 'ink' : 'muted'} style={{ fontFamily: page === p ? fonts.medium : fonts.regular, fontSize: 14 }}>
                   {t(`pages.${p}`)}
                 </Text>
               </Pressable>
@@ -254,7 +254,7 @@ function Editor({ start }: { start: Place }) {
           </Row>
         </View>
       )}
-      {!look && !settings && <Row gap={8} style={{ paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: c.line }}>{(['info', 'apps', 'content'] as const).map((p) => chip(p, t(`pages.parts.${p}`), false, () => showPart(p), `jump-${p}`))}</Row>}
+      {!look && !settings && <Row gap={8} style={{ paddingHorizontal: 18, paddingVertical: 10 }}>{(['info', 'apps', 'content'] as const).map((p) => chip(p, t(`pages.parts.${p}`), false, () => showPart(p), `jump-${p}`))}</Row>}
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={{ flex: 1, overflow: 'hidden' }}>
@@ -278,7 +278,7 @@ function Editor({ start }: { start: Place }) {
                 {settings ? (
                   <SettingsPane />
                 ) : !look ? (
-                  <View style={{ gap: 44 }}>
+                  <View style={{ gap: 38 }}>
                     <View ref={(el) => void (parts.current.info = el)} collapsable={false}>
                       {title('info')}
                       <InfoPane read={read} />
@@ -313,7 +313,7 @@ function Editor({ start }: { start: Place }) {
                 ) : (
                   <>
                     {s.apart && (
-                      <View style={{ borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, padding: 16, gap: 12, marginBottom: 24 }}>
+                      <View style={{ borderRadius: 20, backgroundColor: c.soft, padding: 16, gap: 12, marginBottom: 24 }}>
                         <Text>{t('look.team.apart')}</Text>
                         <Row gap={8} style={{ flexWrap: 'wrap' }}>
                           <Button small label={t('look.team.apply')} onPress={() => void s.saveOrg({ team: teamLookFrom(s.theme, s.vcard, s.team!.locks) }).catch(() => undefined)} />
@@ -336,7 +336,7 @@ function Editor({ start }: { start: Place }) {
             // One card for both pages: it moves with the form, and stays over the look's choices at half its size.
             (look ? (
               <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: 0, start: 0, end: 0, transform: [{ translateY: back }] }}>
-                <View style={{ height: tall + 24, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12 }}>
+                <View style={{ height: tall + 24, backgroundColor: c.page, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12 }}>
                   <Animated.View style={{ transform: [{ scale: small }], transformOrigin: 'bottom' }}>
                     <Pressable onPress={() => (at.current > tall / 4 ? scroll.current?.scrollTo({ y: 0, animated: true }) : setPreview(true))} accessibilityRole="button" accessibilityLabel={t('phoneBar.see')} testID="stage-open">
                       <View pointerEvents="none">{stage}</View>
@@ -345,7 +345,7 @@ function Editor({ start }: { start: Place }) {
                   <Pill side="start" label={t('look.surprise')} testID="look-surprise" onPress={() => s.onDressed(surprise(s.look, s.coverImage, !!s.profile.brand?.mark))} />
                   <Pill side="end" label={t('commandBar.undo')} testID="look-undo" onPress={s.undo} />
                 </View>
-                <View style={{ height: GROUPS, backgroundColor: c.page, borderBottomWidth: 1, borderColor: c.line, justifyContent: 'center' }}>
+                <View style={{ height: GROUPS, backgroundColor: c.page, justifyContent: 'center' }}>
                   <Row gap={7} style={{ paddingHorizontal: 14 }}>
                     {LOOK_GROUPS.map((g) => chip(g, t(`look.groups.${g}`), group === g, () => setGroup(g), `look-${g}`))}
                   </Row>
@@ -364,9 +364,9 @@ function Editor({ start }: { start: Place }) {
       <Menu open={menu} onClose={() => setMenu(false)} items={items} />
       <ShareSheet open={sharing} onClose={() => setSharing(false)} id={s.id} slug={s.card.slug} name={name} />
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
-        <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
-          <Row gap={8} style={{ height: 62, paddingHorizontal: 12, justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setPreview(false)} accessibilityRole="button" testID="preview-back" style={{ minHeight: 44, borderRadius: 14, backgroundColor: c.canvas, paddingHorizontal: 15, justifyContent: 'center' }}>
+        <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
+          <Row gap={8} style={{ height: 54, paddingHorizontal: 12, justifyContent: 'space-between' }}>
+            <Pressable onPress={() => setPreview(false)} accessibilityRole="button" testID="preview-back" style={{ minHeight: 38, borderRadius: 19, backgroundColor: c.canvas, paddingHorizontal: 15, justifyContent: 'center' }}>
               <Row gap={8}>
                 <BackArrow size={17} />
                 <Text size="sm" weight="medium">
@@ -395,7 +395,7 @@ function BackArrow({ size = 20 }: { size?: number }) {
 function Pill({ side, label, onPress, testID }: { side: 'start' | 'end'; label: string; onPress?: () => void; testID: string }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" testID={testID} style={[{ position: 'absolute', bottom: 12, minHeight: 44, borderRadius: 14, backgroundColor: c.canvas, paddingHorizontal: 14, justifyContent: 'center', opacity: onPress ? 1 : 0.4 }, side === 'start' ? { start: 12 } : { end: 12 }]}>
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" testID={testID} style={[{ position: 'absolute', bottom: 12, minHeight: 36, borderRadius: 18, backgroundColor: c.canvas, paddingHorizontal: 14, justifyContent: 'center', opacity: onPress ? 1 : 0.4 }, side === 'start' ? { start: 12 } : { end: 12 }]}>
       <Text size="sm" weight="medium">
         {label}
       </Text>

@@ -109,7 +109,7 @@ function SecondLanguage() {
     <Field label={label} value={now?.[key] ?? ''} onChangeText={(v) => put({ ...(now ?? { lang: other }), [key]: v })} placeholder={other === 'ar' ? ar : en} style={{ textAlign: other === 'ar' ? 'right' : 'left' }} testID={`alt-${key}`} {...more} />
   );
   return (
-    <View style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: 6, gap: 16 }}>
+    <View style={{ gap: 12 }}>
       <SwitchRow on={!!now} onChange={() => put(now ? undefined : { lang: other })} title={name} hint={t('second.hint', { language: t(`second.lang.${other}`) })} testID="second-language" />
       {now && (
         <>

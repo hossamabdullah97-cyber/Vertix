@@ -261,7 +261,7 @@ function OrderRow({ name, lead, up, down }: { name: string; lead: React.ReactNod
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   return (
-    <Row gap={12} style={{ minHeight: 60, borderBottomWidth: 1, borderBottomColor: c.line }}>
+    <Row gap={12} style={{ minHeight: 52 }}>
       {lead}
       <Text style={{ flex: 1 }} numberOfLines={1}>
         {name}

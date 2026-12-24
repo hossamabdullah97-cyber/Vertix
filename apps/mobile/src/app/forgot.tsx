@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AUTH_LAP, AuthTop } from '@/components/AuthTop';
+import { AuthTop } from '@/components/AuthTop';
 import { Button, Card, Field, Notice, Screen, Text } from '@/components/ui';
 import { publicApi } from '@/lib/api';
 
@@ -29,7 +29,7 @@ export default function Forgot() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/login'));
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Screen edges={['bottom']} hero={<AuthTop title={t(state === 'sent' ? 'forgot.sentTitle' : 'forgot.title')} body={state === 'sent' ? t('forgot.sent', { email: email.trim() }) : t('forgot.body')} />} contentStyle={{ marginTop: -AUTH_LAP, gap: 18 }}>
+      <Screen edges={['bottom']} hero={<AuthTop title={t(state === 'sent' ? 'forgot.sentTitle' : 'forgot.title')} body={state === 'sent' ? t('forgot.sent', { email: email.trim() }) : t('forgot.body')} />} contentStyle={{ paddingHorizontal: 22, paddingTop: 26, gap: 18 }}>
         <Card style={{ gap: 14 }}>
           {error ? <Notice tone="danger">{error}</Notice> : null}
           {state !== 'sent' && (

@@ -165,7 +165,8 @@
     "save": "Save contact",
     "scanTitle": "Do they have a paper card?",
     "scanBody": "Take its photo and we write their details.",
-    "more": "Company, email and job title"
+    "more": "Company, email and job title",
+    "scanShort": "Scan their paper card"
   },
   "cards": {
     "empty": "No cards yet",
@@ -235,8 +236,10 @@
     "elsewhere": "Put it in other places",
     "newAnother": "Make another card",
     "draftBody": "This card is a draft: nobody sees it until you finish and publish it.",
-    "scan": "Scan a card",
-    "editShort": "Edit"
+    "scan": "Scan",
+    "editShort": "Edit",
+    "shareShort": "Share",
+    "viewShort": "View"
   },
   "card": {
     "title": "Card",
@@ -720,12 +723,6 @@
     "share": "Share my card",
     "scan": "Scan a card",
     "add": "Add a contact"
-  },
-  "about": {
-    "card": "What people see when you share it",
-    "leads": "People who left their details, or you added",
-    "stats": "What people do with your card",
-    "more": "Your account, and the rest of the tools"
   },
   "results": {
     "last": {

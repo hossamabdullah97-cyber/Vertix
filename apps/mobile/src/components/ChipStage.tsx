@@ -34,7 +34,7 @@ export function ChipStage({ mood, title, body, children }: { mood: StageMood; ti
           <Icon name={mark.icon} size={56} color={mark.color} />
         </View>
       </View>
-      <Text weight="bold" style={{ color: '#FFFFFF', fontSize: 25, lineHeight: 37, textAlign: 'center', marginTop: 14 }}>
+      <Text weight="bold" style={{ color: '#FFFFFF', fontSize: 21, lineHeight: 32, textAlign: 'center', marginTop: 14 }}>
         {title}
       </Text>
       {body ? (

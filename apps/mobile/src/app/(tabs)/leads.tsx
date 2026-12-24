@@ -74,10 +74,10 @@ export default function Leads() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: TAB_ROOM + 74 }}
+        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: TAB_ROOM + 60 }}
         ListHeaderComponent={
-          <View style={{ gap: 14, paddingBottom: 14 }}>
-            <Top title={t('leads.title')} about={t('about.leads')} />
+          <View style={{ gap: 12, paddingBottom: 14 }}>
+            <Top title={t('leads.title')} />
             <ConnectionBar savedAt={savedAt} />
             {data?.length || narrowed ? (
               <>
@@ -91,13 +91,13 @@ export default function Leads() {
               </>
             ) : null}
             {due > 0 ? (
-              <Pressable accessibilityRole="button" onPress={() => router.push('/tasks')} testID="leads-tasks" style={{ backgroundColor: c.accentSoft, borderRadius: 16, paddingHorizontal: 16, minHeight: 52, justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/tasks')} testID="leads-tasks" style={{ backgroundColor: c.soft, borderRadius: 14, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
                 <Row gap={12}>
-                  <Icon name="check" size={20} color={c.accentText} />
-                  <Text weight="medium" style={{ flex: 1, color: c.accentText }}>
+                  <Icon name="check" size={17} color={c.accentText} />
+                  <Text size="sm" weight="medium" style={{ flex: 1 }}>
                     {t('leads.tasksToday', { count: due })}
                   </Text>
-                  <Forward color={c.accentText} />
+                  <Forward color={c.faint} size={14} />
                 </Row>
               </Pressable>
             ) : null}
@@ -108,7 +108,7 @@ export default function Leads() {
           error && !data ? null : loading && !data ? (
             <View style={{ gap: 10 }}>
               {[0, 1, 2, 3, 4].map((i) => (
-                <Ghost key={i} height={76} />
+                <Ghost key={i} height={52} />
               ))}
             </View>
           ) : (
@@ -123,20 +123,16 @@ export default function Leads() {
         renderItem={({ item, index }) => {
           if (typeof item === 'string')
             return (
-              <Text size="sm" weight="semibold" tone="muted" accessibilityRole="header" style={{ marginTop: index ? 16 : 0, marginBottom: 2 }}>
+              <Text size="xs" weight="medium" tone="faint" accessibilityRole="header" style={{ marginTop: index ? 16 : 0, marginBottom: 2 }}>
                 {partName(item)}
               </Text>
             );
-          const last = index === rows.length - 1 || typeof rows[index + 1] === 'string';
-          return <LeadCard lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} last={last} />;
+          return <LeadCard lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} />;
         }}
       />
-      {/* The one thing done from here, by name, wherever the list is. */}
-      <Pressable accessibilityRole="button" onPress={() => router.push('/lead/new')} testID="leads-add" style={({ pressed }) => ({ position: 'absolute', bottom: 16, end: 18, minHeight: 54, borderRadius: 27, paddingHorizontal: 22, backgroundColor: c.accent, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: 9, boxShadow: '0 10px 22px -8px rgba(11, 26, 63, 0.5)' })}>
-        <Icon name="plus" size={21} color={c.onAccent} />
-        <Text weight="semibold" style={{ color: c.onAccent }}>
-          {t('leads.add')}
-        </Text>
+      {/* The one thing done from here, wherever the list is. */}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('leads.add')} onPress={() => router.push('/lead/new')} testID="leads-add" style={({ pressed }) => ({ position: 'absolute', bottom: 16, end: 18, width: 54, height: 54, borderRadius: 27, backgroundColor: c.accent, transform: [{ scale: pressed ? 0.94 : 1 }], alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 18px -6px rgba(11, 26, 63, 0.45)' })}>
+        <Icon name="plus" size={23} color={c.onAccent} />
       </Pressable>
       <FilterSheet open={open} value={narrow} onChange={setNarrow} filter={filter} onFilter={setFilter} onClose={() => setOpen(false)} />
     </SafeAreaView>
@@ -147,17 +143,15 @@ function Chip({ on, label, count, icon, onPress, testID }: { on: boolean; label:
   const c = useColors();
   const ink = on ? c.page : c.ink;
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} testID={testID} hitSlop={{ top: 4, bottom: 4 }} style={{ minHeight: 42, borderRadius: 21, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? c.ink : c.canvas }}>
-      {icon ? <Icon name={icon} size={16} color={ink} /> : null}
-      <Text weight={on ? 'medium' : 'regular'} style={{ color: ink, fontSize: 14 }}>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} testID={testID} hitSlop={{ top: 6, bottom: 6 }} style={{ minHeight: 34, borderRadius: 17, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: on ? c.ink : c.canvas }}>
+      {icon ? <Icon name={icon} size={14} color={ink} /> : null}
+      <Text weight={on ? 'medium' : 'regular'} style={{ color: ink, fontSize: 13, lineHeight: 20 }}>
         {label}
       </Text>
       {count ? (
-        <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: c.badge, alignItems: 'center', justifyContent: 'center' }}>
-          <Text weight="semibold" style={{ color: '#FFFFFF', fontSize: 11, lineHeight: 15 }}>
-            {count}
-          </Text>
-        </View>
+        <Text weight="medium" style={{ color: on ? ink : c.danger, fontSize: 13, lineHeight: 20 }}>
+          {count}
+        </Text>
       ) : null}
     </Pressable>
   );

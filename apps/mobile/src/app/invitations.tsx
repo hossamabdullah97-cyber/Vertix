@@ -44,7 +44,7 @@ export default function Invitations() {
       {loading && !data ? <Ghost height={150} /> : null}
       {data && !data.length ? <Empty icon="people" title={t('invitations.emptyTitle')} body={t('invitations.emptyBody')} /> : null}
       {(data ?? []).map((i) => (
-        <Card key={i.org.id} style={{ gap: 14 }}>
+        <Card tile key={i.org.id} style={{ gap: 14 }}>
           <Row gap={13}>
             <Avatar name={i.org.name} size={48} />
             <View style={{ flex: 1 }}>

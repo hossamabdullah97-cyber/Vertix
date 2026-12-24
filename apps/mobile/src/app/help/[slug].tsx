@@ -25,13 +25,13 @@ export default function HelpArticleScreen() {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: ui.title }} />
-      <Text weight="bold" style={{ fontSize: 25, lineHeight: 38 }} accessibilityRole="header">
+      <Text weight="bold" style={{ fontSize: 21, lineHeight: 32 }} accessibilityRole="header">
         {a.title}
       </Text>
       <Card style={{ gap: 16 }}>
         {a.body.map((b, i) =>
           'p' in b ? (
-            <Text key={i} style={{ fontSize: 16, lineHeight: 28 }}>
+            <Text key={i} style={{ fontSize: 14.5, lineHeight: 25 }}>
               {b.p}
             </Text>
           ) : 'steps' in b ? (
@@ -43,7 +43,7 @@ export default function HelpArticleScreen() {
                       {n + 1}
                     </Text>
                   </View>
-                  <Text style={{ flex: 1, fontSize: 16, lineHeight: 27 }}>{s}</Text>
+                  <Text style={{ flex: 1, fontSize: 14.5, lineHeight: 25 }}>{s}</Text>
                 </Row>
               ))}
             </View>

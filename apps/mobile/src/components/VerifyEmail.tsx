@@ -25,7 +25,7 @@ export function VerifyEmail() {
     }
   }
   return (
-    <Card style={{ gap: 6 }}>
+    <Card tile style={{ gap: 6 }}>
       <Text weight="semibold">{t('verifyEmail.title')}</Text>
       <Text tone="muted">{said ?? t(me.workspaceKind === 'PERSONAL' ? 'verifyEmail.bodyPersonal' : 'verifyEmail.body')}</Text>
       <Row style={{ marginTop: 6 }}>

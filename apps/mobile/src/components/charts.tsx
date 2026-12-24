@@ -43,10 +43,10 @@ export function AreaChart({ values, height, labels, label, dot = true }: { value
       <View style={{ height }}>
         {last && (
           <Svg width={w} height={height}>
-            {dot && [0.05, 0.5, 1].map((y) => <Line key={y} x1={0} x2={w} y1={y * (height - 4)} y2={y * (height - 4)} stroke={c.line} />)}
+            {dot && [1].map((y) => <Line key={y} x1={0} x2={w} y1={y * (height - 4)} y2={y * (height - 4)} stroke={c.line} />)}
             <Path d={under(p, height - 4)} fill={c.accentSoft} />
-            <Path d={curve(p)} fill="none" stroke={c.accent} strokeWidth={dot ? 3 : 2.4} strokeLinecap="round" />
-            {dot && <Circle cx={last[0]} cy={last[1]} r={6} fill={c.accent} stroke={c.surface} strokeWidth={3} />}
+            <Path d={curve(p)} fill="none" stroke={c.accent} strokeWidth={2} strokeLinecap="round" />
+            {dot && <Circle cx={last[0]} cy={last[1]} r={4.5} fill={c.accent} stroke={c.page} strokeWidth={2} />}
           </Svg>
         )}
       </View>
@@ -90,7 +90,7 @@ export function NumberTile({ icon, label, value, pct, values, onPress, testID }:
   return (
     <Press onPress={onPress} disabled={!onPress} testID={testID} accessibilityLabel={`${label}: ${value}`} style={{ flex: 1, backgroundColor: c.surface, borderRadius: 22, padding: 15, boxShadow: shadow }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text weight="bold" style={{ fontSize: 28, lineHeight: 38 }}>
+        <Text weight="bold" style={{ fontSize: 22, lineHeight: 32 }}>
           {value}
         </Text>
         <Change pct={pct} />
@@ -115,13 +115,13 @@ export function BarRow({ lead, label, value, share, onPress }: { lead?: ReactNod
         {lead}
         <View style={{ flex: 1 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text weight="medium" numberOfLines={1} style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={{ flex: 1 }}>
               {label}
             </Text>
-            <Text weight="semibold">{value}</Text>
+            <Text weight="medium">{value}</Text>
           </Row>
-          <View style={{ height: 8, borderRadius: 4, backgroundColor: c.canvas, overflow: 'hidden', marginTop: 5 }}>
-            <View style={{ width: `${share > 0 ? Math.max(2, Math.round(share * 100)) : 0}%`, height: '100%', borderRadius: 4, backgroundColor: c.accent }} />
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: c.canvas, overflow: 'hidden', marginTop: 6 }}>
+            <View style={{ width: `${share > 0 ? Math.max(2, Math.round(share * 100)) : 0}%`, height: '100%', borderRadius: 2, backgroundColor: c.accent }} />
           </View>
         </View>
       </Row>

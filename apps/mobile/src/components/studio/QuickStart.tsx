@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View, type TextInputProps, type TextStyle } from 'react-native';
 import { router, useNavigation } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -10,14 +10,14 @@ import { currentLang } from '@/lib/i18n';
 import { useKeepInSight } from '@/lib/keep-in-sight';
 import { useSession } from '@/lib/session';
 import { useStudio } from '@/lib/studio';
-import { useColors } from '@/lib/theme';
+import { fonts, useColors } from '@/lib/theme';
 import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl, sameColor, withCover } from '@/web/covers';
 import { configFor, FIRST_APPS, kindByKey, quickByDefault, shortName, valueProblem, type LinkKind } from '@/web/link-kinds';
 import { BrandTile } from '../BrandTile';
 import { LivePreview } from '../LivePreview';
 import { useLogoReader } from '../LogoReader';
 import { ShareCard } from '../ShareCard';
-import { Button, Field, Icon, Notice, Row, Segmented, Text } from '../ui';
+import { Button, Field, Icon, Notice, Row, Segmented, startSide, Text } from '../ui';
 import { Composer } from './AppsPane';
 import { CheckRow, Colors, RoundButton, Swipe, useRing } from './parts';
 import { usePhoto } from './PhotoField';
@@ -163,7 +163,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
 
   const tile = { width: 72, height: 72, backgroundColor: c.canvas } as const;
   const strip = Math.round(Math.max(240, Math.min(460, height * 0.44)));
-  const typing = { asked: true, returnKeyType: 'next' as const, onSubmitEditing: next, submitBehavior: 'submit' as const, autoFocus: true };
+  const typing = { returnKeyType: 'next' as const, onSubmitEditing: next, submitBehavior: 'submit' as const, autoFocus: true };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.page }}>
       {reader}
@@ -181,21 +181,21 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
         </Row>
       )}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={(e) => void (at.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24, gap: 26 }}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={(e) => void (at.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24, gap: 30 }}>
           {step >= 0 && (
             <View style={{ gap: 6 }}>
-              <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 40 }}>
+              <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 22, lineHeight: 34 }}>
                 {t(`translation:first.${stage}.title`)}
               </Text>
               <Text tone="muted">{t(`translation:first.${stage}.body`)}</Text>
             </View>
           )}
-          {stage === 'name' && <Field {...typing} autoFocus={!fullName} label={t('profile.fullName')} value={fullName} onChangeText={setName} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" testID="quickstart-name" />}
-          {stage === 'job' && <Field key="job" {...typing} label={t('profile.jobTitle')} value={title} onChangeText={setTitle} placeholder={t('profile.jobTitlePlaceholder')} testID="quickstart-title" />}
-          {stage === 'company' && <Field key="company" {...typing} label={t('profile.company')} value={company} onChangeText={setCompany} placeholder={t('profile.companyPlaceholder')} testID="quickstart-company" />}
+          {stage === 'name' && <Answer {...typing} autoFocus={!fullName} label={t('profile.fullName')} value={fullName} onChangeText={setName} placeholder={t('profile.fullNamePlaceholder')} autoComplete="name" testID="quickstart-name" />}
+          {stage === 'job' && <Answer key="job" {...typing} label={t('profile.jobTitle')} value={title} onChangeText={setTitle} placeholder={t('profile.jobTitlePlaceholder')} testID="quickstart-title" />}
+          {stage === 'company' && <Answer key="company" {...typing} label={t('profile.company')} value={company} onChangeText={setCompany} placeholder={t('profile.companyPlaceholder')} testID="quickstart-company" />}
           {stage === 'mobile' && (
             <View>
-              <Field key="mobile" asked autoFocus label={t('quickStart.channels.mobile')} value={mobile} onChangeText={setMobile} onBlur={() => setLeft(true)} keyboardType="phone-pad" autoComplete="tel" placeholder={t('infoPart.mobilePlaceholder')} style={{ textAlign: 'left' }} error={left ? numberProblem(mobile) : null} testID="quickstart-mobile" />
+              <Answer key="mobile" autoFocus label={t('quickStart.channels.mobile')} value={mobile} onChangeText={setMobile} onBlur={() => setLeft(true)} keyboardType="phone-pad" autoComplete="tel" placeholder={t('infoPart.mobilePlaceholder')} style={{ textAlign: 'left' }} error={left ? numberProblem(mobile) : null} testID="quickstart-mobile" />
               <CheckRow on={waSame} onChange={setWaSame} testID="quickstart-wa-same">
                 {t('quickStart.channels.waSame')}
               </CheckRow>
@@ -204,10 +204,10 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
           )}
           {stage === 'photo' && (
             <View style={{ alignItems: 'center', gap: 18, paddingTop: 10 }}>
-              <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('infoPart.photo')} testID="quickstart-avatar" style={({ pressed }) => ({ width: 168, height: 168, borderRadius: 84, backgroundColor: pressed ? c.elevated : c.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' })}>
-                {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: 168, height: 168 }} /> : <Icon name="camera" size={42} color={c.muted} />}
+              <Pressable onPress={photo.open} accessibilityRole="button" accessibilityLabel={t('infoPart.photo')} testID="quickstart-avatar" style={({ pressed }) => ({ width: 132, height: 132, borderRadius: 66, backgroundColor: pressed ? c.elevated : c.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' })}>
+                {photo.busy ? <ActivityIndicator color={c.muted} /> : avatar ? <Image source={{ uri: avatar }} style={{ width: 132, height: 132 }} /> : <Icon name="camera" size={30} color={c.muted} />}
               </Pressable>
-              <Button kind="secondary" icon="image" label={t(avatar ? 'translation:first.photo.change' : 'translation:first.photo.pick')} onPress={photo.open} busy={photo.busy} />
+              <Button small kind="secondary" label={t(avatar ? 'translation:first.photo.change' : 'translation:first.photo.pick')} onPress={photo.open} busy={photo.busy} />
               {photo.problem ? <Notice tone="danger">{photo.problem}</Notice> : null}
             </View>
           )}
@@ -219,7 +219,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
                 return (
                   <Pressable key={key} onPress={() => setAsking(kind)} accessibilityRole="button" accessibilityState={{ selected: on }} testID={`quickstart-app-${key}`} style={{ width: '25%', alignItems: 'center', gap: 6 }}>
                     <View>
-                      <BrandTile icon={kind.icon} color={kind.color} size={56} />
+                      <BrandTile icon={kind.icon} color={kind.color} size={50} />
                       {on && (
                         <View style={{ position: 'absolute', top: -7, end: -7, width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: c.page, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
                           <Icon name="check" size={12} color={c.onAccent} />
@@ -296,7 +296,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
         </ScrollView>
         {step >= 0 && (
           <View style={{ paddingHorizontal: 22, paddingVertical: 12 }}>
-            {stage === 'look' ? <Button busy={saving} label={saving ? t('quickStart.saving') : t('quickStart.finish')} onPress={() => void finish()} testID="quickstart-finish" /> : <Button label={t('quickStart.next')} disabled={!answered} onPress={next} testID="quickstart-next" />}
+            {stage === 'look' ? <Button busy={saving} label={saving ? t('quickStart.saving') : t('quickStart.finish')} onPress={() => void finish()} testID="quickstart-finish" /> : <Button style={{ alignSelf: 'flex-end', minWidth: 132 }} label={t('quickStart.next')} disabled={!answered} onPress={next} testID="quickstart-next" />}
           </View>
         )}
       </KeyboardAvoidingView>
@@ -310,5 +310,28 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
         }}
       />
     </SafeAreaView>
+  );
+}
+
+/** An answer on the page itself: large words on a line, with no box to fill in. */
+function Answer({ label, error, style, ...rest }: TextInputProps & { label: string; error?: string | null }) {
+  const c = useColors();
+  const [here, setHere] = useState(false);
+  return (
+    <View style={{ gap: 8 }}>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={`${c.faint}99`}
+        {...rest}
+        onFocus={(e) => (setHere(true), rest.onFocus?.(e))}
+        onBlur={(e) => (setHere(false), rest.onBlur?.(e))}
+        style={[{ minHeight: 48, paddingHorizontal: 0, paddingVertical: 6, borderBottomWidth: 1.5, borderBottomColor: error ? c.danger : here ? c.accent : c.line, color: c.ink, fontFamily: fonts.regular, fontSize: 19, textAlign: startSide(), ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) } as TextStyle, style]}
+      />
+      {error ? (
+        <Text size="sm" tone="danger">
+          {error}
+        </Text>
+      ) : null}
+    </View>
   );
 }

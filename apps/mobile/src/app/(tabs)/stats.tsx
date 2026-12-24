@@ -101,9 +101,9 @@ export default function Stats() {
   const reports = ([['cards', 'id-card'], ['leads', 'people'], ['chips', 'nfc'], ['team', 'briefcase']] as const).filter(([v]) => v !== 'team' || (workspace && workspace.org.kind !== 'PERSONAL' && isManager(workspace.role)));
 
   return (
-    <Screen contentStyle={{ paddingTop: 16, paddingBottom: TAB_ROOM, gap: 20 }} refreshControl={<RefreshControl refreshing={numbers.refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}>
-      <Top title={t('translation:tabs.stats')} about={t('translation:about.stats')} />
-      <Row gap={0} style={{ backgroundColor: c.elevated, borderRadius: 14, padding: 4 }}>
+    <Screen contentStyle={{ paddingTop: 8, paddingBottom: TAB_ROOM, gap: 22 }} refreshControl={<RefreshControl refreshing={numbers.refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}>
+      <Top title={t('translation:tabs.stats')} />
+      <Row gap={6}>
         {PERIODS.map((p) => {
           const on = p === period;
           return (
@@ -116,10 +116,10 @@ export default function Stats() {
                 tick();
                 setPeriod(p);
               }}
-              hitSlop={{ top: 4, bottom: 4 }}
-              style={{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.surface : 'transparent' }}
+              hitSlop={{ top: 6, bottom: 6 }}
+              style={{ minHeight: 34, borderRadius: 17, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? c.ink : c.canvas }}
             >
-              <Text weight={on ? 'semibold' : 'regular'} style={{ fontSize: 14, color: on ? c.ink : c.muted }}>
+              <Text weight={on ? 'medium' : 'regular'} style={{ fontSize: 13, lineHeight: 20, color: on ? c.page : c.ink }}>
                 {t(`translation:results.last.${p}`)}
               </Text>
             </Pressable>
@@ -138,10 +138,10 @@ export default function Stats() {
           <Empty icon="bars-up" title={t('translation:results.none')} body={t('translation:results.noneBody')} action={<Button label={t('translation:cards.share')} icon="qr" onPress={() => router.push('/share')} style={{ marginTop: 8 }} testID="results-share" />} />
         </Card>
       ) : (
-        <Rise style={{ gap: 14 }}>
+        <Rise style={{ gap: 20 }}>
           <Card>
-            <Text tone="muted">{cap(t(`did.${metric}`))}</Text>
-            <Text weight="bold" style={{ fontSize: 44, lineHeight: 60 }} testID="stats-total">
+            <Text size="sm" tone="muted">{cap(t(`did.${metric}`))}</Text>
+            <Text weight="semibold" style={{ fontSize: 36, lineHeight: 50 }} testID="stats-total">
               {number(main.total)}
             </Text>
             {main.pct !== null ? (
@@ -151,13 +151,13 @@ export default function Stats() {
             ) : null}
             {main.total > 0 ? (
               <View style={{ marginTop: 14 }}>
-                <AreaChart values={drawn} height={140} labels={under} label={`${t(`did.${metric}`)}: ${number(main.total)}`} />
+                <AreaChart values={drawn} height={120} labels={under} label={`${t(`did.${metric}`)}: ${number(main.total)}`} />
               </View>
             ) : null}
           </Card>
           {/* All of it as a list with whole words; a tap draws that one above. */}
           <Card padded={false}>
-            {METRICS.map((m, i) => {
+            {METRICS.map((m) => {
               const on = m.key === metric;
               return (
                 <Pressable
@@ -169,14 +169,14 @@ export default function Stats() {
                     tick();
                     setMetric(m.key);
                   }}
-                  style={{ backgroundColor: on ? c.accentSoft : 'transparent', borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}
+                  style={{ backgroundColor: on ? c.soft : 'transparent', borderRadius: 14, marginHorizontal: -12 }}
                 >
-                  <Row gap={14} style={{ paddingHorizontal: 18, minHeight: 58 }}>
-                    <Icon name={m.icon} size={21} color={on ? c.accentText : c.muted} />
-                    <Text weight={on ? 'semibold' : 'regular'} style={{ flex: 1 }}>
+                  <Row gap={14} style={{ paddingHorizontal: 12, minHeight: 48 }}>
+                    <Icon name={m.icon} size={20} color={on ? c.accentText : c.ink} />
+                    <Text weight={on ? 'medium' : 'regular'} style={{ flex: 1 }}>
                       {cap(t(`did.${m.key}`))}
                     </Text>
-                    <Text size="lg" weight="semibold">
+                    <Text weight="medium">
                       {number(numbers.of(m.key).total)}
                     </Text>
                   </Row>
@@ -190,9 +190,9 @@ export default function Stats() {
       {taps.length > 0 && (
         <View style={{ gap: 10 }}>
           <SectionTitle>{t('tapped.title')}</SectionTitle>
-          <Card style={{ paddingVertical: 8 }}>
+          <Card>
             {taps.map(([key, x]) => (
-              <BarRow key={key} lead={<BrandTile icon={x.icon} color={x.color} size={40} radius={13} />} label={x.label} value={number(x.count)} share={x.count / taps[0]![1].count} />
+              <BarRow key={key} lead={<BrandTile icon={x.icon} color={x.color} size={34} radius={11} />} label={x.label} value={number(x.count)} share={x.count / taps[0]![1].count} />
             ))}
           </Card>
         </View>
@@ -201,7 +201,7 @@ export default function Stats() {
       {came.length > 0 && (
         <View style={{ gap: 10 }}>
           <SectionTitle>{t('translation:results.from')}</SectionTitle>
-          <Card style={{ paddingVertical: 8 }}>
+          <Card>
             {came.map((r) => (
               <BarRow key={r.referrer} label={place(r.referrer)} value={`${Math.round((r.events / cameAll) * 100)}%`} share={r.events / cameAll} />
             ))}
@@ -210,13 +210,13 @@ export default function Stats() {
       )}
 
       {!first && (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 4 }}>
           <SectionTitle>{t('translation:results.reports')}</SectionTitle>
           <Card padded={false}>
             {reports.map(([v, icon], i) => (
               <View key={v}>
                 {i > 0 && <Divider />}
-                <ListItem title={t(`translation:results.report.${v}.title`)} subtitle={t(`translation:results.report.${v}.body`)} subtitleLines={2} testID={`stats-open-${v}`} leading={<Mark icon={icon} />} onPress={() => router.push({ pathname: '/stats/[view]', params: { view: v, days: period } })} />
+                <ListItem title={t(`translation:results.report.${v}.title`)} testID={`stats-open-${v}`} leading={<Mark icon={icon} />} onPress={() => router.push({ pathname: '/stats/[view]', params: { view: v, days: period } })} />
               </View>
             ))}
           </Card>

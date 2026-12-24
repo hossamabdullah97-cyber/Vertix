@@ -1,7 +1,7 @@
 import { useColorScheme } from 'react-native';
 
 /**
- * The app's look: a white page, cards drawn on it with a hairline, ink, and one
+ * The app's look: a white page, small quiet words, room instead of boxes, and one
  * strong blue kept for what is pressed; warmth has its own three colours, the same wherever a person is shown.
  */
 const light = {
@@ -9,7 +9,8 @@ const light = {
   page: '#FFFFFF',
   /** A field, a quiet button, a mark's ground: on the page and on a card alike. */
   canvas: '#F4F5F7',
-  /** A card, told from the page by a hairline. */
+  /** The soft ground of the one or two things on a page worth stopping at. */
+  soft: '#F7F8FA',
   surface: '#FFFFFF',
   /** Pressed, or a mark on a card. */
   elevated: '#E6E8EC',
@@ -43,7 +44,8 @@ const light = {
 
 const dark: typeof light = {
   page: '#0B0D12',
-  canvas: '#20242D',
+  canvas: '#1C2029',
+  soft: '#14171F',
   surface: '#12151B',
   elevated: '#262B36',
   ink: '#EDEEF3',
@@ -92,5 +94,5 @@ export function useShadow(): string {
   return useColorScheme() === 'dark' ? '0 0 0 1px #272931' : '0 0 0 1px #E6E8EC';
 }
 
-export const radius = { sm: 10, md: 15, lg: 22, xl: 28, pill: 999 };
+export const radius = { sm: 10, md: 14, lg: 22, xl: 28, pill: 999 };
 export const space = (n: number) => n * 4;

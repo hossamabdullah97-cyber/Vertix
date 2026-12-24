@@ -104,7 +104,7 @@ function Navigator() {
         screenOptions={{
           headerStyle: { backgroundColor: c.page },
           headerTintColor: c.ink,
-          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18 },
+          headerTitleStyle: { fontFamily: fonts.medium, fontSize: 15.5 },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: c.page },
           headerBackButtonDisplayMode: 'minimal',
