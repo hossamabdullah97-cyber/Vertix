@@ -39,6 +39,7 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
   {
     key: 'daily',
     rows: [
+      { key: 'followUps', icon: 'send', to: '/follow-ups' },
       { key: 'tasks', icon: 'check', to: '/tasks' },
       { key: 'tags', icon: 'nfc', to: '/chips' },
     ],

@@ -728,6 +728,8 @@ export const createLeadSchema = z
     // All of a meeting in one request, so one taken down without a connection arrives whole.
     remind: z.object({ at: z.string().datetime(), title: z.string().trim().min(1).max(200) }).optional(),
     contacted: z.enum(['CALL', 'WHATSAPP', 'EMAIL']).optional(),
+    /** Stay in touch with them: the workspace's follow-up plan starts now, its messages in this language. */
+    followUp: z.object({ lang: z.enum(['ar', 'en']) }).optional(),
   })
   .refine((d) => !!d.name || !!d.email || !!d.phone, { message: 'Give a name, an email or a phone number', path: ['name'] });
 export type CreateLeadInput = z.infer<typeof createLeadSchema>;
@@ -916,6 +918,48 @@ export function renderTemplate(text: string, values: Partial<Record<TemplateFiel
       return v ? `${space}${v}` : '';
     })
     .replace(/[ \t]+([,.!?،؟])/g, '$1');
+}
+
+// Staying in touch with a lead: a few messages, days apart.
+export const FOLLOW_UP_MAX_STEPS = 5;
+export const followUpPlanSchema = z.object({
+  steps: z
+    .array(z.object({ days: z.number().int().min(1).max(90), body: z.string().trim().min(1).max(1000) }))
+    .min(1)
+    .max(FOLLOW_UP_MAX_STEPS)
+    .refine((s) => s.every((x, i) => i === 0 || x.days > s[i - 1]!.days), { message: 'Each message comes after the one before it' }),
+  /** Send by email, by itself, to those who left an address; else each one waits for a tap. */
+  autoEmail: z.boolean(),
+});
+export type FollowUpPlanInput = z.infer<typeof followUpPlanSchema>;
+export const startFollowUpSchema = z.object({ lang: z.enum(['ar', 'en']) });
+export const FOLLOW_UP_STOPS = ['replied', 'manual'] as const;
+export const stopFollowUpSchema = z.object({ reason: z.enum(FOLLOW_UP_STOPS).default('manual') });
+export const sentFollowUpSchema = z.object({ step: z.number().int().min(0).max(20), channel: z.enum(['WHATSAPP', 'EMAIL', 'CALL']), note: z.string().trim().max(2000).optional() });
+export type SentFollowUpInput = z.infer<typeof sentFollowUpSchema>;
+export const followUpOptOutSchema = z.object({ f: z.string().min(1).max(40), t: z.string().min(1).max(64) });
+
+export interface FollowUpPlan extends FollowUpPlanInput {
+  /** Whether this server can send email at all. */
+  emailReady: boolean;
+}
+/** A lead being kept in touch with, and the message that is next, filled in. */
+export interface FollowUpItem {
+  leadId: string;
+  name: string | null;
+  company: string | null;
+  phone: string | null;
+  email: string | null;
+  photoUrl: string | null;
+  metAt: string | null;
+  status: 'ON' | 'DONE' | 'STOPPED';
+  reason: string | null;
+  step: number;
+  total: number;
+  nextAt: string | null;
+  message: string | null;
+  /** The next one goes out by email, by itself. */
+  auto: boolean;
 }
 
 // CRM tasks — due-dated to-dos, optionally linked to a lead.

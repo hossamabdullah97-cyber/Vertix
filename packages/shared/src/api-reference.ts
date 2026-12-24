@@ -175,6 +175,7 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
       { ...leadText('Address of their photo.', 'رابط صورته.'), name: 'photoUrl' },
       { name: 'remind', type: 'object', desc: { en: 'A task to follow up: { at, title }.', ar: 'مهمة لمتابعته: { at, title }.' } },
       { ...leadText('How you already reached out, kept in the lead’s activity.', 'كيف تواصلت معه بالفعل، ويُحفظ في نشاطه.', { enum: ['CALL', 'WHATSAPP', 'EMAIL'] }), name: 'contacted' },
+      { name: 'followUp', type: 'object', desc: { en: 'Stay in touch with them: starts your follow-up messages, in { lang: "ar" | "en" }.', ar: 'تابع معه: يبدأ رسائل المتابعة، بلغة { lang: "ar" | "en" }.' } },
       { ...leadText('An id of your own (20 to 36 lowercase letters and digits), so a request sent twice adds one lead.', 'معرّف من عندك (من 20 إلى 36 حرفًا إنجليزيًا صغيرًا ورقمًا)، فلا يُضاف العميل مرتين إن أُرسل الطلب مرتين.'), name: 'id' },
     ],
     status: 201,

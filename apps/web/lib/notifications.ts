@@ -82,6 +82,13 @@ export function describe(n: Notif, t: TFunction, locale: Locale = 'en'): { title
         body: [str(m.company), t('notifications:types.followUpBody', { count: days })].filter(Boolean).join(' · '),
       };
     }
+    case 'lead.follow_up_due': {
+      const name = str(m.name);
+      return {
+        title: name ? t('notifications:types.followUpDue', { name: iso(name) }) : t('notifications:types.followUpDueNoName'),
+        body: [str(m.company), t('notifications:types.followUpDueBody')].filter(Boolean).join(' · '),
+      };
+    }
     case 'lead.returned': {
       const name = str(m.name);
       return {
@@ -182,6 +189,7 @@ export function linkOf(n: Notif): string | null {
       return '/leads';
     case 'lead.captured':
     case 'lead.follow_up':
+    case 'lead.follow_up_due':
     case 'lead.returned':
       return str(m.leadId) ? `/leads?lead=${encodeURIComponent(str(m.leadId))}` : '/leads';
     case 'task.due':

@@ -13,6 +13,11 @@ describe('a meeting, taken down at once', () => {
     expect(new Date(b.remind!.at)).toEqual(new Date(2026, 11, 25, 10, 0));
     expect(meetingBody(omar, { ...moment, remind: null, place: ' ' }, { id: 'x', source: 'in_person', task: 'x', whatsapp: false }, now)).toMatchObject({ remind: undefined, metAt: undefined, contacted: undefined });
   });
+  it('stays in touch instead of reminding once, with someone who can be written to', () => {
+    const more = { id: 'x', source: 'card_scan' as const, task: 'x', whatsapp: false };
+    expect(meetingBody(omar, { ...moment, follow: 'ar' }, more, now)).toMatchObject({ followUp: { lang: 'ar' }, remind: undefined });
+    expect(meetingBody({ ...NOBODY, name: 'Omar' }, { ...moment, follow: 'ar' }, more, now).followUp).toBeUndefined();
+  });
   it('is likely where the last one was, else at the occasion on today', () => {
     const fair = [{ id: 'o', name: 'Cairo ICT', startsOn: '2026-12-23', endsOn: '2026-12-26' }];
     const old = [{ metAt: 'The club', createdAt: new Date(at - 5 * 86_400_000).toISOString() }];

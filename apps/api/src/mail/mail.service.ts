@@ -8,6 +8,9 @@ interface SendArgs {
   /** Where replies go, e.g. the card owner rather than our no-reply address. */
   replyTo?: string;
   attachments?: { filename: string; content: string; contentType: string }[];
+  /** Whose name it comes in, before our address. */
+  fromName?: string;
+  headers?: Record<string, string>;
 }
 
 /**
@@ -33,6 +36,18 @@ export class MailService {
     return { sent: recent.length, failed: recent.filter((o) => !o.ok).length };
   }
 
+  /** Whether email goes anywhere: without a provider it is only written to the log. */
+  get ready(): boolean {
+    return !!this.config.get<string>('RESEND_API_KEY');
+  }
+
+  /** Our own address, under a person's name; nothing in the name can add to the address. */
+  private inName(name: string): string {
+    const address = /<([^>]+)>/.exec(this.from)?.[1] ?? this.from;
+    const plain = name.replace(/["<>\\\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return plain ? `"${plain}" <${address}>` : this.from;
+  }
+
   private get from(): string {
     return this.config.get<string>(
       'EMAIL_FROM',
@@ -49,7 +64,7 @@ export class MailService {
    * caller decides what to tell the end user; this layer never leaks
    * provider/network detail beyond its own logs.
    */
-  async send({ to, subject, html, replyTo, attachments }: SendArgs): Promise<boolean> {
+  async send({ to, subject, html, replyTo, attachments, fromName, headers }: SendArgs): Promise<boolean> {
     const key = this.config.get<string>('RESEND_API_KEY');
     if (!key) {
       this.logger.log(`[DEV EMAIL] to=${to} | ${subject}${attachments?.length ? ` | attached: ${attachments.map((a) => a.filename).join(', ')}` : ''}`);
@@ -64,11 +79,12 @@ export class MailService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: this.from,
+          from: fromName ? this.inName(fromName) : this.from,
           to,
           subject,
           html,
           ...(replyTo ? { reply_to: replyTo } : {}),
+          ...(headers ? { headers } : {}),
           ...(attachments?.length
             ? {
                 attachments: attachments.map((a) => ({

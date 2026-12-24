@@ -73,6 +73,7 @@ export const TENANT_MODELS = new Set<string>([
   'MessageTemplate',
   'Goal',
   'DuplicateDismissal',
+  'FollowUp',
   'Invoice',
   'CustomField',
   'CustomRole',

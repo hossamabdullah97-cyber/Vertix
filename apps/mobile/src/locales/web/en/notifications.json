@@ -130,7 +130,10 @@
     "aLead": "a lead",
     "returned": "{{name}} is back on your card",
     "returnedNoName": "A lead is back on your card",
-    "returnedBody": "A good moment to reach out."
+    "returnedBody": "A good moment to reach out.",
+    "followUpDue": "Time to write to {{name}}",
+    "followUpDueNoName": "Time to follow up",
+    "followUpDueBody": "Your message is ready: send it from the app in one tap."
   },
   "push": {
     "title": "On this device",
@@ -158,7 +161,12 @@
     "doneHint": "Lead alerts and the weekly report are separate; change them in your notification settings.",
     "bad": "This link isn’t valid. Turn tips off in your notification settings instead.",
     "settings": "Notification settings",
-    "home": "Go to Vertex Connect"
+    "home": "Go to Vertex Connect",
+    "followUp": {
+      "title": "Follow-up messages",
+      "done": "You will get no more follow-up messages from this person.",
+      "bad": "This link is not valid."
+    }
   },
   "install": {
     "title": "Put Vertex on your home screen",

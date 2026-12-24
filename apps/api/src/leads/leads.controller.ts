@@ -61,6 +61,7 @@ import { LeadMergeService } from './lead-merge.service';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { OrgId, Tenant } from '../auth/decorators/tenant.decorator';
 import type { TenantContext } from '@vertex/db';
+import { FollowUpsService } from '../follow-ups/follow-ups.service';
 import { LeadsService } from './leads.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { Public } from '../auth/decorators/public.decorator';
@@ -73,6 +74,7 @@ import { Area } from '../auth/decorators/area.decorator';
 export class LeadsController {
   constructor(
     private readonly leads: LeadsService,
+    private readonly followUps: FollowUpsService,
     private readonly merges: LeadMergeService,
     private readonly imports: LeadImportService,
     private readonly notes: LeadNotesService,
@@ -238,8 +240,11 @@ export class LeadsController {
   @RequireScopes('crm:write')
   @UseGuards(RequireTenantGuard)
   @Post()
-  create(@Tenant() tenant: TenantContext, @Body(new ZodValidationPipe(createLeadSchema)) body: CreateLeadInput) {
-    return this.leads.create(tenant, body);
+  async create(@Tenant() tenant: TenantContext, @Body(new ZodValidationPipe(createLeadSchema)) body: CreateLeadInput) {
+    const lead = await this.leads.create(tenant, body);
+    // Sent twice, it began the first time; without a way to write to them there is nothing to begin.
+    if (body.followUp && (lead.phone || lead.email) && !(await this.followUps.one(tenant, lead.id))) await this.followUps.start(tenant, lead.id, body.followUp.lang);
+    return lead;
   }
 
   /** The team's notes on the leads the caller can see: all, naming them, or their own. */

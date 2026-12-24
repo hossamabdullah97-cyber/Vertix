@@ -20,6 +20,8 @@ export interface Moment {
   warmth: Lead['temperature'];
   note: string;
   remind: Reminder | null;
+  /** Stay in touch, a message at a time, in this language. */
+  follow?: 'ar' | 'en' | null;
 }
 
 /** Enough to keep them: something to call them by, or a way to reach them. */
@@ -68,7 +70,9 @@ export function meetingBody(p: Person, m: Moment, more: { id: string; source: 'c
     temperature: m.warmth,
     metAt: said(m.place)?.slice(0, 120),
     photoUrl: more.photoUrl || undefined,
-    remind: m.remind ? { at: reminderAt(m.remind, now).toISOString(), title: more.task.slice(0, 200) } : undefined,
+    followUp: m.follow && (said(p.phone) || said(p.email)) ? { lang: m.follow } : undefined,
+    // One or the other: each message of a follow-up is brought up on its own day.
+    remind: m.remind && !m.follow ? { at: reminderAt(m.remind, now).toISOString(), title: more.task.slice(0, 200) } : undefined,
     contacted: more.whatsapp ? ('WHATSAPP' as const) : undefined,
   };
 }

@@ -443,6 +443,9 @@
       "import": {
         "title": "Import and export",
         "body": "From an Excel file, or to one"
+      },
+      "followUps": {
+        "title": "Follow-ups"
       }
     },
     "toolsBody": "Goals, events, companies and duplicates"
@@ -857,6 +860,65 @@
     "finish": "Done",
     "changePhoto": "Change photo",
     "removePhoto": "Remove photo",
-    "photoBusy": "Uploading…"
+    "photoBusy": "Uploading…",
+    "follow": "Follow up automatically",
+    "followBody": "Messages ready in their name on day {{days}}. We remind you, and one tap sends them.",
+    "orRemind": "Or remind me once",
+    "doneFollow": "Your first follow-up message is ready on {{when}} morning"
+  },
+  "followUps": {
+    "title": "Follow-ups",
+    "due": "Write to them now",
+    "later": "Coming up",
+    "now": "Time for your message",
+    "nth": "Message {{at}} of {{total}}",
+    "sendWhatsapp": "Send on WhatsApp",
+    "sendEmail": "Send by email",
+    "replied": "They replied",
+    "stop": "Stop",
+    "on": "You are following up",
+    "next": "Message {{at}} of {{total}}: {{when}}",
+    "nextAuto": "Goes out by email itself, {{at}} of {{total}}: {{when}}",
+    "start": "Follow up automatically",
+    "again": "Start following up again",
+    "startBody": "Messages ready in their name; we remind you of each on its day",
+    "done": "Every message was sent",
+    "why": {
+      "replied": "Stopped: they replied",
+      "won": "Stopped: the deal is won",
+      "meeting": "Stopped: you have a meeting",
+      "optout": "They asked for no more messages",
+      "manual": "You stopped it"
+    },
+    "empty": "No follow-ups yet",
+    "emptyBody": "Once you save someone you met, turn follow-up on. Each message is ready on its day, and one tap sends it.",
+    "meet": "Scan a card",
+    "notify": "Time to write to {{name}}",
+    "notifyBody": "Your message is ready to send.",
+    "dueCount_one": "A follow-up message is ready",
+    "dueCount_other": "{{count}} follow-up messages are ready",
+    "plan": {
+      "title": "Follow-up messages",
+      "row": "What they get from you, and on which day",
+      "body": "Used for every new follow-up. The words in brackets are filled in for each person.",
+      "message": "Message {{at}}",
+      "after_one": "After a day",
+      "after_other": "After {{count}} days",
+      "sooner": "A day sooner",
+      "later": "A day later",
+      "remove": "Delete message",
+      "add": "Add a message",
+      "auto": "Send by email automatically",
+      "autoHint": "To those who left an address, without you touching anything. The others’ messages are ready for WhatsApp.",
+      "save": "Save messages",
+      "saved": "Messages saved"
+    }
+  },
+  "crop": {
+    "title": "Frame your photo",
+    "hint": "Drag to move it, pinch to zoom.",
+    "use": "Use photo",
+    "larger": "Zoom in",
+    "smaller": "Zoom out"
   }
 }

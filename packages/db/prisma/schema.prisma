@@ -86,6 +86,7 @@ model User {
 
   @@index([deletedAt])
   @@map("users")
+  followUps FollowUp[]
 }
 
 model Organization {
@@ -140,6 +141,7 @@ model Organization {
 
   @@index([deletedAt])
   @@map("organizations")
+  followUps FollowUp[]
 }
 
 model Membership {
@@ -421,6 +423,8 @@ model Lead {
   metAt       String?
   /// Their photo, taken or chosen by whoever met them.
   photoUrl    String?
+  /// When they asked for no more follow-up emails.
+  mailOffAt   DateTime?
   /// The chip the visitor arrived from, when it can be established. This is
   /// what lets a member's hardware be credited with the clients it produced.
   tagId       String?
@@ -464,6 +468,7 @@ model Lead {
   @@index([deletedAt])
   @@index([firstContactedAt, createdAt])
   @@map("leads")
+  followUp FollowUp?
 }
 
 model LeadActivity {
@@ -507,6 +512,39 @@ model Task {
   @@index([dueDate])
   @@index([deletedAt])
   @@map("tasks")
+}
+
+/// Staying in touch with one lead: a few messages, days apart, that end by
+/// themselves. A step on WhatsApp waits for its owner's tap; by email it can go
+/// out alone.
+model FollowUp {
+  id           String    @id @default(cuid())
+  orgId        String
+  leadId       String    @unique
+  /// Whose name the messages are in, and who is told when one is due.
+  userId       String
+  lang         String    @default("ar")
+  /// The plan as it was when this began: [{ days, body }].
+  steps        Json
+  /// The next one to go, from 0; past the last, it is done.
+  step         Int       @default(0)
+  nextAt       DateTime?
+  /// ON, DONE or STOPPED, and why: replied, won, meeting, optout, manual.
+  status       String    @default("ON")
+  reason       String?
+  /// The last step its owner was told about (or that went out by itself).
+  notifiedStep Int       @default(-1)
+  startedAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  org  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  lead Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([userId])
+  @@index([status, nextAt])
+  @@map("follow_ups")
 }
 
 model Asset {
