@@ -1,20 +1,23 @@
 import { useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
-import { identityOf, ltr, type FullCard } from '@/lib/card-editor';
+import { identityOf, lookOf, ltr, type FullCard } from '@/lib/card-editor';
 import { cardName, cardUrl } from '@/lib/cards';
 import { tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
+import { ground } from '@/lib/tint';
 import { useApi } from '@/lib/use-api';
 import { Blue } from './Blue';
+import { logoOf } from './CardFace';
 import { ChipFlow } from './ChipFlow';
 import { GlassButton } from './hero';
 import { Rise } from './motion';
+import { RoundAction } from './people';
 import { Avatar, Button, Icon, Loading, Row, Text } from './ui';
 
 export type Way = 'qr' | 'nfc';
@@ -33,9 +36,12 @@ export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?:
   const list = way === 'qr' ? all.filter((x) => x.isPublished) : all;
   const card = list.find((x) => x.id === picked) ?? list.find((x) => x.ownerId === me?.id) ?? list[0];
   const url = card ? cardUrl(card.slug) : '';
+  const c = useColors();
+  // Held up in the card's own colour.
+  const color = card ? ground(lookOf(card).accent, c.brand) : c.brand;
 
   return (
-    <Blue title={t('share.title')} action={card && way === 'qr' ? <GlassButton icon="share" label={t('card.share')} onPress={() => void Share.share({ message: url, url })} testID="share-more" /> : undefined}>
+    <Blue color={color} title={t('share.title')} action={card ? <GlassButton icon="pen" label={t('card.edit')} onPress={() => router.replace(`/card/edit/${card.id}`)} testID="share-edit" /> : undefined}>
       <Row gap={0} style={{ backgroundColor: 'rgba(255, 255, 255, 0.16)', borderRadius: 17, padding: 4 }}>
         {(['qr', 'nfc'] as const).map((w) => {
           const on = w === way;
@@ -120,7 +126,16 @@ function Code({ card, url }: { card: FullCard; url: string }) {
   const who = identityOf(card);
   const name = cardName(card);
   const role = [who.title.trim(), who.company.trim()].filter(Boolean).join(currentLang() === 'ar' ? '، ' : ', ');
+  const logo = logoOf(card);
+  const words = `${t('card.shareText', { name })} ${url}`;
   const size = Math.max(180, Math.min(width - 130, height * 0.33, 280));
+  const open = (to: string) => void Linking.openURL(to).catch(() => Share.share({ message: words }));
+  const ways = [
+    { key: 'sms', icon: 'message', go: () => open(`sms:${Platform.OS === 'ios' ? '&' : '?'}body=${encodeURIComponent(words)}`) },
+    { key: 'mail', icon: 'mail', go: () => open(`mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(words)}`) },
+    { key: 'linkedin', icon: 'linkedin', go: () => open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`) },
+    { key: 'more', icon: 'share', go: () => void Share.share({ message: words }) },
+  ];
   return (
     <Rise style={{ gap: 14 }}>
       <View style={{ marginTop: 44, backgroundColor: '#FFFFFF', borderRadius: 32, paddingHorizontal: 20, paddingTop: 50, paddingBottom: 20, alignItems: 'center' }}>
@@ -136,7 +151,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
           </Text>
         ) : null}
         <View style={{ paddingVertical: 16 }} testID="meet-qr">
-          <QRCode value={`${url}?via=qr`} size={size} color="#10141C" backgroundColor="#FFFFFF" ecl="M" />
+          <QRCode value={`${url}?via=qr`} size={size} color="#10141C" backgroundColor="#FFFFFF" ecl={logo ? 'H' : 'M'} {...(logo ? { logo: { uri: logo }, logoSize: size * 0.2, logoMargin: 5, logoBorderRadius: 10, logoBackgroundColor: '#FFFFFF' } : {})} />
         </View>
         <Text weight="medium" style={{ color: '#10141C', textAlign: 'center' }}>
           {t('share.qrHint')}
@@ -146,7 +161,7 @@ function Code({ card, url }: { card: FullCard; url: string }) {
         </Text>
       </View>
       <Row gap={10}>
-        <Button label={t('card.whatsapp')} icon="whatsapp" kind="whatsapp" onPress={() => void Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`${t('card.shareText', { name })} ${url}`)}`)} style={{ flex: 1, backgroundColor: c.whatsapp }} />
+        <Button label={t('card.whatsapp')} icon="whatsapp" kind="whatsapp" onPress={() => void Linking.openURL(`https://wa.me/?text=${encodeURIComponent(words)}`)} style={{ flex: 1, backgroundColor: c.whatsapp }} />
         <Button
           label={copied ? t('card.copied') : t('card.copy')}
           icon={copied ? 'check' : 'link'}
@@ -160,6 +175,11 @@ function Code({ card, url }: { card: FullCard; url: string }) {
           }}
           style={{ flex: 1 }}
         />
+      </Row>
+      <Row align="flex-start" gap={6} style={{ paddingTop: 4 }}>
+        {ways.map((w) => (
+          <RoundAction key={w.key} dark icon={<Icon name={w.icon} size={23} color="#FFFFFF" />} label={t(`share.ways.${w.key}`)} onPress={w.go} testID={`share-by-${w.key}`} />
+        ))}
       </Row>
     </Rise>
   );
