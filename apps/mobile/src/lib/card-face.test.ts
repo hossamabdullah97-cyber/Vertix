@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { faceOf } from './card-face';
+import { inOrder, untouched } from './cards';
 
 const person = { fullName: 'Salma Adel', title: 'Sales', company: 'Nile Homes', avatar: 'https://x.co/me.png', coverImage: 'https://x.co/cover.jpg' };
 const card = (theme: Record<string, unknown>, vcardData: Record<string, unknown> = person) => ({ slug: 's', theme, vcardData, sections: [] });
@@ -32,5 +33,19 @@ describe('the top of a card, drawn as its design has it', () => {
     const org = { id: 'o', name: 'Nile Homes', kind: 'COMPANY', branding: { logo: 'https://x.co/logo.png' } };
     expect(faceOf(card({}, { ...person, avatar: '' }), org, false)).toMatchObject({ avatar: '', logo: 'https://x.co/logo.png' });
     expect(faceOf({ slug: 's', theme: null, vcardData: null, sections: [] }, null, false)).toMatchObject({ layout: 'classic', name: '', photo: '' });
+  });
+});
+
+describe('the cards one has', () => {
+  const made = { isPublished: false, theme: { accent: '#1557E6' }, vcardData: { fullName: '' }, sections: [], actions: [] };
+  it('lets go only of a card nothing was done to', () => {
+    expect(untouched({ ...made }, made)).toBe(true);
+    expect(untouched({ ...made, vcardData: { fullName: 'Salma' } }, made)).toBe(false);
+    expect(untouched({ ...made, theme: { accent: '#0E7C86' } }, made)).toBe(false);
+    expect(untouched({ ...made, actions: [{}] }, made)).toBe(false);
+    expect(untouched({ ...made, isPublished: true }, made)).toBe(false);
+  });
+  it('puts the drafts after the cards people can open', () => {
+    expect(inOrder([{ id: 1, isPublished: false }, { id: 2, isPublished: true }, { id: 3, isPublished: true }]).map((x) => x.id)).toEqual([2, 3, 1]);
   });
 });

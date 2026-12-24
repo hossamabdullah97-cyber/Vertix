@@ -105,7 +105,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
           <>
             <View style={StyleSheet.absoluteFill}>
               <Cover face={face} />
-              {!face.photo && (
+              {!face.photo && !!face.name && (
                 <Text weight="bold" allowFontScaling={false} style={{ position: 'absolute', top: height * 0.26, start: 0, end: 0, textAlign: 'center', color: face.top, opacity: 0.3, fontSize: 104, lineHeight: 150 }}>
                   {initialsOf(name)}
                 </Text>
@@ -214,6 +214,8 @@ function Portrait({ face, name, size, tile = false, ring }: { face: CardFace; na
       <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', borderWidth: !avatar && logo && !tile ? 1 : 0, borderColor: 'rgba(11, 15, 25, 0.1)', alignItems: 'center', justifyContent: 'center', backgroundColor: !picture && !tile ? look.accent : ground }}>
         {picture ? (
           <Image source={{ uri: picture }} resizeMode={avatar ? 'cover' : 'contain'} accessibilityIgnoresInvertColors style={avatar ? StyleSheet.absoluteFill : { width: size * 0.72, height: size * 0.72 }} />
+        ) : !face.name ? (
+          <Icon name="user" size={Math.round(size * 0.5)} color={!tile ? textOn(look.accent) : ground === '#FFFFFF' ? face.deep : look.accent} />
         ) : (
           <Text weight="bold" allowFontScaling={false} style={{ color: !tile ? textOn(look.accent) : ground === '#FFFFFF' ? face.deep : look.accent, fontSize: size * 0.36, lineHeight: size * 0.56, textAlign: 'center' }}>
             {initialsOf(name)}

@@ -15,6 +15,14 @@ export function cardName(c: Pick<CardRow, 'slug' | 'vcardData'>): string {
   return typeof name === 'string' ? name.trim() : c.slug;
 }
 
+type Bare = { isPublished: boolean; theme: unknown; vcardData: unknown; sections?: unknown[]; actions?: unknown[] };
+
+/** A card made and then left with nothing done to it: `made` is how it was handed over. */
+export const untouched = (now: Bare, made: Bare) => !now.isPublished && !now.actions?.length && !now.sections?.length && JSON.stringify([now.theme, now.vcardData]) === JSON.stringify([made.theme, made.vcardData]);
+
+/** One's own cards in the order they are leafed through: those people can open, then the drafts. */
+export const inOrder = <T extends { isPublished: boolean }>(cards: T[]): T[] => [...cards.filter((x) => x.isPublished), ...cards.filter((x) => !x.isPublished)];
+
 /** The card's public page: what its QR code and its link open. */
 export function cardUrl(slug: string): string {
   return `${WEB_BASE}/c/${slug}`;
