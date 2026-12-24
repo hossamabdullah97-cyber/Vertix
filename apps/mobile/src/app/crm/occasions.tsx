@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Quiet } from '@/components/studio/parts';
 import { TimeField } from '@/components/studio/TimeField';
-import { Button, Card, Divider, Empty, Field, Icon, Loading, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, Divider, Empty, Field, Icon, LoadingPage, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { date } from '@/lib/format';
 import { sure } from '@/lib/say';
@@ -45,7 +45,7 @@ export default function Occasions() {
     if (json.endsOn < json.startsOn) return setError(t('occasions.errors.range'));
     void run(() => api(id ? `/orgs/occasions/${id}` : '/orgs/occasions', { method: id ? 'PATCH' : 'POST', json }));
   };
-  if (list.loading && !list.data) return <Loading />;
+  if (list.loading && !list.data) return <LoadingPage />;
   const all = list.data ?? [];
   const now = today();
   const groups = [

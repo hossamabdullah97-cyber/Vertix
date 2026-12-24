@@ -6,7 +6,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
 import { Quiet } from '@/components/studio/parts';
 import { toast } from '@/components/Toast';
-import { Badge, Button, Card, Field, Loading, Notice, Row, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, Field, LoadingPage, Notice, Row, Screen, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ltr } from '@/lib/card-editor';
 import { date } from '@/lib/format';
@@ -43,7 +43,7 @@ export default function TwoStep() {
   };
   const copy = (text: string) => void Clipboard.setStringAsync(text).then(() => toast(t('twoStep.copied')));
   const s = status.data;
-  if (!s) return status.error ? <Notice tone="danger">{status.error}</Notice> : <Loading />;
+  if (!s) return status.error ? <Notice tone="danger">{status.error}</Notice> : <LoadingPage />;
   const input = (go: () => void, recovery: boolean) => (
     <>
       <Field label={t('twoStep.codeLabel')} value={code} onChangeText={(v) => setCode(recovery ? v : v.replace(/\D/g, '').slice(0, 6))} keyboardType={recovery ? 'default' : 'number-pad'} autoCapitalize="none" autoComplete="one-time-code" placeholder="000000" style={{ textAlign: 'center', fontSize: 22, letterSpacing: 4 }} testID="two-step-code" />

@@ -20,6 +20,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { PATHS } from './icon-paths';
@@ -513,6 +514,19 @@ export function Ghost({ height, style }: { height: number; style?: StyleProp<Vie
     return () => go.stop();
   }, [at]);
   return <Animated.View accessible={false} style={[{ height, borderRadius: radius.lg, backgroundColor: c.surface, opacity: at }, style]} />;
+}
+
+/** A page about to open: what most of them are made of, a wide block and rows under it. */
+export function LoadingPage({ rows = 4 }: { rows?: number }) {
+  const { t } = useTranslation();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')} style={{ flex: 1, padding: 18, gap: 12 }}>
+      <Ghost height={150} style={{ marginBottom: 6 }} />
+      {Array.from({ length: rows }, (_, i) => (
+        <Ghost key={i} height={76} />
+      ))}
+    </View>
+  );
 }
 
 export function Loading() {

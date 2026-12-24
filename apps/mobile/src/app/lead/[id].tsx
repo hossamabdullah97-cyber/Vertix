@@ -11,7 +11,7 @@ import { Story } from '@/components/lead/Story';
 import { Press, Rise } from '@/components/motion';
 import { leadName, Ring, RoundAction, Score, useSign } from '@/components/people';
 import { TimeField } from '@/components/studio/TimeField';
-import { Avatar, Button, Card, Divider, Icon, Loading, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
+import { Avatar, Button, Card, Divider, Icon, LoadingPage, Notice, Row, Screen, SectionTitle, Sheet, Text } from '@/components/ui';
 import { write } from '@/lib/outbox';
 import { ConnectionBar } from '@/components/ConnectionBar';
 import { waitingHours, whatsappHref, type Interest, type Lead, type Stage, type Task } from '@/lib/crm';
@@ -120,7 +120,7 @@ export default function LeadScreen() {
   const twins = useApi<Group[]>('/leads/duplicates');
   const twin = twins.data?.find((g) => g.leads.some((x) => x.id === id));
 
-  if (!inWorkspace || (lead.loading && !l)) return <Loading />;
+  if (!inWorkspace || (lead.loading && !l)) return <LoadingPage />;
   if (!l)
     return (
       <Screen>

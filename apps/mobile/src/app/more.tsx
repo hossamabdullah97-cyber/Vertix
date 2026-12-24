@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, View } from 'react-native';
 import { router, type Href } from 'expo-router';
+import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { Face } from '@/components/Face';
+import { toast } from '@/components/Toast';
 import { Button, Card, Divider, Forward, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
@@ -14,6 +16,8 @@ import { useSession, type Me } from '@/lib/session';
 import { canOpen } from '@/web/permissions';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
+import { date } from '@/lib/format';
+import { getUpdate, runUpdate, useUpdateReady, versionDate } from '@/lib/updates';
 
 interface Section {
   key: string;
@@ -64,6 +68,22 @@ export default function More() {
   async function turnOnPush() {
     if (push === 'denied') return void Linking.openSettings();
     setPush(await enablePush(true).catch(() => 'off' as PushState));
+  }
+
+  const version = Constants.expoConfig?.version ?? '';
+  const made = versionDate();
+  const updateReady = useUpdateReady();
+  const [looking, setLooking] = useState(false);
+  async function lookForUpdate() {
+    setLooking(true);
+    try {
+      if (updateReady || (await getUpdate())) await runUpdate();
+      else toast(t('update.latest'));
+    } catch {
+      toast(t('update.failed'));
+    } finally {
+      setLooking(false);
+    }
   }
 
   async function confirmSignOut() {
@@ -176,6 +196,19 @@ export default function More() {
           <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => router.push('/help')} testID="more-help" />
           <Divider />
           <ListItem title={t('more.privacy')} leading={<Icon name="shield" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
+          <Divider />
+          <ListItem
+            title={t('update.version')}
+            subtitle={made ? t('update.made', { version, date: date(made) }) : version}
+            leading={<Icon name="download" size={20} color={c.accentText} />}
+            trailing={
+              <Text tone="accent" size="sm" weight="medium">
+                {looking ? t('update.looking') : t('update.look')}
+              </Text>
+            }
+            onPress={looking ? undefined : lookForUpdate}
+            testID="more-version"
+          />
         </Card>
         {restart && <Notice>{t('more.restart')}</Notice>}
       </View>

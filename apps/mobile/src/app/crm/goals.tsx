@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { amount, GOAL_METRICS, type GoalMetric, type GoalPeriod, type Goals, type GoalScope } from '@/components/Goals';
 import { Choice, Quiet } from '@/components/studio/parts';
-import { Button, Card, Divider, Field, Loading, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, Divider, Field, LoadingPage, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 
@@ -42,7 +42,7 @@ export default function GoalsScreen() {
   };
   const n = Number(target.replace(/[,\s]/g, ''));
   const ok = Number.isInteger(n) && n > 0 && (scope !== 'MEMBER' || !!userId);
-  if (goals.loading && !goals.data) return <Loading />;
+  if (goals.loading && !goals.data) return <LoadingPage />;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Screen edges={[]}>

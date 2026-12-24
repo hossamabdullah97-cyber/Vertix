@@ -14,6 +14,7 @@ import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
 import { Reading } from '@/components/Reading';
 import { Toasts } from '@/components/Toast';
+import { UpdateBar } from '@/components/UpdateBar';
 import { LockScreen } from '@/components/LockScreen';
 import { notificationUrl, useLastNotificationResponse } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -134,6 +135,7 @@ function Navigator() {
           <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      <UpdateBar />
       <Toasts />
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}
     </>

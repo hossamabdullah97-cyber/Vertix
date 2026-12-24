@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Setting } from '@/components/Setting';
 import { Colors, Quiet } from '@/components/studio/parts';
 import { toast } from '@/components/Toast';
-import { Avatar, Button, Card, Divider, Field, Loading, Notice, Row, Screen, SectionTitle, Segmented, Text, ToggleRow } from '@/components/ui';
+import { Avatar, Button, Card, Divider, Field, LoadingPage, Notice, Row, Screen, SectionTitle, Segmented, Text, ToggleRow } from '@/components/ui';
 import { api } from '@/lib/api';
 import { ltr } from '@/lib/card-editor';
 import { sure } from '@/lib/say';
@@ -36,7 +36,7 @@ export default function WorkspaceSettings() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const o = org.data;
-  if (!o) return org.error ? <Notice tone="danger">{org.error}</Notice> : <Loading />;
+  if (!o) return org.error ? <Notice tone="danger">{org.error}</Notice> : <LoadingPage />;
   const edit = can(me, 'workspace', 'full');
   const own = o.kind === 'PERSONAL';
 

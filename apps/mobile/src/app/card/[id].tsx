@@ -4,7 +4,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useTranslation } from 'react-i18next';
 import { LivePreview } from '@/components/LivePreview';
 import { ShareCard } from '@/components/ShareCard';
-import { Card, Divider, Icon, ListItem, Loading, Notice, Screen } from '@/components/ui';
+import { Card, Divider, Icon, ListItem, LoadingPage, Notice, Screen } from '@/components/ui';
 import type { FullCard } from '@/lib/card-editor';
 import { radius, useColors } from '@/lib/theme';
 import { cardName } from '@/lib/cards';
@@ -34,7 +34,7 @@ export default function CardScreen() {
     }, []),
   );
 
-  if (!inWorkspace || (loading && !card)) return <Loading />;
+  if (!inWorkspace || (loading && !card)) return <LoadingPage />;
   if (!card) return <Notice tone="danger">{error ?? t('card.notFound')}</Notice>;
   const name = cardName(card);
 

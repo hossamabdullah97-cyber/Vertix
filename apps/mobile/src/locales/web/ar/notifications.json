@@ -93,6 +93,7 @@
     "webhookFailedBody": "فشل «{{event}}» بعد عدة محاولات.",
     "memberAdded": "أُضفت إلى مساحة العمل",
     "memberAddedBody": "دورك: {{role}}",
+    "memberJoinedBody": "الدور: {{role}}",
     "roleChanged": "تغيّر دورك",
     "roleChangedBody": "أصبحت {{role}}.",
     "suspended": "تم إيقاف وصولك",
