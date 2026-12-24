@@ -14,8 +14,6 @@ import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
 import AppShell from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { brandColor, OrgMark } from '@/components/OrgMark';
-import { Stage } from '@/components/ui/Stage';
 import { Avatar } from '@/components/Avatar';
 import { CardThumb } from '@/components/cards/CardThumb';
 import { ActionMenu, type ActionItem } from '@/components/ui/ActionMenu';
@@ -284,25 +282,25 @@ function TeamPage() {
       }
     >
       {members && members.length > 0 && (
-        <Stage color={brandColor(org?.branding)} className="mb-3 p-5 max-md:-mt-2 sm:p-7" data-testid="team-top">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div className="flex min-w-0 items-center gap-4">
-              {org && <OrgMark name={org.name} branding={org.branding} size={68} className="shadow-[0_0_0_1px_rgb(255_255_255/0.3)]" />}
-              <div className="min-w-0">
-                <p className="truncate text-4xl font-bold leading-[1.35]">{org?.name}</p>
-                <p className="text-md opacity-95">{[t('summary.active', { count: counts.active, value: fmt(counts.active) }), counts.invited ? t('summary.invited', { count: counts.invited, value: fmt(counts.invited) }) : ''].filter(Boolean).join(' · ')}</p>
-              </div>
-            </div>
-            <p className="flex flex-wrap gap-2.5">
-              <span className="v-over pointer-events-none">
-                <Icon name="people" size={18} /> {t('summary.people', { count: counts.all, value: fmt(counts.all) })}
+        <p className="text-md text-muted max-md:-mt-2">
+          <span className="font-semibold text-ink">{t('summary.people', { count: counts.all, value: fmt(counts.all) })}</span>
+          <span className="mx-2 text-faint" aria-hidden>
+            ·
+          </span>
+          {t('summary.active', { count: counts.active, value: fmt(counts.active) })}
+          {counts.invited > 0 && (
+            <>
+              <span className="mx-2 text-faint" aria-hidden>
+                ·
               </span>
-              <span className="v-over pointer-events-none">
-                <Icon name="grid" size={17} /> {t('summary.teams', { count: teams.length, value: fmt(teams.length) })}
-              </span>
-            </p>
-          </div>
-        </Stage>
+              {t('summary.invited', { count: counts.invited, value: fmt(counts.invited) })}
+            </>
+          )}
+          <span className="mx-2 text-faint" aria-hidden>
+            ·
+          </span>
+          {t('summary.teams', { count: teams.length, value: fmt(teams.length) })}
+        </p>
       )}
 
       {forbidden ? (
@@ -335,7 +333,7 @@ function TeamPage() {
           {error && !selected && !inviting && (
             <div role="alert" className="mt-4 flex items-center gap-3 rounded-[16px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
               <span className="flex-1">{error}</span>
-              <button onClick={() => setError('')} aria-label={t('actions.dismiss')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-red-500/10">
+              <button onClick={() => setError('')} aria-label={t('actions.dismiss')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] hover:bg-red-500/10">
                 <Icon name="x" size={16} />
               </button>
             </div>
@@ -359,9 +357,9 @@ function TeamPage() {
                     <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-muted">
                       <Icon name="search" size={17} />
                     </span>
-                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('filters.search')} className="v-field !ps-11 !bg-surface" />
+                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('filters.search')} className="v-field !ps-11 md:!bg-surface" />
                   </label>
-                  <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | '')} aria-label={t('filters.role')} className="v-field !w-auto min-w-0 !pe-9 max-sm:flex-1 !bg-surface">
+                  <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | '')} aria-label={t('filters.role')} className="v-field !w-auto min-w-0 !pe-9 max-sm:flex-1 md:!bg-surface">
                     <option value="">{t('filters.allRoles')}</option>
                     {ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -370,7 +368,7 @@ function TeamPage() {
                     ))}
                   </select>
                   {teams.length > 0 && (
-                    <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label={t('filters.team')} className="v-field !w-auto min-w-0 !pe-9 max-sm:flex-1 !bg-surface">
+                    <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label={t('filters.team')} className="v-field !w-auto min-w-0 !pe-9 max-sm:flex-1 md:!bg-surface">
                       <option value="">{t('filters.allTeams')}</option>
                       {teams.map((tm) => (
                         <option key={tm.id} value={tm.id}>
@@ -401,7 +399,7 @@ function TeamPage() {
               {shown.length === 0 ? (
                 <p className="v-card mt-4 px-6 py-14 text-center text-md text-muted">{t('empty.noMatch')}</p>
               ) : (
-                <ul className="v-card mt-4 divide-y divide-line px-5 py-1.5 ">
+                <ul className="v-card mt-4 divide-y divide-line px-5 py-1.5 max-md:!mt-2 max-md:!rounded-none max-md:!border-0 max-md:!px-0">
                   {shown.map((m) => (
                     <PersonRow
                       key={m.id}

@@ -21,12 +21,12 @@ export async function How() {
         <SectionHead id="how-title" title={t('how.title')} />
         <ol className="mt-2 grid max-md:divide-y max-md:divide-line md:mt-10 md:grid-cols-3 md:gap-5">
           {steps.map((s, i) => (
-            <li key={s.id} className="flex min-w-0 gap-3.5 max-md:py-3.5 md:flex-col md:gap-5 md:rounded-[30px] md:bg-surface md:p-7 md:shadow-[var(--v-sheet)]">
+            <li key={s.id} className="flex min-w-0 gap-3.5 max-md:py-3.5 md:flex-col md:gap-5 md:rounded-[30px] md:bg-elevated md:p-7">
               {/* Illustration: read by the text beside it, not by a screen reader. */}
               <div aria-hidden className="flex h-[190px] select-none items-center justify-center max-md:hidden">
                 {s.picture}
               </div>
-              <span className="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white md:hidden">{i + 1}</span>
+              <span className="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-accent text-lg font-semibold text-white md:hidden">{i + 1}</span>
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-ink md:text-xl">
                   <span className="tabular max-md:hidden">{i + 1}. </span>
@@ -52,7 +52,7 @@ function Designs({ name }: { name: string }) {
   return (
     <div className="flex items-center">
       {cards.map((c) => (
-        <div key={c.color} className={`relative h-[190px] w-[122px] overflow-hidden rounded-[20px] bg-white ring-4 ring-surface shadow-[0_10px_30px_-14px_rgb(11_20_50/0.45)] ${c.tilt}`}>
+        <div key={c.color} className={`relative h-[190px] w-[122px] overflow-hidden rounded-[20px] bg-white ring-4 ring-elevated ${c.tilt}`}>
           <div
             className="flex h-[106px] items-end rounded-b-[16px] bg-cover bg-center p-2 text-white"
             style={c.photo ? { backgroundImage: `url(${readyCoverThumb(c.photo)})`} : { background: c.color }}
@@ -79,7 +79,7 @@ function Share({ name, title }: { name: string; title: string }) {
       <div className="w-[176px] min-w-0">
         <ChipCard name={name} title={title} />
       </div>
-      <span className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[22px] bg-[#f1f4f9] text-[#14171c]">
+      <span className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[22px] bg-white text-[#14171c]">
         <Icon name="qr" size={62} />
       </span>
     </div>
@@ -88,16 +88,16 @@ function Share({ name, title }: { name: string; title: string }) {
 
 function Reached({ who, what, via }: { who: string; what: string; via: string }) {
   return (
-    <div className="w-full max-w-[290px] rounded-[22px] bg-elevated p-4">
+    <div className="w-full max-w-[290px] rounded-[22px] bg-surface p-4">
       <p className="text-lg font-semibold text-ink">{who}</p>
       <p className="text-md text-muted">
         {what}. {via}
       </p>
       <div className="mt-3 flex gap-2">
-        <span className="flex h-11 flex-1 items-center justify-center rounded-full bg-[#d5f0df] text-[#14833b] dark:bg-[#13301f] dark:text-[#86d5a5]">
+        <span className="flex h-11 flex-1 items-center justify-center rounded-[14px] bg-[#e7f7ed] text-[#14833b] dark:bg-[#13301f] dark:text-[#86d5a5]">
           <Icon name="whatsapp" size={21} />
         </span>
-        <span className="flex h-11 flex-1 items-center justify-center rounded-full bg-surface text-ink">
+        <span className="flex h-11 flex-1 items-center justify-center rounded-[14px] bg-elevated text-ink">
           <Icon name="phone" size={20} />
         </span>
       </div>

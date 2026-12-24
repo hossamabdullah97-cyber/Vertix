@@ -148,7 +148,7 @@ export function ComposeMessage({
           type="button"
           onClick={editing ? () => setEditing(false) : onClose}
           aria-label={t('compose.back')}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
+          className="flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-elevated hover:text-ink sm:h-10 sm:w-10"
         >
           <Icon name="arrow-left" size={16} className="rtl:rotate-180" />
         </button>

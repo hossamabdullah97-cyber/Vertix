@@ -1,4 +1,4 @@
-import { iconPath } from '@/components/LineIcon';
+import { iconPath } from '@/components/Icon';
 import { readableOn } from '@/lib/color';
 import { SOCIAL_LOGOS } from '@/components/brand/SocialLogos';
 

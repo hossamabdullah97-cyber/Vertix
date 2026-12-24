@@ -349,7 +349,7 @@ function VariantCard({
           onClick={() => onDelete(v.id)}
           aria-label={t('variants.deleteProfile')}
           title={t('variants.deleteProfile')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-500/10 hover:text-red-600 sm:h-10 sm:w-10"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] text-muted transition-colors hover:bg-red-500/10 hover:text-red-600 sm:h-10 sm:w-10"
         >
           <Icon name="trash" size={16} />
         </button>

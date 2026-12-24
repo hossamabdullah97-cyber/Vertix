@@ -1,6 +1,5 @@
 'use client';
 
-import { Mark } from '@/components/ui/Mark';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -109,7 +108,7 @@ export function NotificationBell() {
         onClick={toggle}
         aria-label={count ? t('bellUnread', { count }) : t('bell')}
         aria-expanded={open}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink md:h-9 md:w-9"
+        className="relative flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-ink/5 hover:text-ink md:h-9 md:w-9"
       >
         {/* The count hangs off the bell's top corner, so the bell stays whole however long the number is. */}
         <span className="relative flex">
@@ -172,7 +171,9 @@ export function NotificationBell() {
                 </div>
               ) : shown.length === 0 ? (
                 <div className="flex flex-col items-center px-6 py-10 text-center">
-                  <Mark icon={unreadOnly ? 'check' : 'bell'} size={36} />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-elevated text-muted">
+                    <Icon name={unreadOnly ? 'check' : 'bell'} size={16} />
+                  </span>
                   <p className="mt-2.5 text-md font-medium text-ink">{unreadOnly ? t('empty.unreadTitle') : t('empty.allTitle')}</p>
                 </div>
               ) : (

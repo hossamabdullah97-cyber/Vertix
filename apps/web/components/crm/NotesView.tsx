@@ -1,6 +1,5 @@
 'use client';
 
-import { Mark } from '@/components/ui/Mark';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TeamNote } from '@vertex/shared';
@@ -108,7 +107,9 @@ export function NotesView({ onOpenLead }: { onOpenLead: (id: string) => void }) 
         </div>
       ) : notes.length === 0 ? (
         <div className="mt-5 rounded-[20px] px-6 py-12 text-center bg-elevated">
-          <Mark icon="message" size={40} className="mx-auto" />
+          <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-muted">
+            <Icon name="message" size={17} />
+          </span>
           <p className="mt-3 text-md text-muted">{t(`notes.empty.${filter}`)}</p>
         </div>
       ) : (

@@ -50,23 +50,23 @@ const GROUPS: { labelKey: string; showLabel: boolean; items: { href: string; lab
     showLabel: false,
     items: [
       { href: '/dashboard', labelKey: 'items.dashboard', icon: 'home' },
-      { href: '/analytics', labelKey: 'items.analytics', icon: 'bars-up' },
+      { href: '/analytics', labelKey: 'items.analytics', icon: 'bars' },
     ],
   },
   {
     labelKey: 'groups.workspace',
     showLabel: true,
     items: [
-      { href: '/cards', labelKey: 'items.cards', icon: 'id-card' },
-      { href: '/leads', labelKey: 'items.leads', icon: 'people' },
-      { href: '/tags', labelKey: 'items.tags', icon: 'nfc' },
+      { href: '/cards', labelKey: 'items.cards', icon: 'card' },
+      { href: '/leads', labelKey: 'items.leads', icon: 'user' },
+      { href: '/tags', labelKey: 'items.tags', icon: 'tag' },
     ],
   },
   {
     labelKey: 'groups.organization',
     showLabel: true,
     items: [
-      { href: '/team', labelKey: 'items.team', icon: 'building' },
+      { href: '/team', labelKey: 'items.team', icon: 'users' },
       { href: '/integrations', labelKey: 'items.integrations', icon: 'layers' },
       { href: '/workspace', labelKey: 'items.settings', icon: 'settings' },
     ],
@@ -967,14 +967,14 @@ export default function AppShell({
   return (
     <div
       data-theme={theme}
-      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(96px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] v-calm ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
+      className={`min-h-screen bg-canvas text-ink antialiased max-md:flex max-md:flex-col [--v-dock:calc(64px+env(safe-area-inset-bottom))] md:flex md:h-screen md:overflow-hidden md:[--v-dock:0px] v-calm ${screen ? 'max-md:[--v-bar:0px] max-md:[--v-dock:0px]' : ''}`}
       style={embedded ? ({ '--v-dock': '0px', '--v-bar': '0px' } as React.CSSProperties) : undefined}
     >
       <a href="#main" className="v-skip">
         {t('skipToContent')}
       </a>
       {/* Sidebar (desktop) */}
-      <aside className="hidden w-[244px] shrink-0 flex-col gap-0.5 overflow-y-auto bg-surface px-3.5 pb-3 pt-5 md:flex">
+      <aside className="hidden w-[244px] shrink-0 flex-col gap-0.5 overflow-y-auto bg-surface px-3.5 pb-3 pt-4 md:flex">
         <Link href="/dashboard" className="mb-2 flex items-center gap-2.5 px-2 py-1">
           <span className="text-accent">
             <VMark size={24} />
@@ -989,12 +989,12 @@ export default function AppShell({
             aria-expanded={switcherNeeded ? switcherOpen : undefined}
             aria-disabled={!switcherNeeded || undefined}
             // Two lines tall from the start: the second (its kind) arrives with the workspace, and must not push the menu down under a click.
-            className={`flex min-h-[52px] w-full items-center gap-2.5 rounded-[18px] bg-elevated px-3 py-1.5 text-start transition-colors ${switcherNeeded ? 'hover:bg-line' : 'cursor-default'}`}
+            className={`flex min-h-12 w-full items-center gap-2.5 rounded-[14px] bg-elevated px-2.5 py-1.5 text-start transition-colors ${switcherNeeded ? 'hover:bg-line' : 'cursor-default'}`}
           >
             {orgPending ? (
-              <span aria-hidden className="v-skeleton h-[30px] w-[30px] shrink-0 !rounded-[10px]" />
+              <span aria-hidden className="v-skeleton h-[22px] w-[22px] shrink-0 rounded-[11px]" />
             ) : selectedOrgId ? (
-              <OrgMark name={activeOrgName} branding={orgs.find((o) => o.org.id === selectedOrgId)?.org.branding} size={30} />
+              <OrgMark name={activeOrgName} branding={orgs.find((o) => o.org.id === selectedOrgId)?.org.branding} size={22} />
             ) : (
               <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[11px] bg-elevated text-muted">
                 <Icon name="user" size={16} />
@@ -1192,14 +1192,14 @@ export default function AppShell({
           {groups.map((group) => (
             <div key={group.labelKey} className="flex flex-col gap-0.5">
               {group.showLabel && (
-                <p className="px-3.5 pb-1 pt-3 text-sm font-medium text-muted">{t(group.labelKey)}</p>
+                <p className="px-2 pb-1 pt-4 text-sm font-medium text-muted">{t(group.labelKey)}</p>
               )}
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <Link key={item.href} href={item.href} prefetch className="v-nav-item" data-active={active}>
                     <span className={active ? 'text-accent' : 'text-muted'}>
-                      <Icon name={item.icon} size={20} />
+                      <Icon name={item.icon} size={16} />
                     </span>
                     {t(item.labelKey)}
                     <NavPending className="ms-auto" />
@@ -1211,10 +1211,10 @@ export default function AppShell({
 
           {menuWho?.isSuperAdmin && (
             <div className="flex flex-col gap-0.5">
-              <p className="px-3.5 pb-1 pt-3 text-sm font-medium text-muted">{t('groups.administration')}</p>
+              <p className="px-2 pb-1 pt-4 text-sm font-medium text-muted">{t('groups.administration')}</p>
               <Link href="/admin" prefetch className="v-nav-item" data-active={pathname.startsWith('/admin')}>
                 <span className={pathname.startsWith('/admin') ? 'text-accent' : 'text-muted'}>
-                  <Icon name="shield" size={20} />
+                  <Icon name="shield" size={16} />
                 </span>
                 {t('items.adminConsole')}
                 <NavPending className="ms-auto" />
@@ -1222,10 +1222,10 @@ export default function AppShell({
             </div>
           )}
 
-          <div className="flex flex-col gap-0.5 pt-2.5">
+          <div className="flex flex-col gap-0.5 pt-4">
             <Link href="/help" prefetch className="v-nav-item" data-active={pathname.startsWith('/help')}>
               <span className={pathname.startsWith('/help') ? 'text-accent' : 'text-muted'}>
-                <Icon name="help" size={20} />
+                <Icon name="help" size={16} />
               </span>
               {t('items.help')}
               <NavPending className="ms-auto" />
@@ -1233,10 +1233,10 @@ export default function AppShell({
           </div>
         </nav>
 
-        <div className="mt-auto flex flex-col gap-2 pt-3">
+        <div className="mt-auto flex flex-col gap-2 pt-4">
           {/* The guide and the plan as one quiet block: two rows, not two cards. Not clipped:
               the guide's list opens above it. */}
-          <div className="rounded-[18px] bg-elevated empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-[16px] [&>:first-child]:rounded-t-[16px] [&>:last-child>button]:rounded-b-[16px] [&>:last-child]:rounded-b-[16px]">
+          <div className="rounded-[16px] bg-elevated empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-[16px] [&>:first-child]:rounded-t-[16px] [&>:last-child>button]:rounded-b-[16px] [&>:last-child]:rounded-b-[16px]">
             <GettingStarted view={onboarding.view} onHide={() => void onboarding.update({ dismissed: true })} />
             {usage && (
               // The plan for everyone to see; a link to billing for those who handle it.
@@ -1272,9 +1272,9 @@ export default function AppShell({
               onClick={() => setMenuOpen((o) => !o)}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              className="flex w-full items-center gap-2.5 rounded-[18px] px-2 py-1.5 text-start transition-colors hover:bg-elevated"
+              className="flex w-full items-center gap-2.5 rounded-[14px] px-2 py-1.5 text-start transition-colors hover:bg-ink/[0.045]"
             >
-              {me ? <Avatar user={me} size={36} verified={me.verified} /> : <span aria-hidden className="v-skeleton h-7 w-7 shrink-0 rounded-full" />}
+              {me ? <Avatar user={me} size={28} verified={me.verified} /> : <span aria-hidden className="v-skeleton h-7 w-7 shrink-0 rounded-full" />}
               {me ? (
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-md font-medium text-ink">{me.name || me.email}</span>
@@ -1307,7 +1307,7 @@ export default function AppShell({
           <div className="flex items-center">
             <button
               onClick={() => setPaletteOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-ink/5"
+              className="flex h-11 w-11 items-center justify-center rounded-[14px] text-muted hover:bg-ink/5"
               aria-label={t('search')}
             >
               <Icon name="search" size={18} />
@@ -1331,12 +1331,12 @@ export default function AppShell({
 
       {/* Content sheet: its own scroll area beside a still sidebar on desktop */}
       <div className="min-w-0 flex-1 max-md:flex max-md:flex-col">
-        <div className="bg-canvas max-md:flex-1 md:h-full md:overflow-y-auto">
+        <div className="bg-surface max-md:flex-1 md:h-full md:overflow-y-auto md:bg-canvas">
           {/* The connection line and the title bar stay on top together while the page scrolls. */}
           <div className="sticky top-0 z-20">
           <ConnectionBanner className="hidden md:flex" />
           <header className={`hidden h-[72px] items-center gap-3 px-7 md:flex ${screen ? 'border-b border-line bg-surface' : 'bg-canvas'}`}>
-            <h1 className={`flex min-w-0 flex-1 items-center gap-2 truncate font-semibold text-ink ${screen ? 'text-lg' : 'text-3xl font-bold'}`}>{title}</h1>
+            <h1 className={`flex min-w-0 flex-1 items-center gap-2 truncate font-semibold text-ink ${screen ? 'text-lg' : 'text-3xl'}`}>{title}</h1>
             <div className="flex shrink-0 items-center gap-2">
               {/* Search lives in the title bar, beside the page's own actions. */}
               {!noWorkspace && (
@@ -1344,7 +1344,7 @@ export default function AppShell({
                   onClick={() => setPaletteOpen(true)}
                   title={`${t('search')} (${shortcut})`}
                   aria-label={t('search')}
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink"
+                  className="flex h-10 w-10 items-center justify-center rounded-[13px] text-muted transition-colors hover:bg-ink/5 hover:text-ink"
                 >
                   <Icon name="search" size={18} />
                 </button>
@@ -1360,7 +1360,7 @@ export default function AppShell({
 
           {mobileTitle && !focus && (title || action) && (
             <div className={`flex flex-wrap items-center justify-between gap-3 px-5 pt-5 md:hidden ${moving}`}>
-              <h1 className="flex min-w-0 items-center gap-2 text-4xl font-bold text-ink">{title}</h1>
+              <h1 className="flex min-w-0 items-center gap-2 text-3xl font-semibold text-ink">{title}</h1>
               {!noWorkspace && !blocked && action}
             </div>
           )}
@@ -1456,10 +1456,10 @@ export default function AppShell({
       {/* Phone bottom bar: the four places people go most, and the rest under More. */}
       <nav
         aria-label={t('mobile.label')}
-        className={`fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-canvas from-60% to-transparent px-4 pt-6 md:hidden ${noWorkspace || embedded || screen ? 'hidden' : ''}`}
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md md:hidden ${noWorkspace || embedded || screen ? 'hidden' : ''}`}
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <ul className="grid h-[66px] grid-cols-5 rounded-full bg-surface px-1.5 shadow-[var(--v-float)] dark:bg-[#262c39]">
+        <ul className="grid h-16 grid-cols-5">
           {DOCK.map((href) => {
             const item = navItems.find((n) => n.href === href)!;
             // Lit the moment it is tapped, not when the page arrives, as a phone app's tabs do.
@@ -1471,10 +1471,10 @@ export default function AppShell({
                   prefetch
                   onClick={() => setTapped(href)}
                   aria-current={active ? 'page' : undefined}
-                  className={`v-press relative my-1.5 flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-full text-3xs font-semibold ${active ? 'bg-accent-soft text-accent' : 'text-muted'}`}
+                  className={`v-press relative flex h-full flex-col items-center justify-center gap-1 text-sm font-medium ${active ? 'text-accent' : 'text-muted'}`}
                 >
                   <NavPending className="absolute end-3 top-2" />
-                  <Icon name={item.icon} size={22} outline={!active} />
+                  <Icon name={item.icon} size={21} />
                   <span className="max-w-full truncate px-1">{t(`mobile.short.${item.labelKey.split('.').pop()}`, { defaultValue: t(item.labelKey) })}</span>
                 </Link>
               </li>
@@ -1486,9 +1486,9 @@ export default function AppShell({
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
-              className={`v-press my-1.5 flex h-[54px] w-full flex-col items-center justify-center gap-0.5 rounded-full text-3xs font-semibold ${moreActive && !tapped ? 'bg-accent-soft text-accent' : 'text-muted'}`}
+              className={`v-press flex h-full w-full flex-col items-center justify-center gap-1 text-sm font-medium ${moreActive && !tapped ? 'text-accent' : 'text-muted'}`}
             >
-              <Icon name="menu" size={22} outline={!moreActive} />
+              <Icon name="menu" size={21} />
               <span>{t('mobile.more')}</span>
             </button>
           </li>

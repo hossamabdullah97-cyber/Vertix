@@ -45,7 +45,7 @@ export default async function RootLayout(
         {/* The saved light/dark theme, applied before the first paint so a dark page never flashes white. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* The text font every page needs first, fetched with the page. A public card has its own. */}
-        {(publicCard ? ['readex-arabic', 'readex-latin'] : ['plex-arabic-latin-400', ...(locale === 'ar' ? ['plex-arabic-arabic-400'] : [])]).map((font) => (
+        {(publicCard ? ['readex-arabic', 'readex-latin'] : ['Geist-Variable', ...(locale === 'ar' ? ['plex-arabic-arabic-400'] : [])]).map((font) => (
           <link key={font} rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossOrigin="" />
         ))}
         {/* The installable app (public/manifest.webmanifest, sw.js). Not on a
@@ -56,8 +56,8 @@ export default async function RootLayout(
             <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
             <link rel="manifest" href="/manifest.webmanifest" />
             {/* The installed app's status bar takes the colour of its sheets. */}
-            <meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)" />
-            <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)" />
+            <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+            <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
             <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
             <meta name="apple-mobile-web-app-capable" content="yes" />
             <meta name="mobile-web-app-capable" content="yes" />

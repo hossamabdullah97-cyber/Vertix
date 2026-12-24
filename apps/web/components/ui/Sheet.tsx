@@ -110,7 +110,7 @@ export function Sheet({
               <button
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="-me-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-elevated"
+                className="-me-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated"
               >
                 <Icon name="x" size={20} />
               </button>

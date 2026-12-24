@@ -52,7 +52,7 @@ export function LeadCard({ lead, onOpen, onDragStart, onDragEnd, dragging, selec
       }}
       role="button"
       tabIndex={0}
-      className={`shrink-0 cursor-pointer rounded-[15px] bg-elevated px-3.5 py-3 outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing ${selected ? 'ring-2 ring-accent' : ''}`}
+      className={`shrink-0 cursor-pointer rounded-[15px] bg-elevated px-3.5 py-3 outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing max-md:bg-surface ${selected ? 'ring-2 ring-accent' : ''}`}
       // Cards below a column's fold are not laid out or painted until scrolled to.
       style={{ opacity: dragging ? 0.45 : 1, contentVisibility: 'auto', containIntrinsicSize: 'auto 92px' }}
     >

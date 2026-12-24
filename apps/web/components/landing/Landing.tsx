@@ -10,7 +10,6 @@ import { Pricing } from './Pricing';
 import { Faq } from './Faq';
 import { Footer } from './Footer';
 import { H2, WRAP } from './shared';
-import { Stage } from '@/components/ui/Stage';
 
 /**
  * The home page. It renders on the server: only the header, the hero's card
@@ -20,7 +19,7 @@ import { Stage } from '@/components/ui/Stage';
  */
 export function Landing({ prices }: { prices: Partial<Record<'PERSONAL' | 'PRO' | 'BUSINESS', number | null>> }) {
   return (
-    <div className="v-calm min-h-screen bg-canvas text-ink antialiased">
+    <div className="v-calm min-h-screen bg-surface text-ink antialiased">
       {/* Without a boundary of their own: React sends a large one after the page
           and puts it in place later, which pushed everything under it down. */}
       <Header />
@@ -44,16 +43,14 @@ async function Hero() {
   return (
     <section aria-labelledby="hero-title">
       {/* On a phone: the title, the card, the fields under it. On a wide screen the card stands beside both. */}
-      <div className={`${WRAP} pb-4 sm:pb-8`}>
-        <Stage className="grid gap-3 px-5 pb-6 pt-5 sm:gap-6 sm:!rounded-[36px] sm:px-10 sm:pt-10 lg:grid-cols-[1fr_1.02fr] lg:gap-x-8 lg:gap-y-7 lg:py-0 lg:pe-4 lg:ps-14">
+      <div className={`${WRAP} grid gap-4 pb-6 pt-2 sm:gap-6 sm:pt-10 lg:grid-cols-[1fr_1.08fr] lg:gap-x-14 lg:gap-y-7 lg:pb-14 lg:pt-6`}>
         <div className="max-w-xl max-lg:mx-auto max-lg:text-center lg:self-end">
-          <h1 id="hero-title" className="text-4xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] sm:text-[46px] lg:text-[50px] rtl:leading-[1.35] rtl:tracking-normal">
+          <h1 id="hero-title" className="text-4xl font-semibold leading-[1.15] tracking-[-0.025em] text-ink [text-wrap:balance] sm:text-[46px] lg:text-[50px] rtl:leading-[1.35] rtl:tracking-normal">
             {t('hero.title')}
           </h1>
-          <p className="mt-2.5 max-w-lg text-md leading-relaxed text-white/90 max-lg:mx-auto sm:mt-5 sm:text-xl">{t('hero.subtitle')}</p>
+          <p className="mt-2.5 max-w-lg text-md leading-relaxed text-muted max-lg:mx-auto sm:mt-5 sm:text-xl">{t('hero.subtitle')}</p>
         </div>
         <TryCard />
-        </Stage>
       </div>
     </section>
   );
@@ -64,15 +61,15 @@ async function Closing() {
   return (
     <section aria-labelledby="cta-title" className="py-6 sm:py-12">
       <div className={WRAP}>
-        <Stage className="flex flex-col gap-6 p-6 sm:!rounded-[36px] sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 rounded-[26px] bg-[#1557e6] p-6 text-white sm:rounded-[30px] sm:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <h2 id="cta-title" className={H2.replace('text-ink', '')}>
               {t('cta.title')}
             </h2>
-            <p className="mt-2.5 text-lg leading-relaxed text-white/90 max-sm:hidden">{t('cta.body')}</p>
+            <p className="mt-2.5 text-lg leading-relaxed text-white/85 max-sm:hidden">{t('cta.body')}</p>
           </div>
           <ClosingActions />
-        </Stage>
+        </div>
       </div>
     </section>
   );

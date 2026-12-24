@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { QRCode } from '@/components/QRCode';
-import { LineIcon as Icon } from '@/components/LineIcon';
+import { Icon } from '@/components/Icon';
 import type { ProfileData } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
 

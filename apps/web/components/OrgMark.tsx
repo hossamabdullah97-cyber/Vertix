@@ -11,13 +11,9 @@ export function orgInitials(name: string) {
       .filter(Boolean)
       .slice(0, 2)
       .map((w) => w[0]!.toUpperCase())
-      // Arabic letters join: a space keeps the two apart.
-      .join(/[\u0600-\u06FF]/.test(name) ? ' ' : '') || '•'
+      .join('') || '•'
   );
 }
-
-/** The colour a workspace is known by; the house blue until it has one. */
-export const brandColor = (branding: Record<string, unknown> | null | undefined): string => (typeof branding?.accent === 'string' && /^#[0-9a-f]{6}$/i.test(branding.accent) ? branding.accent : '#1557E6');
 
 /**
  * A workspace's mark: its uploaded logo, or its initials on its brand colour.
