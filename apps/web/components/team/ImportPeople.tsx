@@ -1,6 +1,5 @@
 'use client';
 
-import { Mark } from '@/components/ui/Mark';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -179,7 +178,9 @@ export function ImportPeople({ open, onClose, onImported }: { open: boolean; onC
             }}
             className={`flex w-full flex-col items-center gap-2 rounded-[20px] px-4 py-10 text-center transition-colors ${dragging ? 'bg-accent/10' : 'bg-elevated hover:bg-line'}`}
           >
-            <Mark icon="upload" size={48} />
+            <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-surface text-ink">
+              <Icon name="upload" size={18} />
+            </span>
             <span className="text-md font-medium text-ink">{t('import.pick')}</span>
             <span className="text-md text-muted">{t('import.pickHint', { max: fmt(MAX_ROWS) })}</span>
           </button>

@@ -28,8 +28,6 @@ const config: Config = {
         accent: {
           DEFAULT: 'rgb(var(--v-accent-ch) / <alpha-value>)',
           fg: 'var(--v-accent-contrast)',
-          // The ground of what is chosen.
-          soft: 'var(--v-accent-soft)',
         },
       },
       // Text in the accent reads from its own token, lifted in dark mode.
@@ -59,7 +57,7 @@ const config: Config = {
         '5xl': 'calc(32px * var(--v-script-scale, 1))',
       },
       fontFamily: {
-        sans: ['"IBM Plex Sans Arabic"', 'Geist', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        sans: ['Geist', '"IBM Plex Sans Arabic"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
         mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: {

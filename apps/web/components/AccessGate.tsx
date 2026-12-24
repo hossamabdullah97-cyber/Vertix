@@ -1,6 +1,5 @@
 'use client';
 
-import { Mark } from '@/components/ui/Mark';
 import { useEffect, useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +14,9 @@ export function NoAccess({ me, workspace }: { me: Pick<Me, 'role' | 'customRole'
   const role = me?.customRole?.name ?? (me?.role ? t(`roles.${me.role}`) : '');
   return (
     <div className="mx-auto max-w-[480px] py-14 text-center" data-testid="page-no-access">
-      <Mark icon="lock" size={48} className="mx-auto" />
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-muted">
+        <Icon name="lock" size={20} />
+      </span>
       <h2 className="mt-4 text-xl font-semibold text-ink">{t('pageNoAccess.title')}</h2>
       <p className="mt-2 text-md leading-relaxed text-muted">
         {workspace ? t('pageNoAccess.body', { role, workspace }) : t('pageNoAccess.bodyNoName', { role })}

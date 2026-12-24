@@ -100,10 +100,10 @@ export function TeamsView({
     <div className="mt-4 space-y-4">
       {canManage && (
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setOpenTeam('new')} className="v-btn v-btn-ghost !bg-surface">
+          <button onClick={() => setOpenTeam('new')} className="v-btn v-btn-ghost md:!bg-surface">
             <Icon name="plus" size={14} /> {t('teams.newTeam')}
           </button>
-          <button onClick={() => setOpenDept('new')} className="v-btn v-btn-ghost !bg-surface">
+          <button onClick={() => setOpenDept('new')} className="v-btn v-btn-ghost md:!bg-surface">
             <Icon name="plus" size={14} /> {t('teams.newDepartment')}
           </button>
         </div>
@@ -485,7 +485,7 @@ function TeamSheet({
                       disabled={busy}
                       aria-label={t('teams.removeFromTeam', { name: personName(m.user) })}
                       title={t('teams.removeFromTeam', { name: personName(m.user) })}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-muted hover:bg-line hover:text-ink"
                     >
                       <Icon name="x" size={13} />
                     </button>

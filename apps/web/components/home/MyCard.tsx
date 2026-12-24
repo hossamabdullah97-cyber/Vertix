@@ -4,71 +4,62 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { Card } from '@/lib/client';
+import { textOn } from '@/lib/color';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/ui/Sheet';
-import { Stage } from '@/components/ui/Stage';
 import ShareCard from '@/components/ShareCard';
 import { ShareButtons, MoreWays } from '@/components/cards/PublishedSheet';
 
 /**
- * The top of Home: the card's owner on their card's colour or cover, how the
- * card is doing, and the way to send it.
+ * The owner's card as Home shows it: its own cover, with how it is doing and
+ * the way to send it on the same dark glass the card itself has.
  */
-export function MyCard({ card, opened, saved, left }: { card: Card; opened: string | null; saved: string | null; left: string | null }) {
+export function MyCard({ card, opened, saved }: { card: Card; opened: string | null; saved: string | null }) {
   const { t } = useTranslation('dashboard');
   const [sharing, setSharing] = useState(false);
   const v = card.vcardData ?? {};
   const s = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
   const theme = (card.theme ?? {}) as Record<string, unknown>;
   const name = s(v.fullName) || card.slug;
-  const role = [s(v.title), s(v.company)].filter(Boolean).join(' · ');
-  const face = s(v.avatar);
+  const photo = s(v.coverImage) || (theme.layout === 'spotlight' ? s(v.avatar) : '');
+  const color = s(theme.accent) || '#1557E6';
   const live = card.isPublished;
 
   return (
-    <Stage data-testid="my-card" color={s(theme.accent) || '#1557E6'} photo={s(v.coverImage)}>
-      <div className="flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-end lg:gap-8">
-        <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
-          {face && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={face} alt="" className="h-28 w-28 shrink-0 rounded-[28px] object-cover sm:h-[148px] sm:w-[148px] sm:rounded-[34px]" />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-4xl font-bold leading-[1.35] sm:text-[36px]">{name}</p>
-            {role && <p className="line-clamp-2 text-lg opacity-90">{role}</p>}
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              {live ? (
-                <button type="button" onClick={() => setSharing(true)} className="v-over v-over-light max-sm:flex-1 sm:min-w-[190px]">
-                  <Icon name="send" size={18} /> {t('home.shareTitle')}
-                </button>
-              ) : (
-                <Link href={`/cards/${card.id}`} className="v-over v-over-light max-sm:flex-1 sm:min-w-[190px]">
-                  {t('home.finish')}
-                </Link>
-              )}
-              <Link href={`/cards/${card.id}`} aria-label={t('home.editCard')} className="v-over">
-                <Icon name="edit" size={18} /> <span className="max-sm:hidden">{t('home.editCard')}</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-        {live ? (
-          <div className="shrink-0 rounded-[24px] lg:min-w-[340px]">
-            <dl aria-label={t('home.lastDays')} className="grid grid-cols-3 rounded-[24px] bg-[rgb(12_18_34/0.34)] py-4 text-center text-white shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.25)] [&>*+*]:border-s [&>*+*]:border-white/20 [[data-pale]_&]:bg-[rgb(11_15_25/0.06)] [[data-pale]_&]:text-[#14171c] [[data-pale]_&]:shadow-none [[data-pale]_&>*+*]:border-black/10">
-              {[
-                { label: t('home.openedLabel'), value: opened },
-                { label: t('home.savedLabel'), value: saved },
-                { label: t('home.leftLabel'), value: left },
-              ].map((x) => (
-                <div key={x.label} className="flex min-w-0 flex-col-reverse px-2">
-                  <dt className="truncate text-sm opacity-90">{x.label}</dt>
-                  <dd className="tabular text-3xl font-bold leading-tight">{x.value ?? '…'}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+    <section data-testid="my-card" className="relative h-[268px] overflow-hidden rounded-[28px] md:h-[300px] xl:h-[340px]" style={{ background: photo ? '#0f141c' : color, color: photo ? '#fff' : textOn(color) }}>
+      <Link href={`/cards/${card.id}`} aria-label={t('home.editCard')} className="absolute inset-0">
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="v-over pointer-events-none shrink-0 self-start lg:self-end">{t('home.draft')}</span>
+          <span className="block px-6 pt-6">
+            <span className="line-clamp-2 block text-3xl font-semibold leading-tight">{name}</span>
+            <span className="mt-1.5 line-clamp-2 block text-md opacity-85">{[s(v.title), s(v.company)].filter(Boolean).join(' · ')}</span>
+          </span>
+        )}
+      </Link>
+      <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-center gap-5 rounded-[22px] bg-[#0f141c]/60 px-[18px] py-3.5 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] backdrop-blur-xl backdrop-saturate-150">
+        {live ? (
+          [
+            { label: t('home.openedLabel'), value: opened },
+            { label: t('home.savedLabel'), value: saved },
+          ].map((x) => (
+            <span key={x.label} className="min-w-0">
+              <b className="tabular block text-3xl font-semibold leading-tight">{x.value ?? '…'}</b>
+              <span className="block truncate text-sm text-white/85">{x.label}</span>
+            </span>
+          ))
+        ) : (
+          <span className="min-w-0 truncate text-lg font-medium">{t('home.draft')}</span>
+        )}
+        {live ? (
+          <button type="button" onClick={() => setSharing(true)} className="pointer-events-auto ms-auto h-12 shrink-0 rounded-[15px] bg-white px-5 text-md font-semibold text-[#14171c] transition-colors hover:bg-white/90">
+            {t('home.share')}
+          </button>
+        ) : (
+          <Link href={`/cards/${card.id}`} className="pointer-events-auto ms-auto flex h-12 shrink-0 items-center rounded-[15px] bg-white px-5 text-md font-semibold text-[#14171c] transition-colors hover:bg-white/90">
+            {t('home.finish')}
+          </Link>
         )}
       </div>
       <Sheet open={sharing} onClose={() => setSharing(false)} closeLabel={t('goals.close')} title={t('home.shareTitle')} subtitle={name}>
@@ -78,7 +69,7 @@ export function MyCard({ card, opened, saved, left }: { card: Card; opened: stri
           <MoreWays id={card.id} />
         </div>
       </Sheet>
-    </Stage>
+    </section>
   );
 }
 
@@ -86,12 +77,10 @@ export function MyCard({ card, opened, saved, left }: { card: Card; opened: stri
 export function NoCard() {
   const { t } = useTranslation('dashboard');
   return (
-    <Stage className="p-6 sm:p-8">
-      <p className="text-4xl font-bold leading-[1.35]">{t('home.make')}</p>
-      <p className="mt-1 max-w-lg text-lg text-white/90">{t('home.makeBody')}</p>
-      <Link href="/cards?new=1" className="v-over v-over-light mt-6">
-        <Icon name="plus" size={18} /> {t('home.make')}
-      </Link>
-    </Stage>
+    <Link href="/cards?new=1" className="flex h-[200px] flex-col justify-end rounded-[28px] bg-accent p-6 text-white transition-colors hover:bg-accent/90">
+      <Icon name="plus" size={26} />
+      <span className="mt-auto text-2xl font-semibold">{t('home.make')}</span>
+      <span className="mt-1 text-md text-white/90">{t('home.makeBody')}</span>
+    </Link>
   );
 }

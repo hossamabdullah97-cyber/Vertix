@@ -39,12 +39,12 @@ export async function Product() {
 
 function Part({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (
-    <article className={`flex min-w-0 flex-col max-sm:py-3.5 sm:rounded-[30px] sm:bg-surface sm:p-7 sm:shadow-[var(--v-sheet)]`}>
+    <article className={`flex min-w-0 flex-col max-sm:py-3.5 sm:rounded-[30px] sm:bg-elevated sm:p-7`}>
       <h3 className="text-lg font-semibold text-ink sm:text-xl">{title}</h3>
       <p className="mt-1 max-w-lg text-md leading-relaxed text-muted">{body}</p>
       {/* Illustration: read by the text above, not by a screen reader. */}
       {children && (
-        <div aria-hidden className="mt-6 hidden flex-1 select-none flex-col rounded-[22px] bg-elevated p-5 md:flex">
+        <div aria-hidden className="mt-6 hidden flex-1 select-none flex-col rounded-[22px] bg-surface p-5 md:flex">
           {children}
         </div>
       )}
@@ -69,8 +69,8 @@ async function Leads() {
             <span className="block truncate text-lg font-semibold leading-snug text-ink">{t(`sample.people.${r.who}`)}</span>
             <span className="block truncate text-md text-muted">{t(`product.leads.kinds.${r.kind}`)}</span>
           </span>
-          <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium ${r.tone}`}>{t(`crm:stages.${r.stage}`)}</span>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#d5f0df] text-[#14833b] dark:bg-[#13301f] dark:text-[#86d5a5]">
+          <span className={`shrink-0 whitespace-nowrap rounded-[9px] px-2.5 py-0.5 text-sm font-medium ${r.tone}`}>{t(`crm:stages.${r.stage}`)}</span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#e7f7ed] text-[#14833b] dark:bg-[#13301f] dark:text-[#86d5a5]">
             <Icon name="whatsapp" size={21} />
           </span>
         </li>

@@ -35,7 +35,7 @@ export async function Identity() {
             </span>
             <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
               {COLORS.map((c) => (
-                <span key={c} className="h-8 w-8 rounded-full border-2 border-surface sm:h-9 sm:w-9" style={{ background: c }} />
+                <span key={c} className="h-8 w-8 rounded-full border-2 border-elevated sm:h-9 sm:w-9" style={{ background: c }} />
               ))}
             </span>
           </div>
@@ -53,7 +53,7 @@ export async function Identity() {
 /** A teammate's card in small, in the company's colour with its mark. */
 function TeamCard({ name, job }: { name: string; job: string }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-[18px] bg-white text-[#14171c] ring-1 ring-black/[0.07] sm:rounded-[24px]">
+    <div className="min-w-0 overflow-hidden rounded-[18px] bg-white text-[#14171c] sm:rounded-[24px]">
       <div className="flex h-[118px] flex-col justify-between rounded-b-[18px] bg-[#14284B] p-3 text-white sm:h-[172px] sm:rounded-b-[24px] sm:p-4">
         <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-white text-[#14284B] sm:h-9 sm:w-9 sm:rounded-[12px]">
           <SampleMark size={18} />

@@ -206,9 +206,9 @@ export default function HomePage() {
     return (
       <AppShell title={t('titles.command')} action={action} mobileTitle={false}>
         {/* Home's own outline: the card, who is waiting, the days. */}
-        <div role="status" aria-label={t('common:states.loading')} className="flex flex-col gap-5">
-          <span className="v-skeleton block h-[360px] !rounded-[28px] sm:h-[204px]" />
-          <div className="v-panel space-y-6">
+        <div role="status" aria-label={t('common:states.loading')} className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+          <span className="v-skeleton block h-[268px] rounded-[28px] lg:order-last xl:h-[340px]" />
+          <div className="v-panel v-panel-bare space-y-6">
             <span className="v-skeleton block h-6 w-40 rounded-lg" />
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className="flex items-center gap-4">
@@ -227,7 +227,6 @@ export default function HomePage() {
 
   const opened = ov?.totals.VIEW ?? 0;
   const saved = ov?.totals.SAVE ?? 0;
-  const left = eventSeries(ts, days.keys, 'LEADS').reduce((a, b) => a + b, 0);
   const activity = Object.values(ov?.totals ?? {}).reduce((a, b) => a + b, 0);
   const total = summary?.total ?? 0;
   const waiting = summary?.waiting ?? 0;
@@ -285,28 +284,21 @@ export default function HomePage() {
             <span className="shrink-0 font-semibold">{t('eventReport.openLive')}</span>
           </Link>
         )}
-        {!early && (fresh || numbers) && (myCard ? <MyCard card={myCard} opened={fresh ? '0' : measured ? fmt(opened) : null} saved={fresh ? '0' : measured ? fmt(saved) : null} left={fresh ? '0' : measured ? fmt(left) : null} /> : <NoCard />)}
-        {/* The title bar has these on a wide screen. */}
-        <div className="flex gap-2.5 md:hidden">
-          <Link href="/meet" className="v-btn !h-[52px] flex-1">
-            <Icon name="user-plus" size={19} /> {t('meet')}
-          </Link>
-          <span className="[&_button]:!h-[52px] [&_button]:!w-[52px] [&_button]:!bg-surface">{menu}</span>
-        </div>
         {early && myCard && <ShareFirst card={myCard} views={opened > 0 ? fmt(opened) : null} />}
         {/* A new workspace starts from the setup steps; one with numbers leads with them. */}
         {(fresh || early) && onboarding}
         {!fresh && <PushPrompt />}
         {!fresh && !early && !numbers && <div role="status" aria-label={t('common:states.loading')} className="v-skeleton h-[360px] w-full rounded-[24px]" />}
+        {fresh && <div className="max-w-[420px]">{myCard ? <MyCard card={myCard} opened="0" saved="0" /> : <NoCard />}</div>}
 
         {numbers && (
           // One column on a phone, the card first; two beside each other on a computer.
-          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="max-lg:contents lg:space-y-5">
-              <section className="v-panel max-lg:order-3" data-testid="home-leads">
+              <section className="v-panel v-panel-bare max-lg:order-3" data-testid="home-leads">
                 <div className="mb-1.5 flex items-center gap-2.5">
                   <h2 className={heading}>{t(waiting ? 'home.waiting' : 'home.latest')}</h2>
-                  {waiting > 0 && <span className="tabular rounded-full bg-accent px-2.5 py-0.5 text-md font-semibold leading-snug text-white">{fmt(waiting)}</span>}
+                  {waiting > 0 && <span className="tabular rounded-[9px] bg-accent px-2 py-0.5 text-md font-semibold leading-snug text-white">{fmt(waiting)}</span>}
                   {total > 0 && (
                     <Link href="/leads" className={`ms-auto ${quietLink}`}>
                       {t('home.allLeads')}
@@ -383,6 +375,13 @@ export default function HomePage() {
             </div>
 
             <div className="max-lg:contents lg:space-y-5">
+              <div className="max-lg:order-1">{myCard ? <MyCard card={myCard} opened={measured ? fmt(opened) : null} saved={measured ? fmt(saved) : null} /> : <NoCard />}</div>
+              <div className="flex gap-2.5 max-lg:order-2 max-lg:-mt-2 md:hidden">
+                <Link href="/meet" className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[17px] bg-elevated text-md font-medium text-ink">
+                  <Icon name="user-plus" size={18} /> {t('meet')}
+                </Link>
+                <span className="[&_button]:!h-[52px] [&_button]:!w-[52px] [&_button]:!rounded-[17px]">{menu}</span>
+              </div>
 
               {soon.length > 0 && (
                 <section className="v-panel max-lg:order-4" data-testid="home-soon">
@@ -417,7 +416,7 @@ export default function HomePage() {
                           <button type="button" onClick={() => void resolveApproval(req.id, 'APPROVED')} className="v-btn flex-1">
                             {t('attention.approve')}
                           </button>
-                          <button type="button" onClick={() => void resolveApproval(req.id, 'REJECTED')} className="v-btn v-btn-ghost flex-1 ">
+                          <button type="button" onClick={() => void resolveApproval(req.id, 'REJECTED')} className="v-btn v-btn-ghost flex-1 max-md:bg-surface">
                             {t('attention.reject')}
                           </button>
                         </span>

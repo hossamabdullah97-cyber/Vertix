@@ -56,7 +56,7 @@ export function GoalsPanel() {
       <div className="flex items-center gap-2">
         <h3 className="text-xl font-semibold text-ink">{t('goals.title')}</h3>
         {data.canEdit && (
-          <button type="button" onClick={() => setEditing(true)} className="v-btn v-btn-ghost ms-auto">
+          <button type="button" onClick={() => setEditing(true)} className="v-btn v-btn-ghost ms-auto max-md:bg-surface">
             <Icon name={data.goals.length ? 'settings' : 'plus'} size={16} /> {data.goals.length ? t('goals.edit') : t('goals.set')}
           </button>
         )}
@@ -293,7 +293,7 @@ function ExistingGoal({ goal: g, busy, onSave, onRemove }: { goal: Goal; busy: b
       <button type="button" disabled={!changed || busy} onClick={() => void onSave(n)} className="v-btn v-btn-ghost !h-9 disabled:opacity-40">
         {t('goals.save')}
       </button>
-      <button type="button" disabled={busy} onClick={onRemove} aria-label={t('goals.remove')} title={t('goals.remove')} className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-elevated hover:text-red-600">
+      <button type="button" disabled={busy} onClick={onRemove} aria-label={t('goals.remove')} title={t('goals.remove')} className="flex h-9 w-9 items-center justify-center rounded-[14px] text-muted hover:bg-elevated hover:text-red-600">
         <Icon name="trash" size={16} />
       </button>
     </li>

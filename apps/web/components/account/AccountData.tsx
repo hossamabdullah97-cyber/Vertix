@@ -1,6 +1,5 @@
 'use client';
 
-import { Mark } from '@/components/ui/Mark';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { account, logout, saveJson, type DeletionPreview, type Me } from '@/lib/client';
@@ -31,7 +30,9 @@ export function ExportMyData() {
   return (
     <section className="v-card p-5">
       <div className="flex items-start gap-3">
-        <Mark icon="download" size={36} />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-muted">
+          <Icon name="download" size={17} />
+        </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-medium text-ink">{t('data.title')}</h2>
           <p className="mt-1 text-md leading-relaxed text-muted">{t('data.body')}</p>

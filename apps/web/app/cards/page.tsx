@@ -348,7 +348,7 @@ export default function CardsPage() {
           {(cards.length > 3 || filtersActive) && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <SearchField label={t('search')} value={query} onChange={setQuery} className="flex-1 max-sm:basis-full sm:max-w-[360px]" />
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('sort.label')} className="v-field !w-auto !pe-9 max-sm:flex-1 !bg-surface">
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('sort.label')} className="v-field !w-auto !pe-9 max-sm:flex-1 md:!bg-surface">
                 <option value="updated">{t('sort.updated')}</option>
                 <option value="created">{t('sort.created')}</option>
                 <option value="name">{t('sort.name')}</option>
@@ -383,7 +383,7 @@ export default function CardsPage() {
                 </button>
               </div>
             ) : layout === 'grid' || phone ? (
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-md:gap-0 max-md:rounded-[24px] max-md:bg-surface max-md:px-4 max-md:py-1.5 max-md:shadow-[var(--v-sheet)] md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-md:gap-0 max-md:divide-y max-md:divide-line md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {shown.map((card) => (
                   <CardTile key={card.id} {...rowProps(card)} />
                 ))}

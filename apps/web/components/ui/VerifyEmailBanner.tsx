@@ -93,7 +93,7 @@ export function VerifyEmailBanner({ me, personal = false }: { me: Me | null; per
           {state === 'sending' ? t('verifyEmail.sending') : t('verifyEmail.resend')}
         </button>
       )}
-      <button type="button" onClick={close} aria-label={t('verifyEmail.close')} title={t('verifyEmail.close')} className="-me-2.5 flex h-11 w-11 shrink-0 md:-me-1.5 md:h-7 md:w-7 items-center justify-center rounded-full opacity-70 hover:bg-amber-500/10 hover:opacity-100">
+      <button type="button" onClick={close} aria-label={t('verifyEmail.close')} title={t('verifyEmail.close')} className="-me-2.5 flex h-11 w-11 shrink-0 md:-me-1.5 md:h-7 md:w-7 items-center justify-center rounded-[11px] opacity-70 hover:bg-amber-500/10 hover:opacity-100">
         <Icon name="x" size={16} />
       </button>
     </div>

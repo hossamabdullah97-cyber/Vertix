@@ -430,7 +430,7 @@ function Banner({
 }) {
   const tones = {
     success: 'bg-emerald-500/[0.07] text-emerald-800 dark:text-emerald-300',
-    neutral: 'bg-surface text-muted',
+    neutral: 'bg-surface text-muted max-md:bg-elevated',
     danger: 'bg-red-500/[0.06] text-red-700 dark:text-red-300',
   };
   return (
@@ -438,7 +438,7 @@ function Banner({
       <Icon name={icon} size={17} className="mt-[3px] shrink-0" />
       <span className="flex-1">{children}</span>
       {onDismiss && (
-        <button onClick={onDismiss} aria-label={dismiss} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5">
+        <button onClick={onDismiss} aria-label={dismiss} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] hover:bg-black/5 dark:hover:bg-white/5">
           <Icon name="x" size={16} />
         </button>
       )}

@@ -81,7 +81,7 @@ export function SearchField({ label, value, onChange, className = '' }: { label:
       <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-muted">
         <Icon name="search" size={17} />
       </span>
-      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} enterKeyHint="search" className="v-field !ps-11 !bg-surface" />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} enterKeyHint="search" className="v-field !ps-11 md:!bg-surface" />
     </label>
   );
 }
@@ -93,7 +93,7 @@ export function ErrorBar({ children, onDismiss, className = 'mt-4' }: { children
     <div role="alert" className={`flex items-center gap-3 rounded-[16px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300 ${className}`}>
       <span className="min-w-0 flex-1 break-words">{children}</span>
       {onDismiss && (
-        <button type="button" onClick={onDismiss} aria-label={t('close')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-red-500/10">
+        <button type="button" onClick={onDismiss} aria-label={t('close')} className="-my-1.5 -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] hover:bg-red-500/10">
           <Icon name="x" size={16} />
         </button>
       )}

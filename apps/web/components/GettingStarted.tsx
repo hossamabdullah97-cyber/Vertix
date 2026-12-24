@@ -1,6 +1,5 @@
 'use client';
 
-import { Mark } from '@/components/ui/Mark';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -127,7 +126,9 @@ export function WelcomeDialog({ view, name, onStart, onClose }: { view: Onboardi
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-canvas/70 p-4 sm:items-center" role="presentation">
       <div role="dialog" aria-modal="true" aria-labelledby="welcome-title" className="w-full max-w-[460px] rounded-2xl bg-surface p-6 shadow-2xl ring-1 ring-line">
-        <Mark icon="sparkle" size={44} />
+        <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-[20px] bg-accent/10 text-accent">
+          <Icon name="sparkle" size={20} />
+        </span>
         <h2 id="welcome-title" className="mt-4 text-xl font-semibold text-ink">
           {name ? t('welcome.title', { name }) : t('welcome.titleNoName')}
         </h2>

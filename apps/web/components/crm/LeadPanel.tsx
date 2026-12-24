@@ -7,13 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { authFetch, type Me } from '@/lib/client';
 import { Icon } from '@/components/Icon';
 import { useLocale } from '@/components/i18n/LanguageProvider';
-import { Stage as Top } from '@/components/ui/Stage';
-import { faceColor } from '@/lib/faces';
 import { formatDate, formatNumber, formatRelativeTime } from '@/lib/format';
 import { useDialogFocus } from '@/lib/useDialogFocus';
 import type { CreateTaskInput } from '@vertex/shared';
 import {
-  initials,
   type Lead,
   type Stage,
   type Temp,
@@ -133,9 +130,6 @@ export function LeadPanel({ lead, inline = false, onClose, ...rest }: PanelProps
     </AnimatePresence>
   );
 }
-
-/** A way to reach them: its mark over its name. */
-const REACH = 'flex h-[72px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] text-sm font-semibold transition-colors';
 
 /** How many of the latest events show before the whole story is asked for. */
 const LATEST = 4;
@@ -411,21 +405,20 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
 
   return (
     <>
-      <div className="no-scrollbar flex-1 overflow-y-auto">
-        {/* Whoever this is, on their own colour or photo; what to do about them stands over its foot. */}
-        <Top color={faceColor(lead.name || lead.email || lead.phone)} photo={lead.photoUrl} className={`!rounded-none px-5 pb-14 md:px-[22px] ${lead.photoUrl ? 'pt-40' : ''}`}>
-          {onClose && (
-            <div className="-mx-2.5 flex h-14 items-center">
-              <button type="button" onClick={onClose} className="v-over !px-0" aria-label={t('drawer.close')}>
-                <Icon name="arrow-left" size={20} className="rtl:rotate-180 sm:hidden" />
-                <Icon name="x" size={18} className="hidden sm:block" />
-              </button>
-            </div>
-          )}
-          {!lead.photoUrl && (
-            <span aria-hidden className={`flex h-[76px] w-[76px] items-center justify-center rounded-full bg-white/[0.16] text-4xl font-bold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)] ${onClose ? 'mt-1' : 'mt-6'}`}>
-              {initials(lead.name || lead.email || lead.phone)}
-            </span>
+      {onClose && (
+        <div className="flex h-14 shrink-0 items-center px-2.5 sm:absolute sm:end-2 sm:top-2 sm:z-10 sm:h-11 sm:px-0">
+          <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-[14px] text-ink hover:bg-elevated" aria-label={t('drawer.close')}>
+            <Icon name="arrow-left" size={22} className="rtl:rotate-180 sm:hidden" />
+            <Icon name="x" size={18} className="hidden sm:block" />
+          </button>
+        </div>
+      )}
+
+      <div className={`no-scrollbar flex-1 space-y-7 overflow-y-auto px-5 pb-8 md:px-[22px] md:pt-5 ${onClose ? 'pt-0' : 'pt-5'}`}>
+        <div>
+          {lead.photoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={lead.photoUrl} alt="" className="mb-3 h-[72px] w-[72px] rounded-full object-cover ring-1 ring-line" />
           )}
           <input
             value={editName}
@@ -436,30 +429,39 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
             }}
             aria-label={t('add.fields.name')}
             placeholder={t('table.unknownLead')}
-            className="v-title-input -mx-2 mt-3 w-[calc(100%+1rem)] truncate rounded-[12px] bg-transparent px-2 !text-3xl font-bold leading-snug text-white outline-none placeholder:text-white/80 hover:bg-white/10 focus:bg-white/[0.16]"
+            className={`v-title-input -mx-2 w-[calc(100%+1rem)] truncate rounded-[10px] bg-transparent px-2 !text-3xl font-semibold leading-snug text-ink outline-none placeholder:text-faint hover:bg-elevated focus:bg-elevated ${onClose ? 'sm:w-[calc(100%-2rem)]' : ''}`}
           />
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-md">
-            <span className="min-w-0 truncate opacity-95">{[lead.company, sourceLabel].filter(Boolean).join(' · ')}</span>
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-md text-muted">
+            <span className="min-w-0 truncate">{[lead.company, sourceLabel].filter(Boolean).join(' · ')}</span>
             <StageTag stage={stage} stages={stages} />
           </p>
-        </Top>
-        <div className="relative -mt-7 space-y-7 rounded-t-[26px] bg-surface px-5 pb-8 pt-5 md:px-[22px]">
-        <div>
+
           {(lead.phone || lead.email) && (
-            <div className="flex gap-2.5">
+            <div className="mt-4 flex gap-2.5">
               {chat && (
-                <a href={chat} target="_blank" rel="noreferrer" onClick={(e) => (e.preventDefault(), setCompose('WHATSAPP'))} className={`${REACH} bg-[#13803d] text-white hover:bg-[#0f6d33]`}>
-                  <Icon name="whatsapp" size={22} /> {t('drawer.actions.whatsapp')}
+                <a
+                  href={chat}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => (e.preventDefault(), setCompose('WHATSAPP'))}
+                  className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[17px] bg-[#14833b] text-md font-semibold text-white transition-colors hover:bg-[#106d31]"
+                >
+                  <Icon name="whatsapp" size={20} /> {t('drawer.actions.whatsapp')}
                 </a>
               )}
               {lead.phone && (
-                <a href={`tel:${lead.phone}`} onClick={logCall} className={`${REACH} bg-elevated text-ink hover:bg-line`}>
-                  <Icon name="phone" size={21} /> {t('drawer.actions.call')}
+                <a href={`tel:${lead.phone}`} onClick={logCall} className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[17px] bg-elevated text-md font-medium text-ink transition-colors hover:bg-line">
+                  <Icon name="phone" size={18} /> {t('drawer.actions.call')}
                 </a>
               )}
               {lead.email && (
-                <a href={`mailto:${lead.email}`} onClick={(e) => (e.preventDefault(), setCompose('EMAIL'))} title={t('drawer.actions.email')} className={`${REACH} bg-elevated text-ink hover:bg-line`}>
-                  <Icon name="mail" size={21} /> {t('drawer.actions.email')}
+                <a
+                  href={`mailto:${lead.email}`}
+                  onClick={(e) => (e.preventDefault(), setCompose('EMAIL'))}
+                  title={t('drawer.actions.email')}
+                  className={`flex h-[52px] items-center justify-center gap-2 rounded-[17px] bg-elevated text-md font-medium text-ink transition-colors hover:bg-line ${lead.phone ? 'w-[52px] shrink-0' : 'flex-1'}`}
+                >
+                  <Icon name="mail" size={18} /> <span className={lead.phone ? 'sr-only' : ''}>{t('drawer.actions.email')}</span>
                 </a>
               )}
             </div>
@@ -491,7 +493,7 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
                 story.current?.scrollIntoView({ block: 'start' });
               }}
               data-testid="lead-back-on-card"
-              className="mt-3 flex w-full items-center gap-2.5 rounded-[16px] bg-accent-soft px-4 py-3 text-start text-md text-ink"
+              className="mt-3 flex w-full items-center gap-2.5 rounded-[16px] bg-[#e9efff] px-4 py-3 text-start text-md text-ink dark:bg-[#172a52]"
             >
               <Icon name="eye" size={17} className="shrink-0" />
               {t('timeline.backOnCard', { when: formatRelativeTime(back, locale) })}
@@ -499,7 +501,7 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
           )}
 
           {asked && (
-            <blockquote className="mt-3.5 rounded-[20px] bg-accent-soft px-[18px] py-4 text-ink" data-testid="lead-request">
+            <blockquote className="mt-3.5 rounded-[20px] bg-[#e9efff] px-[18px] py-4 text-ink dark:bg-[#172a52]" data-testid="lead-request">
               <p className="whitespace-pre-wrap break-words text-lg leading-relaxed" dir="auto">
                 {asked}
               </p>
@@ -723,7 +725,6 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
             )}
           </div>
         </Fold>
-        </div>
       </div>
       <AnimatePresence>{compose && <ComposeMessage key={compose} lead={lead} initial={compose} onClose={() => setCompose(null)} onSent={contacted} />}</AnimatePresence>
     </>

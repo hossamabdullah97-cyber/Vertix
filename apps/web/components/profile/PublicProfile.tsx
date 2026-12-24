@@ -11,7 +11,7 @@ import { amountOf, bookLabel, menuLabel, projectsLabel, safeHref, shownItems, te
 import { WorkSection } from '@/components/profile/WorkSections';
 import { fill, profileStrings, type ProfileStrings } from '@/lib/profileI18n';
 import { brandInk, contrast, shade, textOn } from '@/lib/color';
-import { LineIcon as Icon } from '@/components/LineIcon';
+import { Icon } from '@/components/Icon';
 import { VerifiedBadge } from '@/components/Avatar';
 import { VMark } from '@/components/brand/VMark';
 import { PaymentBrandLogo } from '@/components/brand/PaymentBrandLogo';

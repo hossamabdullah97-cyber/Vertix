@@ -255,7 +255,7 @@ export default function PaymentLinksManager({
 
                       <button
                         onClick={() => remove(link.id)}
-                        className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 sm:flex"
+                        className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[14px] text-muted opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 sm:flex"
                         title={t('actions.delete')}
                         aria-label={t('actions.delete')}
                       >

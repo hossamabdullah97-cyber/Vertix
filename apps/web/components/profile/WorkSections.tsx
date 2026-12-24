@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LineIcon as Icon } from '@/components/LineIcon';
+import { Icon } from '@/components/Icon';
 import { initials, embedOf, pick, type ProfileData, type ProfileSection } from '@/lib/profile';
 import type { ProfileStrings } from '@/lib/profileI18n';
 import { spacedPhone } from '@/lib/phone-display';
