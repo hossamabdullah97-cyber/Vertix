@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, SectionList, View } from 'react-native';
-import { router, Stack, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Empty, Ghost, Icon, Notice, Row, Segmented, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import { relative } from '@/lib/format';
 import { currentLang } from '@/lib/i18n';
+import { Quiet } from '@/components/studio/parts';
 import { appRoute } from '@/lib/links';
 import { useSession } from '@/lib/session';
 import { radius, useColors, useShadow } from '@/lib/theme';
@@ -62,24 +63,8 @@ export default function Notifications() {
 
   const sections = useMemo(() => BUCKETS.map((b) => ({ key: b, data: (data ?? []).filter((n) => bucketOf(n.createdAt) === b) })).filter((s) => s.data.length), [data]);
   const unread = tab !== 'archived' && (data ?? []).some((n) => !n.readAt);
-  const mark = (icon: string, label: string, go: () => void, testID: string) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={8} onPress={go} testID={testID} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={icon} size={21} color={c.accentText} />
-    </Pressable>
-  );
-
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Row gap={2}>
-              {unread ? mark('check', t('markAll'), () => void readAll(), 'notifications-read-all') : null}
-              {mark('settings', t('settings'), () => router.push('/account/notifications' as Href), 'notifications-settings')}
-            </Row>
-          ),
-        }}
-      />
       <SectionList
         sections={sections}
         keyExtractor={(n) => n.id}
@@ -89,9 +74,14 @@ export default function Notifications() {
         onEndReached={() => void older()}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: 10 }}>
             <Segmented<Tab> value={tab} onChange={setTab} options={(['all', 'unread', 'archived'] as const).map((v) => ({ value: v, label: t(`tabs.${v}`) }))} />
-            <Segmented value={cat} onChange={setCat} options={['all', ...CATEGORIES].map((v) => ({ value: v, label: t(`categories.${v}`) }))} />
+            {/* By kind once there are enough of them to look through. */}
+            {cat !== 'all' || (data?.length ?? 0) >= 12 ? <Segmented value={cat} onChange={setCat} options={['all', ...CATEGORIES].map((v) => ({ value: v, label: t(`categories.${v}`) }))} /> : null}
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Quiet label={t('settings')} onPress={() => router.push('/account/notifications' as Href)} testID="notifications-settings" />
+              {unread ? <Quiet label={t('markAll')} onPress={() => void readAll()} testID="notifications-read-all" /> : null}
+            </Row>
             {error && !data ? <Notice tone="danger">{error}</Notice> : null}
             {loading && !data ? [0, 1, 2, 3].map((i) => <Ghost key={i} height={74} />) : null}
           </View>

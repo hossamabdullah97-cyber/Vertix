@@ -309,7 +309,7 @@ export function ListItem({
   trailing,
   onPress,
   testID,
-  subtitleLines = 1,
+  subtitleLines = 2,
 }: {
   title: string;
   subtitle?: string | null;
@@ -397,11 +397,11 @@ export function Empty({ icon, title, body, action }: { icon: string; title: stri
 }
 
 /** A row of choices, one picked. */
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({ value, options, onChange, wrap = false }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; /** All of them in sight, on a second line when one is not enough. */ wrap?: boolean }) {
   const c = useColors();
   const fill = useFill();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+    <Choices wrap={wrap}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -410,12 +410,22 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={{ paddingHorizontal: 16, minHeight: 42, justifyContent: 'center', borderRadius: 21, backgroundColor: on ? c.ink : fill }}
           >
             <RNText style={{ color: on ? c.canvas : c.ink, fontFamily: on ? fonts.medium : fonts.regular, fontSize: 14 }}>{o.label}</RNText>
           </Pressable>
         );
       })}
+    </Choices>
+  );
+}
+
+function Choices({ wrap, children }: { wrap: boolean; children: ReactNode }) {
+  if (wrap) return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+      {children}
     </ScrollView>
   );
 }

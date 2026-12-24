@@ -87,6 +87,7 @@ export function AddTask({ leadId, onAdded, onKept }: { leadId?: string; onAdded:
     <View style={{ gap: 10 }}>
       <Field label={t('tasks.new')} value={title} onChangeText={setTitle} placeholder={t('tasks.placeholder')} returnKeyType="done" onSubmitEditing={add} error={error} testID="task-title" />
       <Segmented<DueChoice>
+        wrap
         value={when}
         onChange={setWhen}
         options={(['today', 'tomorrow', 'in3', 'nextWeek', 'none'] as const).map((v) => ({ value: v, label: t(`tasks.due.${v}`) }))}

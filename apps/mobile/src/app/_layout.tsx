@@ -116,7 +116,7 @@ function Navigator() {
           <Stack.Screen name="lead/new" options={{ title: t('add.title') }} />
           <Stack.Screen name="scan" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#101216' } }} />
           <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
-          <Stack.Screen name="more" options={{ title: t('more.title') }} />
+          <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
           {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
             <Stack.Screen key={name} name={name} options={{ title: '' }} />

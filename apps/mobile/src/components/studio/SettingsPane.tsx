@@ -27,7 +27,7 @@ export function SettingsPane() {
     setBusy(true);
     try {
       await api(`/cards/${id}`, { method: 'DELETE' });
-      router.dismissTo('/cards');
+      router.dismissTo('/');
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -150,7 +150,7 @@ function MoveCard({ cardId, name }: { cardId: string; name: string }) {
     try {
       await api(`/cards/${cardId}/move`, { method: 'POST', json: { orgId: target.id } });
       // The card now lives there: it is opened there.
-      router.dismissTo('/cards');
+      router.dismissTo('/');
       await switchTo(target.id);
       router.push(`/card/${cardId}`);
     } catch (e) {

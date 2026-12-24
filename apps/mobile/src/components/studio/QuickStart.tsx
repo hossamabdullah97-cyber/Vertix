@@ -96,7 +96,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
     setStage(next);
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
-  const back = () => (step > 0 ? go(STEPS[step - 1]!) : router.canGoBack() ? router.back() : router.replace('/cards'));
+  const back = () => (step > 0 ? go(STEPS[step - 1]!) : router.canGoBack() ? router.back() : router.replace('/'));
   const publish = async () => {
     setSaving(true);
     setError('');

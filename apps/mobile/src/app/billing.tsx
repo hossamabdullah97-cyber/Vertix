@@ -28,7 +28,7 @@ interface Invoice {
   amountCents: number;
   currency: string;
 }
-const WHERE: Record<Resource, Href> = { cards: '/cards', members: '/team', nfcTags: '/chips' };
+const WHERE: Record<Resource, Href> = { cards: '/', members: '/team', nfcTags: '/chips' };
 
 /**
  * The plan, how much of it is used, and its invoices. A plan is chosen on the

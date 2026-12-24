@@ -26,7 +26,7 @@ on:
       profile:
         description: Build profile (eas.json)
         type: choice
-        options: [preview, production, development]
+        options: [preview, phone, production, development]
         default: preview
       platform:
         description: Platform

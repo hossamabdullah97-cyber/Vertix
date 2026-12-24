@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, View } from 'react-native';
+import { Alert, Linking, Platform, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { Face } from '@/components/Face';
 import { toast } from '@/components/Toast';
-import { Button, Card, Divider, Forward, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Mark } from '@/components/Setting';
+import { TAB_ROOM } from '@/components/TabBar';
+import { Top } from '@/components/Top';
+import { Badge, Button, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
 import { currentLang, directionReady, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
@@ -15,37 +18,63 @@ import { lockAvailable, lockEnabled, setLockEnabled } from '@/lib/lock';
 import { useSession, type Me } from '@/lib/session';
 import { WidgetSheet } from '@/components/WidgetSheet';
 import { hasWidget } from '@/widget/card';
-import { canOpen } from '@/web/permissions';
+import { can, canOpen } from '@/web/permissions';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 import { date } from '@/lib/format';
 import { getUpdate, runUpdate, useUpdateReady, versionDate } from '@/lib/updates';
 
-interface Section {
+interface Entry {
   key: string;
   icon: string;
   to: Href;
   /** Who sees it: as on the website's side bar. */
   allow?: (me: Me | null) => boolean;
+  /** Only where there is a team. */
+  team?: boolean;
 }
 
-const SECTIONS: Section[] = [
-  { key: 'tasks', icon: 'check', to: '/tasks' },
-  { key: 'tags', icon: 'nfc', to: '/chips' },
-  { key: 'team', icon: 'people', to: '/team', allow: (me) => canOpen(me, '/team') },
-  { key: 'settings', icon: 'settings', to: '/workspace', allow: (me) => canOpen(me, '/workspace') },
-  { key: 'billing', icon: 'wallet', to: '/billing', allow: (me) => canOpen(me, '/billing') },
-  { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, allow: (me) => canOpen(me, '/integrations') },
+/** Everything that is not one's card, people or results, under what it is for. */
+const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?: boolean; rows: Entry[] }[] = [
+  {
+    key: 'daily',
+    rows: [
+      { key: 'tasks', icon: 'check', to: '/tasks' },
+      { key: 'tags', icon: 'nfc', to: '/chips' },
+    ],
+  },
+  {
+    key: 'workspace',
+    rows: [
+      { key: 'team', icon: 'people', to: '/team', allow: (me) => canOpen(me, '/team') },
+      { key: 'settings', icon: 'settings', to: '/workspace', allow: (me) => canOpen(me, '/workspace') },
+      { key: 'billing', icon: 'wallet', to: '/billing', allow: (me) => canOpen(me, '/billing') },
+      { key: 'integrations', icon: 'layers', to: { pathname: '/web', params: { path: '/integrations' } }, allow: (me) => canOpen(me, '/integrations') },
+    ],
+  },
+  {
+    key: 'tools',
+    folded: true,
+    rows: [
+      { key: 'goals', icon: 'bars-up', to: '/crm/goals' },
+      { key: 'occasions', icon: 'calendar', to: '/crm/occasions' },
+      { key: 'companies', icon: 'building', to: '/crm/companies' },
+      { key: 'duplicates', icon: 'users', to: '/crm/duplicates' },
+      { key: 'notes', icon: 'file-text', to: '/crm/notes', team: true },
+      { key: 'import', icon: 'upload', to: { pathname: '/web', params: { path: '/leads', title: '' } }, allow: (me) => can(me, 'leads', 'basic') },
+    ],
+  },
 ];
 
-/** The account, the workspace, the rest of the product (from the website), and signing out. */
+/** The fourth page: who you are and where you work, then everything else by what it is for, each with a line saying so. */
 export default function More() {
   const { t } = useTranslation();
-  const c = useColors();
   const { me, workspace, workspaces, signOut } = useSession();
   const invites = useApi<unknown[]>('/invitations');
   const [restart, setRestart] = useState(false);
   const [widget, setWidget] = useState(false);
+  const [tools, setTools] = useState(false);
+  const c = useColors();
   const role = workspace?.role ?? me?.role;
   const lang = currentLang();
   const [push, setPush] = useState<PushState>('unavailable');
@@ -99,50 +128,49 @@ export default function More() {
   }
 
   return (
-    <Screen edges={[]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('more.items.account')} onPress={() => router.push('/account')} testID="more-account">
-        <Card>
-          <Row gap={14}>
-            <Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text size="lg" weight="semibold" numberOfLines={1}>
-                {me?.name || me?.email}
-              </Text>
-              <Text size="sm" tone="muted" numberOfLines={1}>
-                {me?.email}
-              </Text>
-            </View>
-            <Forward color={c.faint} />
-          </Row>
-        </Card>
-      </Pressable>
-
-      {invites.data?.length ? (
-        <Card padded={false}>
-          <ListItem title={t('nav:invitations.pending', { count: invites.data.length })} leading={<Icon name="people" size={20} color={c.accentText} />} onPress={() => router.push('/invitations')} testID="more-invitations" />
-        </Card>
-      ) : null}
-
+    <Screen contentStyle={{ paddingTop: 16, paddingBottom: TAB_ROOM, gap: 22 }}>
+      <Top title={t('tabs.more')} about={t('about.more')} />
       <Card padded={false}>
+        <ListItem title={me?.name || me?.email || ''} subtitle={t('more.accountBody')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={46} />} onPress={() => router.push('/account')} testID="more-account" />
+        <Divider />
         <ListItem
           title={workspace?.org.kind === 'PERSONAL' ? t('workspaces.personal') : (workspace?.org.name ?? '')}
-          subtitle={role ? t(`roles.${role}`) : null}
-          leading={<Icon name="briefcase" size={20} color={c.accentText} />}
+          subtitle={t(workspaces.length > 1 ? 'more.workspaceSwitch' : 'more.workspaceHere')}
+          leading={<Mark icon="briefcase" />}
+          trailing={workspaces.length > 1 ? undefined : role ? <Badge label={t(`roles.${role}`)} /> : undefined}
           onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
+          testID="workspace-switch"
         />
+        {invites.data?.length ? (
+          <>
+            <Divider />
+            <ListItem title={t('nav:invitations.pending', { count: invites.data.length })} leading={<Mark icon="people" />} onPress={() => router.push('/invitations')} testID="more-invitations" />
+          </>
+        ) : null}
       </Card>
 
-      <View style={{ gap: 10 }}>
-        <SectionTitle>{t('more.sections')}</SectionTitle>
-        <Card padded={false}>
-          {SECTIONS.filter((s) => !s.allow || s.allow(me)).map((s, i) => (
-            <View key={s.key}>
-              {i > 0 && <Divider />}
-              <ListItem testID={`more-${s.key}`} title={t(`more.items.${s.key}`)} leading={<Icon name={s.icon} size={20} color={c.accentText} />} onPress={() => router.push(s.to)} />
-            </View>
-          ))}
-        </Card>
-      </View>
+      {GROUPS.map((g) => {
+        const rows = g.rows.filter((s) => (!s.allow || s.allow(me)) && (!s.team || workspace?.org.kind !== 'PERSONAL'));
+        if (g.folded && !tools)
+          return (
+            <Card key={g.key} padded={false}>
+              <ListItem title={t(`more.groups.${g.key}`)} subtitle={t('more.toolsBody')} subtitleLines={2} leading={<Mark icon="grid" />} trailing={<Icon name="chevron-down" size={20} color={c.faint} />} onPress={() => setTools(true)} testID="more-tools" />
+            </Card>
+          );
+        return rows.length ? (
+          <View key={g.key} style={{ gap: 10 }}>
+            <SectionTitle>{t(`more.groups.${g.key}`)}</SectionTitle>
+            <Card padded={false}>
+              {rows.map((s, i) => (
+                <View key={s.key}>
+                  {i > 0 && <Divider />}
+                  <ListItem testID={`more-${s.key}`} title={t(`more.rows.${s.key}.title`)} subtitle={t(`more.rows.${s.key}.body`)} subtitleLines={2} leading={<Mark icon={s.icon} />} onPress={() => router.push(s.to)} />
+                </View>
+              ))}
+            </Card>
+          </View>
+        ) : null;
+      })}
 
       <View style={{ gap: 10 }}>
         <SectionTitle>{t('more.app')}</SectionTitle>
@@ -152,7 +180,7 @@ export default function More() {
               <ListItem
                 title={t('more.push.title')}
                 subtitle={t(`more.push.${push}`)}
-                leading={<Icon name="bell" size={20} color={c.accentText} />}
+                leading={<Mark icon="bell" />}
                 trailing={
                   push === 'on' ? undefined : (
                     <Text tone="accent" size="sm" weight="medium">
@@ -171,7 +199,7 @@ export default function More() {
               <ListItem
                 title={t('lock.setting')}
                 subtitle={lock ? t('lock.on') : t('lock.off')}
-                leading={<Icon name="lock" size={20} color={c.accentText} />}
+                leading={<Mark icon="lock" />}
                 trailing={
                   <Text tone="accent" size="sm" weight="medium">
                     {lock ? t('lock.turnOff') : t('lock.turnOn')}
@@ -186,7 +214,7 @@ export default function More() {
           <ListItem
             title={t('more.language')}
             subtitle={lang === 'ar' ? 'العربية' : 'English'}
-            leading={<Icon name="globe" size={20} color={c.accentText} />}
+            leading={<Mark icon="globe" />}
             trailing={
               <Text tone="accent" size="sm" weight="medium">
                 {lang === 'ar' ? 'English' : 'العربية'}
@@ -198,18 +226,18 @@ export default function More() {
           <Divider />
           {hasWidget && (
             <>
-              <ListItem title={t('widget.add')} subtitle={t('widget.body')} leading={<Icon name="qr" size={20} color={c.accentText} />} onPress={() => setWidget(true)} testID="more-widget" />
+              <ListItem title={t('widget.add')} subtitle={t('widget.body')} leading={<Mark icon="qr" />} onPress={() => setWidget(true)} testID="more-widget" />
               <Divider />
             </>
           )}
-          <ListItem title={t('more.help')} leading={<Icon name="help" size={20} color={c.accentText} />} onPress={() => router.push('/help')} testID="more-help" />
+          <ListItem title={t('more.help')} leading={<Mark icon="help" />} onPress={() => router.push('/help')} testID="more-help" />
           <Divider />
-          <ListItem title={t('more.privacy')} leading={<Icon name="shield" size={20} color={c.accentText} />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
+          <ListItem title={t('more.privacy')} leading={<Mark icon="shield" />} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/legal/privacy`)} />
           <Divider />
           <ListItem
             title={t('update.version')}
             subtitle={made ? t('update.made', { version, date: date(made) }) : version}
-            leading={<Icon name="download" size={20} color={c.accentText} />}
+            leading={<Mark icon="download" />}
             trailing={
               <Text tone="accent" size="sm" weight="medium">
                 {looking ? t('update.looking') : t('update.look')}
@@ -224,7 +252,6 @@ export default function More() {
 
       {hasWidget && <WidgetSheet open={widget} onClose={() => setWidget(false)} />}
       <Button label={t('more.signOut')} kind="danger" icon="logout" onPress={confirmSignOut} testID="more-sign-out" />
-      <Button label={t('more.deleteAccount')} kind="ghost" onPress={() => router.push('/account/delete')} />
     </Screen>
   );
 }

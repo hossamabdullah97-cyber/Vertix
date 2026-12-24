@@ -160,7 +160,8 @@ The API must then allow that address in `CORS_ORIGINS`.
 ## Builds (EAS)
 
 `eas.json` has three profiles: `development` (a dev client to install on your
-phone), `preview` (an installable build for testers; an APK on Android) and
+phone), `preview` (an installable build for testers; an APK on Android), `phone`
+(the same, a third of the size, for real phones and not emulators) and
 `production` (for the stores, its build number counted up by EAS).
 
 Once:

@@ -15,7 +15,6 @@ import { useApi } from '@/lib/use-api';
 import { Blue } from './Blue';
 import { logoOf } from './CardFace';
 import { ChipFlow } from './ChipFlow';
-import { GlassButton } from './hero';
 import { Rise } from './motion';
 import { RoundAction } from './people';
 import { Avatar, Button, Icon, Loading, Row, Text } from './ui';
@@ -41,7 +40,7 @@ export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?:
   const color = card ? ground(lookOf(card).accent, c.brand) : c.brand;
 
   return (
-    <Blue color={color} title={t('share.title')} action={card ? <GlassButton icon="pen" label={t('card.edit')} onPress={() => router.replace(`/card/edit/${card.id}`)} testID="share-edit" /> : undefined}>
+    <Blue color={color} title={t('share.title')}>
       <Row gap={0} style={{ backgroundColor: 'rgba(255, 255, 255, 0.16)', borderRadius: 17, padding: 4 }}>
         {(['qr', 'nfc'] as const).map((w) => {
           const on = w === way;
@@ -74,7 +73,7 @@ export function ShareScreen({ way: start = 'qr', cardId }: { way?: Way; cardId?:
             {t(all.length ? 'share.draftTitle' : 'share.noneTitle')}
           </Text>
           <Text style={{ color: '#FFFFFF', opacity: 0.9, textAlign: 'center' }}>{t('share.noneBody')}</Text>
-          <Button label={t(all.length ? 'home.finish' : 'cards.newFirst')} kind="white" onPress={() => router.replace(all.length ? `/card/edit/${all[0]!.id}` : '/cards?new=1')} style={{ marginTop: 12, minWidth: 200 }} />
+          <Button label={t(all.length ? 'home.finish' : 'cards.newFirst')} kind="white" onPress={() => router.replace(all.length ? `/card/edit/${all[0]!.id}` : '/?new=1')} style={{ marginTop: 12, minWidth: 200 }} />
         </Rise>
       ) : way === 'qr' ? (
         <>

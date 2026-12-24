@@ -16,6 +16,7 @@ export default function NewLead() {
   const { t } = useTranslation();
   const c = useColors();
   const [form, setForm] = useState(EMPTY);
+  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** The last one was kept on the phone, to be sent once there is a connection. */
@@ -70,10 +71,16 @@ export default function NewLead() {
         <Card style={{ gap: 14 }}>
           <Field label={t('add.name')} value={form.name} onChangeText={set('name')} autoComplete="name" testID="add-name" />
           <Field label={t('add.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" testID="add-phone" />
+          <Field label={t('add.note')} value={form.note} onChangeText={set('note')} multiline style={{ minHeight: 76, textAlignVertical: 'top', paddingTop: 14 }} placeholder={t('add.noteHint')} testID="add-note" />
+          {more ? (
+            <>
           <Field label={t('add.company')} value={form.company} onChangeText={set('company')} testID="add-company" />
           <Field label={t('add.jobTitle')} value={form.title} onChangeText={set('title')} />
           <Field label={t('add.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" testID="add-email" />
-          <Field label={t('add.note')} value={form.note} onChangeText={set('note')} multiline style={{ minHeight: 96, textAlignVertical: 'top', paddingTop: 14 }} hint={t('add.noteHint')} />
+            </>
+          ) : (
+            <Button label={t('add.more')} icon="plus" kind="ghost" small onPress={() => setMore(true)} testID="add-more" style={{ marginVertical: -4 }} />
+          )}
         </Card>
         <Button label={t('add.save')} icon="user-plus" onPress={save} busy={busy} disabled={!enough} testID="add-save" />
       </Screen>
