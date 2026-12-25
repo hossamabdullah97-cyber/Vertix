@@ -16,14 +16,25 @@ export function registerServiceWorker(): Promise<ServiceWorkerRegistration | nul
  * Asks the service worker to keep this page and what it loaded, so it opens
  * again without a signal (sw.js keeps only card pages and "Met someone").
  * The first visit arrives before the worker runs, so the page hands over the
- * list itself.
+ * list itself; what it loads later (a font's bold, once something is written
+ * in it) is handed over as it arrives, for as long as this page is the one open.
  */
 export function keepThisPage(extra: string[] = []): void {
   void registerServiceWorker()
     .then((reg) => (reg ? navigator.serviceWorker.ready : null))
     .then((reg) => {
-      const loaded = performance.getEntriesByType('resource').map((r) => r.name);
-      reg?.active?.postMessage({ type: 'keep-card', urls: [window.location.href, ...extra, ...loaded] });
+      if (!reg) return;
+      const page = window.location.pathname;
+      const keep = (urls: string[]) => urls.length > 0 && reg.active?.postMessage({ type: 'keep-card', urls });
+      const names = (entries: PerformanceEntryList) => entries.map((e) => e.name);
+      keep([window.location.href, ...extra, ...names(performance.getEntriesByType('resource'))]);
+      later?.disconnect();
+      later = new PerformanceObserver((list) => {
+        if (window.location.pathname !== page) return later?.disconnect();
+        keep(names(list.getEntries()).filter((u) => /\/_next\/static\/|\/fonts\//.test(u)));
+      });
+      later.observe({ type: 'resource' });
     })
     .catch(() => undefined);
 }
+let later: PerformanceObserver | null = null;
