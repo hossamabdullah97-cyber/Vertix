@@ -207,7 +207,7 @@ export default function HomePage() {
       <AppShell title={t('titles.command')} action={action} mobileTitle={false}>
         {/* Home's own outline: the card, who is waiting, the days. */}
         <div role="status" aria-label={t('common:states.loading')} className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-          <span className="v-skeleton block h-[268px] rounded-[28px] lg:order-last xl:h-[340px]" />
+          <span className="v-skeleton block h-[236px] rounded-[24px] lg:order-last" />
           <div className="v-panel v-panel-bare space-y-6">
             <span className="v-skeleton block h-6 w-40 rounded-lg" />
             {[0, 1, 2, 3].map((i) => (
@@ -227,6 +227,7 @@ export default function HomePage() {
 
   const opened = ov?.totals.VIEW ?? 0;
   const saved = ov?.totals.SAVE ?? 0;
+  const left = eventSeries(ts, days.keys, 'LEADS').reduce((a, b) => a + b, 0);
   const activity = Object.values(ov?.totals ?? {}).reduce((a, b) => a + b, 0);
   const total = summary?.total ?? 0;
   const waiting = summary?.waiting ?? 0;
@@ -289,7 +290,7 @@ export default function HomePage() {
         {(fresh || early) && onboarding}
         {!fresh && <PushPrompt />}
         {!fresh && !early && !numbers && <div role="status" aria-label={t('common:states.loading')} className="v-skeleton h-[360px] w-full rounded-[24px]" />}
-        {fresh && <div className="max-w-[420px]">{myCard ? <MyCard card={myCard} opened="0" saved="0" /> : <NoCard />}</div>}
+        {fresh && <div className="max-w-[420px]">{myCard ? <MyCard card={myCard} opened="0" saved="0" left="0" /> : <NoCard />}</div>}
 
         {numbers && (
           // One column on a phone, the card first; two beside each other on a computer.
@@ -333,7 +334,7 @@ export default function HomePage() {
                       labels={days.keys.map((k) => fmt(Number(k.slice(8))))}
                       names={days.keys.map((k) => formatDate(`${k}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' }))}
                       label={t('metrics.views')}
-                      height={196}
+                      height={176}
                       markers={markersFor(occasions, days.keys)}
                     />
                   </div>
@@ -375,7 +376,7 @@ export default function HomePage() {
             </div>
 
             <div className="max-lg:contents lg:space-y-5">
-              <div className="max-lg:order-1">{myCard ? <MyCard card={myCard} opened={measured ? fmt(opened) : null} saved={measured ? fmt(saved) : null} /> : <NoCard />}</div>
+              <div className="max-lg:order-1">{myCard ? <MyCard card={myCard} opened={measured ? fmt(opened) : null} saved={measured ? fmt(saved) : null} left={measured ? fmt(left) : null} /> : <NoCard />}</div>
               <div className="flex gap-2.5 max-lg:order-2 max-lg:-mt-2 md:hidden">
                 <Link href="/meet" className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[17px] bg-elevated text-md font-medium text-ink">
                   <Icon name="user-plus" size={18} /> {t('meet')}

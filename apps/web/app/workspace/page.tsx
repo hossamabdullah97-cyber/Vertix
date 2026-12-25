@@ -147,19 +147,16 @@ function WorkspaceSettingsPage() {
 
       {error && <ErrorBar onDismiss={() => setError('')}>{error}</ErrorBar>}
 
-      <div className="mt-4 max-w-[960px] md:mt-5">
+      <div className={`mt-4 md:mt-5 ${section === 'general' ? '' : 'max-w-[1100px]'}`}>
         {!org ? (
           <div className="space-y-4">
             <div className="v-skeleton h-40 w-full rounded-[20px]" />
             <div className="v-skeleton h-32 w-full rounded-[20px]" />
           </div>
         ) : section === 'general' ? (
-          <>
-            <General org={org} canEdit={canEdit} onSave={save} />
-            {me?.role === 'OWNER' && (
-              <div className="v-card mt-4 px-5">
-                <ExportWorkspace org={org} onError={setError} />
-                {own && (
+          <General org={org} canEdit={canEdit} onSave={save}>
+            {me?.role === 'OWNER' && <ExportWorkspace org={org} onError={setError} />}
+            {me?.role === 'OWNER' && own && (
               <ConvertToTeam
                 onDone={(updated) => {
                   setOrg(updated);
@@ -168,10 +165,8 @@ function WorkspaceSettingsPage() {
                 }}
                 onError={setError}
               />
-                )}
-              </div>
             )}
-          </>
+          </General>
         ) : section === 'brand' ? (
           <Brand org={org} canEdit={canEdit} onSave={save} />
         ) : section === 'security' ? (
@@ -215,7 +210,7 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
   );
 }
 
-function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave: SaveFn }) {
+function General({ org, canEdit, onSave, children }: { org: Org; canEdit: boolean; onSave: SaveFn; children?: React.ReactNode }) {
   const { t } = useTranslation('organizations');
   const [name, setName] = useState(org.name);
   const [busy, setBusy] = useState(false);
@@ -227,6 +222,7 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
   const dirty = name.trim() !== '' && name.trim() !== org.name;
 
   return (
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
     <div className="v-card px-5">
       <Row title={t('general.name')} hint={t('general.nameHint')}>
         <form
@@ -265,6 +261,9 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
         <PrivacyLink org={org} canEdit={canEdit} onSave={onSave} />
       </Row>
 
+    </div>
+    {/* What is looked up more than changed. */}
+    <div className="v-card px-5 xl:[&>div]:grid-cols-[minmax(0,1fr)] xl:[&>div]:gap-3">
       <Row title={t('general.plan')} hint={t('general.planHint')}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="v-badge v-badge-neutral">{t(`plans.${org.plan}`, org.plan)}</span>
@@ -276,8 +275,8 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
 
       <Row title={t('general.id')} hint={t('general.idHint')}>
         <div className="flex items-center gap-2">
-          <span dir="ltr" className="flex h-11 min-w-0 flex-1 items-center truncate rounded-[14px] bg-elevated px-4 font-mono text-sm text-muted rtl:text-right">
-            {org.id}
+          <span dir="ltr" title={org.id} className="flex h-11 min-w-0 flex-1 items-center rounded-[14px] bg-elevated px-4 font-mono text-sm text-muted rtl:text-right">
+            <span className="truncate">{org.id}</span>
           </span>
           <button
             onClick={() =>
@@ -295,6 +294,8 @@ function General({ org, canEdit, onSave }: { org: Org; canEdit: boolean; onSave:
           </button>
         </div>
       </Row>
+      {children}
+    </div>
     </div>
   );
 }

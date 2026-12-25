@@ -26,14 +26,21 @@ export default function AccountPage() {
 
   return (
     <AppShell title={t('title')}>
-      <p className="max-w-[640px] text-md leading-relaxed text-muted max-md:-mt-2">{t('subtitle')}</p>
-      <div className="mt-4 max-w-[860px] space-y-4">
-        {/* The photo goes with the person, whatever workspace they are in. */}
-        {me && <ProfilePhotoCard me={me} onChange={setMe} />}
-        <TwoStepPanel />
-        <DevicesPanel />
-        <ExportMyData />
-        <DeleteAccount me={me} />
+      <p className="max-w-[760px] text-md leading-relaxed text-muted max-md:-mt-2">{t('subtitle')}</p>
+      {/* Who they are and what is theirs on one side; who can get in on the other. */}
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-2">
+        <div className="contents xl:block xl:space-y-4">
+          {/* The photo goes with the person, whatever workspace they are in. */}
+          {me && <ProfilePhotoCard me={me} onChange={setMe} />}
+          <div className="space-y-4 max-xl:order-last">
+            <ExportMyData />
+            <DeleteAccount me={me} />
+          </div>
+        </div>
+        <div className="space-y-4">
+          <TwoStepPanel />
+          <DevicesPanel />
+        </div>
       </div>
     </AppShell>
   );

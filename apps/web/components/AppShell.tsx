@@ -1192,7 +1192,7 @@ export default function AppShell({
           {groups.map((group) => (
             <div key={group.labelKey} className="flex flex-col gap-0.5">
               {group.showLabel && (
-                <p className="px-2 pb-1 pt-4 text-sm font-medium text-muted">{t(group.labelKey)}</p>
+                <p className="px-3 pb-1 pt-3 text-sm font-medium text-muted">{t(group.labelKey)}</p>
               )}
               {group.items.map((item) => {
                 const active = isActive(item.href);
@@ -1211,7 +1211,7 @@ export default function AppShell({
 
           {menuWho?.isSuperAdmin && (
             <div className="flex flex-col gap-0.5">
-              <p className="px-2 pb-1 pt-4 text-sm font-medium text-muted">{t('groups.administration')}</p>
+              <p className="px-3 pb-1 pt-3 text-sm font-medium text-muted">{t('groups.administration')}</p>
               <Link href="/admin" prefetch className="v-nav-item" data-active={pathname.startsWith('/admin')}>
                 <span className={pathname.startsWith('/admin') ? 'text-accent' : 'text-muted'}>
                   <Icon name="shield" size={16} />
@@ -1222,7 +1222,7 @@ export default function AppShell({
             </div>
           )}
 
-          <div className="flex flex-col gap-0.5 pt-4">
+          <div className="flex flex-col gap-0.5 pt-2.5">
             <Link href="/help" prefetch className="v-nav-item" data-active={pathname.startsWith('/help')}>
               <span className={pathname.startsWith('/help') ? 'text-accent' : 'text-muted'}>
                 <Icon name="help" size={16} />
@@ -1233,7 +1233,7 @@ export default function AppShell({
           </div>
         </nav>
 
-        <div className="mt-auto flex flex-col gap-2 pt-4">
+        <div className="mt-auto flex flex-col gap-1.5 pt-3">
           {/* The guide and the plan as one quiet block: two rows, not two cards. Not clipped:
               the guide's list opens above it. */}
           <div className="rounded-[16px] bg-elevated empty:hidden [&>*+*]:border-t [&>*+*]:border-line [&>:first-child>button]:rounded-t-[16px] [&>:first-child]:rounded-t-[16px] [&>:last-child>button]:rounded-b-[16px] [&>:last-child]:rounded-b-[16px]">
@@ -1335,7 +1335,7 @@ export default function AppShell({
           {/* The connection line and the title bar stay on top together while the page scrolls. */}
           <div className="sticky top-0 z-20">
           <ConnectionBanner className="hidden md:flex" />
-          <header className={`hidden h-[72px] items-center gap-3 px-7 md:flex ${screen ? 'border-b border-line bg-surface' : 'bg-canvas'}`}>
+          <header className={`hidden h-16 items-center gap-3 px-7 md:flex ${screen ? 'border-b border-line bg-surface' : 'bg-canvas'}`}>
             <h1 className={`flex min-w-0 flex-1 items-center gap-2 truncate font-semibold text-ink ${screen ? 'text-lg' : 'text-3xl'}`}>{title}</h1>
             <div className="flex shrink-0 items-center gap-2">
               {/* Search lives in the title bar, beside the page's own actions. */}

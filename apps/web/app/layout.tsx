@@ -45,7 +45,7 @@ export default async function RootLayout(
         {/* The saved light/dark theme, applied before the first paint so a dark page never flashes white. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* The text font every page needs first, fetched with the page. A public card has its own. */}
-        {(publicCard ? ['readex-arabic', 'readex-latin'] : ['Geist-Variable', ...(locale === 'ar' ? ['plex-arabic-arabic-400'] : [])]).map((font) => (
+        {(publicCard ? ['readex-arabic', 'readex-latin'] : ['plex-arabic-latin-400', ...(locale === 'ar' ? ['plex-arabic-arabic-400'] : [])]).map((font) => (
           <link key={font} rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossOrigin="" />
         ))}
         {/* The installable app (public/manifest.webmanifest, sw.js). Not on a

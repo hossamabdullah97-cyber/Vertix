@@ -306,6 +306,7 @@ function OverviewView({
 
   return (
     <div className="space-y-5">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <section className="v-panel" data-testid="stats-days">
         <h2 className="flex flex-wrap items-baseline gap-x-2.5 text-2xl font-semibold text-ink">
           <span className="tabular text-4xl">{fmt(value)}</span> {t(`did.${metric}`)}
@@ -339,12 +340,13 @@ function OverviewView({
         )}
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <section className={PANEL}>
+      <section className={PANEL}>
           <PanelHeader title={t('did.title')} />
           <BarList rows={METRICS.map((m) => ({ key: m, label: <span className="inline-block first-letter:uppercase">{t(`did.${m}`)}</span>, value: valueOf(m, data.ov), onPick: () => onMetric(m), picked: m === metric }))} />
         </section>
+      </div>
 
+      <div className={`grid items-start gap-5 lg:grid-cols-2 ${cards.length > 1 ? 'xl:grid-cols-3' : ''}`}>
         <section className={PANEL} data-testid="stats-tapped">
           <PanelHeader title={t('tapped.title')} />
           {taps.length === 0 ? <PanelEmpty>{t('tapped.empty')}</PanelEmpty> : <BarList rows={taps.map(([key, x]) => ({ key, label: x.label, mark: x.mark, value: x.count }))} />}

@@ -36,6 +36,8 @@ export function LeadRow({ lead, stages, onOpen, onContacted, selected = false, s
   const name = lead.name || lead.email || lead.phone || t('table.unknownLead');
   const first = [...stages].sort((a, b) => a.order - b.order)[0];
   const stage = stages.find((s) => s.id === lead.stageId) ?? first;
+  const said = !!(lead.request?.note || lead.request?.meetingAt || lead.request?.intent === 'QUOTE');
+  const beside = (said && lead.company) || lead.phone || lead.email;
   const late = !answered && awaitsReply(lead);
 
   const reached = (channel: 'WHATSAPP' | 'CALL') => {
@@ -55,7 +57,7 @@ export function LeadRow({ lead, stages, onOpen, onContacted, selected = false, s
 
   return (
     <li className={`flex items-center gap-3.5 rounded-[16px] transition-colors md:-mx-3 md:px-3 ${selected ? 'md:bg-elevated' : 'md:hover:bg-elevated/60'}`}>
-      <button type="button" onClick={() => onOpen(lead.id)} aria-current={selected || undefined} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-start">
+      <button type="button" onClick={() => onOpen(lead.id)} aria-current={selected || undefined} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-start">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-lg font-semibold leading-snug text-ink">{name}</span>
           <span dir="auto" className="block truncate text-md text-muted rtl:text-right ltr:text-left">
@@ -63,6 +65,12 @@ export function LeadRow({ lead, stages, onOpen, onContacted, selected = false, s
           </span>
           <span className="mt-1.5 flex items-center gap-2.5 md:hidden">{under}</span>
         </span>
+        {/* The room a wide screen has: where they work, or the number they left. */}
+        {beside && (
+          <span dir="auto" className="hidden w-[30%] shrink-0 truncate text-md text-muted lg:block rtl:text-right ltr:text-left">
+            {beside}
+          </span>
+        )}
         <span className="hidden shrink-0 items-center gap-3.5 md:flex [&>*:last-child]:w-[76px]">{under}</span>
       </button>
       {chat || call ? (
