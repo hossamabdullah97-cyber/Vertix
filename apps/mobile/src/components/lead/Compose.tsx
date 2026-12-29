@@ -89,7 +89,7 @@ export function Compose({ open, lead, first, onClose, onSent }: { open: boolean;
   return (
     <Sheet visible={open} title={managing ? t('compose.manageTitle') : t('compose.to', { name: lead.name || t('table.unknownLead') })} onClose={managing ? () => setManaging(false) : onClose} closeLabel={t('drawer.close')}>
       {managing ? (
-        <ReadyMessages list={list.data ?? []} onChange={list.reload} />
+        <ReadyMessages list={list.data ?? []} onChange={list.refresh} />
       ) : (
         <>
           <Segmented<Channel> value={channel} onChange={(c) => (setChannel(c), setPicked('blank'))} options={(['WHATSAPP', 'EMAIL'] as const).map((c) => ({ value: c, label: t(c === 'WHATSAPP' ? 'compose.whatsapp' : 'compose.email') }))} />

@@ -65,7 +65,7 @@ export default function Stats() {
     void refs.reload();
     void numbers.reload();
   };
-  useReturn(reload);
+  useReturn(() => (void links.refresh(), void refs.refresh(), numbers.refresh()));
 
   const main = numbers.of(metric);
   const keys = numbers.windows.keys;

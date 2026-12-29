@@ -43,7 +43,7 @@ export function Roles({ members, onChange }: { members: { role: string }[]; onCh
       await work();
       setDraft(null);
       toast(done);
-      await Promise.all([roles.reload(), onChange()]);
+      await Promise.all([roles.refresh(), onChange()]);
     } catch (e) {
       setError((e as Error).message);
     } finally {

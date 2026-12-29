@@ -48,7 +48,8 @@ export default function WorkspaceSettings() {
       // Merged with the copy the server has now, so nothing set meanwhile is lost.
       const now = await api<Org>('/orgs/current');
       const json = { ...(change.name ? { name: change.name } : {}), ...(change.settings ? { settings: { ...now.settings, ...change.settings } } : {}), ...(change.branding ? { branding: { ...now.branding, ...change.branding } } : {}) };
-      org.setData(await api<Org>('/orgs/current', { method: 'PATCH', json }));
+      const saved = await api<Org>('/orgs/current', { method: 'PATCH', json });
+      org.setData((now) => ({ ...now, ...saved }));
       setName(null);
       setPrivacy(null);
       if (change.name) await refresh();
@@ -141,7 +142,7 @@ export default function WorkspaceSettings() {
         </Card>
 
         {edit && !own ? <Security /> : null}
-        {own && me?.role === 'OWNER' ? <Convert onDone={async () => (await org.reload(), await refresh())} /> : null}
+        {own && me?.role === 'OWNER' ? <Convert onDone={async () => (await org.refresh(), await refresh())} /> : null}
 
         <Card padded={false}>
           <Setting icon="image" title={t('sections.files')} now={t('translation:workspace.files')} onPress={() => router.push('/company/files')} testID="workspace-files" />

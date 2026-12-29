@@ -56,7 +56,7 @@ export default function MyCard() {
   const c = useColors();
   const shadow = useShadow();
   const { me } = useSession();
-  const { data, error, loading, refreshing, reload, savedAt } = useApi<FullCard[]>('/cards');
+  const { data, error, loading, refreshing, reload, refresh, savedAt } = useApi<FullCard[]>('/cards');
   const org = useApi<EditorOrg>('/orgs/current');
   const night = useColorScheme() === 'dark';
   const [creating, setCreating] = useState(false);
@@ -71,7 +71,7 @@ export default function MyCard() {
       } catch {
         // It stays as a draft, to be finished or deleted by hand.
       }
-    await reload();
+    await refresh();
   });
 
   async function newCard() {
@@ -180,7 +180,7 @@ export default function MyCard() {
               <Text size="sm" tone="muted" style={{ textAlign: 'center' }}>
                 {t('cards.draftBody')}
               </Text>
-              {own.length > 0 && <DeleteThis key={card.id} card={card} reload={reload} />}
+              {own.length > 0 && <DeleteThis key={card.id} card={card} reload={refresh} />}
             </>
           )}
           {card.isPublished ? <Week /> : null}
@@ -191,7 +191,7 @@ export default function MyCard() {
             <ListItem testID="my-scan" title={t('cards.scanRow')} leading={<Mark icon="scan" />} onPress={() => router.push('/scan')} />
             {own.length > 0 && <ListItem testID="my-cards" title={t('cards.mine')} leading={<Mark icon="id-card" />} trailing={creating ? <ActivityIndicator color={c.muted} /> : <Count n={cards.length} />} onPress={() => setListed(true)} />}
           </Card>
-          {own.length > 0 && card.isPublished && <DeleteThis key={card.id} card={card} reload={reload} />}
+          {own.length > 0 && card.isPublished && <DeleteThis key={card.id} card={card} reload={refresh} />}
           {others.length > 0 && (
             <View style={{ gap: 10, marginTop: 6 }}>
               <SectionTitle>{t('cards.others')}</SectionTitle>
@@ -212,7 +212,7 @@ export default function MyCard() {
         onClose={() => setListed(false)}
         onPick={(to) => (setListed(false), setGo({ to }))}
         onNew={() => (setListed(false), void newCard())}
-        reload={reload}
+        reload={refresh}
       />
     </View>
   );

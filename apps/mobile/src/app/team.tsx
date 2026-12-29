@@ -88,7 +88,7 @@ function Team() {
   const [inviting, setInviting] = useState(params.invite === '1');
   const [importing, setImporting] = useState(false);
   const [team, setTeam] = useState<string | 'new' | null>(params.team ?? null);
-  const reload = () => Promise.all([members.reload(), teams.reload(), departments.reload()]);
+  const reload = () => Promise.all([members.refresh(), teams.refresh(), departments.refresh()]);
 
   if (me?.workspaceKind === 'PERSONAL')
     return (
@@ -179,7 +179,7 @@ function Team() {
         <Activity />
       )}
       <MemberSheet member={everyone.find((m) => m.id === open) ?? null} teams={teams.data ?? []} cards={cards.data ?? []} chips={tags.data ? (id) => tags.data!.filter((x) => x.assignedUserId === id).length : null} onChange={reload} onClose={() => setOpen(null)} />
-      <ImportPeople open={importing} onClose={() => setImporting(false)} onDone={() => Promise.all([reload(), cards.reload()])} />
+      <ImportPeople open={importing} onClose={() => setImporting(false)} onDone={() => Promise.all([reload(), cards.refresh()])} />
       <Invite open={inviting} teams={teams.data ?? []} onDone={reload} onClose={() => setInviting(false)} />
       <TeamSheet at={team} teams={teams.data ?? []} departments={departments.data ?? []} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} manage={can(me, 'teams', 'full')} onOpen={setTeam} onMember={people ? (id) => (setTeam(null), setOpen(id)) : null} onChange={reload} onClose={() => setTeam(null)} />
     </Screen>

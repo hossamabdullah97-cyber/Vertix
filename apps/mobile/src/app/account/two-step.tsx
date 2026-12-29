@@ -39,7 +39,7 @@ export default function TwoStep() {
   const settled = async (next: Step) => {
     setCode('');
     setStep(next);
-    await Promise.all([status.reload(), refresh()]);
+    await Promise.all([status.refresh(), refresh()]);
   };
   const copy = (text: string) => void Clipboard.setStringAsync(text).then(() => toast(t('twoStep.copied')));
   const s = status.data;

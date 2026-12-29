@@ -21,13 +21,14 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { GLYPHS, OUTLINES } from './glyphs';
 import { PATHS } from './icon-paths';
 import { fonts, radius, useColors, useShadow } from '@/lib/theme';
 import { shades } from '@/lib/tint';
 import { currentLang } from '@/lib/i18n';
+import { calm, Fill, Press } from './motion';
 
 /** Whether this is on a white sheet, where a field or a quiet button is grey; on the page itself they are white. */
 export const OnTile = createContext(false);
@@ -249,13 +250,13 @@ export function Button({
   const waits = disabled && !busy && (kind === 'primary' || kind === 'whatsapp');
   const ink = waits ? c.faint : fg;
   return (
-    <Pressable
+    <Press
+      give={small ? 0.96 : 0.975}
       testID={testID}
-      accessibilityRole="button"
       accessibilityState={{ disabled: off, busy }}
       onPress={off ? undefined : onPress}
       hitSlop={small ? 5 : undefined}
-      style={({ pressed }) => [
+      style={[
         {
           minHeight: small ? 40 : 54,
           paddingHorizontal: small ? 16 : 22,
@@ -265,14 +266,14 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          opacity: off && !waits ? 0.5 : pressed ? 0.8 : 1,
+          opacity: off && !waits ? 0.5 : 1,
         },
         style,
       ]}
     >
       {busy ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={small ? 17 : 20} color={ink} /> : null}
       <RNText style={{ color: ink, fontFamily: fonts.semibold, fontSize: small ? 14 : 16 }} numberOfLines={1}>{label}</RNText>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -385,22 +386,18 @@ export function initialsOf(name: string | null | undefined): string {
   return words.slice(0, 2).map((p) => [...p][0]?.toUpperCase() ?? '').join(/[\u0600-\u06FF]/.test(label) ? ' ' : '') || '?';
 }
 
+/** One colour into another, corner to corner, drawn by the view itself: a list of a hundred faces needs no drawing of its own for each. */
+const slant = (from: string, to: string): ViewStyle => {
+  const image = `linear-gradient(135deg, ${from}, ${to})`;
+  return Platform.OS === 'web' ? ({ backgroundImage: image } as ViewStyle) : { experimental_backgroundImage: image };
+};
+
 /** Initials on a colour from the name: the same person is the same colour everywhere. */
 export function Avatar({ name, size = 40 }: { name: string | null | undefined; size?: number }) {
   const color = faceColor(name);
   const [bright, , deep] = shades(color);
-  const id = `face${color.slice(1)}`;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={bright} stopOpacity={0.55} />
-            <Stop offset="1" stopColor={deep} stopOpacity={0.55} />
-          </LinearGradient>
-        </Defs>
-        <Rect width={size} height={size} fill={`url(#${id})`} />
-      </Svg>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, ...slant(`${bright}8C`, `${deep}8C`), overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
       <RNText allowFontScaling={false} style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: size * 0.36 }}>{initialsOf(name)}</RNText>
     </View>
   );
@@ -458,8 +455,9 @@ export function Segmented<T extends string>({ value, options, onChange, wrap = f
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
             hitSlop={{ top: 6, bottom: 6 }}
-            style={{ paddingHorizontal: 17, minHeight: 40, justifyContent: 'center', borderRadius: 20, backgroundColor: on ? c.main : fill }}
+            style={{ paddingHorizontal: 17, minHeight: 40, justifyContent: 'center', borderRadius: 20, backgroundColor: fill }}
           >
+            <Fill on={on} color={c.main} radius={20} />
             <RNText style={{ color: on ? c.onMain : c.ink, fontFamily: on ? fonts.semibold : fonts.medium, fontSize: 14 }}>{o.label}</RNText>
           </Pressable>
         );
@@ -564,11 +562,13 @@ export function Sheet({
 /** Where something is about to be: its shape, breathing. */
 export function Ghost({ height, style }: { height: number; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
-  const [at] = useState(() => new Animated.Value(1));
+  const [at] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    const go = Animated.loop(Animated.sequence([Animated.timing(at, { toValue: 0.55, duration: 700, useNativeDriver: true }), Animated.timing(at, { toValue: 1, duration: 700, useNativeDriver: true })]));
-    go.start();
-    return () => go.stop();
+    // Only for what takes a while: something that comes at once is not flashed before.
+    const show = Animated.timing(at, { toValue: 1, delay: 110, duration: 160, useNativeDriver: true });
+    const breathe = Animated.loop(Animated.sequence([Animated.timing(at, { toValue: 0.55, duration: 700, useNativeDriver: true }), Animated.timing(at, { toValue: 1, duration: 700, useNativeDriver: true })]));
+    show.start(({ finished }) => finished && !calm() && breathe.start());
+    return () => (show.stop(), breathe.stop());
   }, [at]);
   return <Animated.View accessible={false} style={[{ height, borderRadius: radius.lg, backgroundColor: c.surface, opacity: at }, style]} />;
 }

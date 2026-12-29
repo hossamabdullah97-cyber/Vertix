@@ -51,7 +51,7 @@ export default function Duplicates() {
               }}
               onDifferent={() => {
                 drop(g);
-                void api('/leads/duplicates/dismiss', { method: 'POST', json: { leadIds: g.leads.map((l) => l.id) } }).catch(groups.reload);
+                void api('/leads/duplicates/dismiss', { method: 'POST', json: { leadIds: g.leads.map((l) => l.id) } }).catch(groups.refresh);
               }}
             />
           ))}

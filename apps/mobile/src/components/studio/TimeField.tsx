@@ -6,6 +6,7 @@ import { currentLang } from '@/lib/i18n';
 import { radius, useColors } from '@/lib/theme';
 import { sayTime } from '@/web/work';
 import { Button, Icon, Row, Segmented, Text, useFill } from '../ui';
+import { Climb } from '../motion';
 import { RoundButton } from './parts';
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -66,7 +67,8 @@ export function TimeField({ kind = 'time', label, value, onChange, compact = fal
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
           <Pressable onPress={() => setOpen(false)} accessibilityLabel={t('common.close')} style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: 'rgba(10, 13, 18, 0.5)' }} />
-          <SafeAreaView edges={['bottom']} style={{ maxHeight: '88%', backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
+          <Climb style={{ maxHeight: '88%' }}>
+          <SafeAreaView edges={['bottom']} style={{ flexShrink: 1, backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
             <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }} style={{ flexGrow: 0 }}>
               <Text size="lg" weight="semibold">
                 {label}
@@ -76,6 +78,7 @@ export function TimeField({ kind = 'time', label, value, onChange, compact = fal
               <Button label={t('editor.done')} onPress={done} testID="time-done" />
             </ScrollView>
           </SafeAreaView>
+          </Climb>
         </View>
       </Modal>
     </View>

@@ -78,7 +78,7 @@ export default function Help() {
           </Card>
         </>
       ) : null}
-      <Contact open={writing} onClose={() => setWriting(false)} onSent={asked.reload} />
+      <Contact open={writing} onClose={() => setWriting(false)} onSent={asked.refresh} />
     </Screen>
   );
 }

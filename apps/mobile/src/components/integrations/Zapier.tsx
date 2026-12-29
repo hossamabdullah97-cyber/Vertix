@@ -41,7 +41,7 @@ export function Zapier({ onChange, onKeys }: { onChange: () => Promise<unknown>;
     run('add', async () => {
       const made = await api<{ id: string }>('/zapier/hooks', { method: 'POST', json: { hookUrl: url.trim(), event } });
       setUrl('');
-      await Promise.all([hooks.reload(), onChange()]);
+      await Promise.all([hooks.refresh(), onChange()]);
       // An example right away, so Zapier has fields to join.
       await example(made.id);
     });
@@ -70,7 +70,7 @@ export function Zapier({ onChange, onKeys }: { onChange: () => Promise<unknown>;
                 onPress={() =>
                   void run('remove', async () => {
                     await api(`/zapier/hooks/${h.id}`, { method: 'DELETE' });
-                    await Promise.all([hooks.reload(), onChange()]);
+                    await Promise.all([hooks.refresh(), onChange()]);
                   })
                 }
                 style={{ flex: 1 }}

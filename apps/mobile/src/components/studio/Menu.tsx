@@ -1,7 +1,8 @@
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useColors } from '@/lib/theme';
+import { Climb } from '../motion';
 import { Icon, Row, Text } from '../ui';
 
 export interface MenuItem {
@@ -18,7 +19,7 @@ export function Menu({ open, onClose, items }: { open: boolean; onClose: () => v
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(10, 13, 18, 0.5)', justifyContent: 'flex-end' }} onPress={onClose} accessibilityLabel={t('common.close')}>
-        <View style={{ backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
+        <Climb style={{ backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26 }}>
           <SafeAreaView edges={['bottom']} style={{ paddingVertical: 10 }}>
             {items.map((x) => (
               <Pressable
@@ -39,7 +40,7 @@ export function Menu({ open, onClose, items }: { open: boolean; onClose: () => v
               </Pressable>
             ))}
           </SafeAreaView>
-        </View>
+        </Climb>
       </Pressable>
     </Modal>
   );

@@ -50,7 +50,7 @@ export default function Chips() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  useReturn(chips.reload);
+  useReturn(chips.refresh);
   const byId = useMemo(() => new Map((cards.data ?? []).map((x) => [x.id, x])), [cards.data]);
   const all = chips.data ?? [];
   const nameOf = (x: Chip) => {
@@ -99,8 +99,8 @@ export default function Chips() {
           ))}
         </Card>
       )}
-      <One chip={chosen} cards={cards.data ?? []} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} stock={stock} owner={me?.role === 'OWNER'} personal={me?.workspaceKind === 'PERSONAL'} onChange={chips.reload} onClose={() => setOpen(null)} />
-      <AddMany open={adding} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} onAdded={chips.reload} onClose={() => setAdding(false)} />
+      <One chip={chosen} cards={cards.data ?? []} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} stock={stock} owner={me?.role === 'OWNER'} personal={me?.workspaceKind === 'PERSONAL'} onChange={chips.refresh} onClose={() => setOpen(null)} />
+      <AddMany open={adding} members={(members.data ?? []).filter((m) => m.status === 'ACTIVE')} onAdded={chips.refresh} onClose={() => setAdding(false)} />
     </Screen>
   );
 }

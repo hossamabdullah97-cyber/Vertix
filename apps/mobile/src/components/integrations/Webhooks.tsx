@@ -50,7 +50,7 @@ export function Webhooks({ manage, handoff, onHandled }: { manage: boolean; hand
     if (manage) setForm({ url: '', description: '', events: ['lead.created'] });
     onHandled();
   }, [handoff, manage, onHandled]);
-  const reload = () => Promise.all([list.reload(), health.reload(), totals.reload()]);
+  const reload = () => Promise.all([list.refresh(), health.refresh(), totals.refresh()]);
   const standing = (id: string) => health.data?.find((h) => h.endpointId === id)?.status ?? 'idle';
   const color = { healthy: c.success, warning: c.warning, degraded: c.warning, error: c.danger, idle: c.lineStrong };
   async function flip(e: Endpoint) {
@@ -196,7 +196,7 @@ function One({ endpoint: e, manage, onClose, onEdit, onSecret, onChange }: { end
       await api(`/webhooks/deliveries/${d.id}/replay`, { method: 'POST' });
       // It is sent behind the answer: a moment, then how it went.
       await new Promise((r) => setTimeout(r, 1500));
-      await log.reload();
+      await log.refresh();
     });
   const renew = async () => {
     if (await sure(t('webhooks.rotateTitle'), t('webhooks.rotate'), t('webhooks.rotateBody'))) await run('rotate', async () => onSecret((await api<{ secret: string }>(`/webhooks/${e.id}/rotate-secret`, { method: 'POST' })).secret));

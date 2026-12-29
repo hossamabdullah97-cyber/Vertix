@@ -8,6 +8,7 @@ import { Card, Divider, Icon, ListItem, LoadingPage, Notice, Screen } from '@/co
 import type { FullCard } from '@/lib/card-editor';
 import { radius, useColors } from '@/lib/theme';
 import { cardName } from '@/lib/cards';
+import { look } from '@/lib/cache';
 import { useApi } from '@/lib/use-api';
 import { useWorkspaceFromLink } from '@/lib/session';
 
@@ -17,12 +18,12 @@ export default function CardScreen() {
   const inWorkspace = useWorkspaceFromLink(org);
   const { t } = useTranslation();
   const c = useColors();
-  const { data: card, error, loading, reload } = useApi<FullCard>(`/cards/${id}`);
+  const { data: card, error, loading, refresh } = useApi<FullCard>(`/cards/${id}`, (org) => look<FullCard[]>(org, '/cards')?.data.find((x) => x.id === id));
   // Back from the editor, the card is drawn again with what was saved there.
   const [reloads, setReloads] = useState(0);
   // Back from the editor: show what was saved there (the first showing has just loaded it).
-  const reloadRef = useRef(reload);
-  reloadRef.current = reload;
+  const reloadRef = useRef(refresh);
+  reloadRef.current = refresh;
   const firstFocus = useRef(true);
   useFocusEffect(
     useCallback(() => {

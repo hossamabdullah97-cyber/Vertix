@@ -75,6 +75,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
     return onSignedOut(() => {
+      void clearCache();
       setMe(null);
       setWorkspaces([]);
       setOrgId(null);

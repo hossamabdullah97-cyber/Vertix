@@ -11,7 +11,7 @@ import { LeadFollowUp } from '@/components/lead/FollowUp';
 import { LeadFields } from '@/components/lead/Fields';
 import { meetingAsked, MeetingRequest, TheirWords, wroteItself } from '@/components/lead/Request';
 import { Story } from '@/components/lead/Story';
-import { Press, Rise } from '@/components/motion';
+import { Later, Press, Rise } from '@/components/motion';
 import { leadName, RoundAction, useSign } from '@/components/people';
 import { Mark } from '@/components/Setting';
 import { usePhoto } from '@/components/studio/PhotoField';
@@ -31,6 +31,7 @@ import { date, relative } from '@/lib/format';
 import { useColors } from '@/lib/theme';
 import { remindAt } from '@/lib/tasks';
 import { currentLang } from '@/lib/i18n';
+import { look } from '@/lib/cache';
 import { useApi } from '@/lib/use-api';
 import { useSession, useWorkspaceFromLink } from '@/lib/session';
 import type { LeadActivity, Task as WebTask } from '@/web/crm';
@@ -49,23 +50,24 @@ export default function LeadScreen() {
   const { t } = useTranslation();
   const c = useColors();
   const { top } = useSafeAreaInsets();
-  const lead = useApi<Lead & { stageId: string | null }>(`/leads/${id}`);
+  // From the list it was opened in, what is known of them is there at once.
+  const lead = useApi<Lead & { stageId: string | null }>(`/leads/${id}`, (org) => look<(Lead & { stageId: string | null })[]>(org, '/leads')?.data.find((x) => x.id === id));
   const timeline = useApi<TimelineResponse>(`/leads/${id}/timeline`);
   const stages = useApi<Stage[]>('/leads/stages');
-  const tasks = useApi<Task[]>(`/tasks?leadId=${encodeURIComponent(id)}`);
-  const interest = useApi<Interest[]>(`/leads/interest?id=${encodeURIComponent(id)}`);
+  const tasks = useApi<Task[]>(`/tasks?leadId=${encodeURIComponent(id)}`, (org) => look<Task[]>(org, '/tasks')?.data.filter((x) => x.lead?.id === id));
+  const interest = useApi<Interest[]>(`/leads/interest?id=${encodeURIComponent(id)}`, (org) => look<Interest[]>(org, '/leads/interest')?.data.filter((x) => x.id === id));
   const cards = useApi<FullCard[]>('/cards');
   const follow = useApi<{ followUp: FollowUp | null }>(`/follow-ups/lead/${id}`);
   const { me } = useSession();
   const say = useSign();
   // Back from editing the lead: read it again.
-  useReturn(() => (interest.reload(), follow.reload(), lead.reload()));
+  useReturn(() => (interest.refresh(), follow.refresh(), lead.refresh()));
 
   async function toggleTask(task: Task) {
     const completed = !task.completed;
     tasks.setData((list) => list?.map((x) => (x.id === task.id ? { ...x, completed, completedAt: completed ? new Date().toISOString() : null } : x)) ?? null);
     try {
-      if (!(await setDone(task, completed)).queued) void timeline.reload();
+      if (!(await setDone(task, completed)).queued) void timeline.refresh();
     } catch {
       tasks.setData((list) => list?.map((x) => (x.id === task.id ? task : x)) ?? null);
     }
@@ -86,7 +88,7 @@ export default function LeadScreen() {
 
   async function reach(channel: Channel, text?: string) {
     if (!l) return;
-    await reachOut(l, channel, text, (r) => !r.queued && void timeline.reload()).catch(() => setError(t('lead.cannotOpen')));
+    await reachOut(l, channel, text, (r) => !r.queued && void timeline.refresh()).catch(() => setError(t('lead.cannotOpen')));
   }
 
   /** A task with an hour to it: it reaches the phone when it comes. */
@@ -113,7 +115,7 @@ export default function LeadScreen() {
     try {
       const r = await write(`/leads/${id}`, { method: 'PATCH', json: change });
       if (r.queued) setKept(true);
-      else if (change.stageId) void timeline.reload();
+      else if (change.stageId) void timeline.refresh();
     } catch (e) {
       lead.setData(l);
       setError((e as Error).message);
@@ -225,7 +227,7 @@ export default function LeadScreen() {
           )}
         </Card>
       </Rise>}
-      {follow.data ? <LeadFollowUp item={followUp} leadId={id} reachable={!!(l.phone || l.email)} onChange={(next) => (next === 'kept' ? setKept(true) : (follow.setData({ followUp: next }), void timeline.reload(), void lead.reload()))} /> : null}
+      {follow.data ? <LeadFollowUp item={followUp} leadId={id} reachable={!!(l.phone || l.email)} onChange={(next) => (next === 'kept' ? setKept(true) : (follow.setData({ followUp: next }), void timeline.refresh(), void lead.refresh()))} /> : null}
       {request ? <MeetingRequest lead={l} request={request} onChange={(a) => setActivities((list) => list.map((x) => (x.id === a.id ? a : x)))} /> : null}
       {asked ? <TheirWords text={asked} when={relative(l.createdAt)} /> : null}
       {twin ? (
@@ -275,9 +277,11 @@ export default function LeadScreen() {
         </View>
       )}
 
+      <Later>
       <Story leadId={id} fixed={fixed} activities={asked ? activities.filter((a) => !wroteItself(a)) : activities} setActivities={setActivities} tasks={(tasks.data ?? []) as WebTask[]} stages={stages.data ?? []} onKept={() => setKept(true)} />
 
       <LeadFields values={l.customFields} onChange={(field, value) => void patch({ customFields: { [field]: value } })} canManage={can(me, 'leads', 'full')} />
+      </Later>
 
       <Sheet visible={picking === 'stage'} title={t('lead.stage')} onClose={() => setPicking(null)} closeLabel={t('common.close')}>
         <Text tone="muted">{t('lead.stageBody')}</Text>
@@ -313,7 +317,7 @@ export default function LeadScreen() {
             leadId={id}
             onAdded={(task) => {
               tasks.setData((list) => [...(list ?? []), task]);
-              void timeline.reload();
+              void timeline.refresh();
               setPicking(null);
             }}
             onKept={() => (setKept(true), setPicking(null))}
@@ -321,7 +325,7 @@ export default function LeadScreen() {
         </Card>
       </Sheet>
 
-      <Compose open={writing} lead={l} first={message} onClose={() => setWriting(false)} onSent={() => void timeline.reload()} />
+      <Compose open={writing} lead={l} first={message} onClose={() => setWriting(false)} onSent={() => void timeline.refresh()} />
 
       <Sheet visible={!!meeting} title={t('lead.meet.heading', { name })} onClose={() => setMeeting(null)} closeLabel={t('common.close')}>
         <Text tone="muted">{t('lead.meet.body')}</Text>

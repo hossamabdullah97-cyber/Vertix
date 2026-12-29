@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useColorScheme, View } from 'react-native';
+import { I18nManager, Platform, useColorScheme, View } from 'react-native';
 import { router, Stack, usePathname, type ErrorBoundaryProps, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -28,6 +28,13 @@ import { notificationOpened, notificationUrl, useLastNotificationResponse } from
 import { SessionProvider, useSession } from '@/lib/session';
 import { fonts, palettes } from '@/lib/theme';
 import { Button, Text } from '@/components/ui';
+
+/**
+ * How a page opens over another: it comes from the side the language goes on
+ * to, the one under it moving a little out of its way. The phone's own
+ * animation, off the app's thread; iOS does this by itself, and turns it round.
+ */
+const ONWARD = Platform.OS === 'android' ? (I18nManager.isRTL ? 'ios_from_left' : 'ios_from_right') : 'default';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 catchUnhandled();
@@ -123,17 +130,18 @@ function Navigator() {
           headerShadowVisible: false,
           contentStyle: { backgroundColor: c.page },
           headerBackButtonDisplayMode: 'minimal',
+          animation: ONWARD,
         }}
       >
         <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="lead/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="lead/new" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="scan" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#101216' } }} />
           <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
           <Stack.Screen name="follow-ups" options={{ title: t('followUps.title') }} />
           <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />
-          <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal' }} />
+          <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal', animation: 'slide_from_bottom' }} />
           {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'company/index', 'company/files', 'company/integrations', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
             <Stack.Screen key={name} name={name} options={{ title: '' }} />
           ))}
@@ -142,12 +150,12 @@ function Navigator() {
           <Stack.Screen name="card/edit/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="card/signature/[id]" options={{ title: t('card.signature') }} />
           <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
-          <Stack.Screen name="workspaces" options={{ title: t('workspaces.title'), presentation: 'modal' }} />
+          <Stack.Screen name="workspaces" options={{ title: t('workspaces.title'), presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="web" options={{ title: '' }} />
           <Stack.Screen name="chip" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="login" options={{ headerShown: false }} />
+          <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="register" options={{ headerShown: false }} />
           <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
