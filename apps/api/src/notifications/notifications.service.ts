@@ -2,12 +2,17 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { PushService } from './push.service';
 
+/** Off until someone turns them on: a card opened often would be a phone that never stops (the same list as apps/web/lib/notifications.ts). */
+const ASKED_FOR = ['CARD_OPENED'];
+
 export interface NotifyInput {
   userId: string; // recipient
   orgId?: string | null;
   actorId?: string | null;
   type: string;
   category: string;
+  /** The choice that turns it on or off, when it is narrower than its category. */
+  pref?: string;
   priority?: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
   title: string;
   body?: string;
@@ -36,7 +41,7 @@ export class NotificationsService {
     // Never notify a user about their own action.
     if (input.actorId && input.actorId === input.userId) return;
     // Respect the recipient's per-category in-app preference (default: on).
-    if (!(await this.isInAppAllowed(input.userId, input.category))) return;
+    if (!(await this.wants(input.userId, input.pref ?? input.category))) return;
     try {
       const created = await this.db.notification.create({
         data: {
@@ -135,15 +140,16 @@ export class NotificationsService {
     return { ok: true as const };
   }
 
-  private async isInAppAllowed(userId: string, category: string): Promise<boolean> {
+  /** Whether someone wants notifications of a kind: what they chose, else on (but for the ones to ask for). */
+  async wants(userId: string, category: string): Promise<boolean> {
     try {
       const pref = await this.db.notificationPreference.findUnique({
         where: { userId_category: { userId, category } },
         select: { inApp: true },
       });
-      return pref ? pref.inApp : true;
+      return pref ? pref.inApp : !ASKED_FOR.includes(category);
     } catch {
-      return true; // never let a preference check block a notification
+      return !ASKED_FOR.includes(category); // never let a preference check block a notification
     }
   }
 

@@ -11,7 +11,7 @@ import { currentLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
 import { isManager, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
-import { CATEGORIES } from '@/web/notifications';
+import { PREFS, prefDefault, type Pref } from '@/web/notifications';
 
 interface Alerts {
   email: boolean;
@@ -35,7 +35,7 @@ export default function NotificationSettings() {
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => void pushState().then(setPush), []);
 
-  const on = (category: string) => prefs.data?.find((p) => p.category === category)?.inApp ?? true;
+  const on = (category: Pref) => prefs.data?.find((p) => p.category === category)?.inApp ?? prefDefault(category);
   function flip(category: string, inApp: boolean) {
     const before = prefs.data;
     prefs.setData((list) => [...(list ?? []).filter((p) => p.category !== category), { category, inApp }]);
@@ -92,7 +92,7 @@ export default function NotificationSettings() {
           </Card>
         )}
         <Card padded={false}>
-          {CATEGORIES.map((k, i) => (
+          {PREFS.map((k, i) => (
             <View key={k}>
               {i > 0 && <Divider />}
               <ToggleRow title={t(`categories.${k}`)} hint={t(`prefs.${k}`)} value={on(k)} onChange={(v) => flip(k, v)} disabled={!prefs.data} testID={`pref-${k}`} />

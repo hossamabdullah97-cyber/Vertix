@@ -30,10 +30,19 @@ export interface Notif {
 }
 
 /** The categories the product actually sends, in the order people see them. */
-export const CATEGORIES = ['CRM', 'ORGANIZATION', 'SECURITY', 'SYSTEM'] as const;
+export const CATEGORIES = ['CRM', 'CARD', 'ORGANIZATION', 'SECURITY', 'SYSTEM'] as const;
+
+/** What a person can turn on and off: the categories, a card's activity in two (a card opened is a lot to be told). */
+export const PREFS = ['CRM', 'CARD_ACTIONS', 'CARD_OPENED', 'ORGANIZATION', 'SECURITY', 'SYSTEM'] as const;
+export type Pref = (typeof PREFS)[number];
+/** On unless turned off, but for this one (the same as the API's NotificationsService). */
+export const prefDefault = (p: Pref): boolean => p !== 'CARD_OPENED';
 
 export const CATEGORY_ICON: Record<string, string> = {
   CRM: 'inbox',
+  CARD: 'card',
+  CARD_ACTIONS: 'card',
+  CARD_OPENED: 'eye',
   ORGANIZATION: 'users',
   SECURITY: 'shield',
   SYSTEM: 'sparkle',
@@ -45,7 +54,7 @@ export function toneOf(n: Notif): 'accent' | 'danger' | 'warning' | 'neutral' {
   if (n.type.endsWith('.failed')) return 'danger';
   if (n.type === 'member.suspended') return 'warning';
   if (n.type.startsWith('goal.')) return 'accent';
-  if (n.category === 'CRM') return 'accent';
+  if (n.category === 'CRM' || n.type === 'card.saved' || n.type === 'card.clicked') return 'accent';
   return 'neutral';
 }
 
@@ -170,6 +179,15 @@ export function describe(n: Notif, t: TFunction, locale: Locale = 'en'): { title
             : t('notifications:types.goalMember', { name: iso(str(m.memberName)) });
       return { title, body };
     }
+    case 'card.saved':
+    case 'card.clicked':
+    case 'card.opened': {
+      const key = n.type === 'card.saved' ? 'cardSaved' : n.type === 'card.opened' ? 'cardOpened' : `cardClicked.${str(m.action)}`;
+      const name = str(m.name);
+      const how = str(m.via) ? t(`notifications:types.cameBy.${str(m.via)}`, { defaultValue: '' }) : '';
+      if (n.type === 'card.opened') return { title: t(`notifications:types.${key}`, { count: typeof m.count === 'number' ? m.count : 1 }), body: how };
+      return { title: name ? t(`notifications:types.${key}By`, { name: iso(name) }) : t(`notifications:types.${key}`, { defaultValue: n.title }), body: how };
+    }
     case 'platform.news': {
       const pick = (en: unknown, ar: unknown) => (locale === 'ar' ? str(ar) || str(en) : str(en) || str(ar));
       return { title: pick(m.titleEn, m.titleAr) || n.title, body: pick(m.bodyEn, m.bodyAr) };
@@ -220,6 +238,10 @@ export function linkOf(n: Notif): string | null {
     case 'goal.you_reached':
     case 'goal.member_reached':
       return '/dashboard';
+    case 'card.saved':
+    case 'card.clicked':
+    case 'card.opened':
+      return str(m.leadId) ? `/leads?lead=${encodeURIComponent(str(m.leadId))}` : '/analytics';
     case 'platform.news':
       return NEWS_PAGES[str(m.page)] ?? null;
     case 'member.invited':

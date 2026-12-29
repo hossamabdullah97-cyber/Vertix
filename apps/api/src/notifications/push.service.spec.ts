@@ -57,6 +57,13 @@ describe('pushPayload', () => {
   });
 });
 
+describe('what someone did with the card, on the lock screen', () => {
+  it('says who, what and how, in the phone’s language', () => {
+    expect(pushPayload({ type: 'card.saved', title: 'x', metadata: { cardId: 'c1', visitorId: 'v1', via: 'qr' } }, 'ar')).toMatchObject({ title: 'شخص حفظ رقمك', body: 'عن طريق رمز QR', url: '/analytics' });
+    expect(pushPayload({ type: 'card.clicked', title: 'x', metadata: { name: 'Mona', leadId: 'l1', action: 'WHATSAPP' } }, 'en')).toMatchObject({ title: 'Mona opened WhatsApp from your card', body: '', url: '/leads?lead=l1' });
+  });
+});
+
 describe('PushService', () => {
   it('is off without VAPID keys, and sends nothing', async () => {
     const { service, db } = make(false);

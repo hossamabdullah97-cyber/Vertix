@@ -98,6 +98,31 @@ function describe(n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata'>, 
         tag: `task-${taskId}`,
       };
     }
+    case 'card.saved':
+    case 'card.clicked':
+    case 'card.opened': {
+      const leadId = s(m.leadId);
+      const name = s(m.name);
+      const someone = name || (ar ? 'شخص' : 'Someone');
+      const did = {
+        WHATSAPP: ar ? 'فتح واتساب من بطاقتك' : 'opened WhatsApp from your card',
+        CALL: ar ? 'ضغط على الاتصال في بطاقتك' : 'pressed call on your card',
+        EMAIL: ar ? 'ضغط على البريد في بطاقتك' : 'pressed email on your card',
+      }[s(m.action)];
+      const how = {
+        qr: ar ? 'عن طريق رمز QR' : 'From your QR code',
+        tap: ar ? 'بلمس بطاقتك الذكية' : 'By tapping your NFC card',
+        signature: ar ? 'من توقيع بريدك' : 'From your email signature',
+        video: ar ? 'من خلفية مكالمة فيديو' : 'From your video call background',
+      }[s(m.via)];
+      const what = n.type === 'card.saved' ? (ar ? 'حفظ رقمك' : 'saved your contact') : n.type === 'card.opened' ? (ar ? 'فتح بطاقتك' : 'opened your card') : did ?? (ar ? 'تواصل معك من بطاقتك' : 'reached out from your card');
+      return {
+        title: `${someone} ${what}`,
+        body: how ?? '',
+        url: leadId ? `/leads?lead=${encodeURIComponent(leadId)}` : '/analytics',
+        tag: n.type === 'card.opened' ? `opened-${s(m.cardId)}` : `${n.type}-${s(m.visitorId)}`,
+      };
+    }
     case 'platform.news': {
       const page = s(m.page);
       const pick = (en: unknown, arabic: unknown) => (ar ? s(arabic) || s(en) : s(en) || s(arabic));

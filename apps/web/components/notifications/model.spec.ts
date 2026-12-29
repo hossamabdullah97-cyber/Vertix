@@ -52,6 +52,14 @@ suite('describe', () => {
     expect(describe(n({ type: 'integration.failed', metadata: { provider: 'telegram' } }), t).title).toBe('notifications:types.integrationFailed(name=Telegram)');
   });
 
+  it('says what someone did with the card, by name when known, and how they came', () => {
+    expect(describe(n({ type: 'card.saved', metadata: { cardId: 'c1', name: 'Mona', via: 'qr' } }), t)).toEqual({ title: 'notifications:types.cardSavedBy(name=Mona)', body: 'notifications:types.cameBy.qr' });
+    expect(describe(n({ type: 'card.clicked', metadata: { action: 'WHATSAPP' } }), t)).toEqual({ title: 'notifications:types.cardClicked.WHATSAPP', body: '' });
+    expect(describe(n({ type: 'card.opened', metadata: { count: 3 } }), t).title).toBe('notifications:types.cardOpened(count=3)');
+    expect(linkOf(n({ type: 'card.saved', metadata: { leadId: 'l1' } }))).toBe('/leads?lead=l1');
+    expect(linkOf(n({ type: 'card.opened', metadata: {} }))).toBe('/analytics');
+  });
+
   it('shows what people wrote themselves as they wrote it', () => {
     // An automation's own message is the owner's words, not ours to translate.
     expect(describe(n({ type: 'automation.triggered', title: 'Call them', body: 'Now' }), t)).toEqual({ title: 'Call them', body: 'Now' });
