@@ -242,6 +242,16 @@ describe('an expired session is renewed, not ended', () => {
     expect(location.href).toBe('/login?expired=1&next=%2Fleads%3Fstage%3Dnew');
   });
 
+  it('stands while the server cannot be reached to renew it', async () => {
+    for (const renewal of [() => Promise.reject(new TypeError('Failed to fetch')), async () => reply(503), async () => new Response('<!DOCTYPE html>', { status: 403, headers: { 'content-type': 'text/html' } })]) {
+      localStorage.setItem('vertex_token', 'old.tok');
+      localStorage.setItem('vertex_refresh', 'refresh.tok');
+      vi.stubGlobal('fetch', vi.fn(async (url: string) => (String(url).endsWith('/auth/refresh') ? renewal() : reply(401))));
+      await expect(authFetch('/cards')).rejects.toMatchObject({ status: 0 });
+      expect(localStorage.getItem('vertex_refresh')).toBe('refresh.tok');
+    }
+  });
+
   it('does not call a visitor who never signed in "expired", nor try to renew', async () => {
     const { authFetch } = await import('./client');
     const location = at('/billing');

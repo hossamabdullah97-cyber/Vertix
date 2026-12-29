@@ -107,25 +107,29 @@ let renewing: Promise<boolean> | null = null;
 /**
  * Trades the refresh token for a fresh pair. An access token lives fifteen
  * minutes, so without this every session ended there, mid-task. Requests that
- * fail together share one renewal.
+ * fail together share one renewal. False when the server refused it: the
+ * session is over. With no answer it throws, and the session stands.
  */
 export function renewSession(): Promise<boolean> {
   if (typeof window === 'undefined') return Promise.resolve(false);
   renewing ??= (async () => {
     const refreshToken = localStorage.getItem(REFRESH_KEY);
     if (!refreshToken) return false;
-    try {
-      const res = await fetch(`${API_URL}/auth/refresh`, {
+    const res = await reach(
+      fetch(`${API_URL}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
-      });
-      if (!res.ok) return false;
-      saveTokens((await res.json()) as AuthTokens);
-      return true;
-    } catch {
+      }),
+    );
+    if (!res.ok) {
+      // Restarting, too busy to say, or stopped on the way (the host's own page, not the API's JSON): not a refusal.
+      const itself = /json/i.test(res.headers?.get('content-type') ?? 'json');
+      if (res.status >= 500 || res.status === 429 || !itself) throw new ApiError('Could not reach the server', 0);
       return false;
     }
+    saveTokens((await res.json()) as AuthTokens);
+    return true;
   })().finally(() => {
     renewing = null;
   });
