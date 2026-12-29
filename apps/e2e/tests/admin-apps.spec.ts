@@ -61,6 +61,17 @@ test('the console sees the app’s phones, tells them what holds, and signs a lo
     expect(await lead(iphone)).toBe('https://apps.example.com/vertex');
     expect(await lead('Mozilla/5.0 (Linux; Android 14) Mobile')).toMatch(/\.apk$/);
 
+    // A notification to everyone with it: under the bell, in the reader's language.
+    await page.getByTestId('app-news').getByRole('button', { name: 'Write one' }).click();
+    const news = page.getByRole('dialog');
+    await expect(news.getByRole('radio', { name: 'iPhone' })).toBeChecked();
+    await news.getByLabel('Title (In Arabic)').fill('خلفية لمكالماتك');
+    await news.getByLabel('Title (In English)').fill('A background for your calls');
+    await news.getByLabel('Opens').selectOption('cards');
+    await news.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByTestId('app-news')).toContainText('Sent. People: 1.');
+    expect((await account.api('/notifications')).data[0]).toMatchObject({ type: 'platform.news', title: 'A background for your calls', metadata: { titleAr: 'خلفية لمكالماتك', page: 'cards' } });
+
     // Lost: signed out there, and known as such.
     await phones.getByRole('button', { name: 'Sign out' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Sign it out' }).click();

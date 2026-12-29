@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import webpush from 'web-push';
+import { APP_NEWS_PAGES, type AppNewsPage } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import type { NotifyInput } from './notifications.service';
 import { workspaceLink } from '../common/workspace-link';
@@ -97,6 +98,16 @@ function describe(n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata'>, 
         tag: `task-${taskId}`,
       };
     }
+    case 'platform.news': {
+      const page = s(m.page);
+      const pick = (en: unknown, arabic: unknown) => (ar ? s(arabic) || s(en) : s(en) || s(arabic));
+      return {
+        title: pick(m.titleEn, m.titleAr) || n.title,
+        body: pick(m.bodyEn, m.bodyAr),
+        url: page in APP_NEWS_PAGES ? APP_NEWS_PAGES[page as AppNewsPage] : '/notifications',
+        tag: `news-${s(m.newsId)}`,
+      };
+    }
     case 'push.test':
       return {
         title: ar ? 'الإشعارات تعمل' : 'Notifications are on',
@@ -126,6 +137,8 @@ function describe(n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata'>, 
       };
   }
 }
+
+type Phone = { id: string; token: string; lang: string };
 
 interface Keys {
   publicKey: string;
@@ -273,13 +286,29 @@ export class PushService {
    * was removed from is forgotten.
    */
   private async sendApp(userId: string, n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata' | 'priority' | 'orgId'>, id?: string): Promise<number> {
-    let phones: { id: string; token: string; lang: string }[];
+    let phones: Phone[];
     try {
       phones = await this.db.appPushToken.findMany({ where: { userId }, select: { id: true, token: true, lang: true } });
     } catch (err) {
       this.logger.warn(`app push lookup failed: ${(err as Error).message}`);
       return 0;
     }
+    return this.sendTo(phones, n, id);
+  }
+
+  /** The same words to the phones of many people, a hundred at a time (as many as Expo takes at once). Never throws. */
+  async sendAll(userIds: string[], platforms: string[], n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata' | 'priority' | 'orgId'>): Promise<number> {
+    let sent = 0;
+    for (let i = 0; i < userIds.length; i += 500) {
+      const phones = await this.db.appPushToken
+        .findMany({ where: { userId: { in: userIds.slice(i, i + 500) }, platform: { in: platforms } }, select: { id: true, token: true, lang: true } })
+        .catch((err) => (this.logger.warn(`app push lookup failed: ${(err as Error).message}`), [] as Phone[]));
+      for (let k = 0; k < phones.length; k += 100) sent += await this.sendTo(phones.slice(k, k + 100), n);
+    }
+    return sent;
+  }
+
+  private async sendTo(phones: Phone[], n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata' | 'priority' | 'orgId'>, id?: string): Promise<number> {
     if (!phones.length) return 0;
     const m = (n.metadata ?? {}) as Record<string, unknown>;
     const messages = phones.map((p) => {

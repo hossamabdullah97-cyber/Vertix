@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { APP_PARTS, APP_PLATFORMS } from './app-control';
+import { APP_NEWS_PAGES, APP_PARTS, APP_PLATFORMS, type AppNewsPage } from './app-control';
 
 export * from './team-look';
 export * from './app-control';
@@ -1307,6 +1307,15 @@ export const appControlSchema = z.object({
   link: webLink.nullable().optional(),
 });
 export type AppControlInput = z.infer<typeof appControlSchema>;
+
+/** A notification to everyone with the app, on one kind of phone or both. */
+export const appNewsSchema = z.object({
+  to: z.array(z.enum(APP_PLATFORMS)).min(1),
+  title: appWordsSchema,
+  body: z.object({ en: z.string().trim().max(300).default(''), ar: z.string().trim().max(300).default('') }).default({}),
+  page: z.enum(Object.keys(APP_NEWS_PAGES) as [AppNewsPage, ...AppNewsPage[]]).nullable().default(null),
+});
+export type AppNewsInput = z.infer<typeof appNewsSchema>;
 
 /** One phone with the app, as the console lists it. */
 export interface AppDeviceView {

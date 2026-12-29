@@ -583,6 +583,30 @@
     "signOut": "Sign out",
     "signOutTitle": "Sign this phone out?",
     "signOutBody": "{{name}} will have to sign in again on it. What the app kept there is erased the next time it opens with a connection.",
-    "signOutConfirm": "Sign it out"
+    "signOutConfirm": "Sign it out",
+    "news": {
+      "title": "Send a notification",
+      "body": "To everyone signed in to the app: under the bell, and on the lock screen of the phones that can be reached.",
+      "reach": "Lock screens within reach: {{n}}",
+      "noneAndroid": "Lock screens on Android need a Firebase project first. Until then it shows under the bell.",
+      "noneIos": "Lock screens on iPhone come with the app’s release there.",
+      "write": "Write one",
+      "to": "To",
+      "both": "Both",
+      "headline": "Title",
+      "text": "Text",
+      "page": "Opens",
+      "pages": {
+        "none": "Nothing",
+        "cards": "Cards",
+        "leads": "Leads",
+        "analytics": "Analytics",
+        "team": "Team",
+        "help": "Help"
+      },
+      "go": "Send",
+      "sending": "Sending…",
+      "sent": "Sent. People: {{people}}. Lock screens: {{phones}}."
+    }
   }
 }

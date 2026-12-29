@@ -11,6 +11,7 @@ import { DayBars } from '@/components/charts/DayBars';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { AppControls, AppParts } from './AppControls';
 import { AppDevices } from './AppDevices';
+import { AppNews } from './AppNews';
 import { Notice } from './shared';
 
 /**
@@ -109,7 +110,10 @@ export function Apps({ onErrors }: { onErrors: () => void }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <AppControls key={on} platform={on} rules={p.rules} set={set} />
-        <Versions p={p} set={set} />
+        <div className="space-y-5">
+          <Versions p={p} set={set} />
+          <AppNews platform={on} reach={{ android: v.android.reach, ios: v.ios.reach }} />
+        </div>
       </div>
 
       <AppParts platform={on} off={p.rules.off} set={set} />

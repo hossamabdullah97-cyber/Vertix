@@ -7,10 +7,14 @@ function setup(control: Record<string, unknown> | null = null) {
     appInstall: { upsert: jest.fn(async () => ({})), count: jest.fn(async () => 0) },
     appControl: { findUnique: jest.fn(async () => control), upsert: jest.fn(async (_: { update: Record<string, unknown> }) => ({})) },
     appLinkDay: { upsert: jest.fn(async () => ({})) },
+    notification: { createMany: jest.fn(async (_: { data: { userId: string; title: string; metadata: Record<string, unknown> }[] }) => ({})) },
+    appPushToken: { count: jest.fn(async () => 2) },
+    $queryRaw: jest.fn(async () => [{ id: 'u1' }, { id: 'u2' }]),
     authSession: { findUnique: jest.fn(async () => ({ userId: 'u1', userAgent: 'VertexConnectApp/1.0 (Linux; Android 34; Mobile)' }) as { userId: string; userAgent: string } | null) },
   };
   const sessions = { revoke: jest.fn(async () => ({ ok: true })) };
-  return { db, sessions, service: new AppsService({ client: db } as never, sessions as never) };
+  const push = { sendAll: jest.fn(async () => 2) };
+  return { db, sessions, push, service: new AppsService({ client: db } as never, sessions as never, push as never) };
 }
 
 describe('the app opening on a phone', () => {
@@ -68,6 +72,15 @@ describe('running the app from the console', () => {
     expect(sessions.revoke).toHaveBeenCalledWith('u1', 's1');
     db.authSession.findUnique.mockResolvedValueOnce({ userId: 'u1', userAgent: 'Mozilla/5.0 Chrome/129' });
     await expect(service.signOut('s2', 'admin')).rejects.toThrow('Device not found');
+  });
+
+  it('tells everyone with the app something, under the bell and on the phones within reach', async () => {
+    const { service, db, push } = setup();
+    await expect(service.news({ to: ['android', 'android'], title: { en: '', ar: 'جديد' }, body: { en: '', ar: '' }, page: 'cards' }, 'admin')).resolves.toEqual({ people: 2, phones: 2 });
+    const rows = db.notification.createMany.mock.calls[0]![0].data;
+    expect(rows.map((r) => r.userId)).toEqual(['u1', 'u2']);
+    expect(rows[0]).toMatchObject({ type: 'platform.news', category: 'SYSTEM', title: 'جديد', metadata: { titleAr: 'جديد', page: 'cards' } });
+    expect(push.sendAll).toHaveBeenCalledWith(['u1', 'u2'], ['android'], expect.objectContaining({ type: 'platform.news' }));
   });
 
   it('counts the download link only when a person opened it', async () => {
