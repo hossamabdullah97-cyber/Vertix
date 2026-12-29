@@ -60,6 +60,7 @@ export function PublicProfile({
   inline = false,
   query = {},
   onLang,
+  add,
 }: {
   profile: ProfileData;
   /**
@@ -77,6 +78,8 @@ export function PublicProfile({
   query?: { p?: string; code?: string; t?: string };
   /** In the Studio: show the card in another of its languages. */
   onLang?: (lang: 'en' | 'ar') => void;
+  /** In the app's editor: buttons that add to the card, each where what it adds will stand. */
+  add?: { account: string; section: string };
 }) {
   const t = profileStrings(profile.lang);
   const dir = profile.lang === 'ar' ? 'rtl' : 'ltr';
@@ -297,6 +300,8 @@ export function PublicProfile({
             </ul>
           ))}
 
+        {add && <AddHere part="add:account" label={add.account} />}
+
         {/* Sending their number stays on the card when its first button does something else. */}
         {first && (
           <button type="button" data-edit="main" onClick={() => setSheet('exchange')} className="mt-4 flex h-[52px] w-full items-center justify-center rounded-[calc(17px*var(--p-r,1))] bg-[var(--p-panel)] px-3 text-md font-medium">
@@ -335,6 +340,8 @@ export function PublicProfile({
         {profile.sections.map((s) => (
           <WorkSection key={s.id} profile={profile} section={s} t={t} onOpen={onSectionLink} onImage={(images, index) => !preview && setGallery({ images, index })} />
         ))}
+
+        {add && <AddHere part="add:section" label={add.section} />}
 
         {/* At the foot of the screen, however short the card. */}
         <footer className="mt-auto flex justify-center pt-8">
@@ -384,6 +391,15 @@ export function PublicProfile({
 }
 
 /* ------------------------------------------------------------------------- */
+
+function AddHere({ part, label }: { part: string; label: string }) {
+  return (
+    <button type="button" data-edit={part} className="mx-auto mt-5 flex h-11 max-w-full shrink-0 items-center justify-center gap-2 rounded-full border-[1.5px] border-dashed border-[var(--p-line-strong)] px-5 text-base font-medium text-[var(--p-muted)]">
+      <Icon name="plus" size={16} className="shrink-0" />
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
 
 /**
  * What a visitor came for: keeping the number. Beside it, sending theirs. The

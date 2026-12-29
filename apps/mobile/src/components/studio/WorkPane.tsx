@@ -9,7 +9,7 @@ import { amountOf, ANY_TRADE, bookLabel, isWorkKind, menuLabel, projectsLabel, t
 import type { MainAction } from '@/web/look';
 import { SitePart } from '../SitePart';
 import { Button, Field, Icon, Row, Text } from '../ui';
-import { Opens, SwitchRow, Swipe, Word } from './parts';
+import { Fold, Opens, SwitchRow, Swipe, Word } from './parts';
 import { WorkForm } from './WorkForm';
 
 export const WORK_ICONS: Record<WorkKind, string> = {
@@ -83,6 +83,7 @@ export function WorkPane({ open, away, onOpen, onMain }: { open: WorkOpen | null
 
 function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: string; kind: WorkKind; section?: CardSection; open: boolean; away: boolean; onOpen: (open: boolean) => void; onAnother: (key: string) => void }) {
   const { t } = useTranslation('cardEditor');
+  const { t: app } = useTranslation();
   const c = useColors();
   const { look, lang, uiLang, setWorkDraft, saveWork, showWork, removeWork } = useStudio();
   const trade = look.trade;
@@ -151,29 +152,33 @@ function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: s
   return (
     <View style={{ gap: 24 }} testID={`work-${row}`}>
       <WorkForm kind={kind} content={content} onChange={change} trade={trade} lang={lang} />
-      {kind !== 'SOCIAL' && amount > 0 && <Field label={t('work.title')} value={typeof content.title === 'string' ? content.title : ''} onChangeText={(title) => change({ ...content, title })} placeholder={workName(kind, trade, lang)} />}
-      {section && (
-        <View>
-          <SwitchRow on={section.isVisible} onChange={() => showWork(section, !section.isVisible)} title={t('work.show')} testID="work-show" />
-          <Row gap={8} style={{ flexWrap: 'wrap', marginTop: 8 }}>
-            {REPEATS.includes(kind) && amount > 0 && (
-              <Button
-                small
-                kind="secondary"
-                icon="plus"
-                busy={making}
-                label={t('contentPart.another')}
-                onPress={() => {
-                  setMaking(true);
-                  // Made empty so it has a row of its own to be written in.
-                  saveWork(null, kind, {}).then(onAnother, () => undefined).finally(() => setMaking(false));
-                }}
-              />
-            )}
-            <Button small kind="danger" icon="trash" label={t('sections.deleteBlock')} testID="work-delete" onPress={() => (saver.drop(), setWorkDraft(null), onOpen(false), void removeWork(section))} />
-          </Row>
-        </View>
-      )}
+      {section || amount > 0 ? (
+        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreWork')} testID="work-more">
+          {kind !== 'SOCIAL' && amount > 0 && <Field label={t('work.title')} value={typeof content.title === 'string' ? content.title : ''} onChangeText={(title) => change({ ...content, title })} placeholder={workName(kind, trade, lang)} />}
+          {section && (
+            <View>
+              <SwitchRow on={section.isVisible} onChange={() => showWork(section, !section.isVisible)} title={t('work.show')} testID="work-show" />
+              <Row gap={8} style={{ flexWrap: 'wrap', marginTop: 8 }}>
+                {REPEATS.includes(kind) && amount > 0 && (
+                  <Button
+                    small
+                    kind="secondary"
+                    icon="plus"
+                    busy={making}
+                    label={t('contentPart.another')}
+                    onPress={() => {
+                      setMaking(true);
+                      // Made empty so it has a row of its own to be written in.
+                      saveWork(null, kind, {}).then(onAnother, () => undefined).finally(() => setMaking(false));
+                    }}
+                  />
+                )}
+                <Button small kind="danger" icon="trash" label={t('sections.deleteBlock')} testID="work-delete" onPress={() => (saver.drop(), setWorkDraft(null), onOpen(false), void removeWork(section))} />
+              </Row>
+            </View>
+          )}
+        </Fold>
+      ) : null}
     </View>
   );
 }

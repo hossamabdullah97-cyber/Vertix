@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useKeepInSight } from '@/lib/keep-in-sight';
@@ -11,14 +11,17 @@ import { Icon, Row, Text } from '../ui';
  * What one part of the card is changed in, at the foot of the screen with the
  * card still in sight and in reach above it. It holds one thing at a time: a
  * back arrow when it was come to from a list, and "Done" always in one place.
- * Over a keyboard it takes the whole room.
+ * Over a keyboard it takes the whole room. Its head is pulled down to see the
+ * whole card, and up for more of what it holds: what is written in it stays.
  */
-export function Drawer({ open, step, tall, title, onBack, onDone, onStand, scroll, children }: {
+export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, scroll, children }: {
   open: boolean;
   /** What it holds, by name: another starts at its top. */
   step: string;
   /** How much of the room it takes: a part of it (0 to 1), or so many points. */
   tall: number;
+  /** What is left of it once pulled down. */
+  low: number;
   title: string;
   onBack?: () => void;
   onDone: () => void;
@@ -28,6 +31,7 @@ export function Drawer({ open, step, tall, title, onBack, onDone, onStand, scrol
   children: ReactNode;
 }) {
   const { t } = useTranslation('cardEditor');
+  const { t: app } = useTranslation();
   const c = useColors();
   const { bottom } = useSafeAreaInsets();
   const [full, setFull] = useState(0);
@@ -36,11 +40,17 @@ export function Drawer({ open, step, tall, title, onBack, onDone, onStand, scrol
   const [came] = useState(() => new Animated.Value(1));
   const [shown, setShown] = useState(open);
   const at = useRef(0);
+  const [stands, setStands] = useState<{ at: 'low' | 'rest' | 'high'; step: string }>({ at: 'rest', step });
+  const [pulled, setPulled] = useState(false);
   useKeepInSight(scroll, at);
   if (open && !shown) setShown(true);
 
   const typing = room > 0 && room < full - 120;
-  const height = typing ? room : Math.round(Math.min(tall > 1 ? tall + bottom : full * tall, full * 0.9));
+  const rest = Math.round(Math.min(tall > 1 ? tall + bottom : full * tall, full * 0.9));
+  const high = Math.round(full * 0.94);
+  // Another thing in it stands where it should, wherever the last was pulled to.
+  const now = stands.step === step && open ? stands.at : 'rest';
+  const height = typing ? room : now === 'low' ? low : now === 'high' ? high : rest;
   const stand = useRef(onStand);
   stand.current = onStand;
   const was = useRef(false);
@@ -50,14 +60,32 @@ export function Drawer({ open, step, tall, title, onBack, onDone, onStand, scrol
     if (open && !was.current) y.setValue(full);
     was.current = open;
     if (!open) stand.current(0);
+    if (pulled) return;
     const go = Animated.timing(y, { toValue: open ? room - height : full, duration: calm() ? 0 : typing ? 120 : open ? 280 : 200, easing: Easing.out(Easing.cubic), useNativeDriver: true });
     go.start(({ finished }) => {
       if (!finished) return;
       if (!open) setShown(false);
-      else if (!typing) stand.current(height);
+      else if (!typing) stand.current(Math.min(height, rest));
     });
     return () => go.stop();
-  }, [open, full, room, height, typing, y]);
+  }, [open, full, room, height, rest, typing, pulled, y]);
+
+  const pull = useMemo(() => {
+    const top = room - height;
+    const drop = (dy: number) => {
+      setPulled(false);
+      const near = ([['low', low], ['rest', rest], ['high', high]] as const).reduce((a, b) => (Math.abs(height - dy - b[1]) < Math.abs(height - dy - a[1]) ? b : a));
+      setStands({ at: near[0], step });
+    };
+    return PanResponder.create({
+      // Its buttons keep their taps; only a pull is taken.
+      onMoveShouldSetPanResponderCapture: (_e, g) => !typing && Math.abs(g.dy) > 7 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderGrant: () => setPulled(true),
+      onPanResponderMove: (_e, g) => y.setValue(Math.max(room - high, Math.min(room - low, top + g.dy))),
+      onPanResponderRelease: (_e, g) => drop(g.dy + g.vy * 140),
+      onPanResponderTerminate: () => drop(0),
+    });
+  }, [room, height, low, rest, high, step, typing, y]);
 
   // Another thing in it starts at its top, coming in from the side it is read from.
   const last = useRef(step);
@@ -83,8 +111,12 @@ export function Drawer({ open, step, tall, title, onBack, onDone, onStand, scrol
         <View pointerEvents="box-none" onLayout={(e) => setRoom(e.nativeEvent.layout.height)} style={{ flex: 1 }}>
           {shown && full > 0 ? (
             <Animated.View accessibilityViewIsModal={false} testID="drawer" style={{ position: 'absolute', top: 0, start: 0, end: 0, height: full + 60, backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0 -10px 28px -12px rgba(15, 28, 58, 0.3)', transform: [{ translateY: y }] }}>
-              <View style={{ height }}>
-                <Row gap={2} style={{ height: 58, paddingEnd: 8, paddingStart: onBack ? 4 : 18 }}>
+              <View style={{ height: pulled ? high : height }}>
+                <View {...pull.panHandlers} testID="drawer-head">
+                <Pressable onPress={() => setStands({ at: now === 'low' ? 'rest' : 'low', step })} disabled={typing} accessibilityRole="button" accessibilityLabel={app(now === 'low' ? 'editor.tap.raise' : 'editor.tap.lower')} testID="drawer-handle" style={{ height: 18, alignItems: 'center', justifyContent: 'center' }} hitSlop={{ bottom: 6 }}>
+                  <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.lineStrong }} />
+                </Pressable>
+                <Row gap={2} style={{ height: 50, paddingEnd: 10, paddingStart: onBack ? 4 : 18 }}>
                   {onBack ? (
                     <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t('phoneBar.back')} testID="drawer-back" style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>
                       <View style={{ transform: [{ scaleX: onward() * -1 }] }}>
@@ -101,6 +133,7 @@ export function Drawer({ open, step, tall, title, onBack, onDone, onStand, scrol
                     </Text>
                   </Pressable>
                 </Row>
+                </View>
                 <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" scrollEventThrottle={32} onScroll={(e) => (at.current = e.nativeEvent.contentOffset.y)} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 28 + bottom }} testID="editor-scroll">
                   <Animated.View style={{ opacity: came, transform: [{ translateX: came.interpolate({ inputRange: [0, 1], outputRange: [22 * onward(), 0] }) }] }}>{children}</Animated.View>
                 </ScrollView>

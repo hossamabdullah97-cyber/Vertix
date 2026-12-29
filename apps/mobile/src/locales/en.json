@@ -607,7 +607,15 @@
         "buttons": "Buttons",
         "brand": "Your brand",
         "language": "Language"
-      }
+      },
+      "moreInfo": "About you, address, saved number, second language",
+      "moreWork": "Its title, hide it or delete it",
+      "moreColors": "Background and second colour",
+      "moreCover": "Height, dimming and position",
+      "addAccount": "Add an account",
+      "addSection": "Add a section",
+      "lower": "Pull down to see the whole card",
+      "raise": "Carry on editing"
     }
   },
   "register": {

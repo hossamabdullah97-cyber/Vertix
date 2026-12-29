@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, Modal, Pressable, StyleSheet, View, type ScrollView } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,7 +37,7 @@ type Content = (typeof CONTENT)[number];
 const LOOKS = ['ready', 'colors', 'cover', 'layout', 'name', 'apps', 'sections', 'buttons', 'brand', 'language'] as const;
 type Looks = (typeof LOOKS)[number];
 /** What the drawer holds: one of the two lists, one thing from them, or the card's settings. */
-type Step = { on: 'content' } | { on: 'look' } | { on: 'settings' } | { on: 'fill'; what: Content; work?: WorkOpen | null } | { on: 'dress'; what: Looks };
+type Step = { on: 'content' } | { on: 'look' } | { on: 'settings' } | { on: 'fill'; what: Content; work?: WorkOpen | null; at?: { field: string } } | { on: 'dress'; what: Looks };
 
 const CONTENT_ICONS: Record<Content, string> = { info: 'user', apps: 'grid', work: 'briefcase', payments: 'wallet', meetings: 'calendar' };
 const LOOK_ICONS: Record<Looks, string> = { ready: 'copy', colors: 'palette', cover: 'image', layout: 'layout', name: 'user', apps: 'grid', sections: 'list', buttons: 'button', brand: 'building', language: 'globe' };
@@ -60,7 +60,9 @@ const ABOUT: Record<Looks, string | null> = { ready: 'cover', colors: 'cover', c
 /** The foot of the screen: the two buttons, and the line over them. */
 const BAR = 98;
 /** What either list takes, all of it in sight. */
-const LIST = 408;
+const LIST = 416;
+/** The name, the photo and the work, and the rest folded. */
+const INFO = 478;
 
 /**
  * The card editor. The screen is the card itself, whole and scrolled by a
@@ -107,11 +109,13 @@ function Editor({ start }: { start: Step | null }) {
   );
 
   /** What a press on a part of the card opens. */
-  const editPart = (part: string) => {
+  const editPart = (part: string, field?: string) => {
     if (part.startsWith('action:')) {
       const a = s.actions.find((x) => x.id === part.slice(7));
       if (a) setComposer({ kind: kindOf(a), action: a });
-    } else if (part === 'cover') jump({ on: 'dress', what: 'cover' });
+    } else if (part === 'add:account') jump({ on: 'fill', what: 'apps' });
+    else if (part === 'add:section') jump({ on: 'fill', what: 'work' });
+    else if (part === 'cover') jump({ on: 'dress', what: 'cover' });
     else if (part === 'main') jump({ on: 'dress', what: 'buttons' });
     else if (part === 'payments') jump({ on: 'fill', what: 'payments' });
     else if (part.startsWith('section:')) {
@@ -120,7 +124,7 @@ function Editor({ start }: { start: Step | null }) {
       // The first of a kind has its kind's own row.
       const kind = section.type;
       jump({ on: 'fill', what: 'work', work: { row: s.sections.find((x) => x.type === kind) === section ? kind : section.id, kind } });
-    } else jump({ on: 'fill', what: 'info' });
+    } else jump({ on: 'fill', what: 'info', at: field ? { field } : undefined });
   };
   const share = async () => {
     // A draft goes live first, which ends on the same sheet.
@@ -223,7 +227,7 @@ function Editor({ start }: { start: Step | null }) {
     if (held.on === 'dress') return held.what === 'ready' ? <ReadyDesigns /> : held.what === 'colors' ? <ColorsAndFont /> : held.what === 'brand' ? <BrandPane read={read} /> : <Detail id={held.what as LookDetail} />;
     switch (held.what) {
       case 'info':
-        return <InfoPane read={read} />;
+        return <InfoPane read={read} at={held.at} />;
       case 'apps':
         return <AppsPane onEdit={(action) => setComposer({ kind: kindOf(action), action })} onAsk={(kind, initial) => setComposer({ kind, initial })} onPayments={() => push({ on: 'fill', what: 'payments' })} />;
       case 'work':
@@ -247,6 +251,8 @@ function Editor({ start }: { start: Step | null }) {
     }
   };
 
+  const [account, section] = [say('addAccount'), say('addSection')];
+  const live = useMemo(() => ({ ...s.live, part, add: { account, section } }), [s.live, part, account, section]);
   const foot = BAR + Math.max(bottom, 8);
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
@@ -283,7 +289,7 @@ function Editor({ start }: { start: Step | null }) {
       <View style={{ flex: 1, backgroundColor: c.canvas }}>
         {/* Never moved nor resized: a page that is, is not all drawn on Android. It is told instead how much of it is covered. */}
         <View style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: foot, backgroundColor: '#FFFFFF' }} testID="editor-card">
-          <LivePreview cardId={s.id} live={{ ...s.live, part }} covered={Math.max(0, covered - foot)} fit interactive onEdit={editPart} style={{ flex: 1 }} />
+          <LivePreview cardId={s.id} live={live} covered={Math.max(0, covered - foot)} fit interactive onEdit={editPart} style={{ flex: 1 }} />
         </View>
         <View style={{ position: 'absolute', start: 0, end: 0, bottom: 0, height: foot, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 14, paddingTop: 7, gap: 6 }}>
           <Text size="sm" tone="muted" numberOfLines={1} style={{ textAlign: 'center' }}>
@@ -297,10 +303,11 @@ function Editor({ start }: { start: Step | null }) {
         <Drawer
           open={!!step}
           step={JSON.stringify(held)}
-          tall={held.on === 'content' || (held.on === 'look' && !s.apart) ? LIST : held.on === 'look' || held.on === 'dress' ? 0.52 : 0.74}
+          tall={held.on === 'content' || (held.on === 'look' && !s.apart) ? LIST : held.on === 'fill' && held.what === 'info' ? INFO : held.on === 'look' || held.on === 'dress' ? 0.52 : 0.74}
           title={title}
           onBack={steps.length > 1 ? back : undefined}
           onDone={done}
+          low={foot}
           onStand={setCovered}
           scroll={scroll}
         >

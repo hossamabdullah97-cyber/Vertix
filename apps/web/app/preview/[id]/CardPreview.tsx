@@ -5,7 +5,7 @@ import { toApp, useFromApp } from '@/lib/app-bridge';
 import { authFetch, getActiveOrgId, getToken, type Card } from '@/lib/client';
 import { PublicProfile } from '@/components/profile/PublicProfile';
 import type { PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
-import { brandOf, buildProfile, type CardBrand } from '@/lib/profile';
+import { brandOf, buildProfile, type CardBrand, type ProfileData } from '@/lib/profile';
 import { profileStrings } from '@/lib/profileI18n';
 import { isPaidPlan, withTeamLook, type Plan } from '@vertex/shared';
 
@@ -17,10 +17,26 @@ interface LiveCard {
   paymentLinks?: PaymentLinkRow[];
   /** The part being worked on, to bring into view: "action:<id>", "section:<id>", "payments"… */
   part?: string | null;
+  /** Words for the buttons that add to the card, each standing where what it adds will be. */
+  add?: { account: string; section: string };
   /** How much of the page's foot the app stands on, in the page's own pixels: the card keeps to what is left. */
   covered?: number;
   /** The app has laid the company's shared look over it already, or is showing an admin their own. */
   asIs?: boolean;
+}
+
+/** Which line of the owner's details was pressed: the one whose words these are. */
+function fieldOf(el: HTMLElement, profile: ProfileData): string | undefined {
+  if (el.closest('h1')) return 'fullName';
+  if (el.closest('[data-edit="about"]')) return 'about';
+  const lines = { title: profile.title, company: profile.company, location: profile.meta.location, greeting: profile.greeting };
+  for (let at: HTMLElement | null = el; at; at = at.parentElement) {
+    const said = at.textContent?.trim();
+    const found = said && Object.entries(lines).find(([, v]) => v?.trim() === said);
+    if (found) return found[0];
+    if (at.dataset.edit) return undefined;
+  }
+  return undefined;
 }
 
 /**
@@ -131,12 +147,12 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
               e.preventDefault();
               e.stopPropagation();
               const picked = el.closest<HTMLElement>('[data-edit]')?.dataset.edit;
-              if (picked) toApp({ type: 'edit', part: picked });
+              if (picked) toApp({ type: 'edit', part: picked, field: viewLang && viewLang !== (card?.theme?.lang ?? 'en') ? undefined : fieldOf(el, profile) });
             }
           : undefined
       }
     >
-      <PublicProfile profile={profile} preview onLang={setViewLang} />
+      <PublicProfile profile={profile} preview onLang={setViewLang} add={edits ? sent?.add : undefined} />
     </div>
   );
 }

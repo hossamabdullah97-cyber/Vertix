@@ -13,7 +13,7 @@ const PHONE = 390;
  * width however wide it is shown: the page draws itself smaller, as a page
  * shrunk by the app is left half undrawn on Android.
  */
-export function LivePreview({ cardId, live, interactive = false, onEdit, fit = false, covered = 0, style }: { cardId: string; live?: object; interactive?: boolean; /** A tap on a part says which it was, rather than doing what visitors get. */ onEdit?: (part: string) => void; fit?: boolean; /** How much of its foot something stands on: the page keeps the card in what is left. */ covered?: number; style?: StyleProp<ViewStyle> }) {
+export function LivePreview({ cardId, live, interactive = false, onEdit, fit = false, covered = 0, style }: { cardId: string; live?: object; interactive?: boolean; /** A tap on a part says which it was, rather than doing what visitors get. */ onEdit?: (part: string, field?: string) => void; fit?: boolean; /** How much of its foot something stands on: the page keeps the card in what is left. */ covered?: number; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
   const [wide, setWide] = useState(0);
   const sent = useMemo(() => (covered && wide && live ? { ...live, covered: Math.round(fit ? (covered * PHONE) / wide : covered) } : live), [live, covered, wide, fit]);
@@ -28,7 +28,7 @@ export function LivePreview({ cardId, live, interactive = false, onEdit, fit = f
           scroll={interactive}
           touch={interactive}
           follow={interactive && !onEdit}
-          onMessage={(m: FromSite) => m.type === 'edit' && onEdit?.(m.part)}
+          onMessage={(m: FromSite) => m.type === 'edit' && onEdit?.(m.part, m.field)}
           style={{ flex: 1 }}
         />
       )}

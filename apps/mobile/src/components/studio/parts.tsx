@@ -1,5 +1,5 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
-import { FlatList, Modal, PanResponder, Pressable, ScrollView, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { FlatList, Keyboard, Modal, PanResponder, Pressable, ScrollView, TextInput, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { fonts, radius, useColors } from '@/lib/theme';
@@ -283,7 +283,16 @@ export function Fold({ title, hint, icon, open: start = false, children, testID 
   }, [start]);
   return (
     <View>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} testID={testID}>
+      <Pressable
+        onPress={() => {
+          // What is being written in it is kept before it goes.
+          Keyboard.dismiss();
+          setOpen(!open);
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        testID={testID}
+      >
         <Row gap={14} style={{ minHeight: 54 }}>
           {icon ? <Icon name={icon} size={21} /> : null}
           <View style={{ flex: 1 }}>

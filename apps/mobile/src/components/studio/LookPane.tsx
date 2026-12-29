@@ -20,7 +20,7 @@ import { isWorkKind, textOf, workName } from '@/web/work';
 import { BrandTile } from '../BrandTile';
 import { Icon, Notice, Row, Text } from '../ui';
 import { Looks, type LookChoice } from './Looks';
-import { Colors, Part, RoundButton, Slide, Swipe, SwitchRow, useRing, Word } from './parts';
+import { Colors, Fold, Part, RoundButton, Slide, Swipe, SwitchRow, useRing, Word } from './parts';
 import { usePhoto } from './PhotoField';
 import { useMainName, WORK_ICONS } from './WorkPane';
 
@@ -78,6 +78,7 @@ const FONT: Record<CardFont, string> = { modern: 'ReadexPro_600SemiBold', cairo:
 
 /** The card's colours and its typeface. */
 export function ColorsAndFont() {
+  const { t: app } = useTranslation();
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   const ring = useRing();
@@ -116,7 +117,7 @@ export function ColorsAndFont() {
         </Part>
       )}
       {!locked.includes('colors') && (
-        <>
+        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreColors')} testID="colors-more">
           <Part title={t('look.background')} hint={auto ? t('design.autoHint') : t('look.backgroundHint')}>
             <Colors
               name={t('look.background')}
@@ -133,7 +134,7 @@ export function ColorsAndFont() {
           <Part title={t('look.accent2')} hint={t('look.accent2Hint')}>
             <Colors name={t('look.accent2')} value={look.accent2 ?? look.accent} offered={colors} onPick={(accent2) => onLook({ accent2 }, 'colors')} />
           </Part>
-        </>
+        </Fold>
       )}
     </View>
   );
@@ -246,6 +247,7 @@ function OrderRow({ name, lead, up, down }: { name: string; lead: React.ReactNod
 }
 
 function CoverPart() {
+  const { t: app } = useTranslation();
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   const ring = useRing();
@@ -285,20 +287,24 @@ function CoverPart() {
           }}
         />
       </Part>
-      {look.layout !== 'minimal' && (
-        <Part title={t('look.coverHeight')}>
-          <Slide name={t('look.coverHeight')} low={t('look.short')} high={t('look.tall')} min={COVER_H.min} max={COVER_H.max} step={10} value={look.coverH ?? OWN_HEIGHT[look.layout]} onChange={(coverH) => onLook({ coverH })} />
-        </Part>
-      )}
-      {coverImage ? (
-        <>
-          <Part title={t('look.coverDim')}>
-            <Slide name={t('look.coverDim')} low={t('look.lightest')} high={t('look.darkest')} min={0} max={70} step={5} value={look.coverDim} onChange={(coverDim) => onLook({ coverDim })} />
-          </Part>
-          <Part title={t('look.coverPos')}>
-            <Slide name={t('look.coverPos')} low={t('look.top')} high={t('look.foot')} min={0} max={100} step={5} value={look.coverPos} onChange={(coverPos) => onLook({ coverPos })} />
-          </Part>
-        </>
+      {look.layout !== 'minimal' || coverImage ? (
+        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreCover')} testID="cover-more">
+          {look.layout !== 'minimal' && (
+            <Part title={t('look.coverHeight')}>
+              <Slide name={t('look.coverHeight')} low={t('look.short')} high={t('look.tall')} min={COVER_H.min} max={COVER_H.max} step={10} value={look.coverH ?? OWN_HEIGHT[look.layout]} onChange={(coverH) => onLook({ coverH })} />
+            </Part>
+          )}
+          {coverImage ? (
+            <>
+              <Part title={t('look.coverDim')}>
+                <Slide name={t('look.coverDim')} low={t('look.lightest')} high={t('look.darkest')} min={0} max={70} step={5} value={look.coverDim} onChange={(coverDim) => onLook({ coverDim })} />
+              </Part>
+              <Part title={t('look.coverPos')}>
+                <Slide name={t('look.coverPos')} low={t('look.top')} high={t('look.foot')} min={0} max={100} step={5} value={look.coverPos} onChange={(coverPos) => onLook({ coverPos })} />
+              </Part>
+            </>
+          ) : null}
+        </Fold>
       ) : null}
     </>
   );

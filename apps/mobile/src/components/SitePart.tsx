@@ -15,7 +15,7 @@ export type CardReading =
   | { ok: false; error: 'notCard' | 'read' };
 
 export type FromSite =
-  | { type: 'edit'; part: string }
+  | { type: 'edit'; part: string; /** The one line of it that was pressed, by its name in the card's details. */ field?: string }
   | { type: 'pick'; key: string }
   | { type: 'height'; height: number }
   | { type: 'reading'; phase: 'loading' | 'reading'; progress: number }
