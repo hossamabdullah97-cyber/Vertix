@@ -46,8 +46,8 @@ const PLACES: Record<string, Place> = {
   details: { page: 'look', group: 'details' },
   settings: { page: 'data', settings: true },
 };
-/** What stays in sight of the card while its look is being chosen below. */
-const KEPT = 176;
+/** What stays in sight of the card while its look is being chosen below, and while its details are written (over a keyboard there is less room). */
+const KEPT = { look: 176, data: 132 };
 const GROUPS = 54;
 /** The part of the card a detail of its look is about, by the names the card's page gives them. */
 const PARTS_OF: Record<LookDetail, string | null> = { cover: 'cover', layout: 'cover', name: 'identity', apps: 'action', sections: 'section', buttons: 'main', language: 'cover' };
@@ -87,7 +87,7 @@ function Editor({ start }: { start: Place }) {
   /** The card's room over the sheet, and how far the sheet comes up over it. */
   const stage = settings ? 0 : Math.round(Math.max(240, Math.min(420, windowHeight * 0.42)));
   // The card's own buttons stand at its foot: while they are being chosen the sheet stays below them.
-  const lift = look ? (group === 'details' && detail === 'buttons' ? 0 : stage - KEPT) : stage;
+  const lift = look ? (group === 'details' && detail === 'buttons' ? 0 : stage - KEPT.look) : settings ? 0 : stage - KEPT.data;
   // Another page, or another group, starts at its top.
   useEffect(() => {
     at.current = 0;
@@ -110,14 +110,17 @@ function Editor({ start }: { start: Place }) {
         row.measureLayout(box, (_x, top) => {
           // Where it is now on the sheet, which has come up by as much as it was scrolled at first.
           const seen = top - at.current + Math.min(at.current, lift);
-          if (seen > windowHeight * 0.24 || seen < 0) scroll.current?.scrollTo({ y: Math.max(0, top + lift - 6), animated: true });
+          if (seen > 90 || seen < 0) scroll.current?.scrollTo({ y: Math.max(0, top + lift - 6), animated: true });
         }, () => undefined);
       }, 60);
     },
-    [lift, windowHeight],
+    [lift],
   );
   const parts = useRef<Record<string, View | null>>({});
+  /** The part of the details gone to: the card shows it too. */
+  const [written, setWritten] = useState<string | null>(null);
   const showPart = useCallback((part: string) => {
+    setWritten(part);
     setTimeout(() => {
       const [row, box] = [parts.current[part], content.current];
       if (row && box) row.measureLayout(box, (_x, top) => scroll.current?.scrollTo({ y: Math.max(0, top + lift - 14), animated: true }), () => undefined);
@@ -190,7 +193,7 @@ function Editor({ start }: { start: Place }) {
   // What is on the sheet waits while the sheet moves, so one finger moves one thing.
   const hold = y.interpolate({ inputRange: [0, Math.max(1, lift)], outputRange: [0, lift], extrapolate: 'clamp' });
   /** The part of the card to have in sight: the one being written, or the one whose look is being chosen. */
-  const about = look && group === 'details' && detail ? PARTS_OF[detail] : look ? 'cover' : null;
+  const about = look ? (group === 'details' && detail ? PARTS_OF[detail] : 'cover') : written === 'apps' ? 'action' : written === 'content' ? 'section' : written === 'payments' ? 'payments' : 'cover';
   const firstShown = s.actions.find((x) => x.isActive)?.id;
   const focus = s.live.part ?? (about === 'action' ? (firstShown ? `action:${firstShown}` : null) : about === 'section' ? (s.sections[0] ? `section:${s.sections[0].id}` : null) : about);
 
