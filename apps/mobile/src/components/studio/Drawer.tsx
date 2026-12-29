@@ -36,6 +36,9 @@ export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, 
   const { bottom } = useSafeAreaInsets();
   const [full, setFull] = useState(0);
   const [room, setRoom] = useState(0);
+  /** What stands over it on the screen: the keyboard is measured from the top of that. */
+  const [above, setAbove] = useState(0);
+  const outer = useRef<View>(null);
   const [y] = useState(() => new Animated.Value(2000));
   const [came] = useState(() => new Animated.Value(1));
   const [shown, setShown] = useState(open);
@@ -107,8 +110,15 @@ export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, 
 
   return (
     // (A browser scrolls what is only hidden, to show what was pressed.)
-    <View pointerEvents="box-none" onLayout={(e) => setFull(e.nativeEvent.layout.height)} style={[StyleSheet.absoluteFill, { overflow: Platform.OS === 'web' ? ('clip' as 'hidden') : 'hidden' }]}>
-      <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={{ flex: 1 }}>
+    <View
+      ref={outer}
+      pointerEvents="box-none"
+      onLayout={(e) => {
+        setFull(e.nativeEvent.layout.height);
+        outer.current?.measureInWindow((_x, top) => setAbove(top || 0));
+      }}
+      style={[StyleSheet.absoluteFill, { overflow: Platform.OS === 'web' ? ('clip' as 'hidden') : 'hidden' }]}>
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={above} pointerEvents="box-none" style={{ flex: 1 }}>
         <View pointerEvents="box-none" onLayout={(e) => setRoom(e.nativeEvent.layout.height)} style={{ flex: 1 }}>
           {shown && full > 0 ? (
             <Animated.View accessibilityViewIsModal={false} testID="drawer" style={{ position: 'absolute', top: 0, start: 0, end: 0, height: full + 60, backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0 -10px 28px -12px rgba(15, 28, 58, 0.3)', transform: [{ translateY: y }] }}>
