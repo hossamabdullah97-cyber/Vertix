@@ -49,6 +49,7 @@ function copies() {
   return [
     ...RULES.map((n) => [join(app, 'src/web', `${n}.ts`), adapt(`apps/web/lib/${n}.ts`, read(join(web, 'lib', `${n}.ts`)))]),
     [join(app, 'src/web/team-look.ts'), adapt('packages/shared/src/team-look.ts', read(join(app, '../../packages/shared/src/team-look.ts')))],
+    [join(app, 'src/web/app-control.ts'), adapt('packages/shared/src/app-control.ts', read(join(app, '../../packages/shared/src/app-control.ts')))],
     [join(app, 'src/web/work-days.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'const SUN_THU_ZONES', 'export function defaultWorkDays'))],
     [join(app, 'src/web/capabilities.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'export const PERMISSION_AREAS', 'export function capabilitiesOf'))],
     [join(app, 'src/web/ready-messages.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'export const TEMPLATE_FIELDS', 'export function renderTemplate'))],

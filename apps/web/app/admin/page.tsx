@@ -16,10 +16,11 @@ import { Errors } from '@/components/admin/Errors';
 import { Support } from '@/components/admin/Support';
 import { Status } from '@/components/admin/Status';
 import { Usage } from '@/components/admin/Usage';
+import { Apps } from '@/components/admin/Apps';
 import type { AdminOrg } from '@/components/admin/shared';
 
-type Tab = 'overview' | 'workspaces' | 'people' | 'chips' | 'jobs' | 'errors' | 'support' | 'status' | 'usage' | 'log';
-const TABS: Tab[] = ['overview', 'workspaces', 'people', 'chips', 'jobs', 'errors', 'support', 'status', 'usage', 'log'];
+type Tab = 'overview' | 'workspaces' | 'people' | 'chips' | 'jobs' | 'errors' | 'support' | 'status' | 'usage' | 'apps' | 'log';
+const TABS: Tab[] = ['overview', 'workspaces', 'people', 'apps', 'chips', 'jobs', 'errors', 'support', 'status', 'usage', 'log'];
 
 /**
  * The platform's own console, for the people who run Vertex Connect: every
@@ -90,6 +91,7 @@ export default function AdminConsole() {
           {tab === 'support' && <Support />}
           {tab === 'status' && <Status />}
           {tab === 'usage' && <Usage />}
+          {tab === 'apps' && <Apps onErrors={() => choose('errors')} />}
           {tab === 'log' && <AuditLog />}
         </>
       )}

@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { APP_PARTS, APP_PLATFORMS } from './app-control';
 
 export * from './team-look';
+export * from './app-control';
 
 // ===========================================================================
 //  Shared enums (mirror Prisma)
@@ -1269,6 +1271,82 @@ export function deviceLabel(ua: string | null | undefined): string {
   const { browser, os } = describeDevice(ua);
   if (browser && os) return `${browser} on ${os}`;
   return browser ?? os ?? 'Unknown device';
+}
+
+/** Which phone app a user agent is, if it is one (see apps/mobile/src/lib/api.ts). */
+export function appPlatformOf(ua: string | null | undefined): 'android' | 'ios' | null {
+  if (!ua || !/VertexConnectApp\//.test(ua)) return null;
+  return /Android/.test(ua) ? 'android' : 'ios';
+}
+
+/** What the phone app says of itself each time it opens. */
+export const appOpenSchema = z.object({
+  /** Made by the app on this phone the first time it opens; says nothing about the phone. */
+  id: z.string().uuid(),
+  platform: z.enum(APP_PLATFORMS),
+  model: z.string().trim().max(80).optional(),
+  os: z.string().trim().max(40).optional(),
+  version: z.string().trim().max(40).optional(),
+  /** When the version it runs was made. */
+  updateAt: z.string().datetime().optional(),
+  lang: z.enum(['en', 'ar']).optional(),
+});
+export type AppOpenInput = z.infer<typeof appOpenSchema>;
+
+const appWordsSchema = z
+  .object({ en: z.string().trim().max(300).default(''), ar: z.string().trim().max(300).default('') })
+  .refine((w) => !!(w.en || w.ar), { message: 'Write it in one language at least', path: ['en'] });
+const webLink = z.string().trim().max(500).url().refine((u) => /^https?:\/\//.test(u), { message: 'A web address, please' });
+
+/** A change to what one platform's app is told; what is left out stays, null clears it. */
+export const appControlSchema = z.object({
+  minUpdateAt: z.string().datetime().nullable().optional(),
+  maintenance: appWordsSchema.nullable().optional(),
+  notice: z.intersection(appWordsSchema, z.object({ url: webLink.nullable().default(null) })).nullable().optional(),
+  off: z.array(z.enum(APP_PARTS)).optional(),
+  link: webLink.nullable().optional(),
+});
+export type AppControlInput = z.infer<typeof appControlSchema>;
+
+/** One phone with the app, as the console lists it. */
+export interface AppDeviceView {
+  id: string;
+  platform: 'android' | 'ios';
+  /** Null on versions that did not say yet. */
+  model: string | null;
+  os: string | null;
+  version: string | null;
+  updateAt: string | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  /** Signed in now: what signing it out needs. */
+  sessionId: string | null;
+  user: { id: string; name: string | null; email: string } | null;
+}
+
+export interface AppPlatformView {
+  devices: number;
+  signedIn: number;
+  people: number;
+  newPeople: number;
+  today: number;
+  week: number;
+  month: number;
+  /** Times the download link was opened in the last 30 days. */
+  downloads: number;
+  /** Phones a notification can reach. */
+  reach: number;
+  errors: number;
+  versions: { updateAt: string | null; version: string | null; devices: number }[];
+  rules: { minUpdateAt: string | null; maintenance: { en: string; ar: string } | null; notice: { id: string; en: string; ar: string; url: string | null } | null; off: string[]; link: string | null };
+}
+
+export interface AppsView {
+  android: AppPlatformView;
+  ios: AppPlatformView;
+  /** In the last 30 days: who used the app, the website, or both. */
+  where: { app: number; web: number; both: number };
+  daily: { day: string; android: number; ios: number }[];
 }
 
 // ===========================================================================

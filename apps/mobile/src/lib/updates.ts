@@ -46,5 +46,8 @@ export function useUpdateWatch() {
 /** A version is downloaded and waits for a restart. */
 export const useUpdateReady = () => Updates.useUpdates().isUpdatePending;
 
+/** For trying the rules on versions in the browser copy of the app, which has none of its own. */
+const PRETEND = process.env.EXPO_PUBLIC_MADE_AT;
+
 /** When the version on show was made (null outside a real build). */
-export const versionDate = () => (on() ? Updates.createdAt : null);
+export const versionDate = () => (on() ? Updates.createdAt : PRETEND ? new Date(PRETEND) : null);

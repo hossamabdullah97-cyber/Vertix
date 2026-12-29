@@ -1,6 +1,7 @@
 import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
 import type { Request } from 'express';
 import type { Observable } from 'rxjs';
+import { appPlatformOf } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** The first part of an API path → the feature it belongs to; null counts only as "used the product". */
@@ -40,7 +41,7 @@ export const dayOf = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
  * Notes that a signed-in person used the product today, and which part of
- * it: one row per person, day and feature, written at most once per process
+ * it, and where from: one row per person, day and feature, written at most once per process
  * (a set in memory remembers what today already has). Calls made with an
  * API key, platform administration and public pages don't count.
  */
@@ -58,20 +59,20 @@ export class UsageTracker implements NestInterceptor {
       const userId = req.user?.sub;
       if (userId && !req.apiAuth && !userId.startsWith('apikey:')) {
         const feature = featureOf(req.originalUrl ?? req.url ?? '');
-        if (feature !== undefined) this.note(userId, feature);
+        if (feature !== undefined) this.note(userId, feature, appPlatformOf(req.headers?.['user-agent']) ?? 'web');
       }
     }
     return next.handle();
   }
 
   /** Records the day's use; never in the way of the request. */
-  note(userId: string, feature: string | null, now = new Date()) {
+  note(userId: string, feature: string | null, from: 'web' | 'android' | 'ios' = 'web', now = new Date()) {
     const day = dayOf(now);
     if (day !== this.seenDay) {
       this.seen = new Set();
       this.seenDay = day;
     }
-    const rows = [{ userId, day, feature: '_' }, ...(feature ? [{ userId, day, feature }] : [])].filter((r) => !this.seen.has(`${r.userId}|${r.feature}`));
+    const rows = [{ userId, day, feature: '_' }, { userId, day, feature: `on:${from}` }, ...(feature ? [{ userId, day, feature }] : [])].filter((r) => !this.seen.has(`${r.userId}|${r.feature}`));
     if (!rows.length) return;
     for (const r of rows) this.seen.add(`${r.userId}|${r.feature}`);
     void this.prisma.client.activityDay.createMany({ data: rows, skipDuplicates: true }).catch((e) => {

@@ -1085,5 +1085,26 @@
     "roleSaved": "Role saved",
     "roleDeleted": "Role deleted",
     "exported": "File saved"
+  },
+  "control": {
+    "update": {
+      "title": "Update to go on",
+      "body": "This version is no longer supported. The new one takes a moment, and everything you have stays as it is.",
+      "now": "Update now",
+      "failed": "Couldn’t update. Check your connection and try again."
+    },
+    "maintenance": {
+      "title": "Back shortly",
+      "again": "Try again"
+    },
+    "off": {
+      "title": "Off for now",
+      "body": "We’re working on this part. The rest of the app works as usual.",
+      "back": "Go back"
+    },
+    "notice": {
+      "more": "Find out more",
+      "close": "Close"
+    }
   }
 }

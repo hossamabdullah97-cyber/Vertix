@@ -10,7 +10,7 @@ test('using the app is counted per day and feature, and the admin console shows 
   await account.api('/leads');
   await account.api('/cards');
   const id = account.userId.replace(/[^a-z0-9]/gi, '');
-  await expect.poll(() => sql(`SELECT string_agg(feature, ',' ORDER BY feature) FROM activity_days WHERE "userId" = '${id}'`)).toBe('_,cards,leads');
+  await expect.poll(() => sql(`SELECT string_agg(feature, ',' ORDER BY feature) FROM activity_days WHERE "userId" = '${id}'`)).toBe('_,cards,leads,on:web');
 
   expect((await account.api('/admin/usage')).status).toBe(403);
   const admin = await newAccount('E2E Usage Admin');

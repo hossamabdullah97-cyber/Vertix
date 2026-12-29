@@ -148,8 +148,8 @@ describe('PushService on phones with the app', () => {
     await service.registerApp('u2', { token: 'ExponentPushToken[aaa]', platform: 'ios', lang: 'ar' });
     expect(db.appPushToken.upsert).toHaveBeenCalledWith({
       where: { token: 'ExponentPushToken[aaa]' },
-      create: { userId: 'u2', token: 'ExponentPushToken[aaa]', platform: 'ios', lang: 'ar' },
-      update: { userId: 'u2', platform: 'ios', lang: 'ar' },
+      create: { userId: 'u2', token: 'ExponentPushToken[aaa]', platform: 'ios', lang: 'ar', sessionId: null },
+      update: { userId: 'u2', platform: 'ios', lang: 'ar', sessionId: null },
     });
     await service.unregisterApp('u2', 'ExponentPushToken[aaa]');
     expect(db.appPushToken.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u2', token: 'ExponentPushToken[aaa]' } });

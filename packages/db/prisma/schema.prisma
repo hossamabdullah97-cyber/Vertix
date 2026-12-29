@@ -79,6 +79,7 @@ model User {
   visitors           Visitor[]
   pushSubscriptions  PushSubscription[]      @relation("PushSubscriptions")
   appPushTokens      AppPushToken[]
+  appInstalls        AppInstall[]       @relation("AppInstalls")
   appSignInCodes     AppSignInCode[]
   goals              Goal[]                  @relation("GoalMember")
   authSessions       AuthSession[]           @relation("AuthSessions")
@@ -684,6 +685,8 @@ model AppPushToken {
   platform   String
   /// The language the notifications on this phone are written in: en | ar.
   lang       String    @default("en")
+  /// The sign-in it was given with: signing that device out ends it too.
+  sessionId  String?
   createdAt  DateTime  @default(now())
   lastUsedAt DateTime?
 
@@ -691,6 +694,64 @@ model AppPushToken {
 
   @@index([userId])
   @@map("app_push_tokens")
+}
+
+/// A phone the app is on, as it says of itself when it opens. The id is made
+/// by the app on that phone; whoever last signed in there owns the row.
+model AppInstall {
+  id          String    @id
+  /// android | ios
+  platform    String
+  userId      String?
+  /// The device's sign-in (auth_sessions), while there is one.
+  sessionId   String?
+  model       String?
+  os          String?
+  version     String?
+  /// When the version it runs was made.
+  updateAt    DateTime?
+  lang        String?
+  opens       Int       @default(1)
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+
+  user User? @relation("AppInstalls", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([platform, lastSeenAt])
+  @@index([userId])
+  @@map("app_installs")
+}
+
+/// What each platform's app is told when it opens (the admin console's Apps
+/// tab). No row: nothing is asked of it.
+model AppControl {
+  /// android | ios
+  platform    String    @id
+  /// Versions made before this must be updated.
+  minUpdateAt DateTime?
+  /// { en, ar }: closed for now.
+  maintenance Json?
+  /// { id, en, ar, url }: a line above the pages.
+  notice      Json?
+  /// Parts switched off (APP_PARTS).
+  off         String[]  @default([])
+  /// Where the download link leads, instead of the built-in one.
+  link        String?
+  updatedAt   DateTime  @updatedAt
+
+  @@map("app_controls")
+}
+
+/// Times the app's download link was opened, a day at a time.
+model AppLinkDay {
+  /// YYYY-MM-DD, UTC
+  day      String
+  /// android | ios | desktop
+  platform String
+  count    Int    @default(0)
+
+  @@id([day, platform])
+  @@map("app_link_days")
 }
 
 /// A ready message a team sends leads (WhatsApp or email), with {{name}}-style
@@ -1706,7 +1767,8 @@ model ActivityDay {
   userId  String
   /// YYYY-MM-DD, UTC
   day     String
-  /// _ | leads | cards | chips | analytics | team | integrations | billing | notifications | help
+  /// _ | leads | cards | chips | analytics | team | integrations | billing | notifications | help,
+  /// and where from: on:web | on:android | on:ios
   feature String
 
   @@id([userId, day, feature])

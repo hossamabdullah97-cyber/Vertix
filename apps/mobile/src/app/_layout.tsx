@@ -15,6 +15,7 @@ import { catchUnhandled, reportError, setScreen } from '@/lib/errors';
 import { comeBack, startI18n } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
 import { startLook } from '@/lib/look';
+import { useCheckIn } from '@/lib/app-control';
 import { tellLanguage } from '@/lib/tell-language';
 import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
@@ -24,6 +25,7 @@ import { Cropper } from '@/components/Cropper';
 import { Sources } from '@/components/Sources';
 import { Toasts } from '@/components/Toast';
 import { UpdateBar } from '@/components/UpdateBar';
+import { AppGate, AppNotice } from '@/components/AppGate';
 import { LockScreen } from '@/components/LockScreen';
 import { startReminders } from '@/lib/reminders';
 import { notificationOpened, notificationUrl, useLastNotificationResponse } from '@/lib/push';
@@ -90,6 +92,7 @@ function Navigator() {
   const c = scheme === 'dark' ? palettes.dark : palettes.light;
   const pathname = usePathname();
   useEffect(() => setScreen(pathname), [pathname]);
+  useCheckIn(status);
 
   useEffect(() => {
     if (status !== 'loading') void SplashScreen.hideAsync().catch(() => undefined);
@@ -170,10 +173,12 @@ function Navigator() {
       </Stack>
       {signedIn && <OnPhone />}
       <UpdateBar />
+      <AppNotice />
       <Toasts />
       <Sources />
       <Cropper />
       {signedIn && lock.locked && <LockScreen onUnlocked={lock.unlocked} onSignOut={() => void signOut()} />}
+      <AppGate />
     </>
   );
 }
