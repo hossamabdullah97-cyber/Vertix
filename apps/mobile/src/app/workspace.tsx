@@ -155,7 +155,7 @@ export default function WorkspaceSettings() {
           {canChangeRoles(me) && !own ? (
             <>
               <Divider />
-              <Setting icon="lock" title={t('sections.sso')} now={t('translation:workspace.sso')} onPress={() => router.push({ pathname: '/web', params: { path: '/workspace?section=sso', title: t('sections.sso') } })} />
+              <Setting icon="lock" title={t('sections.sso')} now={t('translation:workspace.sso')} onPress={() => router.push('/company/sso')} />
             </>
           ) : null}
           {me?.role === 'OWNER' ? (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
@@ -7,7 +7,7 @@ import { number } from '@/lib/format';
 import { currentLang } from '@/lib/i18n';
 import { MAX_ROWS, peopleInFile, peopleInText, type People, type PeopleProblem } from '@/lib/people-file';
 import { saveFile } from '@/lib/save-file';
-import { canPickFiles } from '@/lib/upload';
+import { canPickFiles, pickSheet } from '@/lib/upload';
 import { useApi } from '@/lib/use-api';
 import { templateCsv } from '@/web/import-members';
 import { Quiet } from '../studio/parts';
@@ -27,7 +27,6 @@ interface Usage {
   limits: { members: number | null };
   usage: { members: number };
 }
-const SHEETS = ['text/csv', 'text/comma-separated-values', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
 /** As many rows as are looked over on a phone; the rest are counted. */
 const SHOWN = 60;
 
@@ -54,14 +53,8 @@ export function ImportPeople({ open, onClose, onDone }: { open: boolean; onClose
   async function pick() {
     setError(null);
     try {
-      // Loaded only where it is there: loading it is what fails on an older build.
-      const DocumentPicker = require('expo-document-picker') as typeof import('expo-document-picker');
-      const got = await DocumentPicker.getDocumentAsync({ type: Platform.OS === 'web' ? ['.xlsx', '.csv'] : SHEETS, copyToCacheDirectory: true });
-      const f = got.canceled ? null : got.assets[0];
-      if (!f) return;
-      const { File } = f.file ? { File: null } : (require('expo-file-system') as typeof import('expo-file-system'));
-      const file = f.file ?? new File!(f.uri);
-      look(await peopleInFile(f.name, () => file.arrayBuffer(), () => file.text()), f.name);
+      const file = await pickSheet();
+      if (file) look(await peopleInFile(file.name, file.bytes, file.text), file.name);
     } catch {
       setError(t('import.errors.read'));
     }

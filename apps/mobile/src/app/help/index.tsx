@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Mark } from '@/components/Setting';
 import { Choice } from '@/components/studio/parts';
 import { Badge, Button, Card, Divider, Empty, Field, ListItem, Notice, Screen, SearchField, SectionTitle, Sheet, Text } from '@/components/ui';
@@ -27,7 +27,9 @@ export default function Help() {
   const { ui, categories } = HELP[lang];
   const [q, setQ] = useState('');
   const [topic, setTopic] = useState<HelpCategory | null>(null);
-  const [writing, setWriting] = useState(false);
+  // Asked for from an article that did not help.
+  const { write } = useLocalSearchParams<{ write?: string }>();
+  const [writing, setWriting] = useState(!!write);
   const asked = useApi<Asked[]>('/support/requests');
   const found = useMemo(() => (q.trim() ? searchHelp(lang, q) : topic ? articlesIn(lang, topic) : null), [lang, q, topic]);
   const popular = HELP_ARTICLES.filter((a) => a.popular).map((a) => article(lang, a.slug)!);

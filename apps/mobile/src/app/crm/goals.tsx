@@ -4,8 +4,9 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { amount, GOAL_METRICS, type GoalMetric, type GoalPeriod, type Goals, type GoalScope } from '@/components/Goals';
 import { Choice, Quiet } from '@/components/studio/parts';
-import { Button, Card, Divider, Field, LoadingPage, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, Divider, Empty, Field, LoadingPage, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 
 export interface Member {
@@ -19,7 +20,11 @@ export interface Member {
 export default function GoalsScreen() {
   const { t } = useTranslation('dashboard');
   const goals = useApi<Goals>('/goals');
-  const members = useApi<Member[]>('/orgs/members');
+  const may = !!goals.data?.canEdit;
+  const { workspace } = useSession();
+  // Someone on their own has a goal, not a team's.
+  const alone = workspace?.org.kind === 'PERSONAL';
+  const members = useApi<Member[]>(may && !alone ? '/orgs/members' : null);
   const [metric, setMetric] = useState<GoalMetric>('LEADS');
   const [period, setPeriod] = useState<GoalPeriod>('WEEK');
   const [scope, setScope] = useState<GoalScope>('TEAM');
@@ -46,7 +51,7 @@ export default function GoalsScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Screen edges={[]}>
-        <Stack.Screen options={{ title: t('goals.editTitle') }} />
+        <Stack.Screen options={{ title: t(alone ? 'translation:more.rows.goals.title' : 'goals.editTitle') }} />
         <Text tone="muted">{t('goals.editSubtitle')}</Text>
         {error ? <Notice tone="danger">{error}</Notice> : null}
         {goals.data?.goals.length ? (
@@ -63,21 +68,22 @@ export default function GoalsScreen() {
                       {t(`goals.period.${g.period}`)} · {g.scope === 'MEMBER' ? g.user?.name || g.user?.email : t(`goals.scope.${g.scope}`)}
                     </Text>
                   </View>
-                  <Quiet label={t('goals.remove')} tone="danger" disabled={busy} onPress={() => void run(() => api(`/goals/${g.id}`, { method: 'DELETE' }))} />
+                  {may ? <Quiet label={t('goals.remove')} tone="danger" disabled={busy} onPress={() => void run(() => api(`/goals/${g.id}`, { method: 'DELETE' }))} /> : null}
                 </Row>
               </View>
             ))}
           </Card>
         ) : null}
-        <SectionTitle>{t('goals.add')}</SectionTitle>
+        {!may && !goals.data?.goals.length ? <Empty icon="bars-up" title={t('translation:more.goalsNone')} /> : null}
+        {may ? <><SectionTitle>{t('goals.add')}</SectionTitle>
         <Card style={{ gap: 14 }}>
           <Choice label={t('goals.fields.metric')} value={metric} onChange={setMetric} options={GOAL_METRICS.map((m) => ({ value: m, label: t(`goals.metric.${m}`) }))} />
           <Choice label={t('goals.fields.period')} value={period} onChange={setPeriod} options={(['WEEK', 'MONTH'] as const).map((p) => ({ value: p, label: t(`goals.periodLong.${p}`) }))} />
-          <Choice label={t('goals.fields.scope')} value={scope} onChange={setScope} options={(['TEAM', 'EACH', 'MEMBER'] as const).map((s) => ({ value: s, label: t(`goals.scopeLong.${s}`) }))} />
+          {alone ? null : <Choice label={t('goals.fields.scope')} value={scope} onChange={setScope} options={(['TEAM', 'EACH', 'MEMBER'] as const).map((s) => ({ value: s, label: t(`goals.scopeLong.${s}`) }))} />}
           {scope === 'MEMBER' && <Choice label={t('goals.fields.member')} value={userId} onChange={setUserId} options={[{ value: '', label: '—' }, ...(members.data ?? []).filter((m) => m.status === 'ACTIVE').map((m) => ({ value: m.user.id, label: m.user.name || m.user.email }))]} />}
           <Field label={t(metric === 'WON_VALUE' ? 'goals.fields.targetMoney' : 'goals.fields.target')} value={target} onChangeText={setTarget} keyboardType="number-pad" hint={t(`goals.counts.${metric}`)} testID="goal-target" />
           <Button label={t('goals.save')} busy={busy} disabled={!ok} onPress={() => void run(() => api('/goals', { method: 'PUT', json: { metric, period, scope, ...(scope === 'MEMBER' ? { userId } : {}), target: n } }))} testID="goal-save" />
-        </Card>
+        </Card></> : null}
       </Screen>
     </KeyboardAvoidingView>
   );

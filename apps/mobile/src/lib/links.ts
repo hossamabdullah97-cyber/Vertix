@@ -35,6 +35,8 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
     const view = url.searchParams.get('view');
     return withOrg(view === 'cards' || view === 'chips' || view === 'team' || view === 'leads' ? `/stats/${view}` : '/stats');
   }
+  const occasion = /^\/analytics\/events\/([^/]+)$/.exec(path);
+  if (occasion) return withOrg(`/crm/occasion/${occasion[1]}`);
   if (path === '/follow-ups') return withOrg('/follow-ups');
   if (path === '/tags') return withOrg('/chips');
   if (path === '/team') {
@@ -47,6 +49,7 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
     return to.size ? `/company/integrations?${to}` : '/company/integrations';
   }
   if (path === '/workspace' && url.searchParams.get('section') === 'files') return withOrg('/company/files');
+  if (path === '/workspace' && url.searchParams.get('section') === 'sso') return withOrg('/company/sso');
   if (path === '/workspace' && !url.searchParams.get('section')) return withOrg('/workspace');
   if (path === '/billing') return withOrg('/billing');
   if (path === '/account' || path === '/invitations' || path === '/help') return path;

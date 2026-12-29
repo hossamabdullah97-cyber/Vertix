@@ -205,6 +205,8 @@ function useStudioState(initial: FullCard) {
   };
   const undo = at > 0 || now !== lastSaved.current ? () => restore(now !== history[at] && restoring.current === null ? at : at - 1) : undefined;
 
+  const redo = now === history[at] && at < history.length - 1 ? () => restore(at + 1) : undefined;
+
   // ---------------------------------------------------------------- who and how it looks
 
   const { slug, theme, vcardData: vcard } = body;
@@ -416,6 +418,7 @@ function useStudioState(initial: FullCard) {
     offered,
     offerColors,
     undo,
+    redo,
     saveState,
     error,
     clearError: () => setError(''),

@@ -1,3 +1,4 @@
+import { fold } from '@/web/help';
 /** A lead as the API lists it (GET /leads). The same rules as the web (apps/web/lib/crm.ts). */
 export interface Lead {
   id: string;
@@ -89,12 +90,12 @@ export function whatsappHref(phone: string, text?: string): string | null {
 
 /** Leads matching what was typed: name, company, email or phone. */
 export function search<T extends Pick<Lead, 'name' | 'company' | 'email' | 'phone'>>(leads: T[], q: string): T[] {
-  const s = q.trim().toLowerCase();
+  const s = fold(q.trim());
   if (!s) return leads;
   const digits = s.replace(/\D/g, '');
   return leads.filter(
     (l) =>
-      [l.name, l.company, l.email].some((v) => v?.toLowerCase().includes(s)) ||
+      [l.name, l.company, l.email].some((v) => v && fold(v).includes(s)) ||
       (digits.length >= 3 && (l.phone ?? '').replace(/\D/g, '').includes(digits)),
   );
 }

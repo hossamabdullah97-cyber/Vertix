@@ -14,6 +14,8 @@ import { api } from '@/lib/api';
 import { catchUnhandled, reportError, setScreen } from '@/lib/errors';
 import { comeBack, startI18n } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
+import { startLook } from '@/lib/look';
+import { tellLanguage } from '@/lib/tell-language';
 import { startOutbox } from '@/lib/outbox';
 import { useAppLock } from '@/lib/lock';
 import { OnPhone } from '@/components/OnPhone';
@@ -65,7 +67,7 @@ export default function RootLayout() {
   const [loaded] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold });
   const [i18nReady, setI18nReady] = useState(false);
   useEffect(() => {
-    void startI18n().then(() => setI18nReady(true));
+    void Promise.all([startI18n(), startLook()]).then(() => setI18nReady(true));
   }, []);
   if (!loaded || !i18nReady) return null;
   return (
@@ -81,9 +83,9 @@ export default function RootLayout() {
 
 /** Signed in, the app; signed out, the sign-in screen. Nothing else is reachable without a session. */
 function Navigator() {
-  const { status, signOut } = useSession();
+  const { status, me, signOut } = useSession();
   const lock = useAppLock(status === 'signedIn');
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const scheme = useColorScheme();
   const c = scheme === 'dark' ? palettes.dark : palettes.light;
   const pathname = usePathname();
@@ -110,6 +112,11 @@ function Navigator() {
   }, [status, response]);
 
   useEffect(() => (status === 'signedIn' ? startReminders() : undefined), [status]);
+  const person = status === 'signedIn' ? me?.sub : undefined;
+  const lang = i18n.language === 'ar' ? 'ar' : 'en';
+  useEffect(() => {
+    if (person) void tellLanguage(person, lang);
+  }, [person, lang]);
 
   // The language was changed and the app started again for it: back to where that was.
   useEffect(() => {
@@ -142,7 +149,7 @@ function Navigator() {
           <Stack.Screen name="follow-ups" options={{ title: t('followUps.title') }} />
           <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal', animation: 'slide_from_bottom' }} />
-          {['crm/duplicates', 'crm/notes', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'company/index', 'company/files', 'company/integrations', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
+          {['crm/duplicates', 'crm/notes', 'crm/activity', 'crm/import', 'crm/occasion/[id]', 'search', 'company/sso', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'company/index', 'company/files', 'company/integrations', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
             <Stack.Screen key={name} name={name} options={{ title: '' }} />
           ))}
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />

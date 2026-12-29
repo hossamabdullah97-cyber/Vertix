@@ -31,7 +31,8 @@ describe('appRoute', () => {
     expect(appRoute('/team')).toBe('/team');
     expect(appRoute('/integrations?tab=webhooks&org=o1')).toBe('/company/integrations?tab=webhooks&org=o1');
     expect(appRoute('vertexconnect://company/integrations?connected=hubspot')).toBe('/company/integrations?connected=hubspot');
-    expect(appRoute('/workspace?section=sso')).toBe('/web?path=%2Fworkspace%3Fsection%3Dsso');
+    expect(appRoute('/workspace?section=sso')).toBe('/company/sso');
+    expect(appRoute('/analytics/events/o1?org=o2')).toBe('/crm/occasion/o1?org=o2');
   });
 
   it("leaves visitors' pages and other sites alone", () => {

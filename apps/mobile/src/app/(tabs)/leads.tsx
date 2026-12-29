@@ -11,7 +11,7 @@ import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
 import { Button, Card, Empty, Forward, Ghost, ListItem, Notice, Row, SearchField, Text } from '@/components/ui';
-import { awaitsReply, filterLeads, partOf, search, type Interest, type Lead, type LeadFilter, type Task } from '@/lib/crm';
+import { awaitsReply, filterLeads, partOf, search, type Interest, type Lead, type LeadFilter, type Stage, type Task } from '@/lib/crm';
 import { isDue, type FollowUp } from '@/lib/follow-ups';
 import { cap, date, number } from '@/lib/format';
 import { tick } from '@/lib/haptic';
@@ -49,13 +49,16 @@ export default function Leads() {
   const due = (tasks.data ?? []).filter((x) => !x.completed && x.dueDate && new Date(x.dueDate).getTime() <= new Date().setHours(23, 59, 59, 999)).length;
 
   // When they were last heard from: the time shown beside them.
+  const stages = useApi<Stage[]>('/leads/stages');
+  // One in no stage stands in the first, as on the website.
+  const firstStage = useMemo(() => [...(stages.data ?? [])].sort((a, b) => a.order - b.order)[0]?.id, [stages.data]);
   const seenAt = useCallback((l: Lead) => by.get(l.id)?.sign.at ?? l.createdAt, [by]);
   const shown = useMemo(() => {
-    const list = search(filterLeads(data ?? [], filter, Date.now(), (l) => by.get(l.id)?.warmth ?? l.temperature), q).filter((l) => (!narrow.source || l.source === narrow.source) && l.value >= narrow.minValue);
+    const list = search(filterLeads(data ?? [], filter, Date.now(), (l) => by.get(l.id)?.warmth ?? l.temperature), q).filter((l) => (!narrow.source || l.source === narrow.source) && (!narrow.stage || (l.stageId ?? firstStage) === narrow.stage) && l.value >= narrow.minValue);
     // Those heard from last first; narrowed to some, the most interested of them first.
     if (filter === 'all') return [...list].sort((a, b) => seenAt(b).localeCompare(seenAt(a)));
     return [...list].sort((a, b) => (by.get(b.id)?.score ?? 0) - (by.get(a.id)?.score ?? 0));
-  }, [data, by, seenAt, filter, q, narrow]);
+  }, [data, by, seenAt, filter, q, narrow, firstStage]);
   // Under the day or the month they were last heard from; a search or a filter is one list.
   const parted = filter === 'all' && !q.trim();
   const rows = useMemo(() => {
@@ -69,7 +72,7 @@ export default function Leads() {
     return out;
   }, [shown, parted, seenAt]);
   const partName = (p: string) => (/^\d/.test(p) ? cap(date(`${p}-15T12:00:00`, { month: 'long', year: p.startsWith(String(new Date().getFullYear())) ? undefined : 'numeric' })) : t(`leads.parts.${p}`));
-  const narrows = Number(!!narrow.source) + Number(narrow.minValue > 0);
+  const narrows = Number(!!narrow.source) + Number(!!narrow.stage) + Number(narrow.minValue > 0);
   const narrowed = !!q || filter !== 'all' || narrows > 0;
 
   const seen = data?.length || narrowed;

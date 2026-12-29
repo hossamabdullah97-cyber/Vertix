@@ -3,7 +3,7 @@ import { RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AddTask, setDone, TaskRow } from '@/components/Tasks';
 import { ConnectionBar } from '@/components/ConnectionBar';
-import { Card, Divider, Empty, Loading, Notice, Screen, SectionTitle } from '@/components/ui';
+import { Card, Divider, Empty, Loading, Notice, Screen, SearchField, SectionTitle, Segmented } from '@/components/ui';
 import type { Task } from '@/lib/crm';
 import { groupTasks } from '@/lib/tasks';
 import { useColors } from '@/lib/theme';
@@ -14,7 +14,13 @@ export default function Tasks() {
   const { t } = useTranslation();
   const c = useColors();
   const { data, setData, error, loading, refreshing, reload, savedAt } = useApi<Task[]>('/tasks');
-  const groups = useMemo(() => groupTasks(data ?? []), [data]);
+  const [q, setQ] = useState('');
+  const [only, setOnly] = useState<Task['priority'] | 'ALL'>('ALL');
+  const shown = useMemo(() => (data ?? []).filter((x) => (only === 'ALL' || x.priority === only) && `${x.title} ${x.lead?.name ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())), [data, q, only]);
+  const groups = useMemo(() => groupTasks(shown), [shown]);
+  // Found among, once there are too many to look over.
+  const many = (data?.length ?? 0) > 6;
+  const narrowed = !!q.trim() || only !== 'ALL';
   const [kept, setKept] = useState(false);
 
   async function toggle(task: Task) {
@@ -52,15 +58,23 @@ export default function Tasks() {
         <AddTask onAdded={(task) => setData((list) => [task, ...(list ?? [])])} onKept={() => setKept(true)} />
       </Card>
       {kept && <Notice>{t('offline.kept')}</Notice>}
+      {many ? (
+        <>
+          <SearchField value={q} onChange={setQ} label={t('crm:tasks.searchPlaceholder')} testID="tasks-search" />
+          <Segmented<Task['priority'] | 'ALL'> value={only} onChange={setOnly} options={[{ value: 'ALL', label: t('crm:tasks.filter.allPriorities') }, ...(['HIGH', 'MEDIUM', 'LOW'] as const).map((v) => ({ value: v, label: t(`crm:tasks.filter.${v.toLowerCase()}`) }))]} />
+        </>
+      ) : null}
       {error && !data ? (
         <Notice tone="danger">{error}</Notice>
       ) : loading && !data ? (
         <Loading />
+      ) : narrowed && !shown.length ? (
+        <Empty icon="search" title={t('crm:tasks.emptyTitle')} />
       ) : open === 0 && !groups.done.length ? (
         <Empty icon="check" title={t('tasks.empty')} body={t('tasks.emptyBody')} />
       ) : (
         <>
-          {open === 0 && <Empty icon="check" title={t('tasks.allDone')} />}
+          {open === 0 && !narrowed && <Empty icon="check" title={t('tasks.allDone')} />}
           {section('overdue', t('tasks.groups.overdue'))}
           {section('today', t('tasks.groups.today'))}
           {section('upcoming', t('tasks.groups.upcoming'))}
