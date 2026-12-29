@@ -4,7 +4,7 @@ import i18next from 'i18next';
 import { API_BASE } from './config';
 import { sendForm } from './send-form';
 import { secrets } from './storage';
-import { whole } from './whole';
+import { reached, whole } from './whole';
 
 /** The same names the website keeps its session under, so a page opened in the app shares it. */
 export const KEYS = { token: 'vertex_token', refresh: 'vertex_refresh', org: 'vertex_org_id' } as const;
@@ -113,6 +113,13 @@ async function send(path: string, init: Init = {}, token: string | null, org: st
   return fetch(url, { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body, headers });
 }
 
+/** The API's own answer; anything short of one is no connection. */
+async function reach(...to: Parameters<typeof send>): Promise<Response> {
+  const res = await reached(() => send(...to)).catch(() => null);
+  if (!res) throw unreachable();
+  return res as Response;
+}
+
 /** What the server refused, in the reader's language, by the website's own list (src/web/apiErrors.ts). */
 function inWords(body: { code?: string; errors?: unknown; resource?: string; limit?: number; plan?: string }, said: string): string {
   if (body.code === 'plan-limit') {
@@ -144,19 +151,21 @@ async function read<T>(got: Response, again?: () => Promise<Response>): Promise<
 
 let renewing: Promise<boolean> | null = null;
 
-/** Trades the refresh token for a fresh pair; requests that fail together share one renewal. */
+/**
+ * Trades the refresh token for a fresh pair; requests that fail together share
+ * one renewal. False when the server refused it: this sign-in is over. With no
+ * answer it throws, and the sign-in stands.
+ */
 export function renewSession(): Promise<boolean> {
   renewing ??= (async () => {
     const s = await current();
     if (!s.refresh) return false;
-    try {
-      const res = await send('/auth/refresh', { method: 'POST', json: { refreshToken: s.refresh } }, null, null);
-      if (!res.ok) return false;
-      await saveTokens((await res.json()) as AuthTokens);
-      return true;
-    } catch {
-      return false;
-    }
+    const res = await reach('/auth/refresh', { method: 'POST', json: { refreshToken: s.refresh } }, null, null);
+    // Restarting, or too busy to say: not a refusal.
+    if (res.status >= 500 || res.status === 429) throw unreachable();
+    if (!res.ok) return false;
+    await saveTokens((await res.json()) as AuthTokens);
+    return true;
   })().finally(() => {
     renewing = null;
   });
@@ -189,7 +198,7 @@ export function api<T = unknown>(path: string, init: Init = {}): Promise<T> {
 
 async function ask<T>(path: string, init: Init): Promise<T> {
   const s = await current();
-  const attempt = (token: string | null, org: string | null) => send(path, init, token, org).catch(() => Promise.reject(unreachable()));
+  const attempt = (token: string | null, org: string | null) => reach(path, init, token, org);
   let res = await attempt(s.token, s.org);
   if (res.status === 401 && s.refresh) {
     if (await renewSession()) {
@@ -207,7 +216,7 @@ async function ask<T>(path: string, init: Init): Promise<T> {
 
 /** A request nobody needs to be signed in for. */
 export async function publicApi<T = unknown>(path: string, init: Init = {}): Promise<T> {
-  return read<T>(await send(path, init, null, null).catch(() => Promise.reject(unreachable())));
+  return read<T>(await reach(path, init, null, null));
 }
 
 // ---- Signing in and out ----
