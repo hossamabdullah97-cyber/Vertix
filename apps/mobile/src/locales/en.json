@@ -576,7 +576,39 @@
       "chars": "Only small English letters, numbers and dashes.",
       "taken": "That address is taken. Try another."
     },
-    "done": "Done"
+    "done": "Done",
+    "tap": {
+      "hint": "Tap any part of the card to change it",
+      "content": "Content",
+      "look": "Look",
+      "contentTitle": "What’s on your card",
+      "lookTitle": "How your card looks",
+      "asVisitor": "See it as a visitor",
+      "none": "Nothing yet",
+      "on": "On the card: {{n}}",
+      "open": "Open for booking",
+      "closed": "Pick your days so people can book",
+      "items": {
+        "info": "Your name, photo and details",
+        "apps": "Your numbers and accounts",
+        "work": "Your work and photos",
+        "payments": "Payment links",
+        "meetings": "Meeting times"
+      },
+      "looks": {
+        "surprise": "Another look",
+        "ready": "Ready designs",
+        "colors": "Colours and font",
+        "cover": "Cover",
+        "layout": "Layout",
+        "name": "Name and photo",
+        "apps": "Accounts",
+        "sections": "Sections",
+        "buttons": "Buttons",
+        "brand": "Your brand",
+        "language": "Language"
+      }
+    }
   },
   "register": {
     "title": "Create your account",

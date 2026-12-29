@@ -17,6 +17,8 @@ interface LiveCard {
   paymentLinks?: PaymentLinkRow[];
   /** The part being worked on, to bring into view: "action:<id>", "section:<id>", "payments"… */
   part?: string | null;
+  /** How much of the page's foot the app stands on, in the page's own pixels: the card keeps to what is left. */
+  covered?: number;
   /** The app has laid the company's shared look over it already, or is showing an admin their own. */
   asIs?: boolean;
 }
@@ -103,6 +105,7 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
   // The part being worked on in the app comes into view.
   const box = useRef<HTMLDivElement>(null);
   const part = sent?.part ?? null;
+  const covered = sent?.covered ?? 0;
   const drawn = !!profile;
   useEffect(() => {
     const scroller = box.current?.querySelector<HTMLElement>('[data-card-scroll]');
@@ -110,13 +113,14 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
     const target = part ? scroller.querySelector<HTMLElement>(`[data-edit="${CSS.escape(part)}"]`) : null;
     const top = target ? target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 60 : 0;
     if (part) scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-  }, [part, drawn]);
+  }, [part, covered, drawn]);
 
   if (error) return <p className="px-6 py-16 text-center text-sm text-muted">{error}</p>;
   if (!profile) return <div className="h-[100dvh]" aria-busy />;
   return (
     <div
       ref={box}
+      style={covered ? { height: `calc(100dvh - ${covered}px)` } : undefined}
       className={`h-[100dvh] ${edits ? 'v-stage v-stage-hints' : ''}`}
       // In the app's editor a tap on a part opens where it is changed.
       onClickCapture={

@@ -20,12 +20,10 @@ import { isWorkKind, textOf, workName } from '@/web/work';
 import { BrandTile } from '../BrandTile';
 import { Icon, Notice, Row, Text } from '../ui';
 import { Looks, type LookChoice } from './Looks';
-import { Colors, Opens, Part, RoundButton, Slide, Swipe, SwitchRow, useRing, Word } from './parts';
+import { Colors, Part, RoundButton, Slide, Swipe, SwitchRow, useRing, Word } from './parts';
 import { usePhoto } from './PhotoField';
 import { useMainName, WORK_ICONS } from './WorkPane';
 
-export const LOOK_GROUPS = ['ready', 'brand', 'colors', 'details'] as const;
-export type LookGroup = (typeof LOOK_GROUPS)[number];
 export type LookDetail = 'cover' | 'layout' | 'name' | 'apps' | 'sections' | 'buttons' | 'language';
 
 const BACKGROUNDS = ['#FFFFFF', '#FAF6EF', '#F1F4F9', '#14171C', '#0C1B33', '#201018'] as const;
@@ -156,22 +154,20 @@ function Words<T extends string>({ title, hint, list, value, say, onPick, id }: 
   );
 }
 
-/** Everything else, one part open at a time. */
-export function Details({ open, onOpen, onOpened }: { open: LookDetail | null; onOpen: (d: LookDetail | null) => void; onOpened: (row: View | null) => void }) {
+/** One part of how the card looks. */
+export function Detail({ id }: { id: LookDetail }) {
   const { t } = useTranslation('cardEditor');
   const s = useStudio();
   const { look, coverImage, onLook, sections, uiLang } = s;
   const mainName = useMainName();
-  const row = (id: LookDetail, icon: string, now: string, children: () => React.ReactNode) => <DetailRow key={id} id={id} icon={icon} now={now} open={open === id} onOpen={(o) => onOpen(o ? id : null)} onOpened={onOpened} draw={children} />;
-  return (
-    <View>
-      {row('cover', 'image', coverImage ? t(readyCoverOf(coverImage) ? 'look.coverReady' : 'look.coverOwn') : t('look.coverColour', { pattern: t(`design.covers.${look.cover}`) }), () => (
+  const parts: Record<LookDetail, () => React.ReactNode> = {
+      cover: () => (
         <CoverPart />
-      ))}
-      {row('layout', 'layout', t(`look.layouts.${look.layout}`), () => (
+      ),
+      layout: () => (
         <Looks choices={LAYOUTS.map((l) => ({ key: l, name: t(`look.layouts.${l}`), look: { ...look, layout: l, coverH: null }, coverImage }))} on={look.layout} onPick={(x) => onLook({ layout: x.look.layout, coverH: null })} />
-      ))}
-      {row('name', 'user', t('look.nameNow'), () => (
+      ),
+      name: () => (
         <>
           <Part title={t('look.nameSize')}>
             <Slide name={t('look.nameSize')} low={t('look.small')} high={t('look.big')} min={NAME_SIZE.min} max={NAME_SIZE.max} value={look.nameSize ?? 30} onChange={(nameSize) => onLook({ nameSize })} />
@@ -179,8 +175,8 @@ export function Details({ open, onOpen, onOpened }: { open: LookDetail | null; o
           {look.layout === 'classic' && coverImage ? <Words id="panel" title={t('look.panel')} list={PANELS} value={look.panel} say={(p) => t(`look.panels.${p}`)} onPick={(panel) => onLook({ panel })} /> : null}
           <Words id="shape" title={t('look.photoShape')} list={PHOTO_SHAPES} value={look.photoShape ?? (look.layout === 'centered' ? 'circle' : 'rounded')} say={(p) => t(`look.shapes.${p}`)} onPick={(photoShape) => onLook({ photoShape })} />
         </>
-      ))}
-      {row('apps', 'grid', t(`look.links.${look.links}`), () => (
+      ),
+      apps: () => (
         <>
           <Words id="links" title={t('look.linksShape')} list={LINK_STYLES} value={look.links} say={(l) => t(`look.links.${l}`)} onPick={(links) => onLook({ links, linksPicked: true })} />
           <SwitchRow on={look.mono} onChange={() => onLook({ mono: !look.mono })} title={t('look.mono')} hint={t('look.monoHint')} testID="look-mono" />
@@ -199,9 +195,8 @@ export function Details({ open, onOpen, onOpened }: { open: LookDetail | null; o
             </Part>
           )}
         </>
-      ))}
-      {sections.length > 0 &&
-        row('sections', 'list', t('look.sectionsNow', { count: sections.length }), () => (
+      ),
+      sections: () => (
           <>
             {sections.length > 1 && (
               <Part title={t('look.sectionOrder')}>
@@ -215,8 +210,8 @@ export function Details({ open, onOpen, onOpened }: { open: LookDetail | null; o
             {sections.some((x) => x.type === 'MENU') && <Words id="menu" title={workName('MENU', look.trade, uiLang)} list={MENU_STYLES} value={look.menu} say={(m) => t(`look.menus.${m}`)} onPick={(menu) => onLook({ menu })} />}
             <SwitchRow on={look.frame === 'boxed'} onChange={() => onLook({ frame: look.frame === 'boxed' ? 'plain' : 'boxed' })} title={t('look.boxed')} hint={t('look.boxedHint')} testID="look-boxed" />
           </>
-        ))}
-      {row('buttons', 'button', t('look.mainNow', { name: mainName(s.main) }), () => (
+        ),
+      buttons: () => (
         <>
           <Words id="main" title={t('look.mainTitle')} hint={t('look.mainHint')} list={(Object.keys(s.mainReady) as MainAction[]).filter((m) => s.mainReady[m])} value={s.main} say={mainName} onPick={(cta) => onLook({ cta })} />
           <Words id="buttons" title={t('look.buttonShape')} list={BUTTON_STYLES} value={look.buttons} say={(b) => t(`look.buttons.${b}`)} onPick={(buttons) => onLook({ buttons })} />
@@ -224,37 +219,15 @@ export function Details({ open, onOpen, onOpened }: { open: LookDetail | null; o
             <Slide name={t('look.corners')} low={t('look.sharp')} high={t('look.round')} min={0} max={1.2} step={0.1} value={look.radius} onChange={(r) => onLook({ radius: Math.round(r * 10) / 10 })} />
           </Part>
         </>
-      ))}
-      {row('language', 'globe', s.lang === 'ar' ? 'العربية' : 'English', () => (
+      ),
+      language: () => (
         <>
           <Words id="lang" title={t('design.cardLanguage')} list={['ar', 'en'] as const} value={s.lang} say={(l) => (l === 'ar' ? 'العربية' : 'English')} onPick={s.setLang} />
           {s.brand !== null && !s.locked.includes('logo') && <SwitchRow on={s.brand} onChange={() => s.setBrand(!s.brand)} title={t('design.brand.title')} hint={t('design.brand.hint')} />}
         </>
-      ))}
-    </View>
-  );
-}
-
-function DetailRow({ id, icon, now, open, onOpen, onOpened, draw }: { id: LookDetail; icon: string; now: string; open: boolean; onOpen: (o: boolean) => void; onOpened: (row: View | null) => void; draw: () => React.ReactNode }) {
-  const { t } = useTranslation('cardEditor');
-  const [box, setBox] = useState<View | null>(null);
-  return (
-    <View ref={setBox} collapsable={false}>
-      <Opens
-        testID={`look-${id}`}
-        icon={icon}
-        title={t(`look.parts.${id}`)}
-        now={now}
-        open={open}
-        onOpen={(o) => {
-          onOpen(o);
-          if (o) setTimeout(() => onOpened(box), 60);
-        }}
-      >
-        {open && draw()}
-      </Opens>
-    </View>
-  );
+      ),
+  };
+  return <View style={{ gap: 26 }}>{parts[id]()}</View>;
 }
 
 /** A line of an order, moved one place at a time. */
