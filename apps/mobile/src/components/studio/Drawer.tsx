@@ -48,7 +48,8 @@ export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, 
   const typing = room > 0 && room < full - 120;
   const rest = Math.round(Math.min(tall > 1 ? tall + bottom : full * tall, full * 0.9));
   const high = Math.round(full * 0.94);
-  // Another thing in it stands where it should, wherever the last was pulled to.
+  // Another thing in it, or the same one opened again, stands where it should, wherever it was last pulled to.
+  if (stands.at !== 'rest' && (!open || stands.step !== step)) setStands({ at: 'rest', step });
   const now = stands.step === step && open ? stands.at : 'rest';
   const height = typing ? room : now === 'low' ? low : now === 'high' ? high : rest;
   const stand = useRef(onStand);
