@@ -13,6 +13,7 @@ function setup(rows: { userAgent: string | null }[] = []) {
       update: jest.fn().mockResolvedValue({}),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
+    appPushToken: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
     user: { findUnique: jest.fn().mockResolvedValue({ email: 'mona@x.co', name: 'Mona' }) },
   };
   const mail = { send: jest.fn().mockResolvedValue(true) };
@@ -129,5 +130,13 @@ describe('signing devices out', () => {
       ['here', true],
       ['a', false],
     ]);
+  });
+
+  it('a phone signed out from elsewhere gets no more notifications', async () => {
+    const { service, db } = setup();
+    await service.revoke('u1', 's_lost');
+    expect(db.appPushToken.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u1', sessionId: 's_lost' } });
+    await service.revokeAll('u1', 's_kept');
+    expect(db.appPushToken.deleteMany).toHaveBeenLastCalledWith({ where: { userId: 'u1', OR: [{ sessionId: null }, { sessionId: { not: 's_kept' } }] } });
   });
 });

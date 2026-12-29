@@ -137,7 +137,7 @@ export class ErrorsService implements OnModuleInit, OnModuleDestroy {
         Sentry.captureMessage(`${input.name}: ${input.message}`, 'error');
       });
     }
-    await this.record({ source, kind: input.kind, name: input.name, message: input.message, stack: input.stack, path: input.path, release: input.release, ...ctx });
+    await this.record({ source, kind: input.kind, name: input.name, message: input.message, stack: input.stack, path: input.path, release: input.release, ...ctx, ...(source === 'APP' ? { userAgent: `${input.platform}: ${ctx.userAgent ?? ''}`.trim() } : {}) });
   }
 
   /** An API request that failed on our side (5xx). Best-effort: never adds to the failure. */

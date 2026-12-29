@@ -40,7 +40,7 @@ export class NotificationsController {
   /** The app on this phone: notifications on its lock screen. */
   @Post('push/app')
   registerApp(@CurrentUser() user: JwtPayload, @Body(new ZodValidationPipe(appPushTokenSchema)) body: AppPushTokenInput) {
-    return this.push.registerApp(user.sub, body);
+    return this.push.registerApp(user.sub, body, user.sid);
   }
 
   /** Signing out of the app: this phone stops receiving them. */

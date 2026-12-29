@@ -174,6 +174,7 @@ export class AccountService {
         await tx.membership.updateMany({ where: { userId, deletedAt: null }, data: { deletedAt: now } });
         await tx.pushSubscription.deleteMany({ where: { userId } });
         await tx.appPushToken.deleteMany({ where: { userId } });
+        await tx.appInstall.deleteMany({ where: { userId } });
         // Every device it was signed in on, with the addresses they came from.
         await tx.authSession.deleteMany({ where: { userId } });
         await tx.personalAccessToken.deleteMany({ where: { userId } });

@@ -109,7 +109,7 @@ export class UsageService {
         FROM users u WHERE u."createdAt" >= ${from} AND u."deletedAt" IS NULL`,
       this.db.$queryRaw<{ feature: string; n: number }[]>`
         SELECT feature, count(DISTINCT "userId")::int AS n FROM activity_days
-        WHERE feature <> '_' AND day >= ${dayOf(new Date(now.getTime() - 29 * DAY))} GROUP BY feature`,
+        WHERE feature <> '_' AND feature NOT LIKE 'on:%' AND day >= ${dayOf(new Date(now.getTime() - 29 * DAY))} GROUP BY feature`,
       this.db.$queryRaw<{ plan: string; n: number }[]>`
         SELECT plan::text AS plan, count(*)::int AS n FROM organizations WHERE "deletedAt" IS NULL GROUP BY plan`,
       this.db.organization.count({ where: { deletedAt: null } }),

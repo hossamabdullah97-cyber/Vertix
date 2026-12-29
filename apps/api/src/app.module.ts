@@ -36,6 +36,7 @@ import { TelemetryModule } from './telemetry/telemetry.module';
 import { SupportModule } from './support/support.module';
 import { DocsModule } from './docs/docs.module';
 import { StatusModule } from './status/status.module';
+import { AppsModule } from './apps/apps.module';
 import { EngagementModule } from './engagement/engagement.module';
 import { UsageModule } from './usage/usage.module';
 
@@ -76,6 +77,7 @@ import { UsageModule } from './usage/usage.module';
     SupportModule,
     DocsModule,
     StatusModule,
+    AppsModule,
     EngagementModule,
     UsageModule,
   ],

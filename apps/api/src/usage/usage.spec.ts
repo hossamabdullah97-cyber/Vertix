@@ -20,16 +20,16 @@ describe('noting use', () => {
     return { tracker: new UsageTracker({ client: { activityDay: { createMany } } } as never), createMany };
   }
 
-  it('writes each person, day and feature once', async () => {
+  it('writes each person, day, place and feature once', async () => {
     const { tracker, createMany } = setup();
     const at = new Date('2026-10-06T10:00:00Z');
-    tracker.note('u1', 'leads', at);
-    tracker.note('u1', 'leads', at);
-    tracker.note('u1', null, at);
-    tracker.note('u1', 'cards', at);
-    expect(createMany.mock.calls.map((c) => (c as unknown as [{ data: { feature: string }[] }])[0].data.map((r) => r.feature))).toEqual([['_', 'leads'], ['cards']]);
-    tracker.note('u1', 'leads', new Date('2026-10-07T10:00:00Z'));
-    expect(createMany).toHaveBeenLastCalledWith({ data: [{ userId: 'u1', day: '2026-10-07', feature: '_' }, { userId: 'u1', day: '2026-10-07', feature: 'leads' }], skipDuplicates: true });
+    tracker.note('u1', 'leads', 'web', at);
+    tracker.note('u1', 'leads', 'web', at);
+    tracker.note('u1', null, 'web', at);
+    tracker.note('u1', 'cards', 'android', at);
+    expect(createMany.mock.calls.map((c) => (c as unknown as [{ data: { feature: string }[] }])[0].data.map((r) => r.feature))).toEqual([['_', 'on:web', 'leads'], ['on:android', 'cards']]);
+    tracker.note('u1', 'leads', 'web', new Date('2026-10-07T10:00:00Z'));
+    expect(createMany).toHaveBeenLastCalledWith({ data: [{ userId: 'u1', day: '2026-10-07', feature: '_' }, { userId: 'u1', day: '2026-10-07', feature: 'on:web' }, { userId: 'u1', day: '2026-10-07', feature: 'leads' }], skipDuplicates: true });
   });
 });
 

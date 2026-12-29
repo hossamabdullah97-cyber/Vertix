@@ -31,7 +31,9 @@ export function LockScreen({ onUnlocked, onSignOut }: { onUnlocked: () => void; 
     <View style={{ position: 'absolute', inset: 0, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16, zIndex: 100 }} testID="lock-screen">
       <Glow color={c.brand} />
       <LightBar />
-      <VMark size={72} color="#FFFFFF" />
+      <View>
+        <VMark size={72} color="#FFFFFF" />
+      </View>
       <Text size="lg" weight="semibold" style={{ color: '#FFFFFF' }}>
         {t('lock.title')}
       </Text>

@@ -122,6 +122,8 @@ export class SessionsService {
     const { count } = await this.db.authSession.updateMany({ where: { id: sessionId, userId, revokedAt: null }, data: { revokedAt: new Date() } });
     if (!count) throw new NotFoundException('Session not found');
     this.live.delete(sessionId);
+    // A phone that was lost must not go on showing leads on its lock screen.
+    await this.db.appPushToken.deleteMany({ where: { userId, sessionId } });
     return { ok: true };
   }
 
@@ -132,6 +134,8 @@ export class SessionsService {
       data: { revokedAt: new Date() },
     });
     this.live.clear();
+    // The device kept registers itself again the next time it opens, if it had not said which it is.
+    await this.db.appPushToken.deleteMany({ where: { userId, ...(keepId ? { OR: [{ sessionId: null }, { sessionId: { not: keepId } }] } : {}) } });
     return { count };
   }
 

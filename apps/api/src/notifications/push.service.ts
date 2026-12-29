@@ -197,11 +197,11 @@ export class PushService {
   }
 
   /** Records a phone with the app for the user (moving it over if someone else signed in on it before). */
-  async registerApp(userId: string, input: { token: string; platform: 'ios' | 'android'; lang: PushLang }) {
+  async registerApp(userId: string, input: { token: string; platform: 'ios' | 'android'; lang: PushLang }, sessionId?: string) {
     await this.db.appPushToken.upsert({
       where: { token: input.token },
-      create: { userId, ...input },
-      update: { userId, platform: input.platform, lang: input.lang },
+      create: { userId, ...input, sessionId: sessionId ?? null },
+      update: { userId, platform: input.platform, lang: input.lang, sessionId: sessionId ?? null },
     });
     return { ok: true as const };
   }
