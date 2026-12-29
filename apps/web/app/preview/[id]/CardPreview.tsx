@@ -118,6 +118,15 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
     [card, sent, brand, shared, verified, paymentLinks, viewLang],
   );
 
+  useEffect(() => {
+    if (!profile) return;
+    // Once it has been painted, not only made.
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => toApp({ type: 'drawn' })));
+    return () => cancelAnimationFrame(frame);
+    // The first time there is a card.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!profile]);
+
   // The part being worked on in the app comes into view.
   const box = useRef<HTMLDivElement>(null);
   const part = sent?.part ?? null;

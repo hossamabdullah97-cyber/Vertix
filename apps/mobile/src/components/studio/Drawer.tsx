@@ -14,7 +14,7 @@ import { Icon, Row, Text } from '../ui';
  * Over a keyboard it takes the whole room. Its head is pulled down to see the
  * whole card, and up for more of what it holds: what is written in it stays.
  */
-export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, scroll, children }: {
+export function Drawer({ open, step, tall, low, still = false, title, onBack, onDone, onStand, scroll, children }: {
   open: boolean;
   /** What it holds, by name: another starts at its top. */
   step: string;
@@ -22,6 +22,8 @@ export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, 
   tall: number;
   /** What is left of it once pulled down. */
   low: number;
+  /** Seen but not to be used yet. */
+  still?: boolean;
   title: string;
   onBack?: () => void;
   onDone: () => void;
@@ -146,7 +148,7 @@ export function Drawer({ open, step, tall, low, title, onBack, onDone, onStand, 
                 </Row>
                 </View>
                 <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" scrollEventThrottle={32} onScroll={(e) => (at.current = e.nativeEvent.contentOffset.y)} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 28 + bottom }} testID="editor-scroll">
-                  <Animated.View style={{ opacity: came, transform: [{ translateX: came.interpolate({ inputRange: [0, 1], outputRange: [22 * onward(), 0] }) }] }}>{children}</Animated.View>
+                  <Animated.View pointerEvents={still ? 'none' : 'auto'} style={{ opacity: came, transform: [{ translateX: came.interpolate({ inputRange: [0, 1], outputRange: [22 * onward(), 0] }) }] }}>{children}</Animated.View>
                 </ScrollView>
               </View>
             </Animated.View>

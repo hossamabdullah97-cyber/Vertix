@@ -27,6 +27,7 @@ import { useNumbers } from '@/lib/numbers';
 import { useSession } from '@/lib/session';
 import type { EditorOrg } from '@/lib/studio';
 import { radius, useColors, useShadow } from '@/lib/theme';
+import { freshen } from '@/lib/fresh';
 import { useApi } from '@/lib/use-api';
 
 /** How many of the workspace's other cards are listed before the rest are asked for. */
@@ -55,11 +56,12 @@ export default function MyCard() {
   const { t } = useTranslation();
   const c = useColors();
   const shadow = useShadow();
-  const { me } = useSession();
+  const { me, workspace } = useSession();
   const { data, error, loading, refreshing, reload, refresh, savedAt } = useApi<FullCard[]>('/cards');
   const org = useApi<EditorOrg>('/orgs/current');
   const night = useColorScheme() === 'dark';
   const [creating, setCreating] = useState(false);
+  const readyNow = useRef<() => void>(() => undefined);
   // A card made by mistake and left as it was made is not kept.
   const made = useRef<FullCard | null>(null);
   useReturn(async () => {
@@ -72,6 +74,7 @@ export default function MyCard() {
         // It stays as a draft, to be finished or deleted by hand.
       }
     await refresh();
+    readyNow.current();
   });
 
   async function newCard() {
@@ -115,6 +118,17 @@ export default function MyCard() {
   const [listed, setListed] = useState(false);
   const [go, setGo] = useState<{ to: number } | null>(null);
   const card = cards[Math.min(at, cards.length - 1)];
+
+  // The card as its editor needs it, read ahead: it then opens on it at once.
+  const here = card?.id;
+  const inOrg = workspace?.org.id ?? null;
+  const ready = () => void (here && freshen(inOrg, `/cards/${here}`).catch(() => undefined));
+  readyNow.current = ready;
+  useEffect(() => {
+    if (!here) return;
+    const timer = setTimeout(() => readyNow.current(), 1200);
+    return () => clearTimeout(timer);
+  }, [here, inOrg]);
 
   const { height } = useWindowDimensions();
   const { top } = useSafeAreaInsets();

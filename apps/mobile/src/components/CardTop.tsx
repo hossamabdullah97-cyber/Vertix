@@ -24,7 +24,7 @@ const NIGHT = '#0F141C';
  * bar and the buttons over it take at its top, `lap` what the sheet after it
  * covers at its foot.
  */
-export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }: { card: FullCard; org: EditorOrg | null | undefined; /** The phone is in its dark mode, for a card that follows it. */ dark: boolean; height: number; inset: number; lap: number; onPress: () => void; testID?: string }) {
+export function CardTop({ card, org, dark, height, inset, lap, onPress, plain = false, testID }: { card: FullCard; org: EditorOrg | null | undefined; /** The phone is in its dark mode, for a card that follows it. */ dark: boolean; height: number; inset: number; lap: number; onPress?: () => void; /** Only who it is: its accounts stand elsewhere. */ plain?: boolean; testID?: string }) {
   const { t } = useTranslation();
   const face = faceOf(card, org, dark);
   const { look } = face;
@@ -45,7 +45,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
       ) : null}
     </>
   );
-  const marks = (ink: string, { center = false, sides = 44 } = {}) => <Marks card={card} ink={ink} center={center} sides={sides} />;
+  const marks = (ink: string, { center = false, sides = 44 } = {}) => (plain ? null : <Marks card={card} ink={ink} center={center} sides={sides} />);
   const large = name.length > 18 ? 27 : 31;
 
   const body = (): ReactNode => {
@@ -127,8 +127,8 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
                 <Cover face={face} />
               </View>
               <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 22, paddingTop: inset, paddingBottom: foot }}>
-                <Portrait face={face} name={name} size={Math.round(Math.min(156, height * 0.28))} tile />
-                <View style={{ marginTop: 18 }}>{words(face.top, large + 3)}</View>
+                <Portrait face={face} name={name} size={plain ? 60 : Math.round(Math.min(156, height * 0.28))} tile />
+                <View style={plain ? { marginTop: 'auto' } : { marginTop: 18 }}>{words(face.top, large + 3)}</View>
                 {marks(face.top)}
               </View>
             </>
@@ -159,7 +159,7 @@ export function CardTop({ card, org, dark, height, inset, lap, onPress, testID }
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={[name, role].filter(Boolean).join(', ')} onPress={onPress} style={{ height, overflow: 'hidden', backgroundColor: face.surface }}>
       {body()}
-      {!card.isPublished && (
+      {!card.isPublished && !plain && (
         <View pointerEvents="none" style={{ position: 'absolute', top: inset - 38, start: 0, end: 0, alignItems: 'center' }}>
           <View>
             <Badge label={t('cards.draft')} tone="warning" />

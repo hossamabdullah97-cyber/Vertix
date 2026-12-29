@@ -40,6 +40,8 @@ export function useFromApp<T>(): T | null {
 
 export type ToApp =
   | { type: 'edit'; part: string; /** The one line of it that was pressed, by its name in the card's details. */ field?: string }
+  /** The card is on the page: what the app showed in its place can go. */
+  | { type: 'drawn' }
   | { type: 'pick'; key: string }
   | { type: 'height'; height: number }
   | { type: 'reading'; phase: 'loading' | 'reading'; progress: number }
