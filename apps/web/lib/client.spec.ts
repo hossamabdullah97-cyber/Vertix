@@ -243,11 +243,12 @@ describe('an expired session is renewed, not ended', () => {
   });
 
   it('stands while the server cannot be reached to renew it', async () => {
+    const { authFetch } = await import('./client');
+    signedIn();
     for (const renewal of [() => Promise.reject(new TypeError('Failed to fetch')), async () => reply(503), async () => new Response('<!DOCTYPE html>', { status: 403, headers: { 'content-type': 'text/html' } })]) {
-      localStorage.setItem('vertex_token', 'old.tok');
-      localStorage.setItem('vertex_refresh', 'refresh.tok');
       vi.stubGlobal('fetch', vi.fn(async (url: string) => (String(url).endsWith('/auth/refresh') ? renewal() : reply(401))));
-      await expect(authFetch('/cards')).rejects.toMatchObject({ status: 0 });
+      // A change that is not kept to send later: a read would ask again for some seconds.
+      await expect(authFetch('/nfc/tickets', { method: 'POST', body: '{}' })).rejects.toMatchObject({ status: 0 });
       expect(localStorage.getItem('vertex_refresh')).toBe('refresh.tok');
     }
   });
