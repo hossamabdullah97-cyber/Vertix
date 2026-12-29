@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { router, Stack, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Quiet } from '@/components/studio/parts';
-import { Badge, Card, Divider, Ghost, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { Badge, Button, Card, Divider, Field, Ghost, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { toast } from '@/components/Toast';
+import { api } from '@/lib/api';
 import { ltr } from '@/lib/card-editor';
+import { sure } from '@/lib/say';
 import { date, number } from '@/lib/format';
 import { currentLang } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
@@ -41,6 +45,26 @@ export default function Billing() {
   const plan = useApi<Usage>('/billing/subscription');
   const invoices = useApi<Invoice[]>(can(me, 'billing', 'full') ? '/billing/invoices' : null);
   const u = plan.data;
+  const owns = can(me, 'billing', 'full');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** Renewals stop; what was paid for stays until its day. */
+  async function cancel() {
+    if (!u) return;
+    const name = t(`plans.${u.plan}`, { defaultValue: u.plan });
+    if (!(await sure(t('cancel.title'), t('cancel.confirm'), u.periodEnd ? t('cancel.body', { plan: name, date: date(u.periodEnd) }) : t('cancel.bodyNoDate', { plan: name })))) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api('/billing/cancel', { method: 'POST' });
+      await plan.refresh();
+      toast(t('notices.cancelled', { date: u.periodEnd ? date(u.periodEnd) : '' }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <Screen edges={[]} refreshControl={<RefreshControl refreshing={plan.refreshing} onRefresh={plan.reload} tintColor={c.accent} colors={[c.accent]} />}>
       <Stack.Screen options={{ title: t('title') }} />
@@ -56,7 +80,7 @@ export default function Billing() {
               <Text size="xl" weight="bold">
                 {t(`plans.${u.plan}`, { defaultValue: u.plan })}
               </Text>
-              {u.plan !== 'FREE' ? <Badge label={t(`status.${u.status}`, { defaultValue: u.status })} tone={u.status === 'PAST_DUE' ? 'danger' : u.status === 'ACTIVE' ? 'success' : 'neutral'} /> : null}
+              {u.plan !== 'FREE' && u.status !== 'NONE' ? <Badge label={t(`status.${u.status}`, { defaultValue: u.status })} tone={u.status === 'PAST_DUE' ? 'danger' : u.status === 'ACTIVE' ? 'success' : 'neutral'} /> : null}
             </Row>
             <Text tone="muted">{t(`taglines.${u.plan}`, { defaultValue: '' })}</Text>
             {u.periodEnd ? (
@@ -91,6 +115,9 @@ export default function Billing() {
             })}
           </Card>
           <Notice>{t('translation:plan.onWeb')}</Notice>
+          {error ? <Notice tone="danger">{error}</Notice> : null}
+          {owns && u.subscribed ? <Quiet tone="danger" disabled={busy} label={t('current.cancel')} onPress={() => void cancel()} testID="billing-cancel" /> : null}
+          {owns ? <Details /> : null}
           {invoices.data?.length ? (
             <>
               <SectionTitle>{t('invoices.title')}</SectionTitle>
@@ -107,5 +134,48 @@ export default function Billing() {
         </>
       ) : null}
     </Screen>
+  );
+}
+
+const PARTS = ['legalName', 'taxId', 'address', 'email'] as const;
+type BillTo = Partial<Record<(typeof PARTS)[number], string | null>>;
+
+/** Whom the invoices are made out to. */
+function Details() {
+  const { t } = useTranslation('billing');
+  const kept = useApi<BillTo>('/billing/details');
+  const [draft, setDraft] = useState<BillTo>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!kept.data) return kept.error ? null : <Ghost height={220} />;
+  const now = { ...kept.data, ...draft };
+  const changed = PARTS.some((k) => (now[k] ?? '') !== (kept.data?.[k] ?? ''));
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      kept.setData(await api<BillTo>('/billing/details', { method: 'PUT', json: Object.fromEntries(PARTS.map((k) => [k, (now[k] ?? '').trim()])) }));
+      setDraft({});
+      toast(t('details.saved'));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <SectionTitle>{t('details.title')}</SectionTitle>
+      <Card style={{ gap: 12 }}>
+        <Text size="sm" tone="muted">
+          {t('details.hint')}
+        </Text>
+        {PARTS.map((k) => (
+          <Field key={k} label={t(`details.${k}`)} value={now[k] ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, [k]: v }))} multiline={k === 'address'} maxLength={k === 'taxId' ? 40 : k === 'address' ? 400 : 200} keyboardType={k === 'email' ? 'email-address' : 'default'} autoCapitalize={k === 'email' ? 'none' : 'sentences'} testID={`bill-${k}`} />
+        ))}
+        {error ? <Notice tone="danger">{error}</Notice> : null}
+        <Button label={t('details.save')} busy={busy} disabled={!changed} onPress={() => void save()} testID="bill-save" />
+      </Card>
+    </>
   );
 }

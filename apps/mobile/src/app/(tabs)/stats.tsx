@@ -16,7 +16,10 @@ import { tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
 import { useReturn } from '@/lib/leads';
 import { useNumbers, type Metric } from '@/lib/numbers';
+import { saveFile } from '@/lib/save-file';
 import { isManager, useSession } from '@/lib/session';
+import { toast } from '@/components/Toast';
+import { csvCell } from '@/web/export-leads';
 import { radius, useColors, useShadow, useTint, type Tint } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 import { byWeek } from '@/web/analytics';
@@ -106,6 +109,16 @@ export default function Stats() {
   const first = numbers.loading && !numbers.data;
   const nothing = !first && !numbers.error && METRICS.every((m) => !numbers.of(m.key).total);
   const reports = ([['cards', 'id-card'], ['leads', 'people'], ['chips', 'nfc'], ['team', 'briefcase']] as const).filter(([v]) => v !== 'team' || (workspace && workspace.org.kind !== 'PERSONAL' && isManager(workspace.role)));
+
+  /** Each day's numbers, as a file Excel opens. */
+  async function keep() {
+    const rows = [[t('csv.day'), ...METRICS.map((m) => t(`metrics.${m.key}`))], ...keys.map((k, i) => [k, ...METRICS.map((m) => numbers.of(m.key).values[i] ?? 0)])];
+    try {
+      if (await saveFile(`vertex-analytics-${keys[0]}-${keys[keys.length - 1]}.csv`, `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}`, 'text/csv;charset=utf-8')) toast(t('translation:company.exported'));
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  }
 
   const peak = Math.max(...drawn, 1);
   return (
@@ -239,6 +252,8 @@ export default function Stats() {
             {reports.map(([v, icon]) => (
               <ListItem key={v} title={t(`translation:results.report.${v}.title`)} testID={`stats-open-${v}`} leading={<Mark icon={icon} />} onPress={() => router.push({ pathname: '/stats/[view]', params: { view: v, days: period } })} />
             ))}
+            <ListItem title={t('translation:more.rows.occasions.title')} testID="stats-occasions" leading={<Mark icon="calendar" />} onPress={() => router.push('/crm/occasions')} />
+            {nothing ? null : <ListItem title={t('export')} testID="stats-export" leading={<Mark icon="download" />} trailing={<View />} onPress={() => void keep()} />}
           </Card>
         </View>
       )}

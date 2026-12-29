@@ -97,6 +97,12 @@ describe('LeadMergeService dismissals', () => {
     await expect(make(1).service.dismiss(viewer, ['a', 'b'])).rejects.toThrow(NotFoundException);
   });
 
+  it("shows a member the duplicates among their own leads only", async () => {
+    const { service, prisma } = make(0);
+    await service.duplicates({ ...viewer, role: 'EMPLOYEE' });
+    expect(prisma.client.lead.findMany.mock.calls[0][0].where.AND).toContainEqual({ OR: [{ assignedTo: 'u1' }, { card: { ownerId: 'u1' } }] });
+  });
+
   it('leaves dismissed groups out of the duplicates', async () => {
     const groups = await make(0).service.duplicates(viewer);
     expect(groups.map((g) => g.leads.map((l) => l.id).sort().join(','))).toEqual(['c,d']);

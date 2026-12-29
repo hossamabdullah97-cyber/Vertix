@@ -113,7 +113,8 @@ export class LeadMergeService {
   /** Every group of leads this person can see that look like one person, newest group first. */
   async duplicates(viewer: TenantContext) {
     const leads = await this.db.lead.findMany({
-      where: { ...leadsVisibleTo(viewer), OR: [{ email: { not: null } }, { phone: { not: null } }] },
+      // Both conditions are an OR of their own: beside each other in one object the second would take the place of who may see what.
+      where: { AND: [leadsVisibleTo(viewer), { OR: [{ email: { not: null } }, { phone: { not: null } }] }] },
       orderBy: { createdAt: 'desc' },
       select: { ...SELECT, assignee: { select: { name: true, email: true } } },
       take: 20000,

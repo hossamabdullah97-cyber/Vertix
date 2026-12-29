@@ -36,3 +36,54 @@ export interface Occasion {
   startsOn: string;
   endsOn: string;
 }
+
+/** Leads from a spreadsheet: as many rows as the server takes at once, and from one file. */
+export const LEAD_IMPORT_BATCH = 500;
+export const LEAD_IMPORT_MAX = 5000;
+export interface ImportLeadRow {
+  line: number;
+  name?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  title?: string;
+  note?: string;
+  stageId?: string;
+  value?: number;
+  temperature?: 'HOT' | 'WARM' | 'COLD';
+  owner?: string;
+  createdOn?: string;
+  customFields?: Record<string, string | number | boolean>;
+}
+export interface ImportRowResult {
+  line: number;
+  outcome: 'create' | 'fill' | 'duplicate' | 'invalid';
+  problem?: 'empty' | 'badEmail' | 'badDate';
+  notices?: ('unknownOwner' | 'unknownStage' | 'badField')[];
+  leadId?: string;
+}
+export interface ImportLeadsResult {
+  created: number;
+  filled: number;
+  duplicates: number;
+  invalid: number;
+  rows: ImportRowResult[];
+}
+
+/** A company's own sign-in: its domains, and the app at its provider. */
+export type SsoProvider = 'GOOGLE' | 'MICROSOFT' | 'OIDC';
+export interface SsoView {
+  connection: {
+    provider: SsoProvider;
+    issuer: string;
+    tenantId: string | null;
+    clientId: string;
+    testedAt: string | null;
+    enforced: boolean;
+    autoJoin: boolean;
+    joinRole: 'ADMIN' | 'MANAGER' | 'EMPLOYEE';
+    lastUsedAt: string | null;
+  } | null;
+  domains: { id: string; domain: string; record: string; verifiedAt: string | null }[];
+  redirectUri: string;
+}

@@ -11,6 +11,7 @@ import { BrandPane } from '@/components/studio/BrandPane';
 import { InfoPane } from '@/components/studio/InfoPane';
 import { ColorsAndFont, Details, LOOK_GROUPS, ReadyDesigns, type LookDetail, type LookGroup } from '@/components/studio/LookPane';
 import { Meetings } from '@/components/studio/Meetings';
+import { Presence } from '@/components/studio/Presence';
 import { Menu } from '@/components/studio/Menu';
 import { Fold, RoundButton } from '@/components/studio/parts';
 import { Payments } from '@/components/studio/Payments';
@@ -170,6 +171,8 @@ function Editor({ start }: { start: Place }) {
   const shareWord = t(s.card.isPublished ? 'phoneBar.share' : 'commandBar.publish');
 
   const items = [
+    ...(s.undo ? [{ key: 'undo', icon: 'undo', label: t('commandBar.undo'), onPress: s.undo }] : []),
+    ...(s.redo ? [{ key: 'redo', icon: 'redo', label: t('commandBar.redo'), onPress: s.redo }] : []),
     { key: 'share', icon: 'share', label: shareWord, onPress: () => void share() },
     { key: 'signature', icon: 'mail', label: t('signature.open'), onPress: () => router.push(`/card/signature/${s.id}`) },
     { key: 'chip', icon: 'nfc', label: t('nfc.link'), onPress: () => router.push({ pathname: '/chip', params: { cardId: s.id } }) },
@@ -232,6 +235,7 @@ function Editor({ start }: { start: Place }) {
           <Icon name="dots" size={21} />
         </Pressable>
       </Row>
+      <Presence cardId={s.id} />
       {settings ? (
         <Row gap={4} style={{ minHeight: 50, paddingHorizontal: 6, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.line }}>
           <Pressable onPress={() => setSettings(false)} accessibilityRole="button" accessibilityLabel={t('settingsPart.back')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>

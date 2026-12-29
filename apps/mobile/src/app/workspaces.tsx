@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Card, Divider, Icon, ListItem, Screen, Text } from '@/components/ui';
+import { Avatar, Button, Card, Divider, Icon, ListItem, Notice, Screen, Text } from '@/components/ui';
+import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 
@@ -9,7 +11,24 @@ import { useColors } from '@/lib/theme';
 export default function Workspaces() {
   const { t } = useTranslation();
   const c = useColors();
-  const { workspaces, workspace, switchTo } = useSession();
+  const { workspaces, workspace, switchTo, refresh } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** One's own, for whoever has only a company's. */
+  async function makeOwn() {
+    setBusy(true);
+    setError(null);
+    try {
+      const made = await api<{ id: string }>('/orgs/personal', { method: 'POST' });
+      await refresh();
+      await switchTo(made.id);
+      router.back();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <Screen edges={[]}>
       <Text tone="muted">{t('workspaces.body')}</Text>
@@ -35,6 +54,8 @@ export default function Workspaces() {
           );
         })}
       </Card>
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {workspaces.some((w) => w.org.kind === 'PERSONAL' && w.role === 'OWNER') ? null : <Button kind="secondary" icon="user-plus" label={t('nav:switcher.createPersonal')} busy={busy} onPress={() => void makeOwn()} testID="workspace-own" />}
     </Screen>
   );
 }

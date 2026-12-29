@@ -91,7 +91,7 @@ export default function Occasions() {
                     </Row>
                     {may && (
                       <Row gap={20} style={{ paddingStart: 33 }}>
-                        {o.startsOn <= now && <Quiet label={t('occasions.report')} onPress={() => router.push({ pathname: '/web', params: { path: `/analytics/events/${o.id}`, title: o.name } })} />}
+                        {o.startsOn <= now && <Quiet label={t('occasions.report')} testID="occasion-report" onPress={() => router.push(`/crm/occasion/${o.id}`)} />}
                         <Quiet label={t('occasions.edit')} tone="muted" onPress={() => setDraft({ ...o })} />
                         <Quiet label={t('occasions.delete')} tone="danger" onPress={() => void sure(t('occasions.deleteTitle'), t('occasions.delete'), t('occasions.deleteBody', { name: o.name })).then((yes) => void (yes && run(() => api(`/orgs/occasions/${o.id}`, { method: 'DELETE' }))))} />
                       </Row>

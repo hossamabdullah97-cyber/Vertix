@@ -54,7 +54,6 @@ interface Entry {
   now?: string;
 }
 const DAYS = 30;
-const web = (path: string, title: string): Href => ({ pathname: '/web', params: { path, title } });
 
 /** The company or team in one place: who is in it, how it does, what waits for an answer, and every part of running it. */
 export default function Company() {
@@ -133,7 +132,7 @@ function Hub() {
       rows: [
         { key: 'settings', icon: 'settings', to: '/workspace', show: can(me, 'workspace') },
         { key: 'billing', icon: 'wallet', to: '/billing', show: canOpen(me, '/billing') },
-        { key: 'sso', icon: 'lock', to: web('/workspace?section=sso', t('organizations:sections.sso')), show: canChangeRoles(me) },
+        { key: 'sso', icon: 'lock', to: '/company/sso', show: canChangeRoles(me) },
       ],
     },
   ];

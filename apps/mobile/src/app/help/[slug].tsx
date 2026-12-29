@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { Button, Card, Empty, Icon, Row, Screen, SectionTitle, Text } from '@/components/ui';
+import { api } from '@/lib/api';
 import { currentLang } from '@/lib/i18n';
 import { appRoute } from '@/lib/links';
 import { useColors } from '@/lib/theme';
@@ -10,6 +12,7 @@ import { Articles } from './index';
 /** One help article, and the screen where it is done. */
 export default function HelpArticleScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
+  const [answer, setAnswer] = useState<boolean | null>(null);
   const c = useColors();
   const lang = currentLang();
   const { ui } = HELP[lang];
@@ -55,6 +58,18 @@ export default function HelpArticleScreen() {
           ),
         )}
         {to && a.action ? <Button label={a.action} onPress={() => router.push(to as Href)} /> : null}
+      </Card>
+      <Card style={{ gap: 12 }}>
+        <Text weight="medium">{answer === null ? ui.helpful : answer ? ui.thanks : ui.thanksNo}</Text>
+        {answer === null ? (
+          <Row gap={10}>
+            {([true, false] as const).map((yes) => (
+              <Button key={String(yes)} small kind="secondary" label={yes ? ui.yes : ui.no} onPress={() => (setAnswer(yes), void api('/support/feedback', { method: 'POST', json: { article: slug, helpful: yes } }).catch(() => undefined))} style={{ minWidth: 84 }} testID={`help-${yes ? 'yes' : 'no'}`} />
+            ))}
+          </Row>
+        ) : answer ? null : (
+          <Button small label={ui.contact} icon="message" onPress={() => router.push({ pathname: '/help', params: { write: '1' } })} style={{ alignSelf: 'flex-start' }} />
+        )}
       </Card>
       {related.length ? (
         <>

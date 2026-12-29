@@ -73,8 +73,9 @@ export function useRing() {
 /** One choice said in a word. */
 export function Word({ on, onPick, children, testID }: { on: boolean; onPick: () => void; children: ReactNode; testID?: string }) {
   const c = useColors();
+  const fill = useFill();
   return (
-    <Pressable hitSlop={{ top: 6, bottom: 6 }} onPress={onPick} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={[{ minHeight: 36, justifyContent: 'center', borderRadius: 18, paddingHorizontal: 15, backgroundColor: on ? c.main : c.canvas }]}>
+    <Pressable hitSlop={{ top: 6, bottom: 6 }} onPress={onPick} accessibilityRole="button" accessibilityState={{ selected: on }} testID={testID} style={[{ minHeight: 36, justifyContent: 'center', borderRadius: 18, paddingHorizontal: 15, maxWidth: '100%', backgroundColor: on ? c.main : fill }]}>
       <Text size="sm" weight={on ? 'medium' : 'regular'} numberOfLines={1} style={{ color: on ? c.onMain : c.ink }}>
         {children}
       </Text>

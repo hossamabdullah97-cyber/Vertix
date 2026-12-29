@@ -3,10 +3,13 @@ import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { write, type Written } from '@/lib/outbox';
-import type { Task } from '@/lib/crm';
+import type { Lead, Task } from '@/lib/crm';
 import { date } from '@/lib/format';
 import { dueAt, type DueChoice } from '@/lib/tasks';
 import { useColors } from '@/lib/theme';
+import { useApi } from '@/lib/use-api';
+import { Choice, Quiet } from './studio/parts';
+import { TimeField } from './studio/TimeField';
 import { Badge, Button, Field, Icon, Segmented, Text } from './ui';
 
 /** Ticks a task off (or back on) on the server, or on the phone until there is a connection; the screen updates first. */
@@ -53,7 +56,7 @@ export function TaskRow({ task, onToggle, showLead = true }: { task: Task; onTog
           </Text>
         ) : null}
       </Pressable>
-      {late && <Badge label={t('tasks.late')} tone="danger" />}
+      {late ? <Badge label={t('tasks.late')} tone="danger" /> : !task.completed && task.priority === 'HIGH' ? <Badge label={t('crm:tasks.filter.high')} tone="warning" /> : null}
     </View>
   );
 }
@@ -62,7 +65,12 @@ export function TaskRow({ task, onToggle, showLead = true }: { task: Task; onTog
 export function AddTask({ leadId, onAdded, onKept }: { leadId?: string; onAdded: (t: Task) => void; /** Kept on the phone until there is a connection. */ onKept?: () => void }) {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
-  const [when, setWhen] = useState<DueChoice>('tomorrow');
+  const [when, setWhen] = useState<DueChoice | 'day'>('tomorrow');
+  const [day, setDay] = useState('');
+  const [more, setMore] = useState(false);
+  const [priority, setPriority] = useState<Task['priority']>('MEDIUM');
+  const [who, setWho] = useState('');
+  const leads = useApi<Lead[]>(more && !leadId ? '/leads' : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,9 +79,12 @@ export function AddTask({ leadId, onAdded, onKept }: { leadId?: string; onAdded:
     setBusy(true);
     setError(null);
     try {
-      const due = dueAt(when);
-      const r = await write<Task>('/tasks', { method: 'POST', json: { title: title.trim(), ...(leadId ? { leadId } : {}), ...(due ? { dueDate: due.toISOString() } : {}) } });
+      const due = when === 'day' ? (day ? new Date(day) : null) : dueAt(when);
+      const about = leadId || who;
+      const r = await write<Task>('/tasks', { method: 'POST', json: { title: title.trim(), ...(about ? { leadId: about } : {}), ...(priority !== 'MEDIUM' ? { priority } : {}), ...(due ? { dueDate: due.toISOString() } : {}) } });
       setTitle('');
+      setWho('');
+      setPriority('MEDIUM');
       if (r.queued) onKept?.();
       else onAdded(r.data);
     } catch (e) {
@@ -86,13 +97,25 @@ export function AddTask({ leadId, onAdded, onKept }: { leadId?: string; onAdded:
   return (
     <View style={{ gap: 10 }}>
       <Field label={t('tasks.new')} value={title} onChangeText={setTitle} placeholder={t('tasks.placeholder')} returnKeyType="done" onSubmitEditing={add} error={error} testID="task-title" />
-      <Segmented<DueChoice>
+      <Segmented<DueChoice | 'day'>
         wrap
         value={when}
         onChange={setWhen}
-        options={(['today', 'tomorrow', 'in3', 'nextWeek', 'none'] as const).map((v) => ({ value: v, label: t(`tasks.due.${v}`) }))}
+        options={(['today', 'tomorrow', 'in3', 'nextWeek', 'day', 'none'] as const).map((v) => ({ value: v, label: t(`tasks.due.${v}`) }))}
       />
-      <Button small style={{ alignSelf: 'flex-start' }} label={t('tasks.add')} icon="plus" onPress={add} busy={busy} disabled={!title.trim()} testID="task-add" />
+      {when === 'day' ? <TimeField kind="datetime" label={t('crm:tasks.dueDate')} value={day} onChange={setDay} testID="task-day" /> : null}
+      {more ? (
+        <>
+          <Text size="sm" tone="muted">
+            {t('crm:tasks.priority')}
+          </Text>
+          <Segmented<Task['priority']> value={priority} onChange={setPriority} options={(['LOW', 'MEDIUM', 'HIGH'] as const).map((v) => ({ value: v, label: t(`crm:tasks.priorityOptions.${v.toLowerCase()}`) }))} />
+          {leadId ? null : <Choice search label={t('crm:tasks.linkToLead')} value={who} onChange={setWho} options={[{ value: '', label: t('crm:tasks.noLink') }, ...(leads.data ?? []).map((l) => ({ value: l.id, label: [l.name || l.email || l.phone, l.company].filter(Boolean).join(' · ') }))]} testID="task-who" />}
+        </>
+      ) : (
+        <Quiet label={t(leadId ? 'tasks.morePriority' : 'tasks.more')} tone="muted" onPress={() => setMore(true)} testID="task-more" />
+      )}
+      <Button small style={{ alignSelf: 'flex-start' }} label={t('tasks.add')} icon="plus" onPress={add} busy={busy} disabled={!title.trim() || (when === 'day' && !day)} testID="task-add" />
     </View>
   );
 }

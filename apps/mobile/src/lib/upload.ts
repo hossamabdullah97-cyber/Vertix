@@ -113,3 +113,16 @@ export function fileFromData(data: string, name: string): Picked {
   file.write(data.slice(data.indexOf(',') + 1), { encoding: 'base64' });
   return { uri: file.uri, name, type };
 }
+
+const SHEETS = ['text/csv', 'text/comma-separated-values', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+/** An Excel or CSV file from the phone: its name, and ways to read it. Null when they changed their mind. */
+export async function pickSheet(): Promise<{ name: string; bytes: () => Promise<ArrayBuffer>; text: () => Promise<string> } | null> {
+  // Loaded only where it is there: loading it is what fails on an older build.
+  const DocumentPicker = require('expo-document-picker') as typeof import('expo-document-picker');
+  const got = await DocumentPicker.getDocumentAsync({ type: Platform.OS === 'web' ? ['.xlsx', '.csv'] : SHEETS, copyToCacheDirectory: true });
+  const f = got.canceled ? null : got.assets[0];
+  if (!f) return null;
+  const { File } = f.file ? { File: null } : (require('expo-file-system') as typeof import('expo-file-system'));
+  const file = f.file ?? new File!(f.uri);
+  return { name: f.name, bytes: () => file.arrayBuffer(), text: () => file.text() };
+}

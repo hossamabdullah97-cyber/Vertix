@@ -15,6 +15,10 @@ const nextConfig = {
   // The host adds none of these. No page of this app is meant to be framed by
   // another site (the mobile app opens it in a web view, not a frame), so the
   // sign-in page cannot be laid under someone else's clicks.
+  /** The Android app's install file, until it is in the store: one address to share, whichever file is the latest. */
+  async redirects() {
+    return [{ source: '/get-app', destination: 'https://expo.dev/artifacts/eas/lRTzBHmUCBHBHSCvwOeeajOiuAisfIJjbWv05JT5PBw.apk', permanent: false }];
+  },
   async headers() {
     return [
       {

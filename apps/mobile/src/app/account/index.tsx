@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { Face } from '@/components/Face';
 import { Setting } from '@/components/Setting';
@@ -10,7 +9,7 @@ import { VerifyEmail } from '@/components/VerifyEmail';
 import { toast } from '@/components/Toast';
 import { Button, Card, Divider, Field, Icon, Notice, Screen } from '@/components/ui';
 import { api } from '@/lib/api';
-import { WEB_BASE } from '@/lib/config';
+import { saveFile } from '@/lib/save-file';
 import { useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { pickAndUpload } from '@/lib/upload';
@@ -21,7 +20,7 @@ export default function Account() {
   const c = useColors();
   const { me, refresh } = useSession();
   const [name, setName] = useState(me?.name ?? '');
-  const [busy, setBusy] = useState<'name' | 'photo' | null>(null);
+  const [busy, setBusy] = useState<'name' | 'photo' | 'data' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const run = async (what: 'name' | 'photo', work: () => Promise<unknown>) => {
     setBusy(what);
@@ -36,6 +35,19 @@ export default function Account() {
       setBusy(null);
     }
   };
+  /** Everything the account holds, as one file. */
+  async function keepData() {
+    setBusy('data');
+    setError(null);
+    try {
+      const all = await api<unknown>('/account/export');
+      if (await saveFile(`vertex-connect-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(all, null, 2), 'application/json')) toast(t('translation:company.exported'));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
   const photo = () =>
     run('photo', async () => {
       const url = await pickAndUpload('library', [1, 1]);
@@ -69,7 +81,7 @@ export default function Account() {
           <Divider />
           <Setting icon="monitor" title={t('devices.title')} onPress={() => router.push('/account/devices')} testID="account-devices" />
           <Divider />
-          <Setting icon="download" title={t('data.title')} now={t('translation:account.dataOnWeb')} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/account`)} />
+          <Setting icon="download" title={t(busy === 'data' ? 'data.preparing' : 'data.title')} now={t('data.body')} onPress={busy ? undefined : () => void keepData()} testID="account-data" />
         </Card>
         <Card padded={false}>
           <Setting icon="trash" tone="danger" title={t('delete.title')} onPress={() => router.push('/account/delete')} testID="account-delete" />

@@ -101,6 +101,7 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
             </Row>
           )}
           {tell ? <Button label={t('meeting.tellOnWhatsapp')} icon="whatsapp" kind="whatsapp" onPress={() => void Linking.openURL(tell)} /> : null}
+          {status === 'ACCEPTED' && !past && <Quiet label={t('meeting.addToCalendar')} onPress={() => void toCalendar([lead.name || lead.email || lead.phone, lead.company].filter(Boolean).join(' · '), at).catch(() => setResult({ ok: false, text: t('meeting.errors.generic') }))} testID="meeting-calendar" />}
           {status === 'ACCEPTED' && !past && <Quiet label={t('meeting.cancelMeeting')} tone="danger" onPress={() => setAnswering('DECLINE')} />}
           {status === 'DECLINED' && !past && <Quiet label={t('meeting.acceptAfterAll')} onPress={() => setAnswering('ACCEPT')} />}
         </>
@@ -108,6 +109,13 @@ export function MeetingRequest({ lead, request, onChange }: { lead: Lead; reques
       {result ? <Notice tone={result.ok ? 'success' : 'danger'}>{result.text}</Notice> : null}
     </Card>
   );
+}
+
+/** Half an hour, in the calendar of whoever uses this phone. */
+async function toCalendar(title: string, at: Date) {
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const dates = `${stamp(at)}/${stamp(new Date(at.getTime() + 30 * 60_000))}`;
+  await Linking.openURL(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}`);
 }
 
 /** In the zone the visitor booked in, so both sides read the same time. */

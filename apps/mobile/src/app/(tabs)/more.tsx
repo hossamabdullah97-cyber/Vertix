@@ -9,14 +9,16 @@ import { toast } from '@/components/Toast';
 import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
-import { Avatar, Badge, Card, Divider, Icon, ListItem, Notice, Screen, SectionTitle, Text } from '@/components/ui';
+import { Avatar, Badge, Card, Divider, Icon, ListItem, Notice, Row, Screen, SectionTitle, Segmented, Text } from '@/components/ui';
 import { WEB_BASE } from '@/lib/config';
+import { canChooseLook, lookChoice, LOOKS, setLook, type LookChoice } from '@/lib/look';
 import { currentLang, setLang } from '@/lib/i18n';
 import { enablePush, pushState, type PushState } from '@/lib/push';
 import { pendingCount } from '@/lib/outbox';
 import { lockAvailable, lockEnabled, setLockEnabled } from '@/lib/lock';
 import { useSession, type Me } from '@/lib/session';
 import { WidgetSheet } from '@/components/WidgetSheet';
+import { canPickFiles } from '@/lib/upload';
 import { hasWidget } from '@/widget/card';
 import { can, canOpen } from '@/web/permissions';
 import { useColors } from '@/lib/theme';
@@ -60,10 +62,11 @@ const GROUPS: { key: string; /** Used now and then: opened by a tap. */ folded?:
     rows: [
       { key: 'goals', icon: 'bars-up', to: '/crm/goals' },
       { key: 'occasions', icon: 'calendar', to: '/crm/occasions' },
+      { key: 'activity', icon: 'clock', to: '/crm/activity' },
       { key: 'companies', icon: 'building', to: '/crm/companies' },
       { key: 'duplicates', icon: 'users', to: '/crm/duplicates' },
       { key: 'notes', icon: 'file-text', to: '/crm/notes', team: true },
-      { key: 'import', icon: 'upload', to: { pathname: '/web', params: { path: '/leads', title: '' } }, allow: (me) => can(me, 'leads', 'basic') },
+      { key: 'import', icon: 'upload', to: '/crm/import' },
     ],
   },
 ];
@@ -81,6 +84,7 @@ export default function More() {
   const [restart, setRestart] = useState(false);
   const [widget, setWidget] = useState(false);
   const [tools, setTools] = useState(false);
+  const [look, setLookNow] = useState(lookChoice());
   const c = useColors();
   const role = workspace?.role ?? me?.role;
   const lang = currentLang();
@@ -135,18 +139,18 @@ export default function More() {
 
   return (
     <Screen contentStyle={{ paddingTop: 8, paddingBottom: TAB_ROOM, gap: 20 }}>
-      <Top title={t('tabs.more')} />
+      <Top title={t('tabs.more')} actions={[{ icon: 'search', label: t('nav:searchPlaceholder'), onPress: () => router.push('/search'), testID: 'open-search' }]} />
       <Card padded={false}>
         <ListItem title={me?.name || me?.email || ''} subtitle={t('more.items.account')} leading={<Face name={me?.name || me?.email} photo={me?.avatarUrl} size={54} />} onPress={() => router.push('/account')} testID="more-account" />
-        {workspaces.length > 1 || !runs ? (
+        {workspaces.length > 0 ? (
           <>
             <Divider />
             <ListItem
               title={own ? t('workspaces.personal') : (workspace?.org.name ?? '')}
-              subtitle={workspaces.length > 1 ? t('company.switch') : undefined}
+              subtitle={workspaces.length > 1 || !own ? t('company.switch') : undefined}
               leading={<Mark icon="briefcase" />}
-              trailing={workspaces.length > 1 ? undefined : role ? <Badge label={t(`roles.${role}`)} /> : undefined}
-              onPress={workspaces.length > 1 ? () => router.push('/workspaces') : undefined}
+              trailing={workspaces.length > 1 || !own ? undefined : role ? <Badge label={t(`roles.${role}`)} /> : undefined}
+              onPress={workspaces.length > 1 || !own ? () => router.push('/workspaces') : undefined}
               testID="workspace-switch"
             />
           </>
@@ -158,6 +162,13 @@ export default function More() {
           </>
         ) : null}
       </Card>
+
+      {/* Put on the phone before some of what the app can do now: an update cannot bring that, nor its icon. */}
+      {Platform.OS === 'android' && !canPickFiles ? (
+        <Card padded={false}>
+          <ListItem title={t('more.newFile.title')} subtitle={t('more.newFile.body')} subtitleLines={3} leading={<Mark icon="download" size={54} />} onPress={() => void Linking.openURL(`${WEB_BASE}/get-app`)} testID="more-new-file" />
+        </Card>
+      ) : null}
 
       {runs || own ? (
         <View style={{ gap: 10 }}>
@@ -248,6 +259,17 @@ export default function More() {
             testID="more-language"
           />
           <Divider />
+          {canChooseLook ? (
+            <View style={{ paddingVertical: 9, gap: 8 }}>
+              <Row gap={13}>
+                <Mark icon="eye" />
+                <Text weight="medium" style={{ flex: 1 }}>
+                  {t('nav:account.theme')}
+                </Text>
+              </Row>
+              <Segmented<LookChoice> value={look} onChange={(v) => (setLookNow(v), void setLook(v))} options={LOOKS.map((v) => ({ value: v, label: t(`nav:account.${v}`) }))} />
+            </View>
+          ) : null}
           {hasWidget && (
             <>
               <ListItem title={t('widget.add')} leading={<Mark icon="qr" />} onPress={() => setWidget(true)} testID="more-widget" />

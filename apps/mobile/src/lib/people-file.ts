@@ -11,14 +11,20 @@ const checked = (table: unknown[][]): People | PeopleProblem => {
   return rows.length ? { rows, tooMany } : 'empty';
 };
 
+/** The rows of an Excel or CSV file; null when it is neither. */
+export async function tableOf(name: string, bytes: () => Promise<ArrayBuffer>, text: () => Promise<string>): Promise<unknown[][] | null> {
+  if (!/\.(xlsx|csv)$/i.test(name)) return null;
+  if (/\.csv$/i.test(name)) return parseCsv(await text());
+  // The reader made for places without a page: neither has a phone one.
+  const { default: readXlsx } = require('read-excel-file/web-worker') as { default: (b: ArrayBuffer) => Promise<unknown[][]> };
+  return readXlsx(await bytes());
+}
+
 /** The people in an Excel or CSV file, each row checked; or what is wrong with it. */
 export async function peopleInFile(name: string, bytes: () => Promise<ArrayBuffer>, text: () => Promise<string>): Promise<People | PeopleProblem> {
-  if (!/\.(xlsx|csv)$/i.test(name)) return 'type';
   try {
-    if (/\.csv$/i.test(name)) return checked(parseCsv(await text()));
-    // The reader made for places without a page: neither has a phone one.
-    const { default: readXlsx } = require('read-excel-file/web-worker') as { default: (b: ArrayBuffer) => Promise<unknown[][]> };
-    return checked(await readXlsx(await bytes()));
+    const table = await tableOf(name, bytes, text);
+    return table ? checked(table) : 'type';
   } catch {
     return 'read';
   }

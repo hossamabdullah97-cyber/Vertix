@@ -4,7 +4,8 @@
     "offline": "No connection. Check your internet and try again.",
     "close": "Close",
     "undo": "Undo",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "remove": "Remove"
   },
   "tabs": {
     "home": "Home",
@@ -446,9 +447,18 @@
       },
       "followUps": {
         "title": "Follow-ups"
+      },
+      "activity": {
+        "title": "Activity",
+        "body": "What happened with your contacts, newest first"
       }
     },
-    "toolsBody": "Goals, events, companies and duplicates"
+    "toolsBody": "Goals, events, companies and duplicates",
+    "goalsNone": "No goals yet",
+    "newFile": {
+      "title": "Install the new version",
+      "body": "It has the new icon, the home-screen widget and choosing files. Install it over this one: nothing is lost."
+    }
   },
   "sources": {
     "card_form": "Card form",
@@ -502,7 +512,8 @@
       "tomorrow": "Tomorrow",
       "in3": "In 3 days",
       "nextWeek": "Next week",
-      "none": "No date"
+      "none": "No date",
+      "day": "Another day"
     },
     "groups": {
       "overdue": "Late",
@@ -510,7 +521,9 @@
       "upcoming": "Coming up",
       "someday": "No date",
       "done": "Done"
-    }
+    },
+    "more": "Priority and contact",
+    "morePriority": "Priority"
   },
   "edit": {
     "title": "Edit contact",
@@ -696,14 +709,18 @@
     "importBody": "From an Excel file, or to one",
     "leaveSecret": "Leave it",
     "ownApp": "With your own app",
-    "comma": ", "
+    "comma": ", ",
+    "upTo": "Up to {{value}} rows in one file.",
+    "exportAll": "Export your contacts",
+    "exportBody_one": "{{value}} contact, in a file Excel opens",
+    "exportBody_other": "{{value}} contacts, in a file Excel opens",
+    "newerApp": "Choosing a file needs the newest version of the app. Install it, then come back here."
   },
   "account": {
     "saved": "Saved",
     "save": "Save",
     "photo": "Change your photo",
     "removePhoto": "Remove the photo",
-    "dataOnWeb": "A copy of everything in your account, downloaded from the website",
     "devices": "Your devices",
     "keyHint": "Copy this key into the authenticator app on your phone, or scan the code from another device."
   },
