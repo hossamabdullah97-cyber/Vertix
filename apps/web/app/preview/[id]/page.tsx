@@ -1,138 +1,21 @@
-'use client';
+import type { Viewport } from 'next';
+import CardPreview from './CardPreview';
 
-import { use, useEffect, useMemo, useRef, useState } from 'react';
-import { toApp, useFromApp } from '@/lib/app-bridge';
-import { authFetch, getActiveOrgId, getToken, type Card } from '@/lib/client';
-import { PublicProfile } from '@/components/profile/PublicProfile';
-import type { PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
-import { brandOf, buildProfile, type CardBrand } from '@/lib/profile';
-import { profileStrings } from '@/lib/profileI18n';
-import { isPaidPlan, withTeamLook, type Plan } from '@vertex/shared';
-
-/** What the phone app's editor sends while someone edits: the card as it stands, saved or not. */
-interface LiveCard {
-  card: Card;
-  brand?: CardBrand | null;
-  /** The card's payment links as they stand in the app's editor; read from the server when absent. */
-  paymentLinks?: PaymentLinkRow[];
-  /** The part being worked on, to bring into view: "action:<id>", "section:<id>", "payments"… */
-  part?: string | null;
-  /** The app has laid the company's shared look over it already, or is showing an admin their own. */
-  asIs?: boolean;
-}
+/** The width a phone lays a card out at. */
+const PHONE = 390;
 
 /**
- * A card as its visitors see it, drafts included: what the phone app shows
- * at the top of its card editor and in its Preview. Built as the Studio's
- * live preview builds it, and `preview`, so nothing is tracked or sent.
- *
- * Outside the signed-in paths on purpose: the page holds nothing itself. The
- * card comes from the API with the app's session (handed to the page before
- * it loads), and with `?live=1` from the app as it is being edited.
+ * Shown in the app narrower than a phone (`?fit=`, how wide), the card is
+ * still laid out as on one and drawn smaller by the page itself: shrunk by
+ * the app instead, Android leaves most of it undrawn.
  */
-export default function CardPreview(props: { params: Promise<{ id: string }> }) {
-  const { id } = use(props.params);
-  const [live, setLive] = useState(false);
-  const [saved, setSaved] = useState<Card | null>(null);
-  const [edits, setEdits] = useState(false);
-  const sent = useFromApp<LiveCard>();
-  const [paymentLinks, setPaymentLinks] = useState<PaymentLinkRow[]>([]);
-  const [brand, setBrand] = useState<CardBrand | null>(null);
-  const [shared, setShared] = useState<Record<string, unknown> | null>(null);
-  const [verified, setVerified] = useState(false);
-  const [error, setError] = useState('');
-  // The card's language on screen, when it has two; the switch on the card sets it.
-  const [viewLang, setViewLang] = useState<'en' | 'ar' | null>(null);
+export async function generateViewport({ searchParams }: { searchParams: Promise<{ fit?: string }> }): Promise<Viewport> {
+  const wide = Number((await searchParams).fit);
+  if (!(wide >= 80 && wide <= 1200)) return {};
+  const scale = Math.round((wide / PHONE) * 10_000) / 10_000;
+  return { width: PHONE, initialScale: scale, minimumScale: scale, maximumScale: scale, userScalable: false };
+}
 
-  useEffect(() => {
-    const asked = new URLSearchParams(window.location.search);
-    const isLive = asked.get('live') === '1';
-    setLive(isLive);
-    setEdits(asked.get('edit') === '1');
-
-    if (getToken()) {
-      authFetch<Card>(`/cards/${id}`)
-        .then(setSaved)
-        .catch((e: Error) => !isLive && setError(e.message));
-      authFetch<PaymentLinkRow[]>(`/cards/${id}/payment-links`)
-        .then(setPaymentLinks)
-        .catch(() => {});
-      if (getActiveOrgId()) {
-        authFetch<{ name: string; kind?: string; plan: Plan; branding: Record<string, unknown> | null }>('/orgs/current')
-          .then((o) => {
-            setBrand(brandOf(o));
-            // As visitors get it: what the company shares laid over the card's own look.
-            setShared(o.kind === 'PERSONAL' ? null : o.branding);
-            // The verified badge, as the plan earns it on the published card.
-            setVerified(isPaidPlan(o.plan));
-          })
-          .catch(() => {});
-      }
-    } else if (!isLive) {
-      window.location.replace(`/login?next=${encodeURIComponent(`/preview/${id}`)}`);
-    }
-  }, [id]);
-
-  const card = sent?.card ?? (live ? null : saved);
-  const profile = useMemo(
-    () =>
-      card &&
-      buildProfile({
-        slug: card.slug,
-        brand: sent?.brand !== undefined ? sent.brand : brand,
-        verified,
-        ...withTeamLook({ theme: card.theme, vcardData: card.vcardData }, sent?.asIs ? null : shared),
-        sections: card.sections ?? [],
-        actions: (card.actions ?? []).filter((a) => a.isActive),
-        paymentLinks: (sent?.paymentLinks ?? paymentLinks)
-          .filter((l) => l.isActive !== false)
-          .map((l, i) => ({
-            id: l.id,
-            platform: l.platform,
-            displayName: l.displayName,
-            url: l.url ?? '#',
-            description: l.description ?? null,
-            order: l.order ?? i,
-          })),
-        fallbackName: profileStrings(card.theme?.lang === 'ar' ? 'ar' : 'en').yourName,
-        viewLang,
-      }),
-    [card, sent, brand, shared, verified, paymentLinks, viewLang],
-  );
-
-  // The part being worked on in the app comes into view.
-  const box = useRef<HTMLDivElement>(null);
-  const part = sent?.part ?? null;
-  const drawn = !!profile;
-  useEffect(() => {
-    const scroller = box.current?.querySelector<HTMLElement>('[data-card-scroll]');
-    if (!scroller || !drawn) return;
-    const target = part ? scroller.querySelector<HTMLElement>(`[data-edit="${CSS.escape(part)}"]`) : null;
-    const top = target ? target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 60 : 0;
-    if (part) scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-  }, [part, drawn]);
-
-  if (error) return <p className="px-6 py-16 text-center text-sm text-muted">{error}</p>;
-  if (!profile) return <div className="h-[100dvh]" aria-busy />;
-  return (
-    <div
-      ref={box}
-      className={`h-[100dvh] ${edits ? 'v-stage v-stage-hints' : ''}`}
-      // In the app's editor a tap on a part opens where it is changed.
-      onClickCapture={
-        edits
-          ? (e) => {
-              const el = e.target as HTMLElement;
-              if (el.closest('[data-lang-switch]')) return;
-              e.preventDefault();
-              e.stopPropagation();
-              const picked = el.closest<HTMLElement>('[data-edit]')?.dataset.edit;
-              if (picked) toApp({ type: 'edit', part: picked });
-            }
-          : undefined
-      }
-    >
-      <PublicProfile profile={profile} preview onLang={setViewLang} />
-    </div>
-  );
+export default function Page(props: { params: Promise<{ id: string }> }) {
+  return <CardPreview params={props.params} />;
 }

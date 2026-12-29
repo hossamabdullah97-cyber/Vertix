@@ -18,6 +18,9 @@
   "categories": {
     "all": "All types",
     "CRM": "Leads",
+    "CARD": "My card",
+    "CARD_ACTIONS": "Activity on my card",
+    "CARD_OPENED": "My card opened",
     "ORGANIZATION": "Team",
     "SECURITY": "Security",
     "SYSTEM": "Automations",
@@ -72,7 +75,9 @@
   },
   "prefs": {
     "intro": "Choose what shows up here. Turning a type off stops new ones; the ones you have stay.",
-    "CRM": "When someone shares their details from one of your cards.",
+    "CRM": "New details and meeting requests from your cards, leads waiting or back, and follow-ups due.",
+    "CARD_ACTIONS": "When someone saves your number, or presses WhatsApp, call or email.",
+    "CARD_OPENED": "Each time someone opens it; many at once come as one. Off unless you turn it on.",
     "ORGANIZATION": "People joining or leaving, your role, teams and workspace settings.",
     "SECURITY": "Changes to your own access, like a suspension.",
     "SYSTEM": "Automation alerts and deliveries that failed."
@@ -133,7 +138,25 @@
     "returnedBody": "A good moment to reach out.",
     "followUpDue": "Time to write to {{name}}",
     "followUpDueNoName": "Time to follow up",
-    "followUpDueBody": "Your message is ready: send it from the app in one tap."
+    "followUpDueBody": "Your message is ready: send it from the app in one tap.",
+    "cardSaved": "Someone saved your contact",
+    "cardSavedBy": "{{name}} saved your contact",
+    "cardClicked": {
+      "WHATSAPP": "Someone opened WhatsApp from your card",
+      "WHATSAPPBy": "{{name}} opened WhatsApp from your card",
+      "CALL": "Someone pressed call on your card",
+      "CALLBy": "{{name}} pressed call on your card",
+      "EMAIL": "Someone pressed email on your card",
+      "EMAILBy": "{{name}} pressed email on your card"
+    },
+    "cardOpened_one": "Someone opened your card",
+    "cardOpened_other": "{{count}} people opened your card",
+    "cameBy": {
+      "qr": "From your QR code",
+      "tap": "By tapping your NFC card",
+      "signature": "From your email signature",
+      "video": "From your video call background"
+    }
   },
   "push": {
     "title": "On this device",

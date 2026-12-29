@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { WebhookService } from '../integrations/webhook.service';
 import { LIVE_ORG } from '../common/live-org';
 import { NotificationsService } from '../notifications/notifications.service';
+import { CardActivityService } from './card-activity.service';
 
 const EVENT_TYPES = ['VIEW', 'CLICK', 'SAVE', 'SHARE', 'NFC_SCAN'] as const;
 /** Opening a card again within this long is the same view. */
@@ -21,6 +22,7 @@ export class AnalyticsService {
     private readonly prisma: PrismaService,
     private readonly webhooks: WebhookService,
     @Optional() private readonly notifications?: NotificationsService,
+    @Optional() private readonly activity?: CardActivityService,
   ) {}
 
   private get db() {
@@ -84,6 +86,8 @@ export class AnalyticsService {
 
       // A lead opening the card again is a client thinking about it.
       if (type === 'VIEW') await this.noteReturn(card, visitor.id);
+      // And its owner hears of what people do with it. Not waited for.
+      void this.activity?.tell(card, visitor.id, type, ctx.metadata);
 
       // Fan the public event out to any subscribed integrations. Only the two
       // types that map to a catalogued webhook event are forwarded; the rest

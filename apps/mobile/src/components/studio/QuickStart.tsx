@@ -240,7 +240,7 @@ export function QuickStart({ onSkip, onDone }: { onSkip: () => void; onDone: () 
           {/* Read in a page early, so the card is there the moment its look is asked for. */}
           {step >= STEPS.indexOf('links') && (
             <View pointerEvents="none" accessibilityElementsHidden={stage !== 'look'} importantForAccessibility={stage === 'look' ? 'auto' : 'no-hide-descendants'} style={[{ alignItems: 'center', borderRadius: 24, backgroundColor: c.canvas, paddingTop: 18, overflow: 'hidden' }, stage !== 'look' && { position: 'absolute', top: 0, start: 22, opacity: 0 }]}>
-              <LivePreview cardId={id} live={draft} scale={0.68} style={{ width: 390 * 0.68, height: strip, borderTopLeftRadius: 22, borderTopRightRadius: 22 }} />
+              <LivePreview cardId={id} live={draft} fit style={{ width: 390 * 0.68, height: strip, borderTopLeftRadius: 22, borderTopRightRadius: 22 }} />
             </View>
           )}
           {stage === 'look' && (

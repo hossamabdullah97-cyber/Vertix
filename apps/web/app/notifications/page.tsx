@@ -13,7 +13,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { NotificationRow } from '@/components/notifications/NotificationRow';
 import { LeadAlerts } from '@/components/notifications/LeadAlerts';
 import { DevicePush } from '@/components/notifications/DevicePush';
-import { CATEGORIES, CATEGORY_ICON, NOTIFS_CHANGED, announceChange, bucketOf, markRead, openNotification, type Bucket, type Notif } from '@/components/notifications/model';
+import { CATEGORIES, CATEGORY_ICON, NOTIFS_CHANGED, PREFS, prefDefault, type Pref, announceChange, bucketOf, markRead, openNotification, type Bucket, type Notif } from '@/components/notifications/model';
 
 type Tab = 'all' | 'unread' | 'archived';
 const TABS: Tab[] = ['all', 'unread', 'archived'];
@@ -263,8 +263,8 @@ function Preferences({ open, onClose }: { open: boolean; onClose: () => void }) 
       .catch(() => setPrefs({}));
   }, [open]);
 
-  function flip(category: string) {
-    const next = !(prefs?.[category] ?? true);
+  function flip(category: Pref) {
+    const next = !(prefs?.[category] ?? prefDefault(category));
     setPrefs((p) => ({ ...(p ?? {}), [category]: next }));
     authFetch('/notifications/preferences', { method: 'PATCH', body: JSON.stringify({ category, inApp: next }) }).catch(() =>
       setPrefs((p) => ({ ...(p ?? {}), [category]: !next })),
@@ -275,8 +275,8 @@ function Preferences({ open, onClose }: { open: boolean; onClose: () => void }) 
     <Sheet open={open} onClose={onClose} title={t('settings')} closeLabel={t('close')}>
       <p className="text-md leading-relaxed text-muted">{t('prefs.intro')}</p>
       <ul className="-mx-5 mt-4 divide-y divide-line border-y border-line">
-        {CATEGORIES.map((c) => {
-          const on = prefs?.[c] ?? true;
+        {PREFS.map((c) => {
+          const on = prefs?.[c] ?? prefDefault(c);
           return (
             <li key={c}>
               <label className="flex cursor-pointer items-start gap-3 px-5 py-4">
