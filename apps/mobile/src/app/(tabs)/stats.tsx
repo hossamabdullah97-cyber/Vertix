@@ -142,7 +142,7 @@ export default function Stats() {
               );
             })}
           </Row>
-          <Text style={{ color: '#FFFFFF', opacity: 0.92, marginTop: 20 }}>{first || nothing ? ' ' : cap(t(`did.${metric}`))}</Text>
+          {nothing ? null : <Text style={{ color: '#FFFFFF', opacity: 0.92, marginTop: 20 }}>{first ? ' ' : cap(t(`did.${metric}`))}</Text>}
           <Row gap={12} align="flex-end">
             <Text weight="bold" allowFontScaling={false} style={{ color: '#FFFFFF', fontSize: 58, lineHeight: 74 }} testID="stats-total">
               {first ? '–' : number(main.total)}
@@ -156,7 +156,7 @@ export default function Stats() {
               </Row>
             ) : null}
           </Row>
-          <View accessible accessibilityRole="image" accessibilityLabel={`${t(`did.${metric}`)}: ${number(main.total)}`} style={{ height: 134, flexDirection: 'row', alignItems: 'flex-end', gap: drawn.length > 20 ? 3 : 10 }}>
+          <View accessible accessibilityRole="image" accessibilityLabel={`${t(`did.${metric}`)}: ${number(main.total)}`} style={{ height: nothing ? 34 : 134, flexDirection: 'row', alignItems: 'flex-end', gap: drawn.length > 20 ? 3 : 10 }}>
             {drawn.map((v, i) => (
               <View key={i} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <View style={{ width: '100%', height: Math.max(5, (v / peak) * 104), borderRadius: drawn.length > 20 ? 3 : 11, backgroundColor: i === drawn.length - 1 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.3)' }} />

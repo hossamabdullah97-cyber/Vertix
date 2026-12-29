@@ -4,12 +4,26 @@ import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { shades } from '@/lib/tint';
 import { Text } from './ui';
 
+/**
+ * What is drawn over the whole of the box it is in. A phone measures a
+ * drawing's 100% inside that box's own margins (a browser does not), so the
+ * drawing is given a box with none.
+ */
+export function Over({ children }: { children: ReactNode }) {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {children}
+    </View>
+  );
+}
+
 /** Light over a colour, with wide rings leaving its corner. */
 export function Glow({ color, rings = true }: { color: string; rings?: boolean }) {
   const [bright, base, deep] = shades(color);
   const id = useId();
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
+    <Over>
+    <Svg width="100%" height="100%" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0.75" y2="1">
           <Stop offset="0" stopColor={bright} />
@@ -20,6 +34,7 @@ export function Glow({ color, rings = true }: { color: string; rings?: boolean }
       <Rect width="390" height="560" fill={`url(#${id})`} />
       {rings && Array.from({ length: 11 }, (_, i) => <Circle key={i} cx={330} cy={90} r={60 + i * 42} fill="none" stroke="#FFFFFF" strokeOpacity={0.1} />)}
     </Svg>
+    </Over>
   );
 }
 
@@ -27,7 +42,8 @@ export function Glow({ color, rings = true }: { color: string; rings?: boolean }
 function Shade({ color, strong }: { color: string; strong: boolean }) {
   const id = useId();
   return (
-    <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100" style={StyleSheet.absoluteFill}>
+    <Over>
+    <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 100">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={color} stopOpacity={strong ? 0.5 : 0.12} />
@@ -39,6 +55,7 @@ function Shade({ color, strong }: { color: string; strong: boolean }) {
       </Defs>
       <Rect width="10" height="100" fill={`url(#${id})`} />
     </Svg>
+    </Over>
   );
 }
 
