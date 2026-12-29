@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -46,15 +46,17 @@ const PLACES: Record<string, Place> = {
   details: { page: 'look', group: 'details' },
   settings: { page: 'data', settings: true },
 };
-/** The small card over the form, and as tall as a phone's screen shows it. */
-const SMALL = 280;
-const CARD_HEIGHT = 780;
-const GROUPS = 52;
+/** What stays in sight of the card while its look is being chosen below. */
+const KEPT = 176;
+const GROUPS = 54;
+/** The part of the card a detail of its look is about, by the names the card's page gives them. */
+const PARTS_OF: Record<LookDetail, string | null> = { cover: 'cover', layout: 'cover', name: 'identity', apps: 'action', sections: 'section', buttons: 'main', language: 'cover' };
 
 /**
- * The card editor: what the card says on one page, how it looks on the other,
- * with the card itself in sight, as the website's Studio is on a phone
- * (apps/web/components/studio/EditorFrame.tsx).
+ * The card editor: what the card says on one page, how it looks on the other.
+ * The card itself is above both, as wide as the screen and at rest on the
+ * part being changed; a finger scrolls it, and a tap on a part opens where it
+ * is changed. What is chosen stands on a sheet that moves up over it.
  */
 function Editor({ start }: { start: Place }) {
   const { t } = useTranslation('cardEditor');
@@ -82,11 +84,11 @@ function Editor({ start }: { start: Place }) {
   const at = useRef(0);
   const [y] = useState(() => new Animated.Value(0));
   useKeepInSight(scroll, at);
-  const tall = Math.round(Math.min(290, windowHeight * 0.36));
-  /** What the card over the page takes of it at its top, and once the page is scrolled. */
-  const over = look ? tall + 24 + GROUPS : 0;
-  const least = look ? tall / 2 + 24 + GROUPS : 0;
-  // Another page starts at its top; another group keeps the card as it was, large or small.
+  /** The card's room over the sheet, and how far the sheet comes up over it. */
+  const stage = settings ? 0 : Math.round(Math.max(240, Math.min(420, windowHeight * 0.42)));
+  // The card's own buttons stand at its foot: while they are being chosen the sheet stays below them.
+  const lift = look ? (group === 'details' && detail === 'buttons' ? 0 : stage - KEPT) : stage;
+  // Another page, or another group, starts at its top.
   useEffect(() => {
     at.current = 0;
     y.setValue(0);
@@ -96,8 +98,8 @@ function Editor({ start }: { start: Place }) {
   useEffect(() => {
     if (shownGroup.current === group) return;
     shownGroup.current = group;
-    scroll.current?.scrollTo({ y: Math.min(at.current, tall / 2), animated: false });
-  }, [group, tall]);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [group]);
 
   /** Brings a part of the page to its top, under what stays there. */
   const showRow = useCallback(
@@ -106,25 +108,26 @@ function Editor({ start }: { start: Place }) {
         const box = content.current;
         if (!row || !box) return;
         row.measureLayout(box, (_x, top) => {
-          const place = top - least - 6;
-          const seen = top - at.current;
-          if (seen > windowHeight * 0.4 || seen < least) scroll.current?.scrollTo({ y: Math.max(0, place), animated: true });
+          // Where it is now on the sheet, which has come up by as much as it was scrolled at first.
+          const seen = top - at.current + Math.min(at.current, lift);
+          if (seen > windowHeight * 0.24 || seen < 0) scroll.current?.scrollTo({ y: Math.max(0, top + lift - 6), animated: true });
         }, () => undefined);
       }, 60);
     },
-    [least, windowHeight],
+    [lift, windowHeight],
   );
   const parts = useRef<Record<string, View | null>>({});
   const showPart = useCallback((part: string) => {
     setTimeout(() => {
       const [row, box] = [parts.current[part], content.current];
-      if (row && box) row.measureLayout(box, (_x, top) => scroll.current?.scrollTo({ y: Math.max(0, top - 14), animated: true }), () => undefined);
+      if (row && box) row.measureLayout(box, (_x, top) => scroll.current?.scrollTo({ y: Math.max(0, top + lift - 14), animated: true }), () => undefined);
     }, 80);
-  }, []);
+  }, [lift]);
   const [first] = useState(start.part);
   useEffect(() => {
     if (first && first !== 'info') showPart(first);
-  }, [first, showPart]);
+    // Once, as the editor opens.
+  }, [first]);
 
   // ---------------------------------------------------------------- going about
 
@@ -183,14 +186,13 @@ function Editor({ start }: { start: Place }) {
 
   // ---------------------------------------------------------------- the card over the page
 
-  const height = look ? tall : SMALL;
-  const stage = (
-    <View style={{ borderRadius: height * 0.051, backgroundColor: '#FFFFFF', boxShadow: '0 18px 40px -24px rgba(15, 28, 58, 0.35)' }}>
-      <LivePreview cardId={s.id} live={s.live} scale={height / CARD_HEIGHT} style={{ width: (390 * height) / CARD_HEIGHT, height, borderRadius: height * 0.051 }} />
-    </View>
-  );
-  const back = y.interpolate({ inputRange: [0, tall / 2], outputRange: [0, -tall / 2], extrapolate: 'clamp' });
-  const small = y.interpolate({ inputRange: [0, tall / 2], outputRange: [1, 0.5], extrapolate: 'clamp' });
+  const up = y.interpolate({ inputRange: [0, Math.max(1, lift)], outputRange: [0, -lift], extrapolate: 'clamp' });
+  // What is on the sheet waits while the sheet moves, so one finger moves one thing.
+  const hold = y.interpolate({ inputRange: [0, Math.max(1, lift)], outputRange: [0, lift], extrapolate: 'clamp' });
+  /** The part of the card to have in sight: the one being written, or the one whose look is being chosen. */
+  const about = look && group === 'details' && detail ? PARTS_OF[detail] : look ? 'cover' : null;
+  const firstShown = s.actions.find((x) => x.isActive)?.id;
+  const focus = s.live.part ?? (about === 'action' ? (firstShown ? `action:${firstShown}` : null) : about === 'section' ? (s.sections[0] ? `section:${s.sections[0].id}` : null) : about);
 
   const title = (part: PartOf, hint?: string) => (
     <View style={{ marginBottom: 12 }}>
@@ -231,6 +233,7 @@ function Editor({ start }: { start: Place }) {
             </Row>
           </Pressable>
         </View>
+        {s.undo ? <RoundButton icon="undo" label={t('commandBar.undo')} onPress={s.undo} size={38} testID="look-undo" /> : null}
         <Button small label={t('phoneBar.see')} onPress={() => setPreview(true)} testID="editor-preview" />
         <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('commandBar.more')} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-menu">
           <Icon name="dots" size={21} />
@@ -259,27 +262,37 @@ function Editor({ start }: { start: Place }) {
           </Row>
         </View>
       )}
-      {!look && !settings && <Row gap={8} style={{ paddingHorizontal: 18, paddingVertical: 10 }}>{(['info', 'apps', 'content'] as const).map((p) => chip(p, t(`pages.parts.${p}`), false, () => showPart(p), `jump-${p}`))}</Row>}
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <View style={{ flex: 1, overflow: 'hidden' }}>
+        {/* (A browser scrolls what is only hidden, to show what was pressed.) */}
+        <View style={{ flex: 1, overflow: Platform.OS === 'web' ? ('clip' as 'hidden') : 'hidden', backgroundColor: settings ? c.surface : c.canvas }}>
+          {/* At rest under the sheet: a page that is itself moved or shrunk is not all drawn on Android. */}
+          {!settings && (
+            <View style={{ position: 'absolute', top: 12, start: 14, end: 14, height: stage, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: '#FFFFFF' }} testID="editor-card">
+              <LivePreview cardId={s.id} live={{ ...s.live, part: focus }} fit interactive onEdit={editPart} style={{ flex: 1, borderTopLeftRadius: 22, borderTopRightRadius: 22 }} />
+            </View>
+          )}
+          <Animated.View style={[{ position: 'absolute', start: 0, end: 0, top: stage, bottom: -lift, backgroundColor: c.surface, transform: [{ translateY: up }] }, !settings && { borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0 -10px 28px -14px rgba(15, 28, 58, 0.28)' }]}>
+            {!settings && (
+              <Row gap={look ? 7 : 8} style={{ height: GROUPS, paddingHorizontal: 14 }}>
+                {look ? LOOK_GROUPS.map((g) => chip(g, t(`look.groups.${g}`), group === g, () => setGroup(g), `look-${g}`)) : (['info', 'apps', 'content'] as const).map((p) => chip(p, t(`pages.parts.${p}`), false, () => showPart(p), `jump-${p}`))}
+              </Row>
+            )}
           <Animated.ScrollView
             ref={scroll}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={16}
             onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: true, listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => (at.current = e.nativeEvent.contentOffset.y) })}
-            contentContainerStyle={{ paddingTop: over, minHeight: windowHeight }}
+            contentContainerStyle={{ minHeight: windowHeight + lift }}
             testID="editor-scroll"
           >
-            <View ref={content} collapsable={false} style={{ paddingHorizontal: 18, paddingBottom: 48, marginTop: -over, paddingTop: over }}>
-              {/* Its place in the page, so a finger that lands on the card still scrolls it. */}
-              {!look && !settings && <Pressable onPress={() => setPreview(true)} accessibilityRole="button" accessibilityLabel={t('phoneBar.see')} style={{ height: SMALL + 24 }} testID="editor-card" />}
+            <Animated.View ref={content} collapsable={false} style={{ paddingHorizontal: 18, paddingBottom: 48 + lift, transform: [{ translateY: hold }] }}>
               {s.error ? (
                 <View style={{ marginTop: 14 }}>
                   <Notice tone="danger">{s.error}</Notice>
                 </View>
               ) : null}
-              <View style={{ paddingTop: 22 }}>
+              <View style={{ paddingTop: settings ? 22 : 12 }}>
                 {settings ? (
                   <SettingsPane />
                 ) : !look ? (
@@ -326,7 +339,12 @@ function Editor({ start }: { start: Place }) {
                         </Row>
                       </View>
                     )}
-                    {group === 'ready' && <ReadyDesigns />}
+                    {group === 'ready' && (
+                      <View style={{ gap: 18 }}>
+                        <Button kind="secondary" icon="shuffle" label={t('look.surprise')} onPress={() => s.onDressed(surprise(s.look, s.coverImage, !!s.profile.brand?.mark))} testID="look-surprise" />
+                        <ReadyDesigns />
+                      </View>
+                    )}
                     {group === 'brand' && <BrandPane read={read} />}
                     {group === 'colors' && <ColorsAndFont />}
                     {group === 'details' && <Details open={detail} onOpen={setDetail} onOpened={showRow} />}
@@ -334,33 +352,9 @@ function Editor({ start }: { start: Place }) {
                   </>
                 )}
               </View>
-            </View>
+            </Animated.View>
           </Animated.ScrollView>
-
-          {!settings &&
-            // One card for both pages: it moves with the form, and stays over the look's choices at half its size.
-            (look ? (
-              <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: 0, start: 0, end: 0, transform: [{ translateY: back }] }}>
-                <View style={{ height: tall + 24, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12 }}>
-                  <Animated.View style={{ transform: [{ scale: small }], transformOrigin: 'bottom' }}>
-                    <Pressable onPress={() => (at.current > tall / 4 ? scroll.current?.scrollTo({ y: 0, animated: true }) : setPreview(true))} accessibilityRole="button" accessibilityLabel={t('phoneBar.see')} testID="stage-open">
-                      <View pointerEvents="none">{stage}</View>
-                    </Pressable>
-                  </Animated.View>
-                  <Pill side="start" label={t('look.surprise')} testID="look-surprise" onPress={() => s.onDressed(surprise(s.look, s.coverImage, !!s.profile.brand?.mark))} />
-                  <Pill side="end" label={t('commandBar.undo')} testID="look-undo" onPress={s.undo} />
-                </View>
-                <View style={{ height: GROUPS, backgroundColor: c.surface, justifyContent: 'center' }}>
-                  <Row gap={7} style={{ paddingHorizontal: 14 }}>
-                    {LOOK_GROUPS.map((g) => chip(g, t(`look.groups.${g}`), group === g, () => setGroup(g), `look-${g}`))}
-                  </Row>
-                </View>
-              </Animated.View>
-            ) : (
-              <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 24, start: 0, end: 0, alignItems: 'center', transform: [{ translateY: Animated.multiply(y, -1) }] }}>
-                {stage}
-              </Animated.View>
-            ))}
+          </Animated.View>
         </View>
       </KeyboardAvoidingView>
 
@@ -394,17 +388,6 @@ function BackArrow({ size = 20 }: { size?: number }) {
     <View style={i18n.language === 'ar' ? undefined : { transform: [{ scaleX: -1 }] }}>
       <Icon name="arrow" size={size} />
     </View>
-  );
-}
-
-function Pill({ side, label, onPress, testID }: { side: 'start' | 'end'; label: string; onPress?: () => void; testID: string }) {
-  const c = useColors();
-  return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" testID={testID} style={[{ position: 'absolute', bottom: 12, minHeight: 36, borderRadius: 18, backgroundColor: c.canvas, paddingHorizontal: 14, justifyContent: 'center', opacity: onPress ? 1 : 0.4 }, side === 'start' ? { start: 12 } : { end: 12 }]}>
-      <Text size="sm" weight="medium">
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 

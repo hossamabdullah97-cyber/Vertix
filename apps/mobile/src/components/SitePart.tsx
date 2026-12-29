@@ -32,6 +32,8 @@ export interface SitePartProps {
   touch?: boolean;
   /** Whether a tapped link opens, in the browser. */
   follow?: boolean;
+  /** Shown this wide, laid out as on a phone. The page sees to it by its address; only the browser build has to be told. */
+  fit?: number;
   style?: StyleProp<ViewStyle>;
 }
 

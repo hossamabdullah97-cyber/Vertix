@@ -6,7 +6,7 @@ import type { FromSite, SitePartProps } from './SitePart';
 export type { CardReading } from './SitePart';
 
 /** The browser build (previews and tests): the same page in a frame, sent each change by message. */
-export function SitePart({ path, live, onMessage, touch = true, style }: SitePartProps) {
+export function SitePart({ path, live, onMessage, touch = true, fit, style }: SitePartProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -31,7 +31,7 @@ export function SitePart({ path, live, onMessage, touch = true, style }: SitePar
 
   return (
     <View style={[{ overflow: 'hidden' }, style]} pointerEvents={touch ? 'auto' : 'none'}>
-      <iframe ref={frame} title="card" onLoad={() => setLoaded(true)} src={`${WEB_BASE}${path}`} style={{ border: 0, width: '100%', height: '100%' }} />
+      <iframe ref={frame} title="card" onLoad={() => setLoaded(true)} src={`${WEB_BASE}${path}`} style={fit ? { position: 'absolute', top: 0, left: 0, border: 0, width: 390, height: `${(390 / fit) * 100}%`, transform: `scale(${fit / 390})`, transformOrigin: 'top left' } : { border: 0, width: '100%', height: '100%' }} />
     </View>
   );
 }
