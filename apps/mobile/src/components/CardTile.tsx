@@ -6,6 +6,7 @@ import { identityOf, lightness, lookOf, type FullCard } from '@/lib/card-editor'
 import { fonts, radius } from '@/lib/theme';
 import { currentLang } from '@/lib/i18n';
 import { Press } from './motion';
+import { Over } from './Stage';
 import { Row, startSide } from './ui';
 
 /**
@@ -29,7 +30,8 @@ export function CardTile({ card, height, onPress, corner, foot, badge, large = f
       style={[{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: photo ? '#0F141C' : look.accent, boxShadow: '0 18px 36px -18px rgba(11, 26, 63, 0.55)' }, style]}
     >
       {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">
+      <Over>
+      <Svg width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
             <Stop offset={photo ? 0.28 : 0.2} stopColor="#0A1020" stopOpacity={0} />
@@ -38,6 +40,7 @@ export function CardTile({ card, height, onPress, corner, foot, badge, large = f
         </Defs>
         <Rect width="1" height="1" fill="url(#foot)" />
       </Svg>
+      </Over>
       {who.avatar && who.avatar !== photo ? <Image source={{ uri: who.avatar }} style={{ position: 'absolute', top: 18, start: 18, width: large ? 72 : 56, height: large ? 72 : 56, borderRadius: large ? 24 : 19, borderWidth: 2, borderColor: 'rgba(255, 255, 255, 0.85)' }} accessibilityIgnoresInvertColors /> : null}
       {badge ? <View style={{ position: 'absolute', top: 16, end: 16 }}>{badge}</View> : null}
       <View style={{ position: 'absolute', start: 18, end: 18, bottom: 16, gap: 12 }}>
