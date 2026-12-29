@@ -598,6 +598,11 @@
     "onCard": "on {{card}}’s card",
     "byTap": "Tapped a chip",
     "byLink": "Opened the link",
+    "by": {
+      "qr": "Scanned the QR code",
+      "signature": "From your email signature",
+      "video": "From your video call background"
+    },
     "minutes_one": "1 minute",
     "minutes_other": "{{count}} minutes",
     "did": {

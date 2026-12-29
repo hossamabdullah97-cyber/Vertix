@@ -39,6 +39,14 @@ describe('groupVisits', () => {
   });
 });
 
+describe('how a visitor came', () => {
+  it('is what the card’s address said, and only ways the app hands out', () => {
+    const via = (v: unknown, min: number) => ev(`v${min}`, 'VIEW', min, { metadata: { via: v } });
+    const visits = groupVisits([via('video', 0), ev('s', 'SAVE', 1), via('signature', 2), via('elsewhere', 60), ev('p', 'VIEW', 120)], at(500), card);
+    expect(visits.map((v) => v.via)).toEqual(['video', undefined, undefined]);
+  });
+});
+
 describe('cardLabel', () => {
   it('is the person on the card, else its address', () => {
     expect(cardLabel({ slug: 'omar-1', vcardData: { fullName: ' Omar Adel ' } })).toBe('Omar Adel');

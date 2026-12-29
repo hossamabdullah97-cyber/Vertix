@@ -641,6 +641,7 @@ function RowMenu({
     ...(card.isPublished ? [{ key: 'view', label: t('actions.view'), icon: 'external-link', externalHref: `/c/${card.slug}` }] : []),
     { key: 'copy', label: t('actions.copyLink'), icon: 'copy', onSelect: onCopy },
     { key: 'signature', label: t('actions.signature'), icon: 'mail', href: `/cards/${card.id}/signature` },
+    { key: 'backdrop', label: t('actions.backdrop'), icon: 'monitor', href: `/cards/${card.id}/backdrop` },
     { key: 'chip', label: t('actions.linkChip'), icon: 'tag', href: `/tags?add=1&card=${card.id}` },
     {
       key: 'publish',

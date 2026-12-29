@@ -6,6 +6,7 @@ import type { Locale } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatDateTime, formatRelativeTime } from '@/lib/format';
 import { dueWhen, leadClock, type LeadActivity, type Task } from '@/lib/crm';
+import { isVia } from '@/lib/visit-source';
 import { visitActionKey, visitMinutes, type TimelineSummary, type VisitItem } from '@/lib/timeline';
 
 const CONTACTS = new Set(['CALL', 'EMAIL', 'WHATSAPP', 'MEETING']);
@@ -88,7 +89,7 @@ export function VisitRow({ visit }: { visit: VisitItem }) {
   }
   return (
     <TimelineLine at={visit.at} title={title} testId="timeline-visit">
-      <p className="text-sm text-muted">{[visit.tapped ? t('timeline.byTap') : t('timeline.byLink'), minutes >= 1 ? t('timeline.minutes', { count: minutes }) : ''].filter(Boolean).join(' · ')}</p>
+      <p className="text-sm text-muted">{[visit.tapped ? t('timeline.byTap') : isVia(visit.via) ? t(`timeline.by.${visit.via}`) : t('timeline.byLink'), minutes >= 1 ? t('timeline.minutes', { count: minutes }) : ''].filter(Boolean).join(' · ')}</p>
       {did.size > 0 && <p className="text-sm text-muted">{[...did].map(([label, n]) => (n > 1 ? `${label} ×${n}` : label)).join(' · ')}</p>}
     </TimelineLine>
   );

@@ -25,6 +25,7 @@ import { useApi } from '@/lib/use-api';
 import { byWeek } from '@/web/analytics';
 import { kindOf, shortName } from '@/web/link-kinds';
 import { paymentBrand } from '@/web/paymentBrands';
+import { isVia } from '@/web/visit-source';
 
 /** Taps on one kind of button, as /analytics/links counts them. */
 interface Tapped {
@@ -99,7 +100,7 @@ export default function Stats() {
   const came = refs.data ?? [];
   const cameAll = came.reduce((n, r) => n + r.events, 0);
   const place = (r: string) => {
-    if (r === 'qr' || r === 'signature' || r === 'direct') return t(`sources.${r}`);
+    if (r === 'direct' || isVia(r)) return t(`sources.${r}`);
     try {
       return new URL(r).hostname.replace(/^www\./, '');
     } catch {

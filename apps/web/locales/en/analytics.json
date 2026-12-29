@@ -38,7 +38,8 @@
     "direct": "Direct or from an app",
     "note": "Location and device aren’t recorded yet.",
     "qr": "QR code in person",
-    "signature": "Email signature"
+    "signature": "Email signature",
+    "video": "Video call background"
   },
   "topCards": {
     "title": "Most active cards",

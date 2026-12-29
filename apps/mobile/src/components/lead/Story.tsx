@@ -13,6 +13,7 @@ import { LOGGABLE, stageKey, type ActivityType, type LeadActivity, type Stage, t
 import { activeMention, insertMention, keptMentions, matchMembers, splitMentions, type Mention } from '@/web/mentions';
 import { paymentBrand } from '@/web/paymentBrands';
 import type { Mentionable } from '@/web/shared';
+import { isVia } from '@/web/visit-source';
 import { entries, matches, TIMELINE_FILTERS, visitActionKey, visitMinutes, type CreatedItem, type Entry, type TimelineFilter, type VisitItem } from '@/web/timeline';
 import { Button, Card, Icon, Notice, Row, SectionTitle, Segmented, Text, useFill } from '../ui';
 import { Quiet } from '../studio/parts';
@@ -158,7 +159,7 @@ function Line({ entry: e, first, last, leadId, stages, setActivities }: { entry:
     icon = 'eye';
     title = t(e.returning ? 'timeline.cameBackYours' : 'timeline.viewedYours');
     const minutes = visitMinutes(e);
-    body = [t(e.tapped ? 'timeline.byTap' : 'timeline.byLink'), ...e.actions.map((a) => t(visitActionKey(a), { platform: a.platform ? paymentBrand(a.platform).label : '' })), minutes ? t('timeline.minutes', { count: minutes }) : ''].filter(Boolean).join(comma);
+    body = [t(e.tapped ? 'timeline.byTap' : isVia(e.via) ? `timeline.by.${e.via}` : 'timeline.byLink'), ...e.actions.map((a) => t(visitActionKey(a), { platform: a.platform ? paymentBrand(a.platform).label : '' })), minutes ? t('timeline.minutes', { count: minutes }) : ''].filter(Boolean).join(comma);
   } else if (e.kind === 'created') {
     icon = 'user-plus';
     title = t('drawer.leadCreated');

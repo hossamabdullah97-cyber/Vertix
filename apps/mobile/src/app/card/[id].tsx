@@ -44,6 +44,7 @@ export default function CardScreen() {
     { key: 'chip', icon: 'nfc', title: t('chip.program'), body: t('card.chipBody'), go: () => router.push({ pathname: '/chip', params: { cardId: card.id } }) },
     { key: 'view', icon: 'eye', title: t('editor.preview'), body: t('card.viewBody'), go: () => router.push({ pathname: '/web', params: { path: `/preview/${card.id}`, title: t('editor.preview') } }) },
     { key: 'signature', icon: 'mail', title: t('card.signature'), body: t('card.signatureBody'), go: () => router.push(`/card/signature/${card.id}`) },
+    { key: 'backdrop', icon: 'monitor', title: t('card.backdrop'), body: t('card.backdropBody'), go: () => router.push(`/card/backdrop/${card.id}`), testID: 'card-backdrop' },
   ];
 
   return (

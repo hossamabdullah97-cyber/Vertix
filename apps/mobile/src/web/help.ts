@@ -341,11 +341,12 @@ const en: HelpStrings = {
       body: [
         { p: 'Every published card has a link and a QR code. Open the card and use “Share & QR” to copy the link or download the code. Anyone can scan the code with their phone camera, no app needed.' },
         { p: 'For your emails, choose “Email signature” from the card’s menu: it makes a signature with your photo and contacts, ready to paste in Gmail or Outlook.' },
+        { p: 'For video calls, choose “Video call background” from the same menu: a picture with your name and QR code to put behind you in Zoom, Google Meet or Teams. Anyone in the call can scan it.' },
         { p: 'Put the link in your WhatsApp status and social profiles. Print the QR code on brochures, stands and your paper card.' },
         { tip: 'Meeting someone in person? “Met someone” shows your QR code full screen, ready to scan.' },
       ],
       action: 'Open your cards',
-      keywords: 'share link qr code send email signature gmail outlook',
+      keywords: 'share link qr code send email signature gmail outlook video call background zoom meet teams',
     },
     'nfc-chips': {
       title: 'NFC chips',
@@ -790,11 +791,12 @@ const ar: HelpStrings = {
       body: [
         { p: 'لكل بطاقة منشورة رابط ورمز QR. افتح البطاقة واستخدم «المشاركة ورمز QR» لنسخ الرابط أو تنزيل الرمز. يستطيع أي أحد مسح الرمز بكاميرا هاتفه دون أي تطبيق.' },
         { p: 'ولرسائلك، اختر «توقيع البريد» من قائمة البطاقة: يجهّز توقيعًا بصورتك وبيانات التواصل تلصقه في Gmail أو Outlook.' },
+        { p: 'ولمكالمات الفيديو، اختر «خلفية مكالمات الفيديو» من القائمة نفسها: صورة فيها اسمك ورمز QR تضعها خلفك في Zoom أو Google Meet أو Teams، ويمسحها من معك في المكالمة.' },
         { p: 'ضع الرابط في حالة واتساب وحساباتك على مواقع التواصل. واطبع رمز QR على الكتيّبات وأجنحة المعارض وبطاقتك الورقية.' },
         { tip: 'تقابل أحدًا وجهًا لوجه؟ «قابلت شخصًا» يعرض رمز QR الخاص بك بملء الشاشة جاهزًا للمسح.' },
       ],
       action: 'افتح بطاقاتك',
-      keywords: 'مشاركة رابط رمز qr كيو ار إرسال توقيع',
+      keywords: 'مشاركة رابط رمز qr كيو ار إرسال توقيع خلفية زووم اجتماع مكالمة فيديو',
     },
     'nfc-chips': {
       title: 'شرائح NFC',

@@ -51,6 +51,7 @@ export function MoreWays({ id }: { id: string }) {
   const ways = [
     { href: `/tags?add=1&card=${id}`, icon: 'tag', label: t('nfc.link'), hint: t('nfc.linkHint') },
     { href: `/cards/${id}/signature`, icon: 'mail', label: t('signature.open'), hint: t('signature.linkHint') },
+    { href: `/cards/${id}/backdrop`, icon: 'monitor', label: t('backdrop.open'), hint: t('backdrop.linkHint') },
   ];
   return (
     <div className="space-y-2">
