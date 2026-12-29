@@ -60,8 +60,8 @@ export function appRoute(input: string, web: string = WEB_BASE): string | null {
   const tab = url.searchParams.get('tab');
   if (card && tab) return `/card/edit/${card[1]}?${new URLSearchParams({ open: tab, ...(org ? { org } : {}) })}`;
   if (card) return withOrg(`/card/${card[1]}`);
-  const signature = /^\/cards\/([^/]+)\/signature$/.exec(path);
-  if (signature) return withOrg(`/card/signature/${signature[1]}`);
+  const made = /^\/cards\/([^/]+)\/(signature|backdrop)$/.exec(path);
+  if (made) return withOrg(`/card/${made[2]}/${made[1]}`);
   // Public pages are for visitors, in the browser.
   if (/^\/(c|t|tap|meet)(\/|$)/.test(path)) return null;
   return `/web?path=${encodeURIComponent(path + url.search)}`;

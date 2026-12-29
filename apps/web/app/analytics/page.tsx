@@ -35,6 +35,7 @@ import { ChipsView } from '@/components/analytics/ChipsView';
 import { TeamView } from '@/components/analytics/TeamView';
 import { LeadsView } from '@/components/analytics/LeadsView';
 import { can } from '@/lib/permissions';
+import { isVia } from '@/lib/visit-source';
 
 type Period = 7 | 14 | 30 | 90;
 type View = 'overview' | 'cards' | 'chips' | 'team' | 'leads';
@@ -360,7 +361,7 @@ function OverviewView({
             <BarList
               rows={data.refs.map((r) => ({
                 key: r.referrer,
-                label: r.referrer === 'direct' || r.referrer === 'qr' || r.referrer === 'signature' ? t(`sources.${r.referrer}`) : <span dir="ltr">{referrerHost(r.referrer)}</span>,
+                label: r.referrer === 'direct' || isVia(r.referrer) ? t(`sources.${r.referrer}`) : <span dir="ltr">{referrerHost(r.referrer)}</span>,
                 value: r.events,
                 aside: `${fmt(Math.round(shareOf(r.events, refTotal)))}%`,
               }))}

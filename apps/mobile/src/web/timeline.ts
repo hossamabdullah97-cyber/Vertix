@@ -11,6 +11,8 @@ export interface VisitItem {
   /** After they had left their details: they came back. */
   returning: boolean;
   tapped: boolean;
+  /** How the owner had given the card out, when its address said (see lib/visit-source.ts). */
+  via?: string;
   actions: { type: 'CLICK' | 'SAVE' | 'SHARE'; at: string; action?: string; platform?: string }[];
 }
 

@@ -728,6 +728,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     // As visitors open it, in a page of its own.
     ...(wide ? [] : [{ key: 'view', label: t('commandBar.viewProfile'), icon: 'eye', onSelect: () => void window.open(card.isPublished ? `/c/${card.slug}` : `/preview/${id}`, '_blank', 'noopener') }]),
     { key: 'signature', label: t('signature.open'), icon: 'mail', href: `/cards/${id}/signature` },
+    { key: 'backdrop', label: t('backdrop.open'), icon: 'monitor', href: `/cards/${id}/backdrop` },
     { key: 'chip', label: t('nfc.link'), icon: 'tag', href: `/tags?add=1&card=${id}` },
     { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => openPlace({ page, settings: true }) },
     ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),

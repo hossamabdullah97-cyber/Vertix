@@ -228,6 +228,10 @@
         "title": "Email signature",
         "body": "Your details under every email you send"
       },
+      "backdrop": {
+        "title": "Video call background",
+        "body": "Your name and QR code behind you in Zoom, Meet and Teams."
+      },
       "view": {
         "title": "See it as people do",
         "body": "The whole card on your phone"
@@ -282,6 +286,8 @@
     "viewBody": "As visitors see it",
     "signature": "Email signature",
     "signatureBody": "Your details under every email",
+    "backdrop": "Video call background",
+    "backdropBody": "Your name and QR code behind you in Zoom, Meet and Teams.",
     "whatsapp": "WhatsApp",
     "more": "Share",
     "shareText": "Here’s the card of {{name}}:"

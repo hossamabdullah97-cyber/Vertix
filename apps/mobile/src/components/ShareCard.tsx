@@ -47,7 +47,7 @@ export function ShareCard({ card, name }: { card: FullCard; name: string }) {
   );
 }
 
-/** Where else a card goes from here: onto an NFC card, and under every email. */
+/** Where else a card goes from here: onto an NFC card, under every email, and behind its owner in calls. */
 export function MoreWays({ id, onGo }: { id: string; onGo?: () => void }) {
   const { t } = useTranslation('cardEditor');
   const c = useColors();
@@ -60,6 +60,8 @@ export function MoreWays({ id, onGo }: { id: string; onGo?: () => void }) {
       <ListItem title={t('nfc.link')} subtitle={t('nfc.linkHint')} leading={<Icon name="nfc" size={22} color={c.accentText} />} onPress={go(() => router.push({ pathname: '/chip', params: { cardId: id } }))} />
       <Divider />
       <ListItem title={t('signature.open')} subtitle={t('signature.linkHint')} subtitleLines={2} leading={<Icon name="mail" size={22} color={c.accentText} />} onPress={go(() => router.push(`/card/signature/${id}`))} testID="card-signature" />
+      <Divider />
+      <ListItem title={t('backdrop.open')} subtitle={t('backdrop.linkHint')} subtitleLines={2} leading={<Icon name="monitor" size={22} color={c.accentText} />} onPress={go(() => router.push(`/card/backdrop/${id}`))} testID="card-backdrop" />
     </Card>
   );
 }

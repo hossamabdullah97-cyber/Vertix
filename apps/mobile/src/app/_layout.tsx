@@ -156,6 +156,7 @@ function Navigator() {
           <Stack.Screen name="card/[id]" options={{ title: t('card.title') }} />
           <Stack.Screen name="card/edit/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="card/signature/[id]" options={{ title: t('card.signature') }} />
+          <Stack.Screen name="card/backdrop/[id]" options={{ title: t('card.backdrop') }} />
           <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
           <Stack.Screen name="workspaces" options={{ title: t('workspaces.title'), presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="web" options={{ title: '' }} />

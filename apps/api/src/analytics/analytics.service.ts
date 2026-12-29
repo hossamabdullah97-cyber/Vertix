@@ -1,6 +1,7 @@
 import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Prisma, type TenantContext } from '@vertex/db';
+import { CARD_VIAS } from './card-vias';
 import { PrismaService } from '../prisma/prisma.service';
 import { WebhookService } from '../integrations/webhook.service';
 import { LIVE_ORG } from '../common/live-org';
@@ -546,12 +547,12 @@ export class AnalyticsService {
 
   /**
    * Where the cards' visits came from, most first: the way the owner gave the
-   * card out ("qr", "signature"), the site that linked to it, or "direct".
+   * card out ("qr", "signature", "video"), the site that linked to it, or "direct".
    * The request's own referrer says nothing: it is always the card's page.
    */
   async referrers(orgId: string, from: Date, to: Date, limit = 6, mine?: string) {
     return this.db.$queryRaw<Array<{ referrer: string; events: number }>>(Prisma.sql`
-      SELECT CASE WHEN metadata->>'via' IN ('qr', 'signature') THEN metadata->>'via' ELSE COALESCE(NULLIF(left(metadata->>'from', 100), ''), 'direct') END AS referrer, count(*)::int AS events
+      SELECT CASE WHEN metadata->>'via' IN (${Prisma.join([...CARD_VIAS])}) THEN metadata->>'via' ELSE COALESCE(NULLIF(left(metadata->>'from', 100), ''), 'direct') END AS referrer, count(*)::int AS events
       FROM events
       WHERE "orgId" = ${orgId} AND type = 'VIEW'
         AND "createdAt" >= ${from} AND "createdAt" <= ${to}

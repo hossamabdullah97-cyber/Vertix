@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { TenantContext } from '@vertex/db';
 import { PrismaService } from '../prisma/prisma.service';
+import { CARD_VIAS, type CardVia } from '../analytics/card-vias';
 import { LeadNotesService } from './lead-notes.service';
 import { leadsVisibleTo } from './lead-visibility';
 
@@ -29,6 +30,8 @@ export type TimelineItem =
       returning: boolean;
       /** Opened from a chip (a tap) rather than a link. */
       tapped: boolean;
+      /** How the owner had given the card out, when its address said. */
+      via?: CardVia;
       actions: VisitAction[];
     };
 
@@ -76,8 +79,10 @@ export function groupVisits(events: EventRow[], leadCreatedAt: Date, cardName: (
       current.endedAt = e.createdAt.toISOString();
       if (e.type === 'NFC_SCAN' || e.tagId) current.tapped = true;
     }
+    const m = (e.metadata && typeof e.metadata === 'object' ? e.metadata : {}) as Record<string, unknown>;
+    const via = CARD_VIAS.find((v) => v === m.via);
+    if (via && !current.via) current.via = via;
     if (e.type === 'CLICK' || e.type === 'SAVE' || e.type === 'SHARE') {
-      const m = (e.metadata && typeof e.metadata === 'object' ? e.metadata : {}) as Record<string, unknown>;
       current.actions.push({
         type: e.type,
         at: e.createdAt.toISOString(),

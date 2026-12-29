@@ -1003,5 +1003,64 @@
     "changes": "If your details change, copy it again and replace the old one. Visits that come from it show in Analytics as “Email signature”.",
     "linkHint": "Your name and contacts under every email.",
     "addContacts": "Add your phone and email to the card, and they show here."
+  },
+  "backdrop": {
+    "open": "Video call background",
+    "title": "Video call background",
+    "linkHint": "Your name and QR code behind you in Zoom, Meet and Teams.",
+    "intro": "Stand in front of your name and your card’s code in every video call. Whoever points a phone at the screen opens your card.",
+    "preview": "How you look in a call",
+    "alt": "Video call background for {{name}}",
+    "download": "Download the background",
+    "failed": "The picture didn’t arrive.",
+    "retry": "Try again",
+    "draftBody": "Its code opens your card, so publish it first.",
+    "style": "Look",
+    "styles": {
+      "color": "Colour",
+      "light": "Light",
+      "dark": "Dark",
+      "photo": "Cover"
+    },
+    "show": "What it shows",
+    "parts": {
+      "logo": "Company logo",
+      "job": "Job title and company",
+      "link": "Card link under the code"
+    },
+    "swap": "Swap sides",
+    "swapHint": "The code moves to where your name is.",
+    "how": "Put it in your calls",
+    "apps": {
+      "zoom": "Zoom",
+      "meet": "Meet",
+      "teams": "Teams"
+    },
+    "steps": {
+      "zoom": {
+        "1": "Download the background to your computer.",
+        "2": "In Zoom, open Settings, then the part for backgrounds and effects.",
+        "3": "Under “Virtual backgrounds”, press “+”, then “Add image”.",
+        "4": "Choose the picture you downloaded. Zoom keeps it for every call."
+      },
+      "meet": {
+        "1": "Download the background to your computer.",
+        "2": "Open the meeting. Before you join, press “Backgrounds and effects” on your own picture.",
+        "3": "Under the personal backgrounds, press “+” to add one.",
+        "4": "Choose the picture you downloaded, then join."
+      },
+      "teams": {
+        "1": "Download the background to your computer.",
+        "2": "Join the meeting. Before you enter, open the background effects beside the camera.",
+        "3": "Press “Add new”, then “Add image”.",
+        "4": "Choose the picture you downloaded, then join."
+      }
+    },
+    "mirrored": "The words may look reversed on your own screen. Everyone else sees them the right way round.",
+    "phoneTitle": "Easier on a computer",
+    "phoneBody": "Zoom, Meet and Teams take a background from their computer version. Send yourself this page and open it there.",
+    "changes": "If your details change, download it again. Visits that come from it show in Analytics as “Video call background”.",
+    "toComputer": "Send it to my computer",
+    "save": "Save it on this phone"
   }
 }

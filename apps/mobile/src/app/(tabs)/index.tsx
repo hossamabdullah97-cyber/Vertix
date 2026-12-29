@@ -188,6 +188,7 @@ export default function MyCard() {
           <Card padded={false}>
             <ListItem testID="my-chip" title={t('cards.do.chip.title')} leading={<Mark icon="nfc" />} onPress={() => router.push({ pathname: '/chip', params: { cardId: card.id } })} />
             <ListItem testID="my-signature" title={t('cards.do.signature.title')} leading={<Mark icon="mail" />} onPress={() => router.push(`/card/signature/${card.id}`)} />
+            <ListItem testID="my-backdrop" title={t('cards.do.backdrop.title')} leading={<Mark icon="monitor" />} onPress={() => router.push(`/card/backdrop/${card.id}`)} />
             <ListItem testID="my-scan" title={t('cards.scanRow')} leading={<Mark icon="scan" />} onPress={() => router.push('/scan')} />
             {own.length > 0 && <ListItem testID="my-cards" title={t('cards.mine')} leading={<Mark icon="id-card" />} trailing={creating ? <ActivityIndicator color={c.muted} /> : <Count n={cards.length} />} onPress={() => setListed(true)} />}
           </Card>
