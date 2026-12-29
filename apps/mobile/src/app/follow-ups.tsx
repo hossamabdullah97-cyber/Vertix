@@ -19,11 +19,11 @@ export default function FollowUps() {
   const { t } = useTranslation();
   const c = useColors();
   const { workspace } = useSession();
-  const { data, setData, error, loading, refreshing, reload, savedAt } = useApi<FollowUp[]>('/follow-ups');
+  const { data, setData, error, loading, refreshing, reload, refresh, savedAt } = useApi<FollowUp[]>('/follow-ups');
   const [planning, setPlanning] = useState(false);
   const [kept, setKept] = useState(false);
   const when = useWhen();
-  useReturn(reload);
+  useReturn(refresh);
   const { busy, send, stop } = useFollowUpActions((leadId, next) => {
     if (next === 'kept') setKept(true);
     setData((list) => list?.flatMap((f) => (f.leadId !== leadId ? [f] : next && next !== 'kept' && next.status === 'ON' ? [next] : [])) ?? null);

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, useColors } from '@/lib/theme';
 import type { ImageSource } from '@/lib/upload';
 import { Icon, Text } from './ui';
+import { Climb } from './motion';
 
 interface Asked {
   title: string;
@@ -35,7 +36,7 @@ export function Sources() {
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => tell(null)}>
       <Pressable accessibilityLabel={t('common.close')} onPress={() => tell(null)} style={{ flex: 1, backgroundColor: 'rgba(8, 12, 22, 0.5)' }} />
-      <View style={{ backgroundColor: c.surface, borderTopStartRadius: 28, borderTopEndRadius: 28, paddingHorizontal: 18, paddingTop: 20, paddingBottom: Math.max(bottom, 14) + 12, gap: 16 }}>
+      <Climb style={{ backgroundColor: c.surface, borderTopStartRadius: 28, borderTopEndRadius: 28, paddingHorizontal: 18, paddingTop: 20, paddingBottom: Math.max(bottom, 14) + 12, gap: 16 }}>
         <Text size="lg" weight="semibold" accessibilityRole="header">
           {asked.title}
         </Text>
@@ -49,7 +50,7 @@ export function Sources() {
             </Pressable>
           ))}
         </View>
-      </View>
+      </Climb>
     </Modal>
   );
 }

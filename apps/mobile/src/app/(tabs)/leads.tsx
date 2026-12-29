@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
 import { Top } from '@/components/Top';
 import { Button, Card, Empty, Forward, Ghost, ListItem, Notice, Row, SearchField, Text } from '@/components/ui';
-import { awaitsReply, filterLeads, partOf, search, type Lead, type LeadFilter, type Task } from '@/lib/crm';
+import { awaitsReply, filterLeads, partOf, search, type Interest, type Lead, type LeadFilter, type Task } from '@/lib/crm';
 import { isDue, type FollowUp } from '@/lib/follow-ups';
 import { cap, date, number } from '@/lib/format';
 import { tick } from '@/lib/haptic';
@@ -31,7 +31,7 @@ export default function Leads() {
   const [searching, setSearching] = useState(false);
   const tasks = useApi<Task[]>('/tasks');
   const followUps = useApi<FollowUp[]>('/follow-ups');
-  const { data, by, error, loading, refreshing, reload, savedAt } = useLeads();
+  const { data, by, error, loading, refreshing, reload, refresh, savedAt } = useLeads();
 
   useEffect(() => {
     if (params.filter) setFilter(params.filter);
@@ -43,7 +43,7 @@ export default function Leads() {
     }
   }, [params.q]);
   // Back from a lead that was changed, or one just added.
-  useReturn(() => (void tasks.reload(), void followUps.reload(), reload()));
+  useReturn(() => (void tasks.refresh(), void followUps.refresh(), refresh()));
   const waiting = (data ?? []).filter((l) => awaitsReply(l)).length;
   const toWrite = (followUps.data ?? []).filter((f) => isDue(f)).length;
   const due = (tasks.data ?? []).filter((x) => !x.completed && x.dueDate && new Date(x.dueDate).getTime() <= new Date().setHours(23, 59, 59, 999)).length;
@@ -165,23 +165,29 @@ export default function Leads() {
           // One sheet for them all, however long: its first row and its last are rounded.
           const first = index === 0;
           const last = index === rows.length - 1;
-          return (
-            <View style={{ marginHorizontal: 16, backgroundColor: c.surface, overflow: 'hidden', borderTopStartRadius: first ? radius.lg : 0, borderTopEndRadius: first ? radius.lg : 0, borderBottomStartRadius: last ? radius.lg : 0, borderBottomEndRadius: last ? radius.lg : 0, paddingTop: first ? 8 : 0, paddingBottom: last ? 8 : 0 }}>
-              {typeof item === 'string' ? (
-                <Text size="sm" weight="medium" tone="faint" accessibilityRole="header" style={{ paddingHorizontal: 18, paddingTop: first ? 5 : 13, paddingBottom: 3 }}>
-                  {partName(item)}
-                </Text>
-              ) : (
-                <LeadCard lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} under={parted ? partOf(seenAt(item)) : undefined} />
-              )}
-            </View>
-          );
+          return typeof item === 'string' ? <Line first={first} last={last} part={partName(item)} /> : <Line first={first} last={last} lead={item} interest={by.get(item.id)} reach={filter === 'waiting'} under={parted ? partOf(seenAt(item)) : undefined} />;
         }}
       />
       <FilterSheet open={open} value={narrow} onChange={setNarrow} filter={filter} onFilter={setFilter} onClose={() => setOpen(false)} />
     </SafeAreaView>
   );
 }
+
+/** One line of the list, drawn again only when something in it changed. */
+const Line = memo(function Line({ first, last, part, lead, interest, reach, under }: { first: boolean; last: boolean; part?: string; lead?: Lead; interest?: Interest; reach?: boolean; under?: string }) {
+  const c = useColors();
+  return (
+    <View style={{ marginHorizontal: 16, backgroundColor: c.surface, overflow: 'hidden', borderTopStartRadius: first ? radius.lg : 0, borderTopEndRadius: first ? radius.lg : 0, borderBottomStartRadius: last ? radius.lg : 0, borderBottomEndRadius: last ? radius.lg : 0, paddingTop: first ? 8 : 0, paddingBottom: last ? 8 : 0 }}>
+      {lead ? (
+        <LeadCard lead={lead} interest={interest} reach={reach} under={under} />
+      ) : (
+        <Text size="sm" weight="medium" tone="faint" accessibilityRole="header" style={{ paddingHorizontal: 18, paddingTop: first ? 5 : 13, paddingBottom: 3 }}>
+          {part}
+        </Text>
+      )}
+    </View>
+  );
+});
 
 /** Someone waiting: their face in a ring. */
 function Waiting({ lead }: { lead: Lead }) {

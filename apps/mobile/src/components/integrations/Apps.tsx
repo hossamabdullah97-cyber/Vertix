@@ -70,7 +70,7 @@ export function Apps({ manage, connected, failed, onHandOff }: { manage: boolean
           </Card>
         </View>
       ))}
-      {app ? <AppSheet key={app.key} app={app} about={about(app)} manage={manage} onClose={() => setOpen(null)} onChange={list.reload} onBack={setBack} onHandOff={(h) => (setOpen(null), onHandOff(h))} /> : null}
+      {app ? <AppSheet key={app.key} app={app} about={about(app)} manage={manage} onClose={() => setOpen(null)} onChange={list.refresh} onBack={setBack} onHandOff={(h) => (setOpen(null), onHandOff(h))} /> : null}
     </>
   );
 }

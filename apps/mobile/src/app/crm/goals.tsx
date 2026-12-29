@@ -32,7 +32,7 @@ export default function GoalsScreen() {
     setError(null);
     try {
       await work();
-      await goals.reload();
+      await goals.refresh();
       setTarget('');
     } catch (e) {
       setError((e as Error).message);

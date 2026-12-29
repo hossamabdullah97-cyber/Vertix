@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Rise } from './motion';
 import { Text } from './ui';
 
 interface Said {
@@ -46,7 +47,7 @@ export function Toasts() {
   }, [id, lasts]);
   if (!said) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', start: 16, end: 16, bottom: insets.bottom + lift, alignItems: 'center' }}>
+    <Rise key={said.id} touch="box-none" style={{ position: 'absolute', start: 16, end: 16, bottom: insets.bottom + lift, alignItems: 'center' }}>
       <View accessibilityLiveRegion="polite" style={{ backgroundColor: '#17171A', borderRadius: 16, minHeight: 52, paddingStart: 18, paddingEnd: said.undo ? 6 : 18, flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 480, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }} testID="toast">
         <Text size="sm" weight="medium" style={{ color: '#FFFFFF', flexShrink: 1 }}>
           {said.text}
@@ -67,6 +68,6 @@ export function Toasts() {
           </Pressable>
         )}
       </View>
-    </View>
+    </Rise>
   );
 }

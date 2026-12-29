@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { currentLang } from '@/lib/i18n';
 import { useColors, useShadow } from '@/lib/theme';
-import { Press } from './motion';
+import { Grow, Press } from './motion';
 import { Icon, Row, Text } from './ui';
 
 type Point = [number, number];
@@ -42,12 +42,14 @@ export function AreaChart({ values, height, labels, label, dot = true }: { value
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessible accessibilityRole="image" accessibilityLabel={label}>
       <View style={{ height }}>
         {last && (
+          <Grow>
           <Svg width={w} height={height}>
             {dot && [1].map((y) => <Line key={y} x1={0} x2={w} y1={y * (height - 4)} y2={y * (height - 4)} stroke={c.line} />)}
             <Path d={under(p, height - 4)} fill={c.accentSoft} />
             <Path d={curve(p)} fill="none" stroke={c.accent} strokeWidth={2} strokeLinecap="round" />
             {dot && <Circle cx={last[0]} cy={last[1]} r={4.5} fill={c.accent} stroke={c.page} strokeWidth={2} />}
           </Svg>
+          </Grow>
         )}
       </View>
       {labels && w > 0 && (

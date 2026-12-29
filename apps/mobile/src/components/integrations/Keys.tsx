@@ -48,7 +48,7 @@ export function Keys() {
       if (kind === 'rotate') setSecret((await api<{ key: string }>(`/api-keys/${k.id}/rotate`, { method: 'POST' })).key);
       else if (kind === 'revoke') await api(`/api-keys/${k.id}/revoke`, { method: 'POST' });
       else await api(`/api-keys/${k.id}`, { method: 'DELETE' });
-      await keys.reload();
+      await keys.refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -107,7 +107,7 @@ export function Keys() {
         </View>
         <Quiet label={t('keys.docs')} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_BASE}/developers#auth`)} />
       </Fold>
-      {making ? <Make scopes={scopes.data?.scopes ?? []} onClose={() => setMaking(false)} onMade={async (key) => (setMaking(false), setSecret(key), await keys.reload())} /> : null}
+      {making ? <Make scopes={scopes.data?.scopes ?? []} onClose={() => setMaking(false)} onMade={async (key) => (setMaking(false), setSecret(key), await keys.refresh())} /> : null}
       <Secret value={secret} title={t('secretDialog.keyTitle')} onDone={() => setSecret('')} />
     </>
   );

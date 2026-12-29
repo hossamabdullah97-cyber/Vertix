@@ -72,7 +72,7 @@ export function Automations({ manage, handoff, onHandled }: { manage: boolean; h
       setError((e as Error).message);
     }
   }
-  const changed = () => Promise.all([list.reload(), runs.reload()]);
+  const changed = () => Promise.all([list.refresh(), runs.refresh()]);
 
   return (
     <>

@@ -23,7 +23,7 @@ export function LeadFields({ values, onChange, canManage }: { values: Values | n
     return canManage ? (
       <View>
         <Button label={t('fields.add')} icon="plus" kind="ghost" onPress={() => setManaging(true)} testID="fields-manage" />
-        <FieldsManager open={managing} fields={list} onChange={fields.reload} onClose={() => setManaging(false)} />
+        <FieldsManager open={managing} fields={list} onChange={fields.refresh} onClose={() => setManaging(false)} />
       </View>
     ) : null;
   return (
@@ -34,7 +34,7 @@ export function LeadFields({ values, onChange, canManage }: { values: Values | n
           <One key={f.id} field={f} value={values?.[f.id]} onChange={(v) => onChange(f.id, v)} />
         ))}
       </Card>
-      <FieldsManager open={managing} fields={list} onChange={fields.reload} onClose={() => setManaging(false)} />
+      <FieldsManager open={managing} fields={list} onChange={fields.refresh} onClose={() => setManaging(false)} />
     </View>
   );
 }

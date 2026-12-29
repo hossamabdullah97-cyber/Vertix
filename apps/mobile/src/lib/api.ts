@@ -163,11 +163,31 @@ export function renewSession(): Promise<boolean> {
   return renewing;
 }
 
+let changed = 0;
+const changing = new Set<Promise<unknown>>();
+/** Goes up when a change is sent and again when it is answered: an answer read across one may be from before it. */
+export const changes = () => changed;
+/** Once the changes now on their way have been answered (or have taken too long to wait for). */
+export const changesDone = () => Promise.race([Promise.allSettled([...changing]), new Promise((r) => setTimeout(r, 5000))]);
+
 /**
  * A request as the signed-in person, in the open workspace. An expired token
  * is renewed once; a session that cannot be renewed is ended.
  */
-export async function api<T = unknown>(path: string, init: Init = {}): Promise<T> {
+export function api<T = unknown>(path: string, init: Init = {}): Promise<T> {
+  const run = ask<T>(path, init);
+  if (!init.method || init.method === 'GET') return run;
+  changed++;
+  changing.add(run);
+  const done = () => {
+    changed++;
+    changing.delete(run);
+  };
+  run.then(done, done);
+  return run;
+}
+
+async function ask<T>(path: string, init: Init): Promise<T> {
   const s = await current();
   const attempt = (token: string | null, org: string | null) => send(path, init, token, org).catch(() => Promise.reject(unreachable()));
   let res = await attempt(s.token, s.org);

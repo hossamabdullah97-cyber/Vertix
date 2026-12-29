@@ -7,6 +7,7 @@ import { channelsOf, reachOut } from '@/lib/reach';
 import { radius, useColors, useShadow } from '@/lib/theme';
 import { toast } from './Toast';
 import { Face } from './Face';
+import { Press } from './motion';
 import { Icon, Row, Text } from './ui';
 
 export function useWarmth() {
@@ -127,7 +128,7 @@ export function RoundAction({ icon, label, onPress, tone, glass = false, testID,
   const shadow = useShadow();
   const ink = glass || tone ? '#FFFFFF' : c.ink;
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled }} testID={testID} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: glass ? 6 : 5, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] }, !glass && { minHeight: 76, borderRadius: 22, backgroundColor: tone ?? c.surface, boxShadow: tone ? undefined : shadow }]}>
+    <Press give={0.94} onPress={onPress} disabled={disabled} accessibilityState={{ disabled }} testID={testID} style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: glass ? 6 : 5, opacity: disabled ? 0.4 : 1 }, !glass && { minHeight: 76, borderRadius: 22, backgroundColor: tone ?? c.surface, boxShadow: tone ? undefined : shadow }]}>
       {glass ? (
         <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255, 255, 255, 0.18)', borderWidth: 0.5, borderColor: 'rgba(255, 255, 255, 0.28)', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon} size={24} color={ink} />
@@ -138,6 +139,6 @@ export function RoundAction({ icon, label, onPress, tone, glass = false, testID,
       <Text size="sm" weight="medium" numberOfLines={1} style={{ color: ink }}>
         {label}
       </Text>
-    </Pressable>
+    </Press>
   );
 }

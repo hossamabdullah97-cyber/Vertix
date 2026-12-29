@@ -7,6 +7,7 @@ import { currentLang } from '@/lib/i18n';
 import { sameColor } from '@/web/covers';
 import { HEX } from '@/web/look';
 import { Icon, Row, Text, Toggle, useFill } from '../ui';
+import { Climb } from '../motion';
 
 /** The small parts the editor is made of, as the website's Studio has them (apps/web/components/studio/lookParts.tsx, parts.tsx). */
 
@@ -327,7 +328,8 @@ export function Choice<T extends string | number>({ label, value, options, onCha
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(10, 13, 18, 0.5)', justifyContent: 'flex-end' }} onPress={() => setOpen(false)} accessibilityLabel={t('common.close')}>
-          <Pressable style={{ maxHeight: '75%', backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26, overflow: 'hidden' }} onPress={() => undefined}>
+          <Climb style={{ maxHeight: '75%' }}>
+          <Pressable style={{ flexShrink: 1, backgroundColor: c.surface, borderTopStartRadius: 26, borderTopEndRadius: 26, overflow: 'hidden' }} onPress={() => undefined}>
             <SafeAreaView edges={['bottom']} style={{ flexShrink: 1 }}>
               <Text size="lg" weight="semibold" style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10 }}>
                 {label}
@@ -356,6 +358,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
               />
             </SafeAreaView>
           </Pressable>
+          </Climb>
         </Pressable>
       </Modal>
     </View>

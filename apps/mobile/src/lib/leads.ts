@@ -25,5 +25,9 @@ export function useLeads() {
     void interest.reload();
     return leads.reload();
   };
-  return { ...leads, by, reload };
+  const refresh = () => {
+    void interest.refresh();
+    return leads.refresh();
+  };
+  return { ...leads, by, reload, refresh };
 }

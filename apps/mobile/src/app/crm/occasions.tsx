@@ -31,7 +31,7 @@ export default function Occasions() {
     setError(null);
     try {
       await work();
-      await list.reload();
+      await list.refresh();
       setDraft(null);
     } catch (e) {
       setError((e as Error).message);
