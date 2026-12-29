@@ -9,7 +9,7 @@ import { fonts, radius, useColors } from '@/lib/theme';
 import { accountProblem, APP_HOME, checkUrl, isAccount, isLink, valueFromPaste } from '@/web/accounts';
 import { configFor, detectLink, detectMany, FIRST_APPS, handlePrefix, inputOf, isQuickAction, kindByKey, kindOf, LINK_CATEGORIES, LINK_KINDS, quickByDefault, valueOf, valueProblem, type Found, type LinkKind } from '@/web/link-kinds';
 import { BrandTile } from '../BrandTile';
-import { Badge, Button, Field, Icon, Notice, Row, Sheet, startSide, Text } from '../ui';
+import { Badge, Button, Field, Icon, Notice, Row, Sheet, startSide, Text, useFill } from '../ui';
 import { CheckRow, Quiet, RoundButton } from './parts';
 
 /** The card's own "Save the number" is always there, so it is not offered as one more app. */
@@ -355,6 +355,7 @@ export function Composer({ open, onClose, onSubmit, plain = false }: { open: { k
 function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }: { kind: LinkKind; action?: CardAction; initial?: string; name: string; onClose: () => void; onSubmit?: (kind: LinkKind, value: string) => void; plain: boolean }) {
   const { t } = useTranslation('cardEditor');
   const c = useColors();
+  const fill = useFill();
   const config = action?.config ?? {};
   const [value, setValue] = useState(action ? valueOf(kind, config) : (initial ?? ''));
   const [message, setMessage] = useState(typeof config.text === 'string' ? config.text : '');
@@ -402,7 +403,7 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
           <Text size="sm" tone="muted" style={{ marginBottom: 7 }}>
             {t(`composer.fields.${input}`)}
           </Text>
-          <View style={{ height: 56, borderRadius: radius.md, backgroundColor: c.canvas, borderWidth: 1.5, borderColor: shown && problem ? c.danger : c.canvas, flexDirection: 'row', direction: 'ltr', alignItems: 'center' }}>
+          <View style={{ height: 56, borderRadius: radius.md, backgroundColor: fill, borderWidth: 1.5, borderColor: shown && problem ? c.danger : fill, flexDirection: 'row', direction: 'ltr', alignItems: 'center' }}>
             {input === 'handle' && (
               <Text size="sm" tone="muted" style={{ paddingLeft: 14 }}>
                 {handlePrefix(kind)}

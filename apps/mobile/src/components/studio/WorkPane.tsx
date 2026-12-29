@@ -9,7 +9,7 @@ import { amountOf, ANY_TRADE, bookLabel, isWorkKind, menuLabel, projectsLabel, t
 import type { MainAction } from '@/web/look';
 import { SitePart } from '../SitePart';
 import { Button, Field, Icon, Row, Text } from '../ui';
-import { Opens, SwitchRow, Swipe, Word } from './parts';
+import { Fold, Opens, SwitchRow, Swipe, Word } from './parts';
 import { WorkForm } from './WorkForm';
 
 export const WORK_ICONS: Record<WorkKind, string> = {
@@ -26,19 +26,21 @@ export function useMainName() {
   return (m: MainAction) => (m === 'menu' ? menuLabel(look.trade, uiLang) : m === 'projects' ? projectsLabel(look.trade, uiLang) : m === 'booking' ? bookLabel(look.trade, uiLang) : t(`look.main.${m}`));
 }
 
+/** The section open in the pane: its row, and what kind of section it is. */
+export type WorkOpen = { row: string; kind: WorkKind };
+
 /**
  * What the owner does, and the sections that show it: the ones their trade
- * needs come first, under the names it uses. One is open at a time, in its
- * own place, and shows on the card once there is something in it
+ * needs come first, under the names it uses. One is opened at a time, alone
+ * on the page, and shows on the card once there is something in it
  * (apps/web/components/studio/WorkPane.tsx).
  */
-export function WorkPane({ asked, onAsked, onMain, onOpened, children }: { /** The section asked for from elsewhere: tapped on the card. */ asked: string | null; onAsked: () => void; onMain: () => void; /** A row opened, to be brought to its place. */ onOpened: (row: View | null) => void; children?: ReactNode }) {
+export function WorkPane({ open, away, onOpen, onMain }: { open: WorkOpen | null; /** Being left: what is written is saved now. */ away: boolean; onOpen: (open: WorkOpen | null) => void; onMain: () => void }) {
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   const { sections, look, onLook, main, uiLang } = useStudio();
   const mainName = useMainName();
   const trade = look.trade;
-  const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
 
   const first = trade ? TRADE_WORK[trade].kinds : ANY_TRADE;
@@ -46,33 +48,25 @@ export function WorkPane({ asked, onAsked, onMain, onOpened, children }: { /** T
     const have = sections.filter((s) => s.type === kind);
     // The first of a kind keeps its row as it is made, so writing in it is not interrupted.
     if (have.length) return have.map((section, i) => ({ key: i ? section.id : kind, kind, section: section as CardSection | undefined }));
-    return all || first.includes(kind) || open === kind ? [{ key: kind as string, kind, section: undefined }] : [];
+    return all || first.includes(kind) || open?.row === kind ? [{ key: kind as string, kind, section: undefined }] : [];
   });
-  useEffect(() => {
-    if (!asked) return;
-    const row = rows.find((r) => r.section?.id === asked);
-    if (row) setOpen(row.key);
-    onAsked();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asked]);
-
   return (
     <View>
-      <Swipe label={t('work.trade')} at={trade ? TRADES.indexOf(trade) : undefined}>
+      {!open && <Swipe label={t('work.trade')} at={trade ? TRADES.indexOf(trade) : undefined}>
         {TRADES.map((x) => (
           // Another trade starts from its own first button, not the one picked for the last.
-          <Word key={x} on={trade === x} testID={`trade-${x}`} onPick={() => (setOpen(null), onLook({ trade: trade === x ? null : x, cta: null }))}>
+          <Word key={x} on={trade === x} testID={`trade-${x}`} onPick={() => (onLook({ trade: trade === x ? null : x, cta: null }))}>
             {TRADE_WORK[x].label[uiLang]}
           </Word>
         ))}
-      </Swipe>
-      <View style={{ marginTop: 8 }}>
-        {rows.map((r) => (
-          <WorkRow key={r.key} row={r.key} kind={r.kind} section={r.section} open={open === r.key} onOpen={(o) => setOpen(o ? r.key : null)} onAnother={setOpen} onOpened={onOpened} />
+      </Swipe>}
+      <View style={{ marginTop: open ? 0 : 8 }}>
+        {rows.filter((r) => !open || r.key === open.row).map((r) => (
+          <WorkRow key={r.key} row={r.key} kind={r.kind} section={r.section} open={open?.row === r.key} away={away} onOpen={(o) => onOpen(o ? { row: r.key, kind: r.kind } : null)} onAnother={(row) => onOpen({ row, kind: r.kind })} />
         ))}
       </View>
-      {!all && <Button small label={t('work.all')} kind="ghost" onPress={() => setAll(true)} style={{ marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 0 }} testID="work-all" />}
-      <Row gap={12} style={{ marginTop: 12, borderRadius: 20, backgroundColor: c.canvas, paddingVertical: 10, paddingStart: 16, paddingEnd: 10 }}>
+      {!open && !all && <Button small label={t('work.all')} kind="ghost" onPress={() => setAll(true)} style={{ marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 0 }} testID="work-all" />}
+      {!open && <Row gap={12} style={{ marginTop: 12, borderRadius: 20, backgroundColor: c.canvas, paddingVertical: 10, paddingStart: 16, paddingEnd: 10 }}>
         <View style={{ flex: 1 }}>
           <Text size="sm" tone="muted">
             {t('work.firstButton')}
@@ -82,24 +76,24 @@ export function WorkPane({ asked, onAsked, onMain, onOpened, children }: { /** T
           </Text>
         </View>
         <Button small kind="ghost" label={t('work.change')} onPress={onMain} testID="work-main" />
-      </Row>
-      {children && <View style={{ marginTop: 12 }}>{children}</View>}
+      </Row>}
     </View>
   );
 }
 
-function WorkRow({ row, kind, section, open, onOpen, onAnother, onOpened }: { row: string; kind: WorkKind; section?: CardSection; open: boolean; onOpen: (open: boolean) => void; onAnother: (key: string) => void; onOpened: (row: View | null) => void }) {
+function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: string; kind: WorkKind; section?: CardSection; open: boolean; away: boolean; onOpen: (open: boolean) => void; onAnother: (key: string) => void }) {
   const { t } = useTranslation('cardEditor');
+  const { t: app } = useTranslation();
   const c = useColors();
   const { look, lang, uiLang, setWorkDraft, saveWork, showWork, removeWork } = useStudio();
   const trade = look.trade;
-  const box = useRef<View>(null);
   const [content, setContent] = useState<Record<string, unknown>>(section?.content ?? {});
   const latest = useRef(content);
   latest.current = content;
   const [making, setMaking] = useState(false);
-  const isOpen = useRef(open);
-  isOpen.current = open;
+  const here = open && !away;
+  const isOpen = useRef(here);
+  isOpen.current = here;
   const saver = useSaver(section?.id ?? null, kind, (id) => isOpen.current && setWorkDraft({ id, type: kind, content: latest.current }));
 
   // The card read again (an undo) shows here too, unless it is being written.
@@ -117,85 +111,74 @@ function WorkRow({ row, kind, section, open, onOpen, onAnother, onOpened }: { ro
     saver.change(next);
   };
 
-  // Opened, its heading comes to its place; closed, what it held is saved.
-  const was = useRef(open);
+  // Opened, the card shows it as it is written; closed, what it held is saved.
+  const was = useRef(false);
   useEffect(() => {
-    if (was.current === open) return;
-    was.current = open;
-    if (!open) {
+    if (was.current === here) return;
+    was.current = here;
+    if (!here) {
       saver.flush();
       setWorkDraft(null);
       return;
     }
     if (section) setWorkDraft({ id: section.id, type: kind, content: latest.current });
-    onOpened(box.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [here]);
+  const drafted = useRef(setWorkDraft);
+  drafted.current = setWorkDraft;
+  useEffect(() => () => void (isOpen.current && drafted.current(null)), []);
 
   const amount = amountOf(kind, content);
   const hidden = section && !section.isVisible;
   const own = textOf(content.title);
   const now = !amount ? t(`work.about.${kind}`) : hidden ? t('work.hidden') : kind === 'HOURS' ? t('work.days', { count: amount }) : kind === 'SOCIAL' ? own || t('work.shown') : t('work.count', { count: amount });
   const live = amount > 0 && !hidden;
-  return (
-    <View ref={box} collapsable={false}>
+  if (!open)
+    return (
       <Opens
         testID={`work-${row}`}
         icon={WORK_ICONS[kind]}
         title={own && kind !== 'SOCIAL' ? own : workName(kind, trade, uiLang)}
         now={now}
-        open={open}
+        open={false}
         onOpen={onOpen}
         mark={
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: live ? '#1A7F45' : c.canvas, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={open ? 'minus' : amount ? (hidden ? 'eye-off' : 'check') : 'plus'} size={15} color={live ? '#FFFFFF' : c.ink} />
+            <Icon name={amount ? (hidden ? 'eye-off' : 'check') : 'plus'} size={15} color={live ? '#FFFFFF' : c.ink} />
           </View>
         }
-      >
-        <WorkForm kind={kind} content={content} onChange={change} trade={trade} lang={lang} />
-        {kind !== 'SOCIAL' && amount > 0 && <Field label={t('work.title')} value={typeof content.title === 'string' ? content.title : ''} onChangeText={(title) => change({ ...content, title })} placeholder={workName(kind, trade, lang)} />}
-        {amount > 0 && <OnCard kind={kind} content={content} />}
-        {section && (
-          <View>
-            <SwitchRow on={section.isVisible} onChange={() => showWork(section, !section.isVisible)} title={t('work.show')} testID="work-show" />
-            <Row gap={8} style={{ flexWrap: 'wrap', marginTop: 8 }}>
-              {REPEATS.includes(kind) && amount > 0 && (
-                <Button
-                  small
-                  kind="secondary"
-                  icon="plus"
-                  busy={making}
-                  label={t('contentPart.another')}
-                  onPress={() => {
-                    setMaking(true);
-                    // Made empty so it has a row of its own to be written in.
-                    saveWork(null, kind, {}).then(onAnother, () => undefined).finally(() => setMaking(false));
-                  }}
-                />
-              )}
-              <Button small kind="danger" icon="trash" label={t('sections.deleteBlock')} testID="work-delete" onPress={() => (saver.drop(), setWorkDraft(null), onOpen(false), void removeWork(section))} />
-            </Row>
-          </View>
-        )}
-        <Button label={t('phoneBar.done')} onPress={() => (Keyboard.dismiss(), onOpen(false))} testID="work-done" />
-      </Opens>
-    </View>
-  );
-}
-
-/** The section as the card shows it, drawn by the card's own page. */
-function OnCard({ kind, content }: { kind: WorkKind; content: Record<string, unknown> }) {
-  const { t } = useTranslation('cardEditor');
-  const c = useColors();
-  const { id, profile, look, coverImage } = useStudio();
-  const [height, setHeight] = useState(120);
-  if (!isWorkKind(kind)) return null;
+      />
+    );
   return (
-    <View>
-      <Text size="sm" tone="muted" style={{ marginBottom: 8 }}>
-        {t('work.preview')}
-      </Text>
-      <SitePart path={`/preview/${id}/work`} live={{ profile: withLook(profile, look, coverImage), type: kind, content }} touch={false} onMessage={(m) => m.type === 'height' && setHeight(m.height)} style={{ height, borderRadius: 20, borderWidth: 1, borderColor: c.line }} />
+    <View style={{ gap: 24 }} testID={`work-${row}`}>
+      <WorkForm kind={kind} content={content} onChange={change} trade={trade} lang={lang} />
+      {section || amount > 0 ? (
+        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreWork')} testID="work-more">
+          {kind !== 'SOCIAL' && amount > 0 && <Field label={t('work.title')} value={typeof content.title === 'string' ? content.title : ''} onChangeText={(title) => change({ ...content, title })} placeholder={workName(kind, trade, lang)} />}
+          {section && (
+            <View>
+              <SwitchRow on={section.isVisible} onChange={() => showWork(section, !section.isVisible)} title={t('work.show')} testID="work-show" />
+              <Row gap={8} style={{ flexWrap: 'wrap', marginTop: 8 }}>
+                {REPEATS.includes(kind) && amount > 0 && (
+                  <Button
+                    small
+                    kind="secondary"
+                    icon="plus"
+                    busy={making}
+                    label={t('contentPart.another')}
+                    onPress={() => {
+                      setMaking(true);
+                      // Made empty so it has a row of its own to be written in.
+                      saveWork(null, kind, {}).then(onAnother, () => undefined).finally(() => setMaking(false));
+                    }}
+                  />
+                )}
+                <Button small kind="danger" icon="trash" label={t('sections.deleteBlock')} testID="work-delete" onPress={() => (saver.drop(), setWorkDraft(null), onOpen(false), void removeWork(section))} />
+              </Row>
+            </View>
+          )}
+        </Fold>
+      ) : null}
     </View>
   );
 }

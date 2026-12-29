@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, View, type TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useStudio } from '@/lib/studio';
 import { useColors } from '@/lib/theme';
@@ -12,12 +12,16 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 export const phoneProblem = (v: string) => (v.trim() && (v.replace(/\D/g, '').length < 7 || !/^[+\d\s().-]+$/.test(v.trim())) ? 'phone' : null);
 export const emailProblem = (v: string) => (v.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? 'email' : null);
 
+/** What is asked of everyone; the rest is folded under it. */
+const SHORT = ['fullName', 'title', 'company'];
+
 /**
- * Who the card is for: the photo or logo, the name and work, and a few lines
- * about them; the number and email people save, languages and the second
+ * Who the card is for: the photo or logo, the name and work. A few
+ * lines about them, the number and email people save, languages and the second
  * language are folded under them (apps/web/components/studio/InfoPane.tsx).
  */
-export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead> }) {
+export function InfoPane({ read, at }: { read: (src: string) => Promise<LogoRead>; /** The line pressed on the card: ready to be written in. */ at?: { field: string } }) {
+  const { t: app } = useTranslation();
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   const { vcard, setVcard, about, setAbout, saveAbout, followContact, offerColors } = useStudio();
@@ -30,7 +34,15 @@ export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead> })
   // What the number was when it was tapped, to know which apps carry it.
   const before = useRef({ phone: '', email: '' });
 
-  const line = (key: string, label: string, placeholder: string, more: object = {}) => <Field label={label} value={str(vcard[key])} onChangeText={(v) => setVcard({ [key]: v })} placeholder={placeholder} testID={`info-${key}`} {...more} />;
+  const inputs = useRef<Record<string, TextInput | null>>({});
+  useEffect(() => {
+    if (!at) return;
+    // Once what holds it has come to rest.
+    const timer = setTimeout(() => inputs.current[at.field]?.focus(), 340);
+    return () => clearTimeout(timer);
+  }, [at]);
+
+  const line = (key: string, label: string, placeholder: string, more: object = {}) => <Field ref={(el) => void (inputs.current[key] = el)} label={label} value={str(vcard[key])} onChangeText={(v) => setVcard({ [key]: v })} placeholder={placeholder} testID={`info-${key}`} {...more} />;
   const contact = (key: 'phone' | 'email') => {
     const value = str(vcard[key]);
     const problem = (key === 'phone' ? phoneProblem : emailProblem)(value);
@@ -68,10 +80,10 @@ export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead> })
       {line('fullName', t('profile.fullName'), t('profile.fullNamePlaceholder'), { autoComplete: 'name' })}
       {line('title', t('profile.jobTitle'), t('profile.jobTitlePlaceholder'), { autoComplete: 'organization-title' })}
       {line('company', t('profile.company'), t('profile.companyPlaceholder'), { autoComplete: 'organization' })}
-      <Field label={t('profileTab.about')} value={about} onChangeText={setAbout} onBlur={() => void saveAbout()} placeholder={t('sections.bioPlaceholder')} multiline maxLength={1000} textAlignVertical="top" style={{ minHeight: 118, paddingTop: 14 }} testID="info-about" />
-      {line('location', t('profile.location'), t('profile.locationPlaceholder'))}
 
-      <Fold title={t('infoPart.more')} hint={t('infoPart.moreHint')} testID="info-more">
+      <Fold title={t('infoPart.more')} hint={app('editor.tap.moreInfo')} open={!!at && !SHORT.includes(at.field)} testID="info-more">
+        <Field ref={(el) => void (inputs.current.about = el)} label={t('profileTab.about')} value={about} onChangeText={setAbout} onBlur={() => void saveAbout()} placeholder={t('sections.bioPlaceholder')} multiline maxLength={1000} textAlignVertical="top" style={{ minHeight: 118, paddingTop: 14 }} testID="info-about" />
+        {line('location', t('profile.location'), t('profile.locationPlaceholder'))}
         <Text size="sm" tone="muted">
           {t('infoPart.savedContact')}
         </Text>
