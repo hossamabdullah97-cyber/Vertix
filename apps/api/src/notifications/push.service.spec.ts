@@ -154,4 +154,20 @@ describe('PushService on phones with the app', () => {
     await service.unregisterApp('u2', 'ExponentPushToken[aaa]');
     expect(db.appPushToken.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u2', token: 'ExponentPushToken[aaa]' } });
   });
+
+  it('news for everyone is in each phone’s language, a hundred phones at a time', async () => {
+    const { service, db } = make(false, [], Array.from({ length: 130 }, (_, k) => ({ id: `p${k}`, token: `ExponentPushToken[${k}]`, lang: k ? 'en' : 'ar' })));
+    const sent: { title: string; data: { url: string } }[][] = [];
+    fetchMock.mockImplementation(async (_url: unknown, init: { body: string }) => {
+      const batch = JSON.parse(init.body) as (typeof sent)[number];
+      sent.push(batch);
+      return new Response(JSON.stringify({ data: batch.map(() => ({ status: 'ok' })) }), { status: 200 });
+    });
+    const n = { type: 'platform.news', title: 'New', metadata: { titleEn: 'New', titleAr: 'جديد', page: 'cards', newsId: 'n1' } };
+    await expect(service.sendAll(['u1'], ['android'], n)).resolves.toBe(130);
+    expect(sent.map((b) => b.length)).toEqual([100, 30]);
+    expect([sent[0]![0]!.title, sent[0]![1]!.title]).toEqual(['جديد', 'New']);
+    expect(sent[0]![0]!.data.url).toBe('/cards');
+    expect(db.appPushToken.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: { in: ['u1'] }, platform: { in: ['android'] } } }));
+  });
 });

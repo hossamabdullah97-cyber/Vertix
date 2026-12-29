@@ -169,6 +169,10 @@ export function describe(n: Notif, t: TFunction, locale: Locale = 'en'): { title
             : t('notifications:types.goalMember', { name: iso(str(m.memberName)) });
       return { title, body };
     }
+    case 'platform.news': {
+      const pick = (en: unknown, ar: unknown) => (locale === 'ar' ? str(ar) || str(en) : str(en) || str(ar));
+      return { title: pick(m.titleEn, m.titleAr) || n.title, body: pick(m.bodyEn, m.bodyAr) };
+    }
     case 'approval.approved':
       return { title: t('notifications:types.approved'), body: n.body ?? '' };
     case 'approval.rejected':
@@ -177,6 +181,9 @@ export function describe(n: Notif, t: TFunction, locale: Locale = 'en'): { title
       return { title: n.title, body: n.body ?? '' };
   }
 }
+
+/** Where a notification to everyone can lead (APP_NEWS_PAGES in packages/shared). */
+const NEWS_PAGES: Record<string, string> = { cards: '/cards', leads: '/leads', analytics: '/analytics', team: '/team', help: '/help' };
 
 /** Where a notification leads, if anywhere. */
 export function linkOf(n: Notif): string | null {
@@ -212,6 +219,8 @@ export function linkOf(n: Notif): string | null {
     case 'goal.you_reached':
     case 'goal.member_reached':
       return '/dashboard';
+    case 'platform.news':
+      return NEWS_PAGES[str(m.page)] ?? null;
     case 'member.invited':
       return '/invitations';
     case 'card.moved_in':

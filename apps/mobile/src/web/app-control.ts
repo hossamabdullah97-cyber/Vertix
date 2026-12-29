@@ -36,5 +36,9 @@ export function mustUpdate(rules: Pick<AppRules, 'minUpdateAt'>, madeAt: string 
   return new Date(madeAt).getTime() < new Date(rules.minUpdateAt).getTime();
 }
 
+/** Where a notification to everyone can lead, by the website's addresses. */
+export const APP_NEWS_PAGES = { cards: '/cards', leads: '/leads', analytics: '/analytics', team: '/team', help: '/help' } as const;
+export type AppNewsPage = keyof typeof APP_NEWS_PAGES;
+
 /** The Android install file handed out until the app is in the store; the console can put another link in its place. */
 export const ANDROID_APP_FILE = 'https://expo.dev/artifacts/eas/jmw5wnzDfTNHpKAwdf_1iRTGCNjEq7yORtcwNonMd18.apk';

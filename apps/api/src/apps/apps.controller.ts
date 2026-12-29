@@ -2,7 +2,7 @@ import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Query, Us
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Throttle } from '@nestjs/throttler';
-import { appControlSchema, appOpenSchema, type AppControlInput, type AppOpenInput, type JwtPayload } from '@vertex/shared';
+import { appControlSchema, appNewsSchema, appOpenSchema, type AppControlInput, type AppNewsInput, type AppOpenInput, type JwtPayload } from '@vertex/shared';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PlatformScope } from '../auth/decorators/platform-scope.decorator';
 import { Public } from '../auth/decorators/public.decorator';
@@ -73,6 +73,13 @@ export class AdminAppsController {
   @Post('devices/:sessionId/sign-out')
   signOut(@Param('sessionId') sessionId: string, @CurrentUser() actor: JwtPayload) {
     return this.apps.signOut(sessionId, actor.sub);
+  }
+
+  /** A notification to everyone with the app. */
+  @Post('news')
+  @HttpCode(200)
+  news(@Body(new ZodValidationPipe(appNewsSchema)) body: AppNewsInput, @CurrentUser() actor: JwtPayload) {
+    return this.apps.news(body, actor.sub);
   }
 
   @Patch(':platform')

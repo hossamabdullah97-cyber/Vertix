@@ -1,10 +1,11 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@vertex/db';
-import { APP_PARTS, APP_PLATFORMS, type AppControlInput, type AppDeviceView, type AppOpenInput, type AppPart, type AppPlatform, type AppPlatformView, type AppRules, type AppsView, type AppWords } from '@vertex/shared';
+import { APP_PARTS, APP_PLATFORMS, type AppControlInput, type AppDeviceView, type AppNewsInput, type AppOpenInput, type AppPart, type AppPlatform, type AppPlatformView, type AppRules, type AppsView, type AppWords } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { SessionsService } from '../auth/sessions.service';
 import { dayOf } from '../usage/usage-tracker';
+import { PushService } from '../notifications/push.service';
 
 const DAY = 86_400_000;
 const PAGE = 50;
@@ -38,6 +39,7 @@ export class AppsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly sessions: SessionsService,
+    private readonly push: PushService,
   ) {}
 
   private get db() {
@@ -207,6 +209,35 @@ export class AppsService {
     await this.sessions.revoke(s.userId, sessionId);
     this.logger.log(`[platform-admin] actor=${actorId} action=SIGN_OUT_DEVICE target=User:${s.userId}`);
     return { ok: true as const };
+  }
+
+  /**
+   * Tells everyone with the app something: under the bell, and on the lock
+   * screen of the phones that can be reached. Whoever turned the platform's
+   * own notifications off is left alone.
+   */
+  async news(input: AppNewsInput, actorId: string): Promise<{ people: number; phones: number }> {
+    const to = [...new Set(input.to)];
+    const people = await this.db.$queryRaw<{ id: string }[]>`
+      SELECT DISTINCT u.id FROM (${this.devicesSql()}) d JOIN users u ON u.id = d."userId" AND u."deletedAt" IS NULL
+      WHERE d.platform IN (${Prisma.join(to)}) AND d."sessionId" IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM notification_preferences p WHERE p."userId" = u.id AND p.category = 'SYSTEM' AND NOT p."inApp")`;
+    const ids = people.map((p) => p.id);
+    const { title, body } = input;
+    const n = {
+      type: 'platform.news',
+      category: 'SYSTEM',
+      priority: 'MEDIUM' as const,
+      title: title.en || title.ar,
+      body: body.en || body.ar || undefined,
+      metadata: { newsId: randomUUID().slice(0, 8), titleEn: title.en, titleAr: title.ar, bodyEn: body.en, bodyAr: body.ar, page: input.page },
+    };
+    for (let i = 0; i < ids.length; i += 1000) await this.db.notification.createMany({ data: ids.slice(i, i + 1000).map((userId) => ({ ...n, userId })) });
+    const phones = ids.length ? await this.db.appPushToken.count({ where: { userId: { in: ids }, platform: { in: to } } }) : 0;
+    // Not waited for: many phones take a while.
+    if (phones) void this.push.sendAll(ids, to, n).then((sent) => this.logger.log(`news ${n.metadata.newsId}: ${sent} of ${phones} phones`));
+    this.logger.log(`[platform-admin] actor=${actorId} action=APP_NEWS target=App:${to.join('+')} metadata=${JSON.stringify({ people: ids.length, phones, title })}`);
+    return { people: ids.length, phones };
   }
 
   /** Changes what a platform's app is told. */
