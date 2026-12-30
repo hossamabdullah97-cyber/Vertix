@@ -149,10 +149,11 @@ function Navigator() {
           <Stack.Screen name="lead/new" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="scan" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#101216' } }} />
           <Stack.Screen name="share" options={{ headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.brand } }} />
+          <Stack.Screen name="stats/company" options={{ headerShown: false }} />
           <Stack.Screen name="follow-ups" options={{ title: t('followUps.title') }} />
           <Stack.Screen name="cards" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="lead/edit/[id]" options={{ title: t('edit.title'), presentation: 'modal', animation: 'slide_from_bottom' }} />
-          {['crm/duplicates', 'crm/notes', 'crm/activity', 'crm/import', 'crm/occasion/[id]', 'search', 'company/sso', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'company/index', 'company/files', 'company/integrations', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
+          {['crm/duplicates', 'crm/notes', 'crm/activity', 'crm/import', 'crm/occasion/[id]', 'search', 'company/sso', 'crm/companies', 'crm/goals', 'crm/occasions', 'stats/[view]', 'stats/people', 'account/index', 'account/notifications', 'account/two-step', 'account/devices', 'account/delete', 'chips', 'team', 'company/index', 'company/files', 'company/integrations', 'workspace', 'billing', 'help/index', 'help/[slug]', 'invitations'].map((name) => (
             <Stack.Screen key={name} name={name} options={{ title: '' }} />
           ))}
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />

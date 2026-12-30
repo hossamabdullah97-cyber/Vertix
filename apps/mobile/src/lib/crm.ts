@@ -1,3 +1,4 @@
+import type { LostReason } from '@/web/shared';
 import { fold } from '@/web/help';
 /** A lead as the API lists it (GET /leads). The same rules as the web (apps/web/lib/crm.ts). */
 export interface Lead {
@@ -14,6 +15,8 @@ export interface Lead {
   metAt?: string | null;
   photoUrl?: string | null;
   stageId: string | null;
+  /** Why the deal was lost, while it is and when someone said. */
+  lostReason?: LostReason | null;
   assignedTo?: string | null;
   firstContactedAt?: string | null;
   lastContactedAt?: string | null;

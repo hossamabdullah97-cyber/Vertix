@@ -5,6 +5,7 @@ export { defaultWorkDays } from './work-days';
 
 export type SectionType = 'BIO' | 'SOCIAL' | 'PORTFOLIO' | 'BOOKING' | 'VIDEO' | 'CREDENTIALS' | 'CLIENTS' | 'PROJECTS' | 'MENU' | 'FILE' | 'OFFERS' | 'HOURS' | 'BRANCHES' | 'TEAM' | 'REVIEWS' | 'BEFORE_AFTER' | 'FAQ';
 
+export * from './company-shapes';
 export { coerceFieldValue } from './field-values';
 export { renderTemplate, TEMPLATE_FIELDS, type TemplateField } from './ready-messages';
 
@@ -39,6 +40,8 @@ export interface Occasion {
   name: string;
   startsOn: string;
   endsOn: string;
+  /** What it cost, for those who run the workspace; left out for everyone else. */
+  cost?: number | null;
 }
 
 /** Leads from a spreadsheet: as many rows as the server takes at once, and from one file. */

@@ -17,6 +17,8 @@ import cardsEn from '../locales/web/en/cards.json';
 import cardsAr from '../locales/web/ar/cards.json';
 import commonEn from '../locales/web/en/common.json';
 import commonAr from '../locales/web/ar/common.json';
+import companyEn from '../locales/web/en/company.json';
+import companyAr from '../locales/web/ar/company.json';
 import crmEn from '../locales/web/en/crm.json';
 import crmAr from '../locales/web/ar/crm.json';
 import dashboardEn from '../locales/web/en/dashboard.json';
@@ -57,8 +59,8 @@ export async function startI18n(): Promise<Lang> {
   await i18n.use(initReactI18next).init({
     // The app's own words, and the website's (scripts/sync-web.mjs) under the names they have there.
     resources: {
-      en: { translation: en, analytics: analyticsEn, billing: billingEn, cardEditor: cardEditorEn, cards: cardsEn, common: commonEn, crm: crmEn, dashboard: dashboardEn, integrations: integrationsEn, nav: navEn, nfc: nfcEn, notifications: notificationsEn, organizations: organizationsEn, paymentLinks: paymentLinksEn, settings: settingsEn, teams: teamsEn },
-      ar: { translation: ar, analytics: analyticsAr, billing: billingAr, cardEditor: cardEditorAr, cards: cardsAr, common: commonAr, crm: crmAr, dashboard: dashboardAr, integrations: integrationsAr, nav: navAr, nfc: nfcAr, notifications: notificationsAr, organizations: organizationsAr, paymentLinks: paymentLinksAr, settings: settingsAr, teams: teamsAr },
+      en: { translation: en, analytics: analyticsEn, billing: billingEn, cardEditor: cardEditorEn, cards: cardsEn, common: commonEn, company: companyEn, crm: crmEn, dashboard: dashboardEn, integrations: integrationsEn, nav: navEn, nfc: nfcEn, notifications: notificationsEn, organizations: organizationsEn, paymentLinks: paymentLinksEn, settings: settingsEn, teams: teamsEn },
+      ar: { translation: ar, analytics: analyticsAr, billing: billingAr, cardEditor: cardEditorAr, cards: cardsAr, common: commonAr, company: companyAr, crm: crmAr, dashboard: dashboardAr, integrations: integrationsAr, nav: navAr, nfc: nfcAr, notifications: notificationsAr, organizations: organizationsAr, paymentLinks: paymentLinksAr, settings: settingsAr, teams: teamsAr },
     },
     lng: lang,
     fallbackLng: 'en',

@@ -34,9 +34,9 @@ import { currentLang } from '@/lib/i18n';
 import { look } from '@/lib/cache';
 import { useApi } from '@/lib/use-api';
 import { useSession, useWorkspaceFromLink } from '@/lib/session';
-import type { LeadActivity, Task as WebTask } from '@/web/crm';
+import { isLostStage, type LeadActivity, type Task as WebTask } from '@/web/crm';
 import { can } from '@/web/permissions';
-import type { CustomFieldValue } from '@/web/shared';
+import { LOST_REASONS, type CustomFieldValue, type LostReason } from '@/web/shared';
 import { activitiesOf, type CreatedItem, type TimelineResponse, type VisitItem } from '@/web/timeline';
 import type { Group } from '../crm/duplicates';
 
@@ -81,7 +81,7 @@ export default function LeadScreen() {
 
   const photo = usePhoto(t('moment.addPhoto'), [1, 1], (photoUrl) => void patch({ photoUrl }));
   const [writing, setWriting] = useState(false);
-  const [picking, setPicking] = useState<'stage' | 'remind' | null>(null);
+  const [picking, setPicking] = useState<'stage' | 'lost' | 'remind' | null>(null);
   const [meeting, setMeeting] = useState<string | null>(null);
 
   const l = lead.data;
@@ -108,10 +108,12 @@ export default function LeadScreen() {
     }
   }
 
-  async function patch(change: { stageId?: string; photoUrl?: string; customFields?: Record<string, CustomFieldValue | null> }) {
+  async function patch(change: { stageId?: string; lostReason?: LostReason; photoUrl?: string; customFields?: Record<string, CustomFieldValue | null> }) {
     if (!l) return;
     const customFields = { ...l.customFields, ...change.customFields } as Lead['customFields'];
-    lead.setData({ ...l, stageId: change.stageId ?? l.stageId, photoUrl: change.photoUrl ?? l.photoUrl, customFields });
+    // Why it was lost goes with being lost, as on the server.
+    const lostReason = change.lostReason ?? (change.stageId ? null : l.lostReason);
+    lead.setData({ ...l, stageId: change.stageId ?? l.stageId, lostReason, photoUrl: change.photoUrl ?? l.photoUrl, customFields });
     try {
       const r = await write(`/leads/${id}`, { method: 'PATCH', json: change });
       if (r.queued) setKept(true);
@@ -256,6 +258,7 @@ export default function LeadScreen() {
             <ListItem title={t('lead.stage')} leading={<Mark icon="chart-bar" />} trailing={<Badge label={stage ? stageName(stage) : t('lead.noStage')} tone="accent" />} onPress={() => setPicking('stage')} testID="lead-stage" />
           </>
         ) : null}
+        {stage && isLostStage(stage) ? <ListItem title={t('company:ask.why')} leading={<Mark icon="help" />} trailing={<Badge label={l.lostReason ? t(`company:lost.${l.lostReason}`) : t('company:ask.add')} tone={l.lostReason ? 'neutral' : 'warning'} />} onPress={() => setPicking('lost')} testID="lead-lost" /> : null}
         <ListItem title={t('lead.remind.title')} leading={<Mark icon="bell" />} onPress={() => setPicking('remind')} testID="lead-remind" />
         {canSaveContacts && (l.phone || l.email) ? (
           <>
@@ -283,7 +286,28 @@ export default function LeadScreen() {
       <LeadFields values={l.customFields} onChange={(field, value) => void patch({ customFields: { [field]: value } })} canManage={can(me, 'leads', 'full')} />
       </Later>
 
-      <Sheet visible={picking === 'stage'} title={t('lead.stage')} onClose={() => setPicking(null)} closeLabel={t('common.close')}>
+      {/* One sheet for both, so the question follows the choice without a second one opening. */}
+      <Sheet visible={picking === 'stage' || picking === 'lost'} title={t(picking === 'lost' ? 'company:ask.title' : 'lead.stage')} onClose={() => setPicking(null)} closeLabel={t('common.close')}>
+        {picking === 'lost' ? (
+          <>
+            <Card padded={false}>
+              {LOST_REASONS.map((r) => (
+                <ListItem
+                  key={r}
+                  title={t(`company:lost.${r}`)}
+                  trailing={r === l.lostReason ? <Icon name="check" size={20} color={c.accentText} /> : <View />}
+                  testID={`lost-${r}`}
+                  onPress={() => {
+                    void patch({ lostReason: r });
+                    setPicking(null);
+                  }}
+                />
+              ))}
+            </Card>
+            <Button kind="ghost" label={t('company:ask.skip')} onPress={() => setPicking(null)} testID="lost-skip" />
+          </>
+        ) : (
+          <>
         <Text tone="muted">{t('lead.stageBody')}</Text>
         <Card padded={false}>
           {(stages.data ?? []).map((x, i) => (
@@ -294,12 +318,14 @@ export default function LeadScreen() {
                 testID={`stage-${x.name.toLowerCase()}`}
                 onPress={() => {
                   if (x.id !== l.stageId) void patch({ stageId: x.id });
-                  setPicking(null);
+                  setPicking(x.id !== l.stageId && isLostStage(x) ? 'lost' : null);
                 }}
               />
             </View>
           ))}
         </Card>
+          </>
+        )}
       </Sheet>
 
       <Sheet visible={picking === 'remind'} title={t('lead.remind.title')} onClose={() => setPicking(null)} closeLabel={t('common.close')}>
