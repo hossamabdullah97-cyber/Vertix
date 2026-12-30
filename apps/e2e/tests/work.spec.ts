@@ -12,18 +12,25 @@ test('a restaurant says what it is, pastes its menu, and the card opens on it', 
   const id = (await account.api<{ id: string }>('/cards', { body: { templateId: 'swiss-blue', fullName: 'Lamma', theme: { lang: 'en' } } })).data.id;
   const card = async () => (await account.api<Card>(`/cards/${id}`)).data;
   const section = async (type: string) => (await card()).sections.find((s) => s.type === type);
-  // The About is written with the details, apart from these.
+  // The About is a step of its own, apart from these.
   const kinds = async () => (await card()).sections.map((s) => s.type).filter((k) => k !== 'BIO');
   await page.setViewportSize({ width: 412, height: 745 });
   await signIn(page, account);
   await page.goto(`/cards/${id}?tab=content`);
   const row = (kind: string) => page.getByTestId(`work-${kind}`);
-  const open = (kind: string) => row(kind).getByRole('button').first().click();
-  const done = () => page.getByTestId('work-done').click();
+  const open = async (kind: string) => {
+    if (!(await row(kind).isVisible())) await page.getByTestId('work-all').click();
+    await row(kind).click();
+  };
+  // Saved, and back among the sections.
+  const done = async () => {
+    await page.getByTestId('step-save').click();
+    await expect(page.getByTestId('work-rows')).toBeVisible();
+  };
 
   // The trade's own sections come first, by the names it uses.
   await page.getByTestId('trade-food').click();
-  await expect(page.getByTestId('work-rows').locator('> div').first()).toContainText('Menu');
+  await expect(page.getByTestId('work-rows').getByRole('listitem').first()).toContainText('Menu');
   await expect(page.getByTestId('work-main')).toContainText('Save my number');
 
   // Pasted whole: a line without a price is a heading.
@@ -39,9 +46,10 @@ test('a restaurant says what it is, pastes its menu, and the card opens on it', 
   // Pictures chosen one after another, not waited for, all land.
   for (const i of [0, 1, 2]) await page.getByTestId('menu-item').nth(i).getByTestId('work-picture').setInputFiles(LOGO);
   const menu = async () => ((await section('MENU'))?.content.items ?? []) as { name: string; price: string; group: string; image?: string }[];
-  await expect.poll(async () => (await menu()).filter((x) => x.image).length).toBe(3);
-  expect((await menu()).map((x) => [x.group, x.name, x.price])).toEqual([['Mains', 'Burger', '185'], ['Mains', 'Pizza', '210'], ['Drinks', 'Tea', '25'], ['Drinks', 'Coffee', '60']]);
+  await expect(page.getByTestId('work-preview').locator('img')).toHaveCount(3);
   await done();
+  expect((await menu()).filter((x) => x.image)).toHaveLength(3);
+  expect((await menu()).map((x) => [x.group, x.name, x.price])).toEqual([['Mains', 'Burger', '185'], ['Mains', 'Pizza', '210'], ['Drinks', 'Tea', '25'], ['Drinks', 'Coffee', '60']]);
   await expect(row('MENU')).toContainText('4 on the card');
   await expect(page.getByTestId('work-main')).toContainText('See the menu');
 
@@ -64,22 +72,24 @@ test('a restaurant says what it is, pastes its menu, and the card opens on it', 
   await page.getByLabel('Branch name').fill('Zamalek');
   await page.getByLabel('Address').fill('26 July Street');
   await page.getByLabel('Phone number').fill('0100 555 0123');
-  // Left at once: what was typed is not lost.
   await done();
   await expect.poll(async () => (await section('BRANCHES'))?.content.items?.[0]?.phone).toBe('0100 555 0123');
   // Made in its trade's order, whatever order they were filled in.
   await open('PORTFOLIO');
   await page.getByTestId('work-pictures').setInputFiles([LOGO, LOGO, LOGO]);
-  await expect.poll(async () => (await section('PORTFOLIO'))?.content.images?.length).toBe(3);
+  await expect(page.getByTestId('work-preview').locator('img')).toHaveCount(3);
   await done();
+  expect((await section('PORTFOLIO'))?.content.images).toHaveLength(3);
   await expect.poll(kinds).toEqual(['MENU', 'PORTFOLIO', 'HOURS', 'OFFERS', 'BRANCHES']);
 
   // Moved and dressed on the other page.
-  await page.goto(`/cards/${id}?tab=details`);
-  await page.getByTestId('look-sections').getByRole('button').first().click();
+  await page.goto(`/cards/${id}?tab=look`);
+  await page.getByTestId('look-sections').click();
   await page.getByRole('button', { name: 'Move Offers up' }).click();
   await expect.poll(kinds).toEqual(['MENU', 'PORTFOLIO', 'OFFERS', 'HOURS', 'BRANCHES']);
   await page.getByTestId('menu-cards').click();
+  await page.getByTestId('step-done').click();
+  await page.getByTestId('step-save').click();
   await expect.poll(async () => (await card()).theme).toMatchObject({ trade: 'food', menu: 'cards', cta: null });
 
   // What a guest gets.
@@ -104,29 +114,29 @@ test('a PDF is kept and opened, a disguised one is refused, and what was there b
   const card = async () => (await account.api<Card>(`/cards/${id}`)).data;
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, account);
-  await page.goto(`/cards/${id}`);
-  await page.getByTestId('work-FILE').getByRole('button').first().click();
+  await page.goto(`/cards/${id}?tab=content`);
+  await page.getByTestId('work-FILE').click();
   await page.getByTestId('work-pdf').setInputFiles({ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('<html><script>alert(1)</script></html>'.padEnd(300)) });
   await expect(page.getByTestId('work-item').getByRole('alert')).toContainText('Only PDF files are allowed');
   await page.getByTestId('work-pdf').setInputFiles({ name: 'summer_menu.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(400, 32)]) });
-  await expect.poll(async () => (await card()).sections.find((s) => s.type === 'FILE')?.content.items?.[0]).toMatchObject({ name: 'summer menu', url: expect.stringMatching(/\/uploads\/[\w-]+\.pdf$/) });
   // The card beside the form turns to what is being written.
   await expect(page.getByTestId('card-stage').getByRole('link', { name: /summer menu/ })).toBeInViewport();
+  await page.getByTestId('step-save').click();
+  await expect.poll(async () => (await card()).sections.find((s) => s.type === 'FILE')?.content.items?.[0]).toMatchObject({ name: 'summer menu', url: expect.stringMatching(/\/uploads\/[\w-]+\.pdf$/) });
   const url = (await card()).sections.find((s) => s.type === 'FILE')!.content.items[0].url as string;
   const served = await page.request.get(url);
   expect([served.status(), served.headers()['content-type']]).toEqual([200, 'application/pdf']);
-  await page.getByTestId('work-done').click();
 
   // The old video opens as a list of one, and takes another beside it.
-  await page.getByTestId('work-VIDEO').getByRole('button').first().click();
+  await page.getByTestId('work-VIDEO').click();
   await expect(page.getByLabel('Paste the video link')).toHaveValue('https://youtu.be/dQw4w9WgXcQ');
   await page.getByRole('button', { name: 'Add another video' }).click();
   await page.getByLabel('Paste the video link').last().fill('https://www.tiktok.com/@nile/video/7301234567890123456');
+  await page.getByTestId('step-save').click();
   await expect.poll(async () => (await card()).sections.find((s) => s.type === 'VIDEO')?.content).toMatchObject({ title: 'Our story', videoUrl: 'https://youtu.be/dQw4w9WgXcQ', videos: [{ url: 'https://youtu.be/dQw4w9WgXcQ' }, { url: expect.stringContaining('tiktok') }] });
-  await page.getByTestId('work-done').click();
 
   // Hidden with what it holds kept; deleted, and brought back.
-  await page.getByTestId('work-FILE').getByRole('button').first().click();
+  await page.getByTestId('work-FILE').click();
   await page.getByTestId('work-show').getByRole('switch').click();
   await expect.poll(async () => (await card()).sections.find((s) => s.type === 'FILE')?.isVisible).toBe(false);
   await page.getByRole('button', { name: 'Delete section' }).click();

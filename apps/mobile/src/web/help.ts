@@ -257,7 +257,7 @@ const en: HelpStrings = {
       summary: 'From a new card to one that is ready to share, in a few minutes.',
       body: [
         { steps: ['Open Cards and choose “New card”.', 'Fill in your name, job title and company.', 'Add your photo: people remember a face more than a name.', 'Add your phone or email, and the links people should use, like WhatsApp or LinkedIn.', 'Switch the card to Published so its link, QR code and chips work.'] },
-        { p: 'The preview beside the editor shows the card as a phone will. Changes are saved as you type.' },
+        { p: 'The preview shows the card as a phone will, as you write. Each step has a Save button, and nothing reaches the card before you press it.' },
         { tip: 'A card in Draft can only be seen by you and your team, so you can get it right before anyone opens it.' },
       ],
       action: 'Make a card',
@@ -267,8 +267,8 @@ const en: HelpStrings = {
       title: 'Links and buttons on your card',
       summary: 'Phone, email, WhatsApp, LinkedIn and any other way to reach you.',
       body: [
-        { p: 'Links are the apps on your card. In the card’s My details page, under Your numbers and accounts, each app has its own line: write your number, address or username, and leave the rest empty. Only what you write shows. You can also paste all your links at once in the box at the top.' },
-        { p: 'Clear a line to take that app off the card. The three dots beside it hide it without deleting it, move it, or, for WhatsApp, write a message that is ready when the visitor opens the chat. To drag the apps into order, open Card look → Details → Apps.' },
+        { p: 'Links are the apps on your card. Open the card, then Numbers and accounts, and press Add an account: pick the app by its logo and write your number, address or username. You can also paste all your links at once in the box at the top.' },
+        { p: 'Press an app on the card to change it, hide it without deleting it, move it or delete it, and for WhatsApp to write a message that is ready when the visitor opens the chat. To drag the apps into order, open How your card looks → Accounts: shape and order.' },
         { p: 'On a phone, WhatsApp and LinkedIn links open in their apps when the visitor has them.' },
       ],
       action: 'Open your cards',
@@ -279,7 +279,7 @@ const en: HelpStrings = {
       summary: 'Longer content below the buttons.',
       body: [
         { p: 'Sections show your work below the card’s apps: a gallery, your projects, videos from YouTube, TikTok or Instagram, a menu or price list, a PDF, offers, opening hours, branches, booking, reviews, before and after, your team, clients, certificates and common questions.' },
-        { p: 'On the card’s My details page, under Show your work, choose what you do: the sections your trade needs come first, under the names it uses. Open one and fill it in; it shows once there is something in it. A menu can be pasted whole, each item and its price on a line. To hide a section without deleting it, use its switch; to change the order, open Card look → Details → Sections of your work.' },
+        { p: 'Open the card, then More sections, and choose what you do: the sections your trade needs come first, under the names it uses. Open one, fill it in and press Save. A menu can be pasted whole, each item and its price on a line. To hide a section without deleting it, use its switch; to change the order, open How your card looks → Sections: shape and order.' },
       ],
       action: 'Open your cards',
       keywords: 'bio about gallery portfolio video booking certifications clients logos menu prices offers hours branches pdf reviews team faq',
@@ -288,7 +288,7 @@ const en: HelpStrings = {
       title: 'Your card’s look',
       summary: 'The cover, colours and your company’s brand.',
       body: [
-        { p: 'Open the card’s Card look page. Ready has designs shown with your own card: one tap puts one on, and your colours, font and photo stay unless you switch that off. Colours & font takes any colour, by its code too. Details has the cover, the layout, the name’s size, how the apps show, the buttons and the corners.' },
+        { p: 'Open the card, then How your card looks. Pick a design shown with your own card, a colour (by its code too) and a cover photo. Your colours, font and photo stay when you try another design, unless you switch that off in All designs. Under More choices are the font, the layout, the name’s size, how the apps show, the buttons and the corners.' },
         { p: 'Your brand starts from your logo: its colours are read and designs are made in them. In a team workspace, owners and admins can also keep the logo, colours, font or cover the same on every card, under Keep it for the whole team; each person then changes only their own details.' },
       ],
       action: 'Open your cards',
@@ -707,7 +707,7 @@ const ar: HelpStrings = {
       summary: 'من بطاقة جديدة إلى بطاقة جاهزة للمشاركة في دقائق.',
       body: [
         { steps: ['افتح البطاقات واختر «بطاقة جديدة».', 'اكتب اسمك ومسمّاك الوظيفي وشركتك.', 'أضف صورتك: يتذكر الناس الوجه أكثر من الاسم.', 'أضف هاتفك أو بريدك، والروابط التي يتواصل بها الناس معك مثل واتساب أو لينكدإن.', 'غيّر حالة البطاقة إلى «منشورة» ليعمل رابطها ورمز QR والشرائح.'] },
-        { p: 'تعرض المعاينة بجانب المحرّر البطاقة كما ستظهر على الهاتف. تُحفظ التغييرات أثناء الكتابة.' },
+        { p: 'تعرض المعاينة بطاقتك كما ستظهر على الهاتف أثناء الكتابة. ولكل خطوة زر «حفظ»، ولا يصل شيء إلى البطاقة قبل أن تضغطه.' },
         { tip: 'البطاقة في حالة «مسودة» لا يراها إلا أنت وفريقك، فتستطيع ضبطها قبل أن يفتحها أحد.' },
       ],
       action: 'أنشئ بطاقة',
@@ -717,8 +717,8 @@ const ar: HelpStrings = {
       title: 'الروابط والأزرار في بطاقتك',
       summary: 'الهاتف والبريد وواتساب ولينكدإن وأي طريقة أخرى للتواصل.',
       body: [
-        { p: 'الروابط هي تطبيقات بطاقتك. في صفحة «بياناتي» من البطاقة، تحت «أرقامك وحساباتك»، لكل تطبيق سطر: اكتب رقمك أو بريدك أو اسم المستخدم واترك الباقي فارغًا، فلا يظهر إلا ما تكتبه. ويمكنك لصق روابطك كلها مرة واحدة في الخانة أعلى القسم.' },
-        { p: 'امسح السطر لإزالة التطبيق من البطاقة. ومن النقاط الثلاث بجانبه تخفيه دون حذفه أو تغيّر مكانه، أو تكتب لواتساب رسالة تظهر جاهزة حين يفتح الزائر المحادثة. ولترتيب التطبيقات بالسحب افتح «شكل البطاقة» ← «التفاصيل» ← «التطبيقات».' },
+        { p: 'الروابط هي تطبيقات بطاقتك. افتح البطاقة ثم «أرقامك وحساباتك» واضغط «أضف حسابًا»: اختر التطبيق بشعاره واكتب رقمك أو بريدك أو اسم المستخدم. ويمكنك لصق روابطك كلها مرة واحدة في الخانة أعلى الصفحة.' },
+        { p: 'اضغط على أي تطبيق في بطاقتك لتعديله أو إخفائه دون حذفه أو تغيير مكانه أو حذفه، أو لتكتب لواتساب رسالة تظهر جاهزة حين يفتح الزائر المحادثة. ولترتيب التطبيقات بالسحب افتح «شكل البطاقة» ← «شكل الحسابات وترتيبها».' },
         { p: 'على الهاتف تفتح روابط واتساب ولينكدإن في تطبيقاتها إن كانت لدى الزائر.' },
       ],
       action: 'افتح بطاقاتك',
@@ -729,7 +729,7 @@ const ar: HelpStrings = {
       summary: 'محتوى أطول أسفل الأزرار.',
       body: [
         { p: 'تعرض الأقسام عملك أسفل تطبيقات البطاقة: معرض صور، وأعمالك، وفيديوهات من يوتيوب أو تيك توك أو إنستجرام، وقائمة أو أسعار، وملف PDF، وعروض، ومواعيد العمل، والفروع، والحجز، وآراء العملاء، وقبل وبعد، وفريقك، وعملاؤك، وشهاداتك، والأسئلة المتكررة.' },
-        { p: 'في صفحة «بياناتي» من البطاقة، تحت «اعرض عملك»، اختر مجالك فتظهر أولًا الأقسام التي يحتاجها وبأسمائها المعتادة. افتح القسم واملأه، ولا يظهر إلا إن كان فيه شيء. ويمكنك لصق القائمة كلها مرة واحدة، كل صنف وسعره في سطر. لإخفاء قسم دون حذفه استخدم مفتاحه، ولتغيير الترتيب افتح «شكل البطاقة» ← «التفاصيل» ← «أقسام عملك».' },
+        { p: 'افتح البطاقة ثم «أقسام أخرى» واختر مجالك فتظهر أولًا الأقسام التي يحتاجها وبأسمائها المعتادة. افتح القسم واملأه واضغط «حفظ». ويمكنك لصق القائمة كلها مرة واحدة، كل صنف وسعره في سطر. لإخفاء قسم دون حذفه استخدم مفتاحه، ولتغيير الترتيب افتح «شكل البطاقة» ← «شكل الأقسام وترتيبها».' },
       ],
       action: 'افتح بطاقاتك',
       keywords: 'نبذة معرض أعمال فيديو حجز شهادات عملاء شعارات أقسام منيو قائمة أسعار عروض مواعيد فروع ملف آراء فريق أسئلة',
@@ -738,7 +738,7 @@ const ar: HelpStrings = {
       title: 'شكل بطاقتك',
       summary: 'الغلاف والألوان وهوية شركتك.',
       body: [
-        { p: 'افتح صفحة «شكل البطاقة». في «جاهز» تصميمات معروضة ببطاقتك أنت: ضغطة واحدة تطبّق التصميم، وتبقى ألوانك وخطك وصورتك ما لم توقف ذلك. وفي «الألوان والخط» أي لون تريده، وبالكود أيضًا. وفي «التفاصيل» الغلاف والتوزيع وحجم الاسم وشكل التطبيقات والأزرار والحواف.' },
+        { p: 'افتح البطاقة ثم «شكل البطاقة». اختر تصميمًا معروضًا ببطاقتك أنت، ولونًا (وبالكود أيضًا)، وصورة للغلاف. تبقى ألوانك وخطك وصورتك حين تجرّب تصميمًا آخر ما لم توقف ذلك في «كل التصاميم». وتحت «خيارات أكثر» الخط والتوزيع وحجم الاسم وشكل الحسابات والأزرار والحواف.' },
         { p: 'تبدأ «هوية شركتك» من الشعار: نقرأ ألوانه ونصنع تصميمات بها. وفي مساحة الفريق يستطيع المالك والمديرون توحيد الشعار أو الألوان أو الخط أو الغلاف على كل البطاقات من «وحّدها لكل الفريق»، ويغيّر كل شخص بياناته فقط.' },
       ],
       action: 'افتح بطاقاتك',

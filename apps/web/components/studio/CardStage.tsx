@@ -11,12 +11,15 @@ const CARD_WIDTH = 390;
 const CARD_HEIGHT = 780;
 
 /** The part of the card a tab is about, brought into view as the tab opens. */
-export type StagePart = 'cover' | 'identity' | 'apps' | 'content';
+export type StagePart = 'cover' | 'identity' | 'apps' | 'content' | 'about' | 'payments' | 'main';
 const PART_ON_CARD: Record<StagePart, string> = {
   cover: '[data-edit="cover"]',
   identity: '[data-edit="identity"]',
   apps: '[data-edit^="action:"]',
   content: '[data-edit="about"], [data-edit="payments"], [data-edit^="section:"]',
+  about: '[data-edit="about"]',
+  payments: '[data-edit="payments"]',
+  main: '[data-edit="main"]',
 };
 
 /**
@@ -35,6 +38,8 @@ export function CardStage({
   scale,
   part = 'cover',
   section = null,
+  app = null,
+  lit = false,
   still = false,
   short = false,
   bare = false,
@@ -54,6 +59,10 @@ export function CardStage({
   part?: StagePart;
   /** The section being written, brought into view rather than the part. */
   section?: string | null;
+  /** The app being changed, rather than all of them. */
+  app?: string | null;
+  /** The part being worked on is marked, so it is plain what the form beside the card changes. */
+  lit?: boolean;
   still?: boolean;
   /** Only a strip of it (the keyboard is up): the part being written, without the card's own buttons. */
   short?: boolean;
@@ -78,13 +87,25 @@ export function CardStage({
     if (!scroller) return;
     const target = scroller.querySelector<HTMLElement>(section ? `[data-edit="section:${CSS.escape(section)}"]` : PART_ON_CARD[part]);
     let top = 0;
-    if (target && (section || part === 'apps' || part === 'content' || short)) {
+    if (target && (section || part === 'apps' || part === 'content' || part === 'about' || part === 'payments' || short)) {
       // Counted in the card's own pixels: on screen it may still be on its way to its new size.
       for (let el: HTMLElement | null = target; el && el !== scroller; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
       top -= short ? 24 : part === 'apps' ? 60 : 40;
     }
     scroller.scrollTo({ top: Math.max(0, top), behavior });
   };
+  // The one mark follows the part, and stays on it as the card is drawn again.
+  useEffect(() => {
+    const scroller = ref.current?.querySelector<HTMLElement>('[data-card-scroll]');
+    if (!scroller || !lit) return;
+    const all = [...scroller.querySelectorAll<HTMLElement>(section ? `[data-edit="section:${CSS.escape(section)}"]` : app ? `[data-edit="action:${CSS.escape(app)}"]` : PART_ON_CARD[part])];
+    // Several apps are marked as one: what holds them all.
+    let el: HTMLElement | null = all[0] ?? null;
+    while (el && el !== scroller && !all.every((x) => el!.contains(x))) el = el.parentElement;
+    if (!el || el === scroller) return;
+    el.setAttribute('data-lit', '');
+    return () => el!.removeAttribute('data-lit');
+  }, [lit, part, section, app, view]);
   const first = useRef(true);
   useLayoutEffect(() => {
     // Alone on the screen, the card stays where its reader left it.

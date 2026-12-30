@@ -31,19 +31,20 @@ test('a tap on the card opens the part it is changed in', async ({ page, account
   const stage = page.getByTestId('card-stage');
 
   await stage.locator('h1[data-edit="identity"]').click();
-  await expect(page.getByRole('tab', { name: 'My details' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByLabel('Full name')).toBeFocused();
   // Typed there, seen on the card at once.
   await page.getByLabel('Job title').fill('Managing Director');
   await expect(stage).toContainText('Managing Director');
+  await page.getByTestId('step-save').click();
 
   await stage.locator('[data-edit^="action:"]').click();
   await expect(page.getByTestId('composer').getByLabel('Phone number')).toHaveValue('01001112223');
+  // And marked on the card.
+  await expect(stage.locator('[data-edit^="action:"][data-lit]')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('apps-rows')).toBeVisible();
-  // The cover is changed on the other page.
+  // The cover is among the look.
   await stage.locator('button[data-edit="cover"]').click();
-  await expect(page.getByRole('tab', { name: 'Card look' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('pattern-dots')).toBeVisible();
 });
 
@@ -56,11 +57,10 @@ test('a number changed in the details changes in the apps that carry it', async 
   await page.goto(`/cards/${id}?tab=info`);
   await page.getByTestId('info-more').locator('summary').first().click();
   await page.getByLabel('Mobile number').fill('01222233344');
-  await page.getByLabel('Full name').click();
   const phones = async () => (await account.api<{ actions: { config: { phone: string } }[] }>(`/cards/${id}`)).data.actions.map((a) => a.config.phone);
-  // What is typed while that is being saved stays, and is saved in its turn.
   await page.getByLabel('Job title').pressSequentially('Head of Interior Design', { delay: 25 });
+  await page.getByTestId('step-save').click();
   await expect.poll(phones).toEqual(['01222233344', '01222233344', '0223334444']);
   await expect.poll(async () => (await account.api<{ vcardData: Record<string, string> }>(`/cards/${id}`)).data.vcardData).toMatchObject({ phone: '01222233344', title: 'Head of Interior Design' });
-  await expect(page.getByLabel('Job title')).toHaveValue('Head of Interior Design');
+  await expect(page.getByTestId('step-info')).toContainText('Head of Interior Design');
 });

@@ -1014,6 +1014,18 @@ textarea.v-field {
   outline-offset: 4px;
   border-radius: 10px;
 }
+/* What the form beside the card is changing. */
+.v-stage [data-lit] {
+  outline: 3px solid var(--v-accent);
+  outline-offset: 5px;
+  /* Seen on a cover of its own colour too. */
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.55);
+  border-radius: 14px;
+}
+.v-stage [data-edit='cover'][data-lit] {
+  box-shadow: none;
+  outline-offset: -6px;
+}
 .v-stage [data-edit='cover'][data-picked] {
   outline-offset: -8px;
 }

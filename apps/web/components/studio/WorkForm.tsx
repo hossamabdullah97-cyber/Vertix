@@ -19,6 +19,8 @@ interface FormProps {
   trade: Trade | null;
   /** The card's language: what is suggested for it is written in it. */
   lang: Lang;
+  /** Something typed and not added yet, taken in when the page is saved. */
+  pending?: { current: (() => void) | null };
 }
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -331,7 +333,7 @@ function Week({ content, onChange }: FormProps) {
  * A menu or a price list: pasted whole, or an entry at a time, under its
  * headings. Enter goes from a name to its price, and from there to a new one.
  */
-function MenuForm({ kind, content, onChange }: FormProps) {
+function MenuForm({ kind, content, onChange, pending }: FormProps) {
   const { t, i18n } = useTranslation('cardEditor');
   const box = useRef<HTMLDivElement>(null);
   const items = itemsOf(kind, content);
@@ -340,6 +342,12 @@ function MenuForm({ kind, content, onChange }: FormProps) {
   const [more, setMore] = useState<string | null>(null);
   const found = parseMenu(bulk);
   const save = (next: Item[]) => onChange(withItems(kind, content, next));
+  const takeBulk = () => {
+    save([...items, ...found.map((x) => ({ id: newId(), ...x }))]);
+    setBulk('');
+    setPasting(false);
+  };
+  if (pending) pending.current = pasting && found.length ? takeBulk : null;
   const set = (i: number, patch: Item) => {
     const id = items[i]!.id;
     onChange((held) => withItems(kind, held, itemsOf(kind, held).map((x, j) => ((id ? x.id === id : j === i) ? { ...x, ...patch } : x))));
@@ -366,11 +374,7 @@ function MenuForm({ kind, content, onChange }: FormProps) {
           <button
             type="button"
             disabled={!found.length}
-            onClick={() => {
-              save([...items, ...found.map((x) => ({ id: newId(), ...x }))]);
-              setBulk('');
-              setPasting(false);
-            }}
+            onClick={takeBulk}
             className="v-btn mt-2.5 !h-12 w-full text-md disabled:opacity-45"
             data-testid="menu-add"
           >

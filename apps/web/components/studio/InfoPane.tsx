@@ -1,6 +1,5 @@
 'use client';
 
-import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -10,56 +9,37 @@ import { Field, Fold } from './parts';
 type Vcard = Record<string, string>;
 
 /**
- * Who the card is for: the photo or logo, the name and work, the number and
- * email people save, and a few lines about them. The rest (a line on the
- * cover, languages, the second language) is folded under them.
+ * Who the card is for: the photo or logo, the name and work, and the city.
+ * The rest (the number and email people save, a line on the cover, languages,
+ * the second language) is folded under them.
  */
 export function InfoPane({
   vcard,
   onChange,
-  about,
-  onAbout,
-  onAboutDone,
   onColors,
   say,
   bind,
-  onNumber,
   lang,
 }: {
   vcard: Vcard;
   onChange: (next: Vcard) => void;
-  about: string;
-  onAbout: (text: string) => void;
-  /** The About left: saved to the card. */
-  onAboutDone: () => void;
   onColors: (colors: string[]) => void;
   /** What is wrong with the number or email, once it is left. */
   say: (key: 'phone' | 'email') => string | null;
   bind: (key: 'phone' | 'email', errorId: string) => Record<string, unknown>;
-  /** The number or email changed, from one value to another: the apps holding it follow. */
-  onNumber: (key: 'phone' | 'email', from: string, to: string) => void;
   /** The card's own language. */
   lang: 'en' | 'ar';
 }) {
   const { t } = useTranslation('cardEditor');
   const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...vcard, [key]: e.target.value });
-  // What the number was when it was tapped, to know which apps carry it.
-  const before = useRef({ phone: '', email: '' });
   const contact = (key: 'phone' | 'email') => {
     const errorId = `studio-${key}-err`;
-    const { onBlur, ...checks } = bind(key, errorId) as { onBlur?: () => void };
     return (
       <Field label={t(key === 'phone' ? 'infoPart.mobile' : 'profile.email')} error={say(key)} errorId={errorId}>
         <input
           id={`info-${key}`}
           dir="ltr"
-          {...checks}
-          onFocus={() => (before.current[key] = vcard[key] ?? '')}
-          onBlur={() => {
-            onBlur?.();
-            const [from, to] = [before.current[key].trim(), (vcard[key] ?? '').trim()];
-            if (from && to && from !== to) onNumber(key, from, to);
-          }}
+          {...bind(key, errorId)}
           className="v-field tabular rtl:text-right"
           value={vcard[key] ?? ''}
           onChange={set(key)}
@@ -120,17 +100,6 @@ export function InfoPane({
           <input className="v-field" value={vcard.company ?? ''} onChange={set('company')} placeholder={t('profile.companyPlaceholder')} autoComplete="organization" />
         </Field>
       </div>
-      <Field label={t('profileTab.about')}>
-        <textarea
-          id="info-about"
-          className="v-field min-h-28"
-          value={about}
-          onChange={(e) => onAbout(e.target.value)}
-          onBlur={onAboutDone}
-          placeholder={t('sections.bioPlaceholder')}
-          maxLength={1000}
-        />
-      </Field>
       <Field label={t('profile.location')}>
         <input id="info-location" className="v-field" value={vcard.location ?? ''} onChange={set('location')} placeholder={t('profile.locationPlaceholder')} autoComplete="address-level2" />
       </Field>
@@ -161,6 +130,19 @@ export function InfoPane({
           />
         </div>
       </Fold>
+    </div>
+  );
+}
+
+/** A line or two about them, on its own page. */
+export function AboutPane({ about, onAbout }: { about: string; onAbout: (text: string) => void }) {
+  const { t } = useTranslation('cardEditor');
+  return (
+    <div>
+      <Field label={t('steps.aboutLabel')}>
+        <textarea id="info-about" className="v-field min-h-40" value={about} onChange={(e) => onAbout(e.target.value)} placeholder={t('sections.bioPlaceholder')} maxLength={1000} />
+      </Field>
+      <p className="mt-2 text-sm text-muted">{t('steps.aboutHint')}</p>
     </div>
   );
 }

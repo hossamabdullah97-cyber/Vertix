@@ -15,54 +15,57 @@ test('a button is added in one step, with its value asked for first', async ({ p
   await signIn(page, account);
   await page.goto(`/cards/${id}`);
 
-  // About is written with the details and saved as the card's About section.
-  await page.getByRole('textbox', { name: 'About' }).fill('I make brand identities.');
-  await page.getByLabel('Job title').click();
-  await expect.poll(async () => (await card()).sections.find((s) => s.type === 'BIO')?.content.body).toBe('I make brand identities.');
-
-  // Each app has its own line. Nothing is added until what is written makes sense.
-  const line = (name: string) => page.getByRole('textbox', { name, exact: true });
-  await line('WhatsApp').fill('123');
-  await line('WhatsApp').press('Enter');
-  await expect(page.getByTestId('app-WHATSAPP')).toContainText('doesn’t look like a phone number');
+  // Nothing is added until what is written makes sense.
+  const dialog = page.getByTestId('composer');
+  const save = () => page.getByTestId('composer-submit').click();
+  await page.getByTestId('step-apps').click();
+  await page.getByTestId('add-WHATSAPP').click();
+  await dialog.getByLabel('Phone number').fill('123');
+  await save();
+  await expect(dialog).toContainText('doesn’t look like a phone number');
   expect((await card()).actions).toHaveLength(0);
-  await line('WhatsApp').fill('+20 100 555 0142');
-  await line('WhatsApp').press('Enter');
+  await dialog.getByLabel('Phone number').fill('+20 100 555 0142');
+  await save();
+  await expect(page.getByTestId('apps-rows')).toContainText('+20 100 555 0142');
   // The number is also the saved contact's, which had none.
-  await expect.poll(async () => (await card()).vcardData.phone).toBe('+20 100 555 0142');
+  expect((await card()).vcardData.phone).toBe('+20 100 555 0142');
   expect((await card()).actions).toEqual([expect.objectContaining({ type: 'WHATSAPP', config: { phone: '+20 100 555 0142', isQuick: true } })]);
+  // Which is then what a call takes, with nothing to write.
+  await page.getByTestId('apps-add').click();
+  await page.getByTestId('add-CALL').click();
+  await expect(page.getByTestId('app-CALL')).toContainText('+20 100 555 0142');
 
   // A username is put after the site's address, dots and all; it is corrected where it was written.
   const instagram = async () => (await card()).actions.find((a) => String(a.config.url).includes('instagram'));
-  await line('Instagram').fill('@studio.person');
-  await line('Instagram').press('Enter');
-  await expect.poll(async () => (await instagram())?.config.url).toBe('https://instagram.com/studio.person');
-  await expect(line('Instagram')).toHaveValue('studio.person');
-  // A whole link is brought down to the username.
-  await line('Instagram').fill('https://www.instagram.com/studio.people/?hl=ar');
-  await line('Instagram').press('Enter');
+  await page.getByTestId('apps-add').click();
+  await page.getByTestId('add-INSTAGRAM').click();
+  await dialog.getByLabel('Username').fill('@studio.person');
+  await save();
+  await expect(page.getByTestId('app-INSTAGRAM')).toContainText('studio.person');
+  expect((await instagram())?.config.url).toBe('https://instagram.com/studio.person');
+  const change = () => page.getByRole('button', { name: 'Change Instagram' }).click();
+  await change();
+  await expect(dialog.getByLabel('Username')).toHaveValue('studio.person');
+  await dialog.getByLabel('Username').fill('studio.people');
+  await save();
   await expect.poll(async () => (await instagram())?.config.url).toBe('https://instagram.com/studio.people');
   // Hidden and shown again without losing it, among its finer choices.
-  const dialog = page.getByTestId('composer');
   for (const [press, shown] of [['Hide from the card', false], ['Show on the card', true]] as const) {
-    await page.getByRole('button', { name: 'Change Instagram' }).click();
+    await change();
     await dialog.getByRole('button', { name: press }).click();
     await expect.poll(async () => (await instagram())?.isActive).toBe(shown);
   }
-  // Emptied, it goes, and can be brought back.
-  await line('Instagram').fill('');
-  await line('Instagram').press('Enter');
+  // Deleted, it can be brought back.
+  await change();
+  await page.getByTestId('composer-delete').click();
   await expect.poll(async () => await instagram()).toBeUndefined();
   await page.getByRole('status').filter({ hasText: 'Link removed' }).getByRole('button', { name: 'Undo' }).click();
   await expect.poll(async () => (await instagram())?.config.url).toBe('https://instagram.com/studio.people');
 
-  await line('Phone').fill('+20 100 555 0142');
-  await line('Phone').press('Enter');
-  await expect.poll(async () => (await card()).actions.find((a) => a.type === 'CALL')?.config.phone).toBe('+20 100 555 0142');
   // An app is found by its name too.
+  await page.getByTestId('apps-add').click();
   await page.getByTestId('link-paste').fill('tele');
-  await expect(page.getByTestId('apps-found').getByRole('textbox', { name: 'Telegram' })).toBeVisible();
-
+  await expect(page.getByTestId('apps-found').getByTestId('add-TELEGRAM')).toBeVisible();
   // Anything pasted into the one box is recognised: a LinkedIn address opens LinkedIn, username filled in.
   await page.getByTestId('link-paste').fill('https://www.linkedin.com/in/studio-person');
   await page.getByTestId('link-paste').press('Enter');
@@ -71,13 +74,13 @@ test('a button is added in one step, with its value asked for first', async ({ p
   await expect(dialog).toBeHidden();
   await expect.poll(async () => (await card()).actions.find((a) => a.type === 'LINKEDIN')?.config.url).toBe('https://linkedin.com/in/studio-person');
   // A number asks which it is.
+  await page.getByTestId('apps-add').click();
   await page.getByTestId('link-paste').fill('+20 122 333 4444');
   await page.getByTestId('link-paste').press('Enter');
   await page.getByRole('status').filter({ hasText: 'Add this number as' }).getByRole('button', { name: 'Phone' }).click();
   await expect(dialog.getByLabel('Phone number')).toHaveValue('+20 122 333 4444');
   await dialog.getByRole('button', { name: 'Add to card' }).click();
   await expect.poll(async () => (await card()).actions.filter((a) => a.type === 'CALL').map((a) => a.config.phone)).toEqual(['+20 100 555 0142', '+20 122 333 4444']);
-
 });
 
 type Look = { vcardData: Record<string, string>; theme: Record<string, unknown> };
@@ -88,46 +91,64 @@ test('the look is changed with the card in sight, and a ready design keeps what 
   const look = async () => (await account.api<Look>(`/cards/${id}`)).data;
   await signIn(page, account);
   await page.goto(`/cards/${id}`);
-  await page.getByRole('tab', { name: 'Card look' }).click();
+  // Each saved as it is chosen here, to follow what each choice does to the card.
+  const save = async () => {
+    await page.getByTestId('step-save').click();
+    await expect(page.getByTestId('steps')).toBeVisible();
+  };
+  const back = () => page.getByTestId('step-done').click();
+  await page.getByTestId('step-look').click();
   await expect(page).toHaveURL(/[?&]tab=look/);
 
   // Nothing chosen yet: a design changes it all.
+  await page.getByTestId('look-ready').click();
   await expect(page.getByTestId('look-keep')).toHaveCount(0);
   await page.getByTestId('design-office').click();
-  await expect.poll(async () => (await look()).theme).toMatchObject({ accent: '#2B2E33', layout: 'banner', font: 'tajawal' });
-  expect((await look()).vcardData.coverImage).toMatch(/\/covers\/office\.jpg$/);
   await expect(page.getByTestId('design-office')).toHaveAttribute('aria-pressed', 'true');
+  await back();
+  await save();
+  expect((await look()).theme).toMatchObject({ accent: '#2B2E33', layout: 'banner', font: 'tajawal' });
+  expect((await look()).vcardData.coverImage).toMatch(/\/covers\/office\.jpg$/);
 
   // A colour by its code and a font are the owner's own, and stay through another design.
-  await page.getByTestId('look-colors').click();
+  await page.getByTestId('step-look').click();
   await page.getByRole('textbox', { name: 'Main colour: colour code' }).fill('7a1fa2');
+  await page.getByTestId('look-colors').click();
   await page.getByTestId('font-messiri').click();
-  await expect.poll(async () => (await look()).theme).toMatchObject({ accent: '#7A1FA2', font: 'messiri', own: ['colors', 'font'] });
+  await back();
   await page.getByTestId('look-ready').click();
   await expect(page.getByTestId('look-keep')).toContainText('Keep my colours and font');
   await page.getByTestId('design-tower').click();
-  await expect.poll(async () => (await look()).theme).toMatchObject({ layout: 'spotlight', accent: '#7A1FA2', font: 'messiri' });
+  await back();
+  await save();
+  expect((await look()).theme).toMatchObject({ layout: 'spotlight', accent: '#7A1FA2', font: 'messiri', own: ['colors', 'font'] });
   // Unless they would rather have the design whole.
+  await page.getByTestId('step-look').click();
+  await page.getByTestId('look-ready').click();
   await page.getByRole('switch', { name: 'Keep my colours and font' }).click();
   await page.getByTestId('design-tower').click();
-  await expect.poll(async () => (await look()).theme).toMatchObject({ accent: '#1557E6', bg: '#14171C', font: 'cairo' });
-  // And back again.
+  const stage = page.getByTestId('card-stage').first().locator('[data-card-dir]').first();
+  const accent = () => stage.evaluate((e) => getComputedStyle(e).getPropertyValue('--p-accent').trim().toUpperCase());
+  await expect.poll(accent).toBe('#1557E6');
+  // And back again, before anything is saved.
+  await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
-  await expect.poll(async () => (await look()).theme).toMatchObject({ accent: '#7A1FA2', bg: null, font: 'messiri' });
+  await expect.poll(accent).toBe('#7A1FA2');
+  await back();
 
-  // The details, one open at a time: the cover, how the apps show, the first button.
-  await page.getByTestId('look-details').click();
-  const open = (name: string) => page.getByTestId(`look-${name}`).last().getByRole('button').first().click();
-  await open('cover');
+  // Its finer parts, each on a page of its own: the cover, how the apps show, the first button.
+  await page.getByTestId('look-cover').click();
   await page.getByTestId('pattern-waves').click();
-  await expect.poll(look).toMatchObject({ theme: { cover: 'waves' }, vcardData: { coverImage: '' } });
-  await open('apps');
-  await expect(page.getByTestId('pattern-waves')).toHaveCount(0);
+  await back();
+  await page.getByTestId('look-apps').click();
   await page.getByTestId('links-large').click();
-  await open('buttons');
+  await back();
+  await page.getByTestId('look-buttons').click();
   await expect(page.getByTestId('main-booking')).toHaveCount(0);
   await page.getByTestId('main-whatsapp').click();
-  await expect.poll(async () => (await look()).theme).toMatchObject({ links: 'large', cta: 'whatsapp' });
+  await back();
+  await save();
+  expect(await look()).toMatchObject({ theme: { cover: 'waves', links: 'large', cta: 'whatsapp', accent: '#7A1FA2', bg: null, font: 'messiri' }, vcardData: { coverImage: '' } });
 
   // Visitors get all of it.
   await account.api(`/cards/${id}`, { method: 'PATCH', body: { isPublished: true } });
@@ -155,6 +176,8 @@ test('a card is deleted from the studio or from its menu in the list, and a phot
   await page.goto(`/cards/${first}?tab=info`);
   await page.locator('input[type=file]').first().setInputFiles(join(__dirname, '../fixtures/paper-card-qr.png'));
   await page.getByTestId('crop-done').click();
+  await expect(page.getByTestId('face-photo').locator('img')).toBeVisible();
+  await page.getByTestId('step-save').click();
   await expect.poll(async () => (await account.api<{ vcardData: { avatar?: string } }>(`/cards/${first}`)).data.vcardData.avatar ?? '').toMatch(/\/uploads\/[\w-]+\.png$/);
   const avatar = (await account.api<{ vcardData: { avatar: string } }>(`/cards/${first}`)).data.vcardData.avatar;
   const served = await page.request.get(avatar);

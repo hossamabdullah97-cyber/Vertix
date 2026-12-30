@@ -1,89 +1,59 @@
 'use client';
 
-import type React from 'react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
-import { useBackStep } from '@/lib/useBackStep';
+import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 import { CardStage } from './CardStage';
 
-export type EditorPage = 'data' | 'look';
-const BAR = 64;
-const TABS = 48;
 type Stage = Omit<ComponentProps<typeof CardStage>, 'height' | 'scale' | 'still' | 'short' | 'bare' | 'hints' | 'className'>;
 
-/** The two pages of the editor, by name. */
-function PageTabs({ page, onPage }: { page: EditorPage | null; onPage: (p: EditorPage) => void }) {
-  const { t } = useTranslation('cardEditor');
-  return (
-    <div role="tablist" aria-label={t('pages.heading')} className="mx-auto grid max-w-[640px] grid-cols-2">
-      {(['data', 'look'] as const).map((p) => (
-        <button
-          key={p}
-          type="button"
-          role="tab"
-          aria-selected={page === p}
-          onClick={() => onPage(p)}
-          data-testid={`page-${p}`}
-          className={`h-12 text-lg transition-colors ${page === p ? 'font-semibold text-ink shadow-[inset_0_-3px_0_hsl(var(--v-fg))]' : 'text-muted hover:text-ink'}`}
-        >
-          {t(`pages.${p}`)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-
 /**
- * The editor's two pages. On a phone each is one page that scrolls, with
- * nothing opening over it: the details are a form, and the look keeps the
- * whole card in sight over its choices. As those are scrolled the card steps
- * back to half its size, which leaves them most of the screen; a tap brings
- * it back. On a wide screen the card stands beside either page.
+ * Where the editor's pages stand: the list of steps, or one step with its way
+ * back, its name and a button at its foot. On a wide screen the card stands
+ * beside either; on a phone a step has the whole screen, with the card over
+ * its choices only while its look is being chosen.
  */
 export function EditorFrame({
   wide,
-  page,
-  onPage,
+  at,
+  title,
+  onBack,
   bar,
   notice,
-  jump,
-  groups,
-  scrollKey,
-  settings,
+  foot,
+  said,
+  dressing,
   typing,
   stage,
   windowHeight,
   undo,
-  onSurprise,
   preview,
   onPreview,
   previewAction,
   children,
 }: {
   wide: boolean;
-  page: EditorPage;
-  onPage: (p: EditorPage) => void;
-  /** A phone's own bar: the way back, the card's name, seeing it, the menu. */
+  /** Which page this is: a new one starts at its top. */
+  at: string;
+  /** The step's name; the list has none. */
+  title?: string;
+  onBack: () => void;
+  /** The list's own bar on a phone: the way back, the card's name, seeing it, the menu. */
   bar: ReactNode;
   notice?: ReactNode;
-  /** The form's parts, to go straight to one. */
-  jump: ReactNode;
-  /** The look's groups. */
-  groups: ReactNode;
-  /** The group shown: a new one starts at its top. */
-  scrollKey: string;
-  /** The card's settings, in the place of both pages: its heading. */
-  settings?: ReactNode;
-  /** A field is being written in, so only it and the page's own content are kept in sight. */
+  /** The button at its foot. */
+  foot?: ReactNode;
+  /** A word that something was done, over the foot. */
+  said: string;
+  /** Its look is being chosen, so on a phone the card stays in sight. */
+  dressing: boolean;
+  /** A field is being written in: on a phone the keyboard leaves room for little else. */
   typing: boolean;
   stage: Stage;
   windowHeight: number;
-  /** Takes the last change back; absent when there is none. */
+  /** Takes the last change of the look back; absent when there is none. */
   undo?: () => void;
-  onSurprise: () => void;
   /** The whole card, over the page, as visitors see it. */
   preview: boolean;
   onPreview: (open: boolean) => void;
@@ -93,36 +63,20 @@ export function EditorFrame({
 }) {
   const { t } = useTranslation('cardEditor');
   const box = useRef<HTMLDivElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-  const [small, setSmall] = useState(false);
-  const tall = Math.round(Math.min(290, windowHeight * 0.36));
-  const look = page === 'look' && !settings;
-  // Past this, the bar is gone and the card is at half its size.
-  const settled = BAR + tall / 2;
-
-  const follow = useCallback(() => {
-    const y = box.current?.scrollTop ?? 0;
-    const p = Math.max(0, Math.min(1, (y - BAR) / (tall / 2)));
-    if (card.current) card.current.style.transform = `scale(${1 - p / 2})`;
-    setSmall(p > 0.5);
-  }, [tall]);
-
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Each page starts at its top; the list comes back where it was left.
+  const listTop = useRef(0);
+  const was = useRef(at);
   useLayoutEffect(() => {
-    if (wide || !box.current) return;
-    // Another page starts at its top; another group of choices keeps the card as it was, large or small.
-    box.current.scrollTop = 0;
-    follow();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, !!settings, wide]);
-  const shown = useRef(scrollKey);
-  useLayoutEffect(() => {
-    if (shown.current === scrollKey) return;
-    shown.current = scrollKey;
-    if (box.current && look) box.current.scrollTop = Math.min(box.current.scrollTop, wide ? 0 : settled);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrollKey]);
+    if (!box.current) return;
+    if (was.current !== at) {
+      box.current.scrollTop = title ? 0 : listTop.current;
+      // Said to whoever does not see it, unless the page puts the cursor in a field of its own.
+      if (title) heading.current?.focus({ preventScroll: true });
+    }
+    was.current = at;
+  }, [at, title]);
 
-  useBackStep(preview && !wide, () => onPreview(false));
   useEffect(() => {
     if (!preview) return;
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onPreview(false);
@@ -138,97 +92,87 @@ export function EditorFrame({
     return () => window.removeEventListener('resize', read);
   }, []);
 
+  const header = title && (
+    <div className="mx-auto flex min-h-[60px] max-w-[640px] items-center gap-1 pe-3 ps-1 lg:max-w-none lg:ps-3" data-testid="step-bar">
+      <button type="button" onClick={onBack} aria-label={t('steps.back')} title={t('steps.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated" data-testid="step-back">
+        <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
+      </button>
+      <h2 ref={heading} tabIndex={-1} className="min-w-0 flex-1 truncate text-lg font-semibold text-ink outline-none">
+        {title}
+      </h2>
+      {dressing && undo && (
+        <button type="button" onClick={undo} aria-label={t('commandBar.undo')} title={t('commandBar.undo')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated lg:hidden" data-testid="look-undo">
+          <Icon name="undo" size={18} />
+        </button>
+      )}
+      <button type="button" onClick={() => onPreview(true)} className="v-btn v-btn-ghost !h-11 shrink-0 text-md lg:!hidden" data-testid="see-card">
+        <Icon name="eye" size={17} /> {t('steps.preview')}
+      </button>
+    </div>
+  );
+
+  const word = (
+    <div role="status" className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex justify-center px-4">
+      {said && <span className="rounded-[14px] bg-[#14171c] px-5 py-2.5 text-md font-medium text-white shadow-lg ring-1 ring-white/10">{said}</span>}
+    </div>
+  );
+
   if (wide)
     return (
-      <div className="flex h-[calc(100vh-72px)]">
-        <div ref={box} className="w-[470px] shrink-0 overflow-y-auto border-e border-line bg-surface">
-          <div className="sticky top-0 z-10 border-b border-line bg-surface">
-            {settings ?? (
-              <>
-                <PageTabs page={page} onPage={onPage} />
-                <div className="border-t border-line">{look ? groups : jump}</div>
-              </>
-            )}
+      <div className="flex h-[calc(100vh-64px)]">
+        <div className="relative flex w-[470px] shrink-0 flex-col border-e border-line bg-surface" data-testid="editor">
+          {header && <div className="border-b border-line">{header}</div>}
+          <div ref={box} onScroll={() => !title && box.current && (listTop.current = box.current.scrollTop)} className="min-h-0 flex-1 overflow-y-auto px-7 pb-10 pt-6">
+            {children}
           </div>
-          <div className="px-6 pb-10 pt-5">{children}</div>
+          {foot && <div className="border-t border-line px-7 py-3">{foot}</div>}
+          {word}
         </div>
         <aside aria-label={t('phonePreview.title')} className="relative flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-canvas">
-          <CardStage {...stage} height={Math.max(420, Math.min(780, windowHeight - 72 - 48))} />
-          {look && (
-            <button type="button" onClick={onSurprise} className="v-btn v-btn-ghost absolute bottom-6 end-6 !h-11 !bg-surface" data-testid="look-surprise">
-              <Icon name="shuffle" size={16} /> {t('look.surprise')}
-            </button>
-          )}
+          <CardStage {...stage} height={Math.max(420, Math.min(780, windowHeight - 64 - 56))} />
         </aside>
       </div>
     );
 
-  const z = tall / 780;
+  const tall = Math.round(Math.max(170, Math.min(280, windowHeight * 0.33)));
   return (
     <>
-      <div ref={box} onScroll={look ? follow : undefined} className="fixed inset-x-0 top-0 z-30 h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain bg-surface" style={{ '--ed-top': `${TABS + 1 + tall / 2 + 24 + 66}px` } as React.CSSProperties} data-testid="editor">
-        <header className={`z-[35] border-b border-line bg-surface ${look || typing ? '' : 'sticky top-0'}`} style={{ height: BAR }}>
-          <div className="mx-auto flex h-full max-w-[640px] items-center gap-1 pe-2 ps-1" data-testid="studio-phone-bar">
-            {bar}
-          </div>
+      <div className="fixed inset-x-0 top-0 z-30 flex h-[100dvh] flex-col bg-surface" data-testid="editor">
+        {/* The app's own line about the connection is under this screen. */}
+        <ConnectionBanner className="flex shrink-0" />
+        <header className="shrink-0 border-b border-line bg-surface">
+          {header || (
+            <div className="mx-auto flex h-[60px] max-w-[640px] items-center gap-1 pe-2 ps-1" data-testid="studio-phone-bar">
+              {bar}
+            </div>
+          )}
         </header>
-        {notice && <div className="sticky top-3 z-30 mx-3 my-2">{notice}</div>}
-        {settings ? (
-          <div className="sticky z-10 border-b border-line bg-surface" style={{ top: BAR }}>
-            <div className="mx-auto max-w-[640px]">{settings}</div>
-          </div>
-        ) : (
-          <div className={`z-20 border-b border-line bg-surface ${typing ? '' : 'sticky'}`} style={{ top: look ? 0 : BAR }}>
-            <PageTabs page={page} onPage={onPage} />
+        {notice && <div className="mx-3 my-2 shrink-0">{notice}</div>}
+        {dressing && !typing && (
+          <div className="flex shrink-0 justify-center overflow-hidden border-b border-line bg-elevated pt-3.5" style={{ height: tall }} data-testid="stage-strip">
+            <CardStage {...stage} onEdit={undefined} height={tall} scale={0.62} still bare={stage.part !== 'main'} className="!rounded-b-none" />
           </div>
         )}
-        {look && (
-          <div className="sticky z-10" style={{ top: TABS + 1 - tall / 2 }}>
-            <div className="relative flex items-end justify-center overflow-hidden bg-elevated pb-3" style={{ height: tall + 24 }}>
-              <div ref={card} className="relative origin-bottom">
-                <CardStage {...stage} onEdit={undefined} height={tall} scale={z} still />
-                <button
-                  type="button"
-                  onClick={() => (small ? box.current?.scrollTo({ top: 0, behavior: smooth() }) : onPreview(true))}
-                  aria-label={t(small ? 'look.enlarge' : 'phoneBar.see')}
-                  className="absolute inset-0 rounded-[15px]"
-                  data-testid="stage-open"
-                />
-              </div>
-              <button type="button" onClick={onSurprise} className="absolute bottom-3 start-3 h-11 rounded-[14px] bg-surface px-3.5 text-sm font-medium text-ink shadow-sm" data-testid="look-surprise">
-                {t('look.surprise')}
-              </button>
-              <button type="button" onClick={undo} disabled={!undo} className="absolute bottom-3 end-3 h-11 rounded-[14px] bg-surface px-3.5 text-sm font-medium text-ink shadow-sm disabled:opacity-40" data-testid="look-undo">
-                {t('commandBar.undo')}
-              </button>
-            </div>
-            <div className="border-b border-line bg-surface">
-              <div className="mx-auto max-w-[640px]">{groups}</div>
-            </div>
+        <div
+          ref={box}
+          onScroll={() => !title && box.current && (listTop.current = box.current.scrollTop)}
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain"
+          data-testid="editor-body"
+        >
+          <main className="mx-auto max-w-[620px] px-4 pb-10 pt-5">{children}</main>
+        </div>
+        {foot && (
+          <div className="shrink-0 border-t border-line bg-surface">
+            <div className="mx-auto max-w-[620px] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">{foot}</div>
           </div>
         )}
-        {!look && !settings && (
-          <>
-            <div className={`z-10 border-b border-line bg-surface ${typing ? '' : 'sticky'}`} style={{ top: BAR + TABS }}>
-              <div className="mx-auto max-w-[640px]">{jump}</div>
-            </div>
-            <div className="mt-6 flex justify-center">
-              <div className="relative">
-                <CardStage {...stage} onEdit={undefined} height={280} scale={280 / 780} still />
-                <button type="button" onClick={() => onPreview(true)} aria-label={t('phoneBar.see')} className="absolute inset-0 rounded-[15px]" />
-              </div>
-            </div>
-          </>
-        )}
-        <main className="mx-auto max-w-[620px] px-4 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-5" style={look ? { minHeight: `calc(100dvh - ${TABS + tall / 2 + 24 + 64}px)` } : undefined}>
-          {children}
-        </main>
+        {word}
       </div>
 
       {preview && (
         <div role="dialog" aria-modal="true" aria-label={t('phonePreview.title')} className="fixed inset-0 z-40 flex flex-col bg-elevated" data-testid="card-preview">
           <div className="flex h-[60px] shrink-0 items-center gap-2 px-3">
-            <button type="button" autoFocus onClick={() => onPreview(false)} className="v-btn v-btn-ghost !h-11 text-md" data-testid="preview-back">
+            <button type="button" autoFocus onClick={() => onPreview(false)} className="v-btn v-btn-ghost !h-11 !bg-surface text-md" data-testid="preview-back">
               <Icon name="arrow" size={16} className="rotate-180 rtl:rotate-0" /> {t('phoneBar.back')}
             </button>
             <span className="flex-1" />

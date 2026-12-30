@@ -29,6 +29,7 @@ import {
   type DesignField,
   type Look,
   type MainAction,
+  surprise,
   type OwnPart,
 } from '@/lib/look';
 import { FONT_STACKS, type ProfileData } from '@/lib/profile';
@@ -36,12 +37,14 @@ import type { TeamLock } from '@vertex/shared';
 import { AppTile } from './AppsPane';
 import { SortableApps } from './SortableApps';
 import { LookChoice } from './LookThumb';
-import { Colors, Opens, Part, RING, Slide, Swipe, Switch, Word } from './lookParts';
+import { Colors, Part, RING, Slide, Swipe, Switch, Word } from './lookParts';
+import { Heading, ListRow, Rows } from './steps';
 
-export const LOOK_GROUPS = ['ready', 'brand', 'colors', 'details'] as const;
-export type LookGroup = (typeof LOOK_GROUPS)[number];
-export const LOOK_DETAILS = ['cover', 'layout', 'name', 'apps', 'sections', 'buttons', 'language'] as const;
-export type LookDetail = (typeof LOOK_DETAILS)[number];
+const LOOK_DETAILS = ['cover', 'layout', 'name', 'apps', 'sections', 'buttons', 'language'] as const;
+type LookDetail = (typeof LOOK_DETAILS)[number];
+/** The look's parts, each on a page of its own. */
+export type LookStep = 'ready' | 'brand' | 'colors' | LookDetail;
+const LOOK_ICONS: Record<LookStep, string> = { ready: 'grid', brand: 'award', colors: 'palette', cover: 'image', layout: 'layout', name: 'user', apps: 'grid', sections: 'list', buttons: 'button', language: 'globe' };
 
 const BACKGROUNDS = ['#FFFFFF', '#FAF6EF', '#F1F4F9', '#14171C', '#0C1B33', '#201018'] as const;
 /** The height each layout gives its cover when the owner has not set one. */
@@ -78,8 +81,6 @@ export interface LookPaneProps {
   /** Whether the workspace's name and logo show; null where there is no company behind the card. */
   brand: boolean | null;
   onBrand: () => void;
-  open: LookDetail | null;
-  onOpen: (d: LookDetail | null) => void;
 }
 
 function Locked() {
@@ -89,6 +90,66 @@ function Locked() {
       <Icon name="lock" size={16} className="shrink-0" />
       {t('look.locked')}
     </p>
+  );
+}
+
+/** What most owners change of the look, on one page: a design, the colour, the picture; the rest is a press further. */
+export function LookStart({ onOpen, ...props }: LookPaneProps & { onOpen: (what: LookStep) => void }) {
+  const { t } = useTranslation('cardEditor');
+  const { look, coverImage, onLook, onDressed, offered, locked, profile, sections } = props;
+  // The one worn first, then the next to try; it keeps its place while the others are tried.
+  const [list] = useState(() => {
+    const worn = DESIGNS.find((d) => wears(look, coverImage, d, true));
+    return [...(worn ? [worn] : []), ...DESIGNS.filter((d) => d !== worn)].slice(0, 3);
+  });
+  const more: LookStep[] = ['brand', 'colors', 'cover', 'layout', 'name', 'apps', ...(sections.length ? (['sections'] as const) : []), 'buttons', 'language'];
+  return (
+    <div className="space-y-8">
+      <Part title={t('steps.design')}>
+        <Grid>
+          {list.map((d) => {
+            const to = dress(look, coverImage, d, true);
+            return <LookChoice key={d.key} testId={`design-${d.key}`} name={t(`look.designs.${d.key as 'villa'}`)} on={wears(look, coverImage, d, true)} profile={profile} look={to.look} coverImage={to.coverImage} onPick={() => onDressed(to.look, to.coverImage)} />;
+          })}
+        </Grid>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={() => onOpen('ready')} className="v-btn v-btn-ghost !h-11" data-testid="look-ready">
+            {t('steps.allDesigns')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const to = surprise(look, coverImage, !!profile.brand?.mark);
+              onDressed(to.look, to.coverImage);
+            }}
+            className="v-btn v-btn-ghost !h-11"
+            data-testid="look-surprise"
+          >
+            <Icon name="shuffle" size={16} /> {t('look.surprise')}
+          </button>
+        </div>
+      </Part>
+      <Part title={t('steps.colour')}>{locked.includes('colors') ? <Locked /> : <Colors name={t('look.accent')} value={look.accent} offered={[...offered, ...CARD_COLORS, '#0E7C86', '#6D4AFF']} onPick={(c) => onLook({ accent: c }, 'colors')} />}</Part>
+      {!locked.includes('cover') && <CoverPhotos {...props} none />}
+      <div>
+        <Heading title={t('steps.moreLook')} />
+        <Rows>
+          {more.map((k) => (
+            <ListRow
+              key={k}
+              testId={`look-${k}`}
+              onOpen={() => onOpen(k)}
+              lead={
+                <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-elevated text-ink">
+                  <Icon name={LOOK_ICONS[k]} size={18} />
+                </span>
+              }
+              title={t(`steps.looks.${k}`)}
+            />
+          ))}
+        </Rows>
+      </div>
+    </div>
   );
 }
 
@@ -199,32 +260,26 @@ export function ColorsAndFont({ profile, look, onLook, offered, locked }: LookPa
   );
 }
 
-/** Everything else, one part open at a time. */
-export function Details(props: LookPaneProps) {
+/** One part of the look, all of it. */
+export function Detail({ what, ...props }: LookPaneProps & { what: LookDetail }) {
   const { t } = useTranslation('cardEditor');
-  const { look, coverImage, open, onOpen, profile, onLook, mainReady, actions } = props;
+  const { look, coverImage, profile, onLook, mainReady, actions } = props;
   const { locale } = useLocale();
-  const row = (id: LookDetail, icon: string, now: string, children: () => React.ReactNode) => (
-    <Opens key={id} id={id} icon={icon} title={t(`look.parts.${id}`)} now={now} open={open === id} onOpen={(o) => onOpen(o ? id : null)}>
-      {open === id && children()}
-    </Opens>
-  );
   const layoutOn = look.layout;
   const { main, mainName, sections } = props;
   const uiLang = locale === 'ar' ? 'ar' : 'en';
-  return (
-    <div>
-      {row('cover', 'image', coverImage ? t(readyCoverOf(coverImage) ? 'look.coverReady' : 'look.coverOwn') : t('look.coverColour', { pattern: t(`design.covers.${look.cover}`) }), () => (
+  const parts: Record<LookDetail, () => React.ReactNode> = {
+      cover: () => (
         <CoverPart {...props} />
-      ))}
-      {row('layout', 'layout', t(`look.layouts.${layoutOn}`), () => (
+      ),
+      layout: () => (
         <Grid>
           {LAYOUTS.map((l) => (
             <LookChoice key={l} testId={`layout-${l}`} name={t(`look.layouts.${l}`)} on={l === layoutOn} profile={profile} look={{ ...look, layout: l, coverH: null }} coverImage={coverImage} onPick={() => onLook({ layout: l, coverH: null })} />
           ))}
         </Grid>
-      ))}
-      {row('name', 'user', t('look.nameNow'), () => (
+      ),
+      name: () => (
         <>
           <Part title={t('look.nameSize')}>
             <Slide name={t('look.nameSize')} low={t('look.small')} high={t('look.big')} min={NAME_SIZE.min} max={NAME_SIZE.max} value={look.nameSize ?? 30} onChange={(v) => onLook({ nameSize: v })} />
@@ -250,8 +305,8 @@ export function Details(props: LookPaneProps) {
             </Swipe>
           </Part>
         </>
-      ))}
-      {row('apps', 'grid', t(`look.links.${look.links}`), () => (
+      ),
+      apps: () => (
         <>
           <Part title={t('look.linksShape')}>
             <Swipe label={t('look.linksShape')}>
@@ -271,9 +326,8 @@ export function Details(props: LookPaneProps) {
             </Part>
           )}
         </>
-      ))}
-      {sections.length > 0 &&
-        row('sections', 'list', t('look.sectionsNow', { count: sections.length }), () => (
+      ),
+      sections: () => (
           <>
             {sections.length > 1 && (
               <Part title={t('look.sectionOrder')}>
@@ -327,8 +381,8 @@ export function Details(props: LookPaneProps) {
             )}
             <Switch on={look.frame === 'boxed'} onChange={() => onLook({ frame: look.frame === 'boxed' ? 'plain' : 'boxed' })} title={t('look.boxed')} hint={t('look.boxedHint')} testId="look-boxed" />
           </>
-        ))}
-      {row('buttons', 'button', t('look.mainNow', { name: mainName(main) }), () => (
+      ),
+      buttons: () => (
         <>
           <Part title={t('look.mainTitle')} hint={t('look.mainHint')}>
             <Swipe label={t('look.mainTitle')}>
@@ -354,8 +408,8 @@ export function Details(props: LookPaneProps) {
             <Slide name={t('look.corners')} low={t('look.sharp')} high={t('look.round')} min={0} max={1.2} step={0.1} value={look.radius} onChange={(v) => onLook({ radius: v })} />
           </Part>
         </>
-      ))}
-      {row('language', 'globe', props.lang === 'ar' ? 'العربية' : 'English', () => (
+      ),
+      language: () => (
         <>
           <Part title={t('design.cardLanguage')}>
             <Swipe label={t('design.cardLanguage')}>
@@ -368,41 +422,55 @@ export function Details(props: LookPaneProps) {
           </Part>
           {props.brand !== null && !props.locked.includes('logo') && <Switch on={props.brand} onChange={props.onBrand} title={t('design.brand.title')} hint={t('design.brand.hint')} />}
         </>
-      ))}
-    </div>
+      ),
+  };
+  return <div className="space-y-7">{parts[what]()}</div>;
+}
+
+/** The owner's picture over the card, or one of ours. */
+function CoverPhotos({ coverImage, ownCover, onCover, none = false }: LookPaneProps & { /** With none at all as a choice too. */ none?: boolean }) {
+  const { t } = useTranslation('cardEditor');
+  const mine = [coverImage, ownCover].find((url) => url && !readyCoverOf(url)) ?? '';
+  const tile = 'h-[72px] w-[72px] rounded-[16px] bg-elevated bg-cover bg-center transition-shadow';
+  return (
+    <Part title={t(none ? 'profile.coverLabel' : 'look.coverPhoto')}>
+      <Swipe label={t('look.coverPhoto')}>
+        <ImageUpload
+          label={t('profile.coverLabel')}
+          shape="wide"
+          crop
+          value={coverImage}
+          onChange={(url) => onCover(url, true)}
+          trigger={({ open, busy }) => (
+            <button type="button" onClick={open} aria-label={t('coverPart.upload')} data-testid="cover-upload" className={`${tile} flex items-center justify-center text-ink hover:bg-line`}>
+              <Icon name={busy ? 'loader' : 'camera'} size={22} className={busy ? 'animate-spin' : undefined} />
+            </button>
+          )}
+        />
+        {none && (
+          <button type="button" onClick={() => onCover('')} aria-pressed={!coverImage} data-testid="cover-none" className={`${tile} text-sm text-ink ${coverImage ? 'hover:bg-line' : RING}`}>
+            {t('steps.none')}
+          </button>
+        )}
+        {mine && <button type="button" onClick={() => onCover(mine, true)} aria-pressed={coverImage === mine} aria-label={t('coverPart.mine')} className={`${tile} ${coverImage === mine ? RING : ''}`} style={{ backgroundImage: `url(${JSON.stringify(mine)})` }} />}
+        {READY_COVERS.map((k) => (
+          <button key={k} type="button" onClick={() => onCover(readyCoverUrl(k))} aria-pressed={readyCoverOf(coverImage) === k} aria-label={t(`coverPart.ready.${k}`)} data-testid={`cover-${k}`} className={`${tile} ${readyCoverOf(coverImage) === k ? RING : ''}`} style={{ backgroundImage: `url(${readyCoverThumb(k)})` }} />
+        ))}
+      </Swipe>
+    </Part>
   );
 }
 
-function CoverPart({ look, coverImage, ownCover, onLook, onCover, locked, profile }: LookPaneProps) {
+function CoverPart(props: LookPaneProps) {
   const { t } = useTranslation('cardEditor');
-  const mine = [coverImage, ownCover].find((url) => url && !readyCoverOf(url)) ?? '';
+  const { look, coverImage, onLook, onCover, locked, profile } = props;
   const patterns = COVER_STYLES.filter((c) => c !== 'logo' || profile.brand?.mark);
   // Patterns are shown as the cover would draw them: the card itself, cut to its cover.
   const plain = useMemo(() => ({ ...look, layout: 'centered' as const, coverH: 340, logoTag: false }), [look]);
   if (locked.includes('cover')) return <Locked />;
-  const tile = 'h-[72px] w-[72px] rounded-[16px] bg-elevated bg-cover bg-center transition-shadow';
   return (
     <>
-      <Part title={t('look.coverPhoto')}>
-        <Swipe label={t('look.coverPhoto')}>
-          <ImageUpload
-            label={t('profile.coverLabel')}
-            shape="wide"
-            crop
-            value={coverImage}
-            onChange={(url) => onCover(url, true)}
-            trigger={({ open, busy }) => (
-              <button type="button" onClick={open} aria-label={t('coverPart.upload')} data-testid="cover-upload" className={`${tile} flex items-center justify-center text-ink hover:bg-line`}>
-                <Icon name={busy ? 'loader' : 'camera'} size={22} className={busy ? 'animate-spin' : undefined} />
-              </button>
-            )}
-          />
-          {mine && <button type="button" onClick={() => onCover(mine, true)} aria-pressed={coverImage === mine} aria-label={t('coverPart.mine')} className={`${tile} ${coverImage === mine ? RING : ''}`} style={{ backgroundImage: `url(${JSON.stringify(mine)})` }} />}
-          {READY_COVERS.map((k) => (
-            <button key={k} type="button" onClick={() => onCover(readyCoverUrl(k))} aria-pressed={readyCoverOf(coverImage) === k} aria-label={t(`coverPart.ready.${k}`)} data-testid={`cover-${k}`} className={`${tile} ${readyCoverOf(coverImage) === k ? RING : ''}`} style={{ backgroundImage: `url(${readyCoverThumb(k)})` }} />
-          ))}
-        </Swipe>
-      </Part>
+      <CoverPhotos {...props} />
       <Part title={t('look.orColour')}>
         <Grid>
           {patterns.map((c) => (
