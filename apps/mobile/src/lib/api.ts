@@ -230,6 +230,9 @@ export async function login(email: string, password: string): Promise<TwoStepCha
 }
 
 /** A new account, signed in to at once: on one's own, or for a company or team, which then needs its name. */
+/** The ways to sign in besides a password that this server has been given. */
+export const signInWays = () => publicApi<{ google: string | null; apple: boolean }>('/auth/providers');
+
 export async function register(input: { kind: 'personal' | 'team'; email: string; password: string; name: string; organizationName: string }) {
   const { kind, email, password, name, organizationName } = input;
   const data = await publicApi<AuthTokens>('/auth/register', {

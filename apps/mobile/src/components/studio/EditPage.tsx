@@ -113,7 +113,7 @@ export function Rows({ children }: { children: ReactNode }) {
 export function StepRow({ lead, title, now, done, next = false, first = false, word, onPress, testID }: { /** What stands in the place of the tick until it is done. */ lead: ReactNode; title: string; now: string; done: boolean; next?: boolean; first?: boolean; word: string; onPress: () => void; testID: string }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}، ${now}، ${word}`} testID={testID} style={({ pressed }) => ({ backgroundColor: next ? c.accentSoft : pressed ? c.canvas : 'transparent', borderTopWidth: first ? 0 : 1, borderColor: c.line })}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, now, word].join('. ')} testID={testID} style={({ pressed }) => ({ backgroundColor: next ? c.accentSoft : pressed ? c.canvas : 'transparent', borderTopWidth: first ? 0 : 1, borderColor: c.line })}>
       <Row gap={12} style={{ minHeight: 68, paddingHorizontal: 14, paddingVertical: 9 }}>
         <View style={[{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }, done ? { backgroundColor: c.success } : next ? { backgroundColor: c.accent } : { borderWidth: 2, borderColor: c.lineStrong }]}>{done ? <Icon name="check" size={17} color={c.surface} /> : lead}</View>
         <View style={{ flex: 1 }}>

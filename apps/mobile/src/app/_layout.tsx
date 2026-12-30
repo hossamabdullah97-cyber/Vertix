@@ -158,6 +158,7 @@ function Navigator() {
           <Stack.Screen name="tasks" options={{ title: t('tasks.title') }} />
           <Stack.Screen name="card/[id]" options={{ title: t('card.title') }} />
           <Stack.Screen name="card/edit/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="card/made/[id]" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="card/signature/[id]" options={{ title: t('card.signature') }} />
           <Stack.Screen name="card/backdrop/[id]" options={{ title: t('card.backdrop') }} />
           <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
@@ -168,6 +169,7 @@ function Navigator() {
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="register" options={{ headerShown: false }} />
+          <Stack.Screen name="start" options={{ headerShown: false }} />
           <Stack.Screen name="forgot" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>

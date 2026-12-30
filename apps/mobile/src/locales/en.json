@@ -897,38 +897,49 @@
     "from": "How did they reach your card?"
   },
   "first": {
-    "skip": "Skip",
-    "later": "Later",
-    "name": {
-      "title": "What name goes on your card?",
-      "body": "Write it the way you want people to see it."
+    "next": "Next: {{what}}",
+    "keep": "Save my card",
+    "finish": "Create my card",
+    "company": "Company (optional)",
+    "saving": "Getting your card ready…",
+    "drop": "Discard this card",
+    "who": {
+      "title": "Who are you?",
+      "body": "The first thing people see on your card.",
+      "short": "your details"
     },
-    "job": {
-      "title": "What do you do?",
-      "body": "It sits right under your name."
-    },
-    "company": {
-      "title": "Where do you work?",
-      "body": "Your company or business. Skip it if you work for yourself."
-    },
-    "mobile": {
-      "title": "What’s your mobile number?",
-      "body": "It gives your card a WhatsApp button and a call button."
-    },
-    "photo": {
-      "title": "Add your photo",
-      "body": "A face is remembered sooner than a name.",
-      "pick": "Choose a photo",
-      "change": "Change the photo"
-    },
-    "links": {
-      "title": "Where do people find you?",
-      "body": "Tap the ones you use."
+    "reach": {
+      "title": "How do they reach you?",
+      "body": "Write your number, and tap what you use.",
+      "short": "numbers and accounts",
+      "apps": "Your accounts (optional)"
     },
     "look": {
-      "title": "Choose how it looks",
-      "body": "This is your card. You can change it any time."
-    }
+      "title": "This is your card",
+      "body": "Pick its colour or a photo. You can change it any time.",
+      "short": "how it looks"
+    },
+    "photo": {
+      "pick": "Add your photo",
+      "change": "Change the photo",
+      "optional": "Optional, and a face is remembered sooner."
+    },
+    "account": {
+      "title": "Save your card",
+      "body": "A free account keeps it with you, to change from any phone.",
+      "google": "Continue with Google",
+      "or": "Or with your email",
+      "submit": "Save and publish my card",
+      "team": "Make it for a company or team",
+      "personal": "The card is just for me"
+    },
+    "made": {
+      "title": "Your card is ready",
+      "body": "Show it to anyone to scan, or send the link.",
+      "more": "Complete your card",
+      "home": "Home"
+    },
+    "unsaved": "Your card is not saved yet"
   },
   "moment": {
     "someone": "Someone new",

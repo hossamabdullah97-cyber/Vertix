@@ -30,7 +30,7 @@ export function AccountsPane({ onEdit, onAdd }: { onEdit: (a: CardAction) => voi
             const kind = kindOf(a);
             const name = uiLang === 'ar' ? (kind.arShort ?? kind.arLabel) : kind.label;
             return (
-              <Pressable key={a.id} onPress={() => onEdit(a)} accessibilityRole="button" accessibilityLabel={`${name}، ${app('editor.steps.edit')}`} testID={`app-${kind.key}`} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : 'transparent', borderTopWidth: i ? 1 : 0, borderColor: c.line })}>
+              <Pressable key={a.id} onPress={() => onEdit(a)} accessibilityRole="button" accessibilityLabel={`${name}. ${app('editor.steps.edit')}`} testID={`app-${kind.key}`} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : 'transparent', borderTopWidth: i ? 1 : 0, borderColor: c.line })}>
                 <Row gap={14} style={{ minHeight: 70, paddingHorizontal: 14 }}>
                   <View style={{ opacity: a.isActive ? 1 : 0.35 }}>
                     <BrandTile icon={kind.icon} color={kind.color} size={44} />
@@ -323,6 +323,30 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
     setValue(valueFromPaste(kind, got));
     setShown(true);
   };
+  const label = action ? t('composer.save') : t('composer.add');
+  const send = async (save: SaveApp | null) => {
+    setShown(true);
+    if (problem) return field.current?.focus();
+    if (onSubmit) return onSubmit(kind, value.trim());
+    const base = { ...config };
+    for (const k of ['phone', 'email', 'url', 'query']) delete base[k];
+    const next: Record<string, unknown> = { ...base, ...configFor(kind, value), isQuick: action ? isQuickAction(action) : quickByDefault(kind) };
+    if (kind.type === 'WHATSAPP') {
+      if (message.trim()) next.text = message.trim();
+      else delete next.text;
+    }
+    if (primary) next.isPrimary = true;
+    else delete next.isPrimary;
+    setBusy(true);
+    setFailed('');
+    try {
+      await save?.(kind, next, action);
+      onClose();
+    } catch (e) {
+      setFailed((e as Error).message);
+      setBusy(false);
+    }
+  };
   return (
     <>
       <Row gap={14}>
@@ -397,35 +421,12 @@ function ComposerForm({ kind, action, initial, name, onClose, onSubmit, plain }:
       )}
       {failed ? <Notice tone="danger">{failed}</Notice> : null}
       {action && !plain && <Place action={action} />}
-      <SaveApp
-        busy={busy}
-        action={plain ? undefined : action}
-        onClose={onClose}
-        label={action ? t('composer.save') : t('composer.add')}
-        onSave={async (save) => {
-          setShown(true);
-          if (problem) return field.current?.focus();
-          if (onSubmit) return onSubmit(kind, value.trim());
-          const base = { ...config };
-          for (const k of ['phone', 'email', 'url', 'query']) delete base[k];
-          const next: Record<string, unknown> = { ...base, ...configFor(kind, value), isQuick: action ? isQuickAction(action) : quickByDefault(kind) };
-          if (kind.type === 'WHATSAPP') {
-            if (message.trim()) next.text = message.trim();
-            else delete next.text;
-          }
-          if (primary) next.isPrimary = true;
-          else delete next.isPrimary;
-          setBusy(true);
-          setFailed('');
-          try {
-            await save?.(kind, next, action);
-            onClose();
-          } catch (e) {
-            setFailed((e as Error).message);
-            setBusy(false);
-          }
-        }}
-      />
+      {plain ? (
+        // Not on a card yet, so there is no card to read.
+        <Button label={label} onPress={() => void send(null)} testID="composer-submit" />
+      ) : (
+        <SaveApp busy={busy} action={action} onClose={onClose} label={label} onSave={send} />
+      )}
       {plain && action ? <Quiet label={t('upload.remove')} tone="danger" onPress={() => onSubmit?.(kind, '')} /> : null}
     </>
   );

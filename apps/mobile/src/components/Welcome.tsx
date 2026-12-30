@@ -74,7 +74,8 @@ export function Welcome({ onDone }: { onDone: () => void }) {
           kind="white"
           onPress={() => {
             onDone();
-            router.push('/register');
+            // The card first; an account is what saves it.
+            router.push('/start');
           }}
           style={{ marginTop: 8 }}
           testID="welcome-start"
