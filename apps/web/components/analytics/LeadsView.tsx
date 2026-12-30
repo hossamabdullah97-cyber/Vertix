@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { formatMoney, sourceMeta, stageKey, type Stage } from '@/lib/crm';
+import { isLostStage, formatMoney, sourceMeta, stageKey, type Stage } from '@/lib/crm';
 import type { LeadSummary } from '@/lib/lead-lists';
 import { shareOf } from '@/lib/analytics';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -35,7 +35,7 @@ export function LeadsView({ summary, stages }: { summary: LeadSummary | null; st
   const won = byStage.filter((x) => x.stage.isWon);
   const wonCount = add(won, 'count');
   const wonValue = add(won, 'value');
-  const openValue = add(byStage.filter((x) => !x.stage.isWon && !/lost/i.test(x.stage.name)), 'value');
+  const openValue = add(byStage.filter((x) => !x.stage.isWon && !isLostStage(x.stage)), 'value');
   const temps = (['HOT', 'WARM', 'COLD'] as const).map((temp) => ({ temp, count: summary.byTemperature[temp] ?? 0 }));
 
   return (

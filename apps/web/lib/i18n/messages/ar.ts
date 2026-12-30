@@ -22,6 +22,7 @@ import arTeams from '@/locales/ar/teams.json';
 import arBilling from '@/locales/ar/billing.json';
 import arAdmin from '@/locales/ar/admin.json';
 import arIntegrations from '@/locales/ar/integrations.json';
+import arCompany from '@/locales/ar/company.json';
 import arNotifications from '@/locales/ar/notifications.json';
 import arSettings from '@/locales/ar/settings.json';
 
@@ -46,6 +47,7 @@ const ar = {
   billing: arBilling,
   admin: arAdmin,
   integrations: arIntegrations,
+  company: arCompany,
   notifications: arNotifications,
   settings: arSettings,
 };

@@ -70,7 +70,7 @@ export class FollowUpService implements OnModuleInit, OnModuleDestroy {
         // Someone being kept in touch with is brought up by that (FollowUpsService).
         NOT: { followUp: { is: { status: 'ON' } } },
         createdAt: { gte: new Date(now.getTime() - OLDEST) },
-        OR: [{ stageId: null }, { stage: { isWon: false } }],
+        OR: [{ stageId: null }, { stage: { isWon: false, isLost: false } }],
         AND: [
           {
             OR: [

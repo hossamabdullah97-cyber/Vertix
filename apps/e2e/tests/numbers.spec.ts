@@ -84,7 +84,7 @@ test('the numbers say what happened: people once, however often they come', asyn
   // The pages say the same.
   await signIn(page, account);
   await expect(page.getByText('1 person opened your card')).toBeVisible();
-  await page.goto('/analytics');
+  await page.goto('/analytics?view=overview');
   await page.getByRole('radio', { name: '7 days' }).click();
   const box = page.getByTestId('stats-days');
   await expect(box.getByRole('heading')).toHaveText(/^1\s/);

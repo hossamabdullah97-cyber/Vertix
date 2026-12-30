@@ -43,7 +43,7 @@ test('a card’s email signature is copied with its looks, and its visits are to
   await visitor.goto(`${WEB}/c/${card.slug}?via=signature`);
   await expect.poll(async () => (await account.api('/analytics/referrers')).data).toEqual([{ referrer: 'signature', events: 1, people: 1 }]);
   await other.close();
-  await page.goto('/analytics');
+  await page.goto('/analytics?view=overview');
   await expect(page.getByText('Email signature')).toBeVisible();
 });
 

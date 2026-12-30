@@ -1,4 +1,5 @@
 /** Shared CRM types + presentation helpers (real data only — no fabricated fields). */
+import type { LostReason } from '@vertex/shared';
 import type { Locale } from '@/lib/i18n/config';
 import { formatDate, formatRelativeTime } from '@/lib/format';
 
@@ -16,6 +17,8 @@ export interface Lead {
   metAt?: string | null;
   photoUrl?: string | null;
   stageId: string | null;
+  /** Why the deal was lost, while it is and when someone said. */
+  lostReason?: LostReason | null;
   assignedTo?: string | null;
   /** When someone first / last reached out (a call, WhatsApp, email or meeting). */
   firstContactedAt?: string | null;
@@ -99,7 +102,13 @@ export interface Stage {
   name: string;
   order: number;
   color?: string | null;
+  /** The stage that means the deal was won, or lost, whatever it is called. */
+  isWon?: boolean;
+  isLost?: boolean;
 }
+
+export const isWonStage = (s: Pick<Stage, 'name' | 'isWon'>) => s.isWon ?? /won/i.test(s.name);
+export const isLostStage = (s: Pick<Stage, 'name' | 'isLost'>) => s.isLost ?? /lost/i.test(s.name);
 
 /**
  * Translation key for a stage. The default pipeline's names (New, Contacted…)
@@ -111,9 +120,9 @@ export function stageKey(name: string): string {
 
 /** Which of the five looks a stage's tag takes: waiting, talking, an offer out, won or lost. */
 export function stageTone(stage: Stage, stages: Stage[]): 'new' | 'talking' | 'offer' | 'won' | 'lost' {
-  if (/won/i.test(stage.name)) return 'won';
-  if (/lost/i.test(stage.name)) return 'lost';
-  const open = [...stages].sort((a, b) => a.order - b.order).filter((s) => !/won|lost/i.test(s.name));
+  if (isWonStage(stage)) return 'won';
+  if (isLostStage(stage)) return 'lost';
+  const open = [...stages].sort((a, b) => a.order - b.order).filter((s) => !isWonStage(s) && !isLostStage(s));
   const i = open.findIndex((s) => s.id === stage.id);
   if (i <= 0) return 'new';
   return i > (open.length - 1) / 2 ? 'offer' : 'talking';
@@ -235,12 +244,12 @@ export function isDueToday(t: Task): boolean {
   return !t.completed && !!t.dueDate && dueMeta(t.dueDate).tone === 'today';
 }
 
-/** Won / Lost stages resolved by name (fallbacks keep older pipelines working). */
+/** The won and the lost stage. */
 export function wonStage(stages: Stage[]): Stage | undefined {
-  return stages.find((s) => /won/i.test(s.name));
+  return stages.find(isWonStage);
 }
 export function lostStage(stages: Stage[]): Stage | undefined {
-  return stages.find((s) => /lost/i.test(s.name));
+  return stages.find(isLostStage);
 }
 
 export type Temp = 'HOT' | 'WARM' | 'COLD';

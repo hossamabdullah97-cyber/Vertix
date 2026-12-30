@@ -22,7 +22,7 @@
     "proposal": "تقديم عرض",
     "negotiation": "تفاوض",
     "won": "تمت الصفقة",
-    "lost": "مفقود"
+    "lost": "لم تتم الصفقة"
   },
   "temperature": {
     "hot": "ساخن",

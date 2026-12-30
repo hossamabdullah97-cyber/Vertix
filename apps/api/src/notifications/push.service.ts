@@ -68,6 +68,16 @@ function describe(n: Pick<NotifyInput, 'type' | 'title' | 'body' | 'metadata'>, 
         tag: leadId ? `follow-${leadId}` : 'follow-up',
       };
     }
+    case 'leads.waiting': {
+      const n = typeof m.count === 'number' ? m.count : 1;
+      const ways = n === 1 ? 'عميل واحد ينتظر ردك' : n === 2 ? 'عميلان ينتظران ردك' : n % 100 >= 3 && n % 100 <= 10 ? `${n} عملاء ينتظرون ردك` : `${n} ${n % 100 >= 11 ? 'عميلاً' : 'عميل'} ينتظرون ردك`;
+      return {
+        title: ar ? ways : n === 1 ? 'A lead is waiting for your reply' : `${n} leads are waiting for your reply`,
+        body: ar ? 'مر عليهم أكثر من يومين. رسالة قصيرة تكفي.' : 'It has been more than two days. A short message is enough.',
+        url: '/leads',
+        tag: 'leads-waiting',
+      };
+    }
     case 'lead.follow_up_due': {
       const leadId = s(m.leadId);
       const name = s(m.name);

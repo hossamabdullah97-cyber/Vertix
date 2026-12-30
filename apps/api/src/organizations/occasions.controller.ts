@@ -21,8 +21,8 @@ export class OccasionsController {
   constructor(private readonly occasions: OccasionsService) {}
 
   @Get()
-  list() {
-    return this.occasions.list();
+  list(@Tenant() tenant: TenantContext) {
+    return this.occasions.list(tenant);
   }
 
   @Roles('OWNER', 'ADMIN', 'MANAGER')

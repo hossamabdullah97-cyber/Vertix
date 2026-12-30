@@ -528,14 +528,14 @@ export interface LinkChipResult {
  * names, and the win flag has to be set on every one of them - a workspace
  * whose "Won" stage is not flagged reports no wins at all.
  */
-export const DEFAULT_PIPELINE_STAGES: { name: string; isWon: boolean }[] = [
+export const DEFAULT_PIPELINE_STAGES: { name: string; isWon: boolean; isLost?: boolean }[] = [
   { name: 'New', isWon: false },
   { name: 'Contacted', isWon: false },
   { name: 'Qualified', isWon: false },
   { name: 'Proposal', isWon: false },
   { name: 'Negotiation', isWon: false },
   { name: 'Won', isWon: true },
-  { name: 'Lost', isWon: false },
+  { name: 'Lost', isWon: false, isLost: true },
 ];
 
 /** The stock pipeline as Prisma createMany rows for one organization. */
@@ -545,6 +545,7 @@ export function defaultStageRows(orgId: string) {
     name: s.name,
     order,
     isWon: s.isWon,
+    isLost: !!s.isLost,
   }));
 }
 
@@ -746,11 +747,18 @@ const clearableText = (max: number) =>
     .optional()
     .transform((v) => (v === '' ? null : v));
 
+/** Why a deal was lost, in a tap. */
+export const LOST_REASONS = ['PRICE', 'SLOW', 'COMPETITOR', 'TIMING', 'OTHER'] as const;
+export type LostReason = (typeof LOST_REASONS)[number];
+
 /** A change to a lead: only what is sent changes. */
 export const updateLeadSchema = z.object({
   stageId: z.string().min(1).max(40).nullable().optional(),
   temperature: z.enum(['COLD', 'WARM', 'HOT']).optional(),
-  value: z.number().finite().min(0).max(1e12).optional(),
+  // As much as the database's whole number holds.
+  value: z.number().finite().min(0).max(2_000_000_000).optional(),
+  /** Kept while the lead is in the lost stage; null: not said. */
+  lostReason: z.enum(LOST_REASONS).nullable().optional(),
   name: clearableText(120),
   email: z
     .union([z.string().trim().toLowerCase().email().max(200), z.literal(''), z.null()])
@@ -1074,6 +1082,8 @@ export const createOccasionSchema = z.object({
   name: z.string().trim().min(1).max(80),
   startsOn: dayField,
   endsOn: dayField,
+  /** What it cost in all, in whole pounds; null: not said. */
+  cost: z.number().int().min(0).max(2_000_000_000).nullable().optional(),
 });
 export type CreateOccasionInput = z.infer<typeof createOccasionSchema>;
 export const updateOccasionSchema = createOccasionSchema.partial();
@@ -1085,7 +1095,102 @@ export interface Occasion {
   startsOn: string;
   /** YYYY-MM-DD, inclusive. */
   endsOn: string;
+  /** What it cost, for those who run the workspace; left out for everyone else. */
+  cost?: number | null;
 }
+// --- The company report (GET /reports/company) ---
+/** Ways a sale reached the company. TEAM: typed or scanned by a member. */
+export const SALE_SOURCES = ['chip', 'qr', 'signature', 'video', 'link', 'team', 'integration', 'import'] as const;
+export type SaleSource = (typeof SALE_SOURCES)[number];
+/** Lists of people behind the report's numbers (GET /reports/company/people?key=). */
+export const REPORT_LISTS = ['waiting', 'quiet', 'returned', 'unexplained', 'unvalued'] as const;
+export type ReportList = (typeof REPORT_LISTS)[number];
+export interface ReportPerson {
+  id: string;
+  name: string | null;
+  email: string;
+  avatarUrl: string | null;
+}
+export interface CompanyReport {
+  days: number;
+  zone: string;
+  /** The first and the last day it covers, YYYY-MM-DD where the reader is. */
+  from: string;
+  to: string;
+  /** What to do now, whatever the period. */
+  todo: {
+    /** Nobody has reached out for two days. `top` has the most of them. */
+    waiting: { count: number; top: { person: ReportPerson; count: number } | null; occasion: { name: string; count: number } | null };
+    /** Open deals nobody has touched, nor planned to, for a week. */
+    quiet: { count: number; value: number };
+    /** Opened a card again this week, and nobody has written since. */
+    returned: { count: number };
+    unexplained: { count: number };
+    unvalued: { count: number };
+  };
+  /** The period, and as many days before it. Imported lists are not new leads. */
+  now: CompanyPeriod;
+  before: CompanyPeriod;
+  imported: number;
+  members: {
+    /** null: nobody's. */
+    person: ReportPerson | null;
+    leads: number;
+    /** By when half of their leads had an answer; null: half have none yet. */
+    replyHours: number | null;
+    /** Leads the time is worked out from: not those of the last day still waiting. */
+    timed: number;
+    waiting: number;
+  }[];
+  sources: { source: SaleSource; leads: number; won: number; value: number }[];
+  occasion: {
+    id: string;
+    name: string;
+    startsOn: string;
+    endsOn: string;
+    cost: number | null;
+    leads: number;
+    won: { count: number; value: number };
+    open: { count: number; value: number };
+  } | null;
+  /** Lost in the period, by reason; null: nobody said. */
+  lost: { reason: LostReason | null; count: number }[];
+  forecast: {
+    open: { count: number; value: number; unvalued: number };
+    /** Deals that ended in the last twelve months. */
+    year: { won: number; closed: number };
+    /** Too few ended deals to say: null. */
+    expected: number | null;
+  };
+}
+export interface CompanyPeriod {
+  leads: number;
+  won: number;
+  value: number;
+  lost: number;
+  replyHours: number | null;
+  timed: number;
+}
+/** A lead in one of the report's lists. */
+export interface ReportLead {
+  id: string;
+  name: string | null;
+  company: string | null;
+  email: string | null;
+  phone: string | null;
+  photoUrl: string | null;
+  source: SaleSource;
+  value: number;
+  createdAt: string;
+  /** What the list is about: waiting since, last touched, came back, or lost on. */
+  since: string;
+  person: ReportPerson | null;
+}
+/** Below this many, a source's leads say little about it. */
+export const FEW_LEADS = 10;
+/** Below this many ended deals, a win rate says little. */
+export const FEW_DEALS = 10;
+
 /** Why a date range cannot be an occasion, or null when it can. */
 export function occasionRangeError(startsOn: string, endsOn: string): string | null {
   if (endsOn < startsOn) return 'The occasion ends before it starts';

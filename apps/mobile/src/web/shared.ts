@@ -8,6 +8,10 @@ export type SectionType = 'BIO' | 'SOCIAL' | 'PORTFOLIO' | 'BOOKING' | 'VIDEO' |
 export { coerceFieldValue } from './field-values';
 export { renderTemplate, TEMPLATE_FIELDS, type TemplateField } from './ready-messages';
 
+/** Why a deal was lost, in a tap. */
+export const LOST_REASONS = ['PRICE', 'SLOW', 'COMPETITOR', 'TIMING', 'OTHER'] as const;
+export type LostReason = (typeof LOST_REASONS)[number];
+
 /** A workspace's own field on its leads. */
 export const CUSTOM_FIELD_TYPES = ['TEXT', 'NUMBER', 'DATE', 'SELECT', 'CHECKBOX', 'URL'] as const;
 export type CustomFieldType = (typeof CUSTOM_FIELD_TYPES)[number];

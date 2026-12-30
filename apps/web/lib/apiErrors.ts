@@ -148,6 +148,8 @@ export const AR_MESSAGES: Record<string, string> = {
   'File too large': 'حجم الملف أكبر من المسموح',
   'Apple Wallet is not set up': 'Apple Wallet غير مُفعّل بعد',
   'Google Wallet is not set up': 'Google Wallet غير مُفعّل بعد',
+  'The company report is for team workspaces': 'تقرير الشركة لمساحات العمل الخاصة بالفرق',
+  'No such list': 'هذه القائمة غير موجودة',
   'Occasion not found': 'المناسبة غير موجودة',
   'The occasion ends before it starts': 'تاريخ انتهاء المناسبة قبل تاريخ بدايتها',
   'Use a date like 2026-09-20': 'اكتب التاريخ بهذا الشكل: 2026-09-20',

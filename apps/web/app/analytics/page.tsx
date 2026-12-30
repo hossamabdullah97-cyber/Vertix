@@ -22,16 +22,19 @@ import { BarList, PANEL, PanelEmpty, PanelHeader } from '@/components/analytics/
 import { CardsView } from '@/components/analytics/CardsView';
 import { ChipsView } from '@/components/analytics/ChipsView';
 import { TeamView } from '@/components/analytics/TeamView';
+import { CompanyView } from '@/components/analytics/CompanyView';
+import { REPORT_PERIODS, type ReportDays } from '@/lib/company-report';
+import { Icon } from '@/components/Icon';
 import { LeadsView } from '@/components/analytics/LeadsView';
 import { can } from '@/lib/permissions';
 import { isVia } from '@/lib/visit-source';
 
 type Period = 7 | 14 | 30 | 90;
-type View = 'overview' | 'cards' | 'chips' | 'team' | 'leads';
+type View = 'company' | 'overview' | 'cards' | 'chips' | 'team' | 'leads';
 type Metric = Did;
 
 const PERIODS: Period[] = [7, 14, 30, 90];
-const VIEWS: View[] = ['overview', 'cards', 'chips', 'team', 'leads'];
+const VIEWS: View[] = ['company', 'overview', 'cards', 'chips', 'team', 'leads'];
 const METRICS: Metric[] = ['VIEW', 'SAVE', 'LEFT', 'CLICK', 'NFC_SCAN'];
 
 /** Taps on one kind of button, as /analytics/links counts them. */
@@ -76,7 +79,11 @@ export default function AnalyticsPage() {
   const router = useRouter();
   const { t } = useTranslation('analytics');
 
-  const [view, setView] = useState<View>('overview');
+  // null until chosen: whoever runs a team starts with the company's report, everyone else with the overview.
+  const [view, setView] = useState<View | null>(null);
+  /** Whether there is a company to report on, and this person sees it. null until known. */
+  const [runs, setRuns] = useState<boolean | null>(null);
+  const [span, setSpan] = useState<ReportDays>(30);
   const [period, setPeriod] = useState<Period>(14);
   const [metric, setMetric] = useState<Metric>('VIEW');
   const [data, setData] = useState<PeriodData | null>(null);
@@ -99,7 +106,7 @@ export default function AnalyticsPage() {
   function chooseView(next: View) {
     setView(next);
     const url = new URL(window.location.href);
-    if (next === 'overview') url.searchParams.delete('view');
+    if (next === (runs ? 'company' : 'overview')) url.searchParams.delete('view');
     else url.searchParams.set('view', next);
     window.history.replaceState(null, '', url);
   }
@@ -115,14 +122,26 @@ export default function AnalyticsPage() {
     authFetch<(Stage & { isWon?: boolean })[]>('/leads/stages').then(setStages).catch(() => setStages([]));
     // How many people the numbers cover: only those whose role shows the team see it.
     authFetch<Me>('/auth/me')
-      .then((me) => (can(me, 'people') ? authFetch<Member[]>('/orgs/members').then((m) => setMemberCount(m.length)) : setMemberCount(0)))
-      .catch(() => setMemberCount(0));
+      .then((me) => {
+        setRuns(can(me, 'analytics') && me.workspaceKind === 'TEAM');
+        return can(me, 'people') ? authFetch<Member[]>('/orgs/members').then((m) => setMemberCount(m.length)) : setMemberCount(0);
+      })
+      .catch(() => {
+        setMemberCount(0);
+        setRuns((r) => r ?? false);
+      });
     authFetch<Occasion[]>('/orgs/occasions').then(setOccasions).catch(() => setOccasions([]));
   }, [router]);
 
+  const teamAvailable = (memberCount ?? 0) > 1;
+  // A link to a view this workspace has not got lands on the first it has.
+  const wanted: View | null = view === 'company' && runs === false ? 'overview' : view === 'team' && memberCount !== null && !teamAvailable ? 'overview' : view;
+  const shown: View | null = wanted ?? (runs === null ? null : runs ? 'company' : 'overview');
+  const measured = shown !== null && shown !== 'company';
+
   // Everything measured over the chosen period, plus the period before it.
   useEffect(() => {
-    if (!getToken()) return;
+    if (!getToken() || !measured) return;
     const cur = rangeQuery(from, new Date());
     let alive = true;
     setData(null);
@@ -143,7 +162,7 @@ export default function AnalyticsPage() {
     return () => {
       alive = false;
     };
-  }, [from, period]);
+  }, [from, period, measured]);
 
   /** The period's numbers, day by day, as a spreadsheet. */
   function exportCsv() {
@@ -163,10 +182,7 @@ export default function AnalyticsPage() {
     URL.revokeObjectURL(url);
   }
 
-  const teamAvailable = (memberCount ?? 0) > 1;
-  const views: { id: View; label: string }[] = VIEWS.filter((v) => v !== 'team' || teamAvailable).map((id) => ({ id, label: t(`views.${id}`) }));
-  // A link to the Team view in a one-person workspace lands on the overview.
-  const shown: View = view === 'team' && memberCount !== null && !teamAvailable ? 'overview' : view;
+  const views: { id: View; label: string }[] = VIEWS.filter((v) => (v !== 'team' || teamAvailable) && (v !== 'company' || runs)).map((id) => ({ id, label: id === 'company' ? t('company:tab') : t(`views.${id}`) }));
 
   return (
     <AppShell
@@ -175,13 +191,25 @@ export default function AnalyticsPage() {
       action={
         <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto">
           <div role="radiogroup" aria-label={t('period.label')} className="flex gap-1.5">
-            {PERIODS.map((p) => (
-              <button key={p} type="button" role="radio" aria-checked={period === p} onClick={() => setPeriod(p)} className="v-pick max-md:!px-3 md:bg-transparent">
-                {t(`period.d${p}`)}
-              </button>
-            ))}
+            {shown === 'company'
+              ? REPORT_PERIODS.map((p) => (
+                  <button key={p} type="button" role="radio" aria-checked={span === p} onClick={() => setSpan(p)} className="v-pick max-md:!px-3 md:bg-transparent">
+                    {t(`company:days.${p}`)}
+                  </button>
+                ))
+              : PERIODS.map((p) => (
+                  <button key={p} type="button" role="radio" aria-checked={period === p} onClick={() => setPeriod(p)} className="v-pick max-md:!px-3 md:bg-transparent">
+                    {t(`period.d${p}`)}
+                  </button>
+                ))}
           </div>
-          <ActionMenu bordered label={t('more')} items={[{ key: 'csv', label: t('export'), icon: 'download', onSelect: exportCsv }]} />
+          {shown === 'company' ? (
+            <Link href={`/analytics/report?days=${span}`} className="v-btn v-btn-ghost shrink-0">
+              <Icon name="download" size={17} /> {t('company:pdf')}
+            </Link>
+          ) : (
+            <ActionMenu bordered label={t('more')} items={[{ key: 'csv', label: t('export'), icon: 'download', onSelect: exportCsv }]} />
+          )}
         </div>
       }
     >
@@ -197,13 +225,15 @@ export default function AnalyticsPage() {
         })}
       </nav>
 
-      {error && (
+      {error && measured && (
         <div role="alert" className="mt-4 rounded-[16px] bg-red-500/[0.08] px-4 py-3 text-md text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
 
       <div className="mt-4 md:mt-5">
+        {shown === null && <div className="v-skeleton h-64 w-full rounded-[24px]" />}
+        {shown === 'company' && runs && <CompanyView days={span} onEmpty={() => view === null && setView('overview')} />}
         {shown === 'overview' && <OverviewView data={data} cards={cards} metric={metric} onMetric={setMetric} onView={chooseView} occasions={occasions} />}
         {shown === 'cards' && <CardsView cards={cards} leads={leadsByCard} />}
         {shown === 'chips' && <ChipsView from={from} people={data?.n.now.people.NFC_SCAN ?? null} />}

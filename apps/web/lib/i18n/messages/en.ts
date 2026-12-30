@@ -22,6 +22,7 @@ import enTeams from '@/locales/en/teams.json';
 import enBilling from '@/locales/en/billing.json';
 import enAdmin from '@/locales/en/admin.json';
 import enIntegrations from '@/locales/en/integrations.json';
+import enCompany from '@/locales/en/company.json';
 import enNotifications from '@/locales/en/notifications.json';
 import enSettings from '@/locales/en/settings.json';
 
@@ -46,6 +47,7 @@ const en = {
   billing: enBilling,
   admin: enAdmin,
   integrations: enIntegrations,
+  company: enCompany,
   notifications: enNotifications,
   settings: enSettings,
 };

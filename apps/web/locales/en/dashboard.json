@@ -87,6 +87,7 @@
     "namePlaceholder": "Cairo ICT Expo",
     "from": "From",
     "to": "To",
+    "cost": "The whole cost (optional)",
     "add": "Add occasion",
     "adding": "Adding…",
     "save": "Save",

@@ -8,6 +8,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   name: 'Cairo ICT',
   startsOn: new Date('2026-09-19T00:00:00Z'),
   endsOn: new Date('2026-09-21T00:00:00Z'),
+  cost: 45000,
   ...over,
 });
 
@@ -27,7 +28,9 @@ function make(found: unknown = row()) {
 describe('OccasionsService', () => {
   it('lists occasions as whole days', async () => {
     const { svc } = make();
-    await expect(svc.list()).resolves.toEqual([{ id: 'o1', name: 'Cairo ICT', startsOn: '2026-09-19', endsOn: '2026-09-21' }]);
+    await expect(svc.list(tenant)).resolves.toEqual([{ id: 'o1', name: 'Cairo ICT', startsOn: '2026-09-19', endsOn: '2026-09-21', cost: 45000 }]);
+    // What it cost is not a member's to see: not even that it is unknown.
+    expect((await svc.list({ orgId: 'org_acme', userId: 'u2', role: 'EMPLOYEE' } as never))[0]).not.toHaveProperty('cost');
   });
 
   it('stores a new occasion as UTC days, for its workspace, and logs it', async () => {
@@ -39,7 +42,7 @@ describe('OccasionsService', () => {
       endsOn: new Date('2026-10-01T00:00:00Z'),
       createdById: 'u1',
     });
-    expect(out).toEqual({ id: 'o2', name: 'Launch', startsOn: '2026-10-01', endsOn: '2026-10-01' });
+    expect(out).toEqual({ id: 'o2', name: 'Launch', startsOn: '2026-10-01', endsOn: '2026-10-01', cost: null });
     expect(audit.log).toHaveBeenCalledWith(tenant, 'occasion.created', expect.anything());
   });
 
