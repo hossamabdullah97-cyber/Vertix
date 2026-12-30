@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { uploadImage } from '@/lib/client';
 import { Icon } from '@/components/Icon';
@@ -8,6 +8,9 @@ import { ImageCropper } from '@/components/ImageCropper';
 
 const MAX_BYTES = 5 * 1024 * 1024; // keep in sync with the API limit
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+
+/** Where a chosen picture goes, and the address it then has: the server, unless there is no account yet (/start). */
+export const PictureStore = createContext<(file: File) => Promise<string>>(uploadImage);
 
 /**
  * Real image upload control: pick or drag a file, upload to the API, and emit
@@ -38,6 +41,7 @@ export function ImageUpload({
   trigger?: (o: { open: () => void; remove: () => void; busy: boolean }) => React.ReactNode;
 }) {
   const { t } = useTranslation('cardEditor');
+  const store = useContext(PictureStore);
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -68,7 +72,7 @@ export function ImageUpload({
   async function upload(file: File) {
     setBusy(true);
     try {
-      const url = await uploadImage(file);
+      const url = await store(file);
       onChange(url);
     } catch (e) {
       setError(e instanceof Error ? e.message : t('upload.failed'));

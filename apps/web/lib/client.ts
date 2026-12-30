@@ -232,7 +232,7 @@ export class PlanLimitError extends Error {
     const strings = (lang === 'ar' ? arCommon : enCommon).planLimit;
     const resource = data.resource === 'members' || data.resource === 'nfcTags' ? data.resource : 'cards';
     const plan = strings.plans[data.plan as keyof typeof strings.plans] ?? data.plan ?? '';
-    super(strings[resource].replace('{{plan}}', plan).replace('{{limit}}', String(data.limit ?? '')));
+    super(strings[resource === 'cards' && data.limit === 1 ? 'oneCard' : resource].replace('{{plan}}', plan).replace('{{limit}}', String(data.limit ?? '')));
     this.resource = resource;
   }
 }

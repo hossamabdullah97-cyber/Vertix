@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { readyCard, useReadyCard, type FirstCard } from '@/lib/first-card';
 import { triedCard } from '@/lib/try-card';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { login, register, safeNext, type TwoStepChallenge } from '@/lib/client';
+import { CARD_COLORS } from '@/lib/covers';
 import { AuthShell } from './AuthShell';
 import { Icon } from '@/components/Icon';
 import { GoogleButton } from './GoogleButton';
@@ -14,6 +16,9 @@ import { Field, FormMessage, PasswordInput, SubmitButton, authErrorText, emailPr
 import { problemOf, useChecks } from '@/lib/validate';
 
 type Mode = 'login' | 'register';
+
+/** Where someone lands: on the card they made a moment ago, to have it saved, else on their home page. */
+const home = () => (readyCard() ? '/cards?new=1' : '/dashboard');
 
 /**
  * Sign in and sign up, one page with two sides. The side comes from the
@@ -33,6 +38,14 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
     if (had?.name) setName((n) => n || had.name);
   }, []);
   const [org, setOrg] = useState('');
+  // A card made before there was an account: this is what saves it, and it says whose it is.
+  const card = useReadyCard();
+  useEffect(() => {
+    if (!card) return;
+    setName(card.fullName.trim());
+    setOrg((v) => v || card.company.trim());
+    setEmail((v) => v || (card.apps.EMAIL ?? '').trim());
+  }, [card]);
   // Who the account is for: decides whether there is a company to name.
   // A pricing page's button can say which (?kind=personal).
   const [kind, setKind] = useState<'personal' | 'team'>(initialKind ?? 'personal');
@@ -41,6 +54,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
   const [challenge, setChallenge] = useState<TwoStepChallenge | null>(null);
 
   const isLogin = mode === 'login';
+  const keeping = !isLogin && !!card;
   const checks = useChecks({
     name: isLogin ? null : problemOf(name, { required: true }),
     org: isLogin || kind !== 'team' ? null : problemOf(org, { required: true }),
@@ -76,7 +90,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
           setBusy(false);
           return;
         }
-        window.location.href = safeNext(next) ?? '/dashboard';
+        window.location.href = safeNext(next) ?? home();
       } else {
         await register({ email, password, name, kind, organizationName: org });
         // Straight to making the card: it is what the account is for.
@@ -89,7 +103,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
   }
 
   const goOn = useCallback(() => {
-    window.location.href = safeNext(next) ?? '/dashboard';
+    window.location.href = safeNext(next) ?? home();
   }, [next]);
   const afterGoogle = useCallback((pending: TwoStepChallenge | null) => (pending ? setChallenge(pending) : goOn()), [goOn]);
 
@@ -107,7 +121,7 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
   }
 
   return (
-    <AuthShell title={isLogin ? t('login.title') : t('register.title')} subtitle={isLogin ? t('login.subtitle') : t('register.subtitle')}>
+    <AuthShell title={t(keeping ? 'keep.title' : isLogin ? 'login.title' : 'register.title')} subtitle={t(keeping ? 'keep.subtitle' : isLogin ? 'login.subtitle' : 'register.subtitle')} card={keeping ? card : null}>
       <GoogleButton mode={mode} onDone={afterGoogle} />
       <form onSubmit={submit} noValidate className="space-y-5">
         {isLogin && expired && !error && <FormMessage tone="info">{t('login.expired')}</FormMessage>}
@@ -127,9 +141,13 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
 
         {!isLogin && (
           <>
-            <Field label={t('register.name')} error={say('name')}>
-              {(p) => <input {...p} {...checks.bind('name')} className="v-field" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('register.namePlaceholder')} autoComplete="name" />}
-            </Field>
+            {keeping ? (
+              <MadeCard card={card} />
+            ) : (
+              <Field label={t('register.name')} error={say('name')}>
+                {(p) => <input {...p} {...checks.bind('name')} className="v-field" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('register.namePlaceholder')} autoComplete="name" />}
+              </Field>
+            )}
             {kind === 'team' && (
               <Field label={t('register.organization')} hint={t('register.organizationHint')} error={say('org')}>
                 {(p) => <input {...p} {...checks.bind('org')} className="v-field" value={org} onChange={(e) => setOrg(e.target.value)} placeholder={t('register.organizationPlaceholder')} autoComplete="organization" />}
@@ -179,8 +197,8 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
 
         <SubmitButton
           busy={busy}
-          label={isLogin ? t('login.submit') : t('register.submit')}
-          busyLabel={isLogin ? t('login.submitting') : t('register.submitting')}
+          label={t(keeping ? 'keep.submit' : isLogin ? 'login.submit' : 'register.submit')}
+          busyLabel={t(keeping ? 'keep.submitting' : isLogin ? 'login.submitting' : 'register.submitting')}
         />
         {isLogin && (
           <Link
@@ -214,5 +232,24 @@ export function LoginForm({ initialMode, next, expired, initialKind = null }: { 
         </button>
       </p>
     </AuthShell>
+  );
+}
+
+/** The card about to be saved: its face, whose it is, and a way back to it. */
+function MadeCard({ card }: { card: FirstCard }) {
+  const { t } = useTranslation('auth');
+  const accent = card.accent ?? CARD_COLORS[4];
+  const picture = card.avatar || card.cover.coverImage;
+  return (
+    <div className="flex items-center gap-3 rounded-[16px] bg-elevated p-3" data-testid="made-card">
+      <span className="h-14 w-14 shrink-0 rounded-[13px] bg-cover bg-center" style={{ backgroundColor: accent, ...(picture ? { backgroundImage: `url(${JSON.stringify(picture)})` } : {}) }} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-md font-semibold text-ink">{card.fullName.trim()}</span>
+        <span className="block truncate text-sm text-muted">{[card.title.trim(), card.company.trim()].filter(Boolean).join(' · ')}</span>
+      </span>
+      <Link href="/start" className="v-hit px-1 text-base font-medium text-accent hover:underline">
+        {t('keep.change')}
+      </Link>
+    </div>
   );
 }

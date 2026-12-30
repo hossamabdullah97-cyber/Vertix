@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { authFetch, createBlankCard, getToken, type Card, type Me, type Member, type NfcTag, peek } from '@/lib/client';
+import { keepFirstCard, readyCard } from '@/lib/first-card';
+import { authFetch, createBlankCard, getToken, PlanLimitError, type Card, type Me, type Member, type NfcTag, peek } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
 import { textOn } from '@/lib/color';
@@ -129,6 +130,9 @@ export default function CardsPage() {
         autoCard = null;
         setStarting(false);
         setError((e as Error).message);
+        // A full plan: the card made before signing in stays where it was begun, and is not asked for at every sign-in.
+        const waiting = e instanceof PlanLimitError ? readyCard() : null;
+        if (waiting) keepFirstCard({ ...waiting, ready: false });
         router.replace('/cards');
       });
   }, [router]);

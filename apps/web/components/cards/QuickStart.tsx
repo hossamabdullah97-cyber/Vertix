@@ -1,18 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { authFetch, peek, type Card as CardType, type CardAction, type Me, type Section } from '@/lib/client';
+import { authFetch, peek, uploadImage, type Card as CardType, type Me, type Section } from '@/lib/client';
 import { ONBOARDING_CHANGED } from '@/lib/onboarding';
 import type { OnboardingView } from '@vertex/shared';
 import { Icon } from '@/components/Icon';
-import { ImageUpload } from '@/components/ImageUpload';
+import { ImageUpload, PictureStore } from '@/components/ImageUpload';
 import ShareCard from '@/components/ShareCard';
 import { InstallInvite } from '@/components/InstallInvite';
 import { ShareButtons } from '@/components/cards/PublishedSheet';
 import type { ReadProgress } from '@/lib/card-reader';
+import { begunCard, FIRST_PICKS, firstActions, forgetFirstCard, keepFirstCard, pictureFile, pictureHere, readyCard, type FirstCard } from '@/lib/first-card';
 import { forgetTriedCard, isArabic, lookPhoto, triedCard, tryLook } from '@/lib/try-card';
 import type { CardFont } from '@/lib/profile';
 import { AppTile, Grid } from '@/components/studio/AppsPane';
@@ -22,13 +24,10 @@ import { Field } from '@/components/studio/parts';
 import { LinkComposer } from '@/components/cards/LinkComposer';
 import { CARD_COLORS, keptCover, withCover } from '@/lib/covers';
 import { templateById } from '@/lib/templates';
-import { configFor, detectLink, FIRST_APPS, kindByKey, quickByDefault, shortName, valueOf, valueProblem, type LinkKind } from '@/lib/link-kinds';
+import { configFor, detectLink, kindByKey, shortName, valueOf, valueProblem, type LinkKind } from '@/lib/link-kinds';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { useIsPhone, useMediaQuery } from '@/lib/useIsPhone';
 import { readCardPhoto, scanAvailable, type ReadBy } from '@/lib/read-card';
-
-/** The apps to pick from here; the number above them makes the call and WhatsApp, and the address is for later. */
-const APPS = FIRST_APPS.filter((key) => !['CALL', 'WHATSAPP', 'MAPS'].includes(key));
 
 /** The three steps: who, how it looks, where to be reached; after them, the card live and ready to share. */
 const STEPS = ['identity', 'cover', 'channels'] as const;
@@ -47,13 +46,63 @@ const NO_SECTIONS: Section[] = [];
  * publishes the card, so the last screen is its QR code and link. It writes
  * through the same endpoints the studio uses and commits once at the end, so
  * stepping back never leaves the card half-saved.
+ *
+ * Before there is an account (/start) the same steps are kept in the browser,
+ * and signing up is what saves them: this opens again on the new card, with
+ * all of it filled in, and makes it at once.
  */
-export default function QuickStart({
+export default function QuickStart(props: { cardId: string; card: CardType; onDone: () => void; onSkip: () => void }) {
+  // Read once in the browser; until then there is nothing to show.
+  const [had, setHad] = useState<FirstCard | null | undefined>(undefined);
+  const owner = props.card.ownerId;
+  useEffect(() => {
+    const ready = readyCard();
+    if (!ready) return setHad(null);
+    // Its maker's own card, not one they are making for someone else.
+    let live = true;
+    void Promise.resolve(peek<Me>('/auth/me') ?? authFetch<Me>('/auth/me'))
+      .catch(() => null)
+      .then((me) => live && setHad(me?.id === owner ? ready : null));
+    return () => {
+      live = false;
+    };
+  }, [owner]);
+  return had === undefined ? <Waiting /> : <Steps {...props} had={had} />;
+}
+
+/** The same steps with nobody signed in yet, kept in this browser. */
+export function QuickStartBefore() {
+  const [had, setHad] = useState<FirstCard | null | undefined>(undefined);
+  useEffect(() => setHad((v) => (v === undefined ? begunCard() : v)), []);
+  const none = () => undefined;
+  return (
+    <PictureStore.Provider value={pictureHere}>{had === undefined ? <Waiting /> : <Steps before cardId="new" card={BLANK} had={had} onDone={none} onSkip={none} />}</PictureStore.Provider>
+  );
+}
+const BLANK = { id: 'new', slug: '', ownerId: '', templateId: 'swiss-blue', isPublished: false, vcardData: {}, theme: {}, sections: [], actions: [] } as unknown as CardType;
+
+const Waiting = ({ children }: { children?: React.ReactNode }) => (
+  <div role="status" className="flex flex-col items-center gap-3 py-16 text-md text-muted">
+    <Icon name="loader" size={18} className="animate-spin text-accent" />
+    {children}
+  </div>
+);
+
+/** The card being made from what was kept: the page can mount twice on the way in, and it is made once. */
+let making: { id: string; made: Promise<CardType> } | null = null;
+
+function Steps({
   cardId,
   card,
+  had,
+  before = false,
   onDone,
   onSkip,
 }: {
+  /** What was filled in before there was an account. */
+  had: FirstCard | null;
+  /** No account yet: kept here, and signing up is next. */
+  before?: boolean;
   cardId: string;
   card: CardType;
   /** Called to leave for the studio after the card is made; the parent reloads it. */
@@ -64,10 +113,13 @@ export default function QuickStart({
   const { t, i18n } = useTranslation('cardEditor');
   const { locale } = useLocale();
   const uid = useId();
+  const router = useRouter();
   const [stage, setStage] = useState<Stage>('identity');
   /** Whether a step has been left yet: the first one is simply there. */
   const [moved, setMoved] = useState(false);
   const step = (STEPS as readonly string[]).indexOf(stage);
+  /** Made at once from what was kept; shown as steps again only if that fails. */
+  const [carrying, setCarrying] = useState(!before && !!had);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -82,34 +134,34 @@ export default function QuickStart({
   }, []);
   // A card tried on the home page before signing up: carried on with, when it is this person's.
   const tried = useMemo(() => {
-    const had = known && !existing.fullName ? triedCard() : null;
-    return had && had.name === known?.name?.trim() ? had : null;
+    const kept = !had && known && !existing.fullName ? triedCard() : null;
+    return kept && kept.name === known?.name?.trim() ? kept : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [fullName, setFullName] = useState(existing.fullName || known?.name?.trim() || '');
+  const [fullName, setFullName] = useState(had?.fullName || existing.fullName || known?.name?.trim() || '');
   const nameRef = useRef<HTMLInputElement>(null);
   /** Typed in by the owner: never written over. */
   const nameTyped = useRef(false);
-  const [nameAlt, setNameAlt] = useState('');
-  const [title, setTitle] = useState(existing.title ?? existing.org ?? tried?.title ?? '');
-  const [company, setCompany] = useState(existing.company ?? '');
-  const [location, setLocation] = useState(existing.location ?? '');
-  const [avatar, setAvatar] = useState(existing.avatar ?? '');
+  const [nameAlt, setNameAlt] = useState(had?.nameAlt ?? '');
+  const [title, setTitle] = useState(had?.title || (existing.title ?? existing.org ?? tried?.title ?? ''));
+  const [company, setCompany] = useState(had?.company || (existing.company ?? ''));
+  const [location, setLocation] = useState(had?.location || (existing.location ?? ''));
+  const [avatar, setAvatar] = useState(had?.avatar || (existing.avatar ?? ''));
   /** The mobile number, and WhatsApp's own when it is another. */
-  const [mobile, setMobile] = useState(existing.phone ?? '');
-  const [whatsapp, setWhatsapp] = useState('');
+  const [mobile, setMobile] = useState(had?.mobile || (existing.phone ?? ''));
+  const [whatsapp, setWhatsapp] = useState(had?.whatsapp ?? '');
   // One mobile number for calls and WhatsApp, as for most people; unticked, WhatsApp gets its own.
-  const [waSame, setWaSame] = useState(true);
+  const [waSame, setWaSame] = useState(had?.waSame ?? true);
   const [numberLeft, setNumberLeft] = useState(false);
   /** Each app picked, by its key, with what it opens. */
-  const [apps, setApps] = useState<Record<string, string>>(known?.email ? { EMAIL: known.email } : ({} as Record<string, string>));
+  const [apps, setApps] = useState<Record<string, string>>(had ? had.apps : known?.email ? { EMAIL: known.email } : ({} as Record<string, string>));
   const [asking, setAsking] = useState<LinkKind | null>(null);
   const [font] = useState<CardFont>('modern');
   const titleRef = useRef<HTMLInputElement>(null);
 
   // Not in memory yet: the form waits for it (briefly, at most), so nothing is
   // filled in under someone already typing.
-  const [ready, setReady] = useState(Boolean(existing.fullName || known));
+  const [ready, setReady] = useState(Boolean(before || had || existing.fullName || known));
   useEffect(() => {
     if (ready) return;
     let live = true;
@@ -118,11 +170,11 @@ export default function QuickStart({
       .then((me) => {
         if (!live || !me || me.id !== card.ownerId || nameTyped.current) return;
         if (me.name?.trim()) setFullName((n) => n || me.name!.trim());
-        const had = triedCard();
-        if (had && had.name === me.name?.trim()) {
-          setTitle((v) => v || had.title);
-          setPicked((p) => p ?? lookOf(had.look));
-          setCover((c) => (Object.keys(c).length ? c : triedCover(had.look)));
+        const kept = triedCard();
+        if (kept && kept.name === me.name?.trim()) {
+          setTitle((v) => v || kept.title);
+          setPicked((p) => p ?? lookOf(kept.look));
+          setCover((c) => (Object.keys(c).length ? c : triedCover(kept.look)));
         }
         if (me.email) setApps((v) => (v.EMAIL === undefined ? { ...v, EMAIL: me.email } : v));
       })
@@ -138,8 +190,9 @@ export default function QuickStart({
   // Reading the paper card.
   const [ai, setAi] = useState(false);
   useEffect(() => {
-    void scanAvailable().then(setAi);
-  }, []);
+    // Read on this device alone when there is no account to ask the server with.
+    if (!before) void scanAvailable().then(setAi);
+  }, [before]);
   const [reading, setReading] = useState(false);
   const [progress, setProgress] = useState<ReadProgress | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -156,12 +209,13 @@ export default function QuickStart({
   const startAccent = typeof startTheme.accent === 'string' ? startTheme.accent.toLowerCase() : '';
   const workspaceAccent = /^#[0-9a-f]{6}$/.test(startAccent) && startAccent !== templateById(card.templateId).accent.toLowerCase() ? startAccent : '';
   // The owner's pick; until then, the paper card's own colour, else the workspace's, else the house blue.
-  const [picked, setPicked] = useState<{ accent: string; mode: 'light' | 'dark' } | null>(tried ? lookOf(tried.look) : null);
+  const [picked, setPicked] = useState<{ accent: string; mode: 'light' | 'dark' } | null>(had?.accent ? { accent: had.accent, mode: 'light' } : tried ? lookOf(tried.look) : null);
   const accent = picked?.accent ?? cardColors[0] ?? (workspaceAccent || CARD_COLORS[4].toLowerCase());
   const mode = picked?.mode ?? 'light';
   const offered = [...new Set([...cardColors, ...photoColors, ...(workspaceAccent ? [workspaceAccent] : []), ...(tried ? [lookOf(tried.look).accent] : [])])];
   // The cover as the card keeps it: its photo, and what to go back to after a colour.
   const [cover, setCover] = useState<Record<string, string>>(() => {
+    if (had) return had.cover;
     const kept = Object.fromEntries(['coverImage', 'coverPhoto', 'coverOwn'].flatMap((k) => (existing[k] ? [[k, existing[k]]] : [])));
     return tried && !Object.keys(kept).length ? triedCover(tried.look) : kept;
   });
@@ -180,20 +234,7 @@ export default function QuickStart({
             : 'en';
 
   // The apps as the card will have them: the number's first, then the others in the order shown.
-  const actions = useMemo<CardAction[]>(() => {
-    const wa = (waSame ? mobile : whatsapp).trim();
-    const list: [string, string][] = [
-      ['WHATSAPP', wa],
-      ['CALL', mobile.trim()],
-      ...APPS.map((key): [string, string] => [key, (apps[key] ?? '').trim()]),
-    ];
-    return list
-      .filter(([, value]) => value)
-      .map(([key, value], order) => {
-        const kind = kindByKey(key)!;
-        return { id: key, type: kind.type, order, isActive: true, config: { ...configFor(kind, value), isQuick: quickByDefault(kind) } };
-      });
-  }, [mobile, whatsapp, waSame, apps]);
+  const actions = useMemo(() => firstActions({ mobile, whatsapp, waSame, apps }), [mobile, whatsapp, waSame, apps]);
   const numberProblem = (v: string) => (v.trim() && valueProblem(kindByKey('CALL')!, v) ? t('composer.problems.phone') : null);
 
   async function readPhoto(file: File | undefined) {
@@ -227,7 +268,7 @@ export default function QuickStart({
       setApps((v) => ({
         ...v,
         ...(c.emails[0] ? { EMAIL: c.emails[0] } : {}),
-        ...(site && 'kind' in site ? { [APPS.includes(site.kind.key) ? site.kind.key : 'WEBSITE']: site.value } : {}),
+        ...(site && 'kind' in site ? { [FIRST_PICKS.includes(site.kind.key) ? site.kind.key : 'WEBSITE']: site.value } : {}),
       }));
       if (phone) setWaSame(true);
       setCardColors(read.colors);
@@ -245,10 +286,29 @@ export default function QuickStart({
 
   const theme = { accent, mode, cover: 'solid', lang, font };
 
-  /** Finishing makes the card and puts it live: a card is for sharing, and the next screen shares it. */
-  async function commit() {
-    setSaving(true);
-    setError('');
+  // Kept as it is written, so leaving the page loses nothing.
+  const kept = useMemo<FirstCard>(
+    () => ({ fullName, nameAlt, title, company, location, avatar, cover, mobile, whatsapp, waSame, apps, accent: picked || cardColors[0] ? accent : null, ready: false }),
+    [fullName, nameAlt, title, company, location, avatar, cover, mobile, whatsapp, waSame, apps, picked, cardColors, accent],
+  );
+  useEffect(() => {
+    if (!before || (!kept.fullName.trim() && !kept.title.trim() && !kept.mobile.trim())) return;
+    const timer = setTimeout(() => keepFirstCard(kept), 300);
+    return () => clearTimeout(timer);
+  }, [before, kept]);
+
+  /** How many of the card's apps are on it already: trying again after a lost connection adds none twice. */
+  const added = useRef(0);
+  /** The pictures kept here until now, on the server. */
+  const uploaded = useRef(new Map<string, string>());
+  const onServer = async (url: string) => {
+    if (!url.startsWith('data:')) return url;
+    const had = uploaded.current.get(url) ?? (await uploadImage(pictureFile(url)));
+    uploaded.current.set(url, had);
+    return had;
+  };
+
+  async function make(): Promise<CardType> {
     // The details typed here are the card's own too, not only its buttons: the
     // studio's Phone and Email fields and the saved contact (vCard) read them.
     const contact = Object.fromEntries(
@@ -261,21 +321,34 @@ export default function QuickStart({
       }).filter(([, v]) => v),
     );
     const alt = nameAlt.trim() ? { alt: { lang: lang === 'ar' ? 'en' : 'ar', fullName: nameAlt.trim() } } : {};
-    try {
-      const updated = await authFetch<CardType>(`/cards/${cardId}`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          theme,
-          vcardData: { ...existing, ...cover, ...contact, ...alt, fullName: fullName.trim(), title: title.trim(), avatar },
-        }),
-      });
-      if (updated?.slug) setSlug(updated.slug);
+    const face = await onServer(avatar);
+    const top: Record<string, string> = {};
+    for (const [k, v] of Object.entries(cover)) top[k] = await onServer(v);
+    const updated = await authFetch<CardType>(`/cards/${cardId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        theme,
+        vcardData: { ...existing, ...top, ...contact, ...alt, fullName: fullName.trim(), title: title.trim(), avatar: face },
+      }),
+    });
+    // Sequential so ordering on the card matches the order shown here.
+    for (const a of actions.slice(added.current)) {
+      await authFetch(`/cards/${cardId}/actions`, { method: 'POST', body: JSON.stringify({ type: a.type, config: a.config }) });
+      added.current += 1;
+    }
+    forgetTriedCard();
+    forgetFirstCard();
+    return updated;
+  }
 
-      // Sequential so ordering on the card matches the order shown here.
-      for (const a of actions) {
-        await authFetch(`/cards/${cardId}/actions`, { method: 'POST', body: JSON.stringify({ type: a.type, config: a.config }) });
-      }
-      forgetTriedCard();
+  /** Finishing makes the card and puts it live: a card is for sharing, and the next screen shares it. */
+  async function commit() {
+    setSaving(true);
+    setError('');
+    try {
+      if (making?.id !== cardId) making = { id: cardId, made: make() };
+      const updated = await making.made;
+      if (updated?.slug) setSlug(updated.slug);
       setStage('done');
       // The welcome's one step is done: it is not shown on the way out.
       // Told to the page around it too, which read the guide before the card was made.
@@ -283,9 +356,14 @@ export default function QuickStart({
         .then((view) => window.dispatchEvent(new CustomEvent(ONBOARDING_CHANGED, { detail: view })))
         .catch(() => undefined);
     } catch (e) {
+      making = null;
+      // Its last step, with everything filled in and the button to try again.
+      if (carrying) setStage('channels');
       setError((e as Error).message);
       setSaving(false);
       return;
+    } finally {
+      setCarrying(false);
     }
     // Made; publishing on its own, so a refusal (a plan's limit) still leaves the card, with the button to try again.
     try {
@@ -297,6 +375,14 @@ export default function QuickStart({
       setSaving(false);
     }
   }
+  const carried = useRef(false);
+  useEffect(() => {
+    if (!carrying || carried.current) return;
+    carried.current = true;
+    void commit();
+    // Once, as it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function publish() {
     setSaving(true);
@@ -354,7 +440,9 @@ export default function QuickStart({
       document.getElementById(numberProblem(mobile) ? `${uid}-call` : `${uid}-wa`)?.focus();
       return;
     }
-    void commit();
+    if (!before) return void commit();
+    keepFirstCard({ ...kept, ready: true });
+    router.push('/login?mode=register');
   };
 
   const stripHeight = typing && isPhone ? 150 : Math.round(Math.max(210, Math.min(360, windowHeight * 0.37)));
@@ -524,7 +612,7 @@ export default function QuickStart({
             )}
           </div>
           <Grid testId="quickstart-apps">
-            {APPS.map((key) => {
+            {FIRST_PICKS.map((key) => {
               const kind = kindByKey(key)!;
               return (
                 <AppTile
@@ -572,9 +660,11 @@ export default function QuickStart({
     </motion.div>
   );
 
-  const problem = error && <p role="alert" className="mt-4 text-sm font-medium text-red-600 dark:text-red-400">{error}</p>;
+  const problem = error && <p role="alert" className="mb-2.5 text-sm font-medium text-red-600 dark:text-red-400">{error}</p>;
+  // Said by the button it is about, in sight wherever the step is scrolled to.
   const buttons = step >= 0 && (
     <>
+      {problem}
       <div className="flex gap-2">
         {step > 0 && (
           <button onClick={back} className="v-btn v-btn-ghost !h-[54px] px-6 text-md">
@@ -587,13 +677,20 @@ export default function QuickStart({
           </button>
         ) : (
           <button onClick={finish} disabled={saving} className="v-btn !h-[54px] min-w-0 flex-1 text-lg font-semibold disabled:opacity-50" data-testid="quickstart-finish">
-            {saving ? t('quickStart.saving') : t('quickStart.finish')}
+            {saving ? t('quickStart.saving') : t(before ? 'quickStart.keep' : 'quickStart.finish')}
           </button>
         )}
       </div>
     </>
   );
-  const skip = step === 0 && (
+  const skip = step === 0 && before ? (
+    <p className="mt-5 flex min-h-11 items-center justify-center gap-1.5 text-md text-muted lg:hidden">
+      {t('auth:register.switchPrompt')}
+      <Link href="/login" className="v-hit font-medium text-accent">
+        {t('auth:register.switchAction')}
+      </Link>
+    </p>
+  ) : step === 0 && (
     <button onClick={onSkip} className="mt-5 flex min-h-11 w-full items-center justify-center text-sm text-muted hover:text-ink">
       {t('quickStart.skip')}
     </button>
@@ -603,11 +700,9 @@ export default function QuickStart({
       {t('quickStart.count', { step: step + 1, total: STEPS.length })}
     </span>
   );
-  const waiting = (
-    <div role="status" className="flex justify-center py-16">
-      <Icon name="loader" size={18} className="animate-spin text-accent" />
-    </div>
-  );
+  const waiting = <Waiting />;
+  // The card was made before the account: nothing to ask, only to save.
+  if (carrying) return <Waiting>{t('quickStart.carrying')}</Waiting>;
 
   return (
     <>
@@ -617,7 +712,7 @@ export default function QuickStart({
             <div className="min-h-0 flex-1 overflow-y-auto px-7 py-7">
               {count && <p className="mb-2">{count}</p>}
               {ready ? steps : waiting}
-              {problem}
+              {step < 0 && problem}
               {skip}
             </div>
             {buttons && <div className="border-t border-line px-7 py-4">{buttons}</div>}
@@ -635,7 +730,7 @@ export default function QuickStart({
                 <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
               </button>
             ) : (
-              <Link href="/cards" aria-label={t('commandBar.backToCards')} className={BACK}>
+              <Link href={before ? '/' : '/cards'} aria-label={t(before ? 'quickStart.back' : 'commandBar.backToCards')} className={BACK}>
                 <Icon name="arrow" size={18} className="rotate-180 rtl:rotate-0" />
               </Link>
             )}
@@ -653,7 +748,7 @@ export default function QuickStart({
             onBlurCapture={() => setTypingSoon(false)}
           >
             {ready ? steps : waiting}
-            {problem}
+            {step < 0 && problem}
             {skip}
           </div>
           {buttons && <div className="sticky bottom-0 z-20 mx-auto w-full max-w-[620px] bg-surface px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">{buttons}</div>}

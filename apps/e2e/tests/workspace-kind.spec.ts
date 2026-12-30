@@ -71,10 +71,14 @@ test('each kind of workspace is offered its own plans', async ({ page, account }
   await expect(page.getByText(/members/i)).toHaveCount(0);
 });
 
-test('the pricing page’s personal button opens sign-up for oneself', async ({ page }) => {
+test('the pricing page’s personal button opens the card, and its sign-up is for oneself', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Start on your own' }).click();
-  await expect(page).toHaveURL(/kind=personal/);
+  await expect(page).toHaveURL(/\/start$/);
+  await page.getByLabel('Full name').fill('Hany Samy');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Save my card' }).click();
   await expect(page.getByTestId('register-kind')).toHaveText('Signing up a company or team?');
   await expect(page.getByLabel('Company or team name')).toHaveCount(0);
 });

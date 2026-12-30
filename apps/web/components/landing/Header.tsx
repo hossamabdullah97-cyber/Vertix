@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { isAuthenticated } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { LOCALE_LABELS } from '@/lib/i18n/config';
-import { Brand, REGISTER, WRAP } from './shared';
+import { Brand, START, WRAP } from './shared';
 
 const LINKS = [
   { href: '#trades', key: 'trades' },
@@ -86,7 +86,7 @@ export function Header() {
               <Link href="/login" className="flex h-11 items-center rounded-[13px] px-3 text-base text-muted transition-colors hover:text-ink max-sm:hidden">
                 {t('nav.signIn')}
               </Link>
-              <Link href={REGISTER} className="v-btn !h-11 px-4 text-base">
+              <Link href={START} className="v-btn !h-11 px-4 text-base">
                 <Fit short={t('nav.startShort')} long={t('nav.start')} />
               </Link>
             </>

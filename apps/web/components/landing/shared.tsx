@@ -3,6 +3,8 @@ import { VMark } from '@/components/brand/VMark';
 
 /** Sign-up opens the login page on its "create an account" side. */
 export const REGISTER = '/login?mode=register';
+/** The card first; signing up is what saves it. */
+export const START = '/start';
 
 /** The page's column: the same width and gutters in every section. */
 export const WRAP = 'mx-auto w-full max-w-[1160px] px-4 sm:px-6';

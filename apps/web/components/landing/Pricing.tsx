@@ -4,10 +4,9 @@ import { PLAN_LIMITS, type Plan } from '@vertex/shared';
 import { formatCurrency } from '@/lib/format';
 import { SALES_MAILTO } from '@/lib/contact';
 import { Icon } from '@/components/Icon';
-import { REGISTER, SECTION, SectionHead, TILE, WRAP } from './shared';
+import { REGISTER, SECTION, SectionHead, START, TILE, WRAP } from './shared';
 
 const PLANS: Plan[] = ['FREE', 'PRO', 'BUSINESS', 'ENTERPRISE'];
-const PERSONAL_SIGNUP = `${REGISTER}&kind=personal`;
 
 /**
  * The same plans, prices and limits the Billing page sells, in the same
@@ -58,7 +57,7 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
                     {t('billing:plan.contactSales')}
                   </a>
                 ) : (
-                  <Link href={REGISTER} className={`v-btn mt-6 !h-12 w-full ${plan === 'FREE' ? '' : 'v-btn-ghost !bg-surface'}`}>
+                  <Link href={plan === 'FREE' || plan === 'PERSONAL' ? START : `${REGISTER}&kind=team`} className={`v-btn mt-6 !h-12 w-full ${plan === 'FREE' ? '' : 'v-btn-ghost !bg-surface'}`}>
                     {t('pricing.start')}
                   </Link>
                 )}
@@ -125,7 +124,7 @@ async function Short({ prices }: { prices: Partial<Record<'PERSONAL' | 'PRO' | '
                 {body}
               </a>
             ) : (
-              <Link href={plan === 'PERSONAL' || plan === 'FREE' ? PERSONAL_SIGNUP : `${REGISTER}&kind=team`} className={row}>
+              <Link href={plan === 'PERSONAL' || plan === 'FREE' ? START : `${REGISTER}&kind=team`} className={row}>
                 {body}
               </Link>
             )}
@@ -172,7 +171,7 @@ async function Personal({ price }: { price: number | null }) {
             <span className="text-lg font-medium leading-[30px] text-muted">{t('billing:plan.priceSoon')}</span>
           )}
         </p>
-        <Link href={PERSONAL_SIGNUP} className="v-btn !h-12 w-full">
+        <Link href={START} className="v-btn !h-12 w-full">
           {t('pricing.personalStart')}
         </Link>
         <p className="max-w-[240px] text-sm leading-relaxed text-muted">{t('pricing.personalFree')}</p>

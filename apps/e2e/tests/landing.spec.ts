@@ -34,24 +34,28 @@ test.describe('the home page on a phone', () => {
     const fields = (await tryIt.getByLabel('Your name').boundingBox())!;
     expect(fields.y + fields.height).toBeLessThan(620);
 
+    // The card first, with no account: what was tried is on it.
     await page.getByTestId('try-keep').click();
-    await expect(page).toHaveURL(/mode=register/);
-    await expect(page.getByLabel('Your name')).toHaveValue('Hoda Samir');
-    await page.locator('input[autocomplete=email]').fill(email);
-    await page.locator('input[type=password]').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Create account' }).click();
-
-    await page.waitForURL(/\/cards\/[^/?]+/);
+    await expect(page).toHaveURL(/\/start$/);
     await expect(page.getByLabel('Full name')).toHaveValue('Hoda Samir');
     await expect(page.getByLabel('Job title')).toHaveValue('Architect');
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('textbox', { name: 'Mobile' }).fill('01001234567');
+    await page.getByRole('button', { name: 'Save my card' }).click();
+
+    // Signing up saves it, and asks for nothing it already says.
+    await expect(page).toHaveURL(/mode=register/);
+    await expect(page.getByRole('heading', { name: 'Save your card' })).toBeVisible();
+    await expect(page.getByTestId('made-card')).toContainText('Hoda Samir');
+    await expect(page.getByLabel('Your name')).toHaveCount(0);
+    await page.locator('input[autocomplete=email]').fill(email);
+    await page.locator('input[type=password]').fill(PASSWORD);
     const made = page.waitForRequest((r) => r.method() === 'PATCH' && /\/api\/cards\/[^/]+$/.test(r.url()) && !!r.postDataJSON()?.theme);
-    await page.getByRole('button', { name: 'Create my card' }).click();
+    await page.getByRole('button', { name: 'Save and publish my card' }).click();
     expect((await made).postDataJSON().theme.accent).toBe('#1f3d36');
     await expect(page.getByRole('heading', { name: /Your card is ready/ })).toBeVisible();
     // Used once: the next person on this browser starts with an empty one.
-    expect(await page.evaluate(() => localStorage.getItem('vertex_tried_card'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('vertex_tried_card') ?? localStorage.getItem('vertex_first_card'))).toBeNull();
   });
 });
