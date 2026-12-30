@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getT, serverLocale } from '@/lib/i18n/server';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
-import { Brand, REGISTER, WRAP } from './shared';
+import { Brand, START, WRAP } from './shared';
 
 export async function Footer() {
   const t = getT((await serverLocale()), 'landing');
@@ -36,7 +36,7 @@ export async function Footer() {
               </Link>
             </li>
             <li>
-              <Link href={REGISTER} className={link}>
+              <Link href={START} className={link}>
                 {t('footer.createAccount')}
               </Link>
             </li>

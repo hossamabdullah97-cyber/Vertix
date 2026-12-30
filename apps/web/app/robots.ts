@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         '/accept-invite', '/account', '/admin', '/analytics', '/app-login', '/billing', '/cards', '/dashboard',
         '/forgot-password', '/help', '/integrations', '/invitations', '/leads', '/link-chip', '/login', '/meet', '/notifications',
-        '/preview', '/reset-password', '/sso', '/t/', '/tags', '/tap/', '/team', '/unsubscribe', '/verify-email', '/workspace',
+        '/preview', '/reset-password', '/sso', '/start', '/t/', '/tags', '/tap/', '/team', '/unsubscribe', '/verify-email', '/workspace',
       ],
     },
   };

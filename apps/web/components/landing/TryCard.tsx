@@ -6,10 +6,11 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { DirectionalIcon } from '@/components/i18n/DirectionalIcon';
 import { readyCoverThumb } from '@/lib/covers';
+import { firstCard } from '@/lib/first-card';
 import { LOOKS, keepTriedCard, triedCard } from '@/lib/try-card';
 import { useSignedIn } from './Header';
 import { HeroVisual } from './HeroVisual';
-import { REGISTER, TILE } from './shared';
+import { START, TILE } from './shared';
 
 /**
  * A card to try before signing up: the visitor's own name on the real card,
@@ -30,7 +31,13 @@ export function TryCard() {
   // Back on the page (a look at the prices, a reload): what they had made.
   useEffect(() => {
     const had = triedCard();
-    if (!had) return;
+    if (!had) {
+      // Begun on /start since: its name is still theirs here.
+      const begun = firstCard();
+      setName(begun?.fullName ?? '');
+      setTitle(begun?.title ?? '');
+      return;
+    }
     setName(had.name);
     setTitle(had.title);
     setLook(had.look);
@@ -62,7 +69,7 @@ export function TryCard() {
             data-testid="try-card"
             onSubmit={(e) => {
               e.preventDefault();
-              router.push(REGISTER);
+              router.push(START);
             }}
           >
             <p className="text-md font-semibold text-ink">{t('try.title')}</p>

@@ -123,7 +123,7 @@ async function reach(...to: Parameters<typeof send>): Promise<Response> {
 /** What the server refused, in the reader's language, by the website's own list (src/web/apiErrors.ts). */
 function inWords(body: { code?: string; errors?: unknown; resource?: string; limit?: number; plan?: string }, said: string): string {
   if (body.code === 'plan-limit') {
-    const what = body.resource === 'members' || body.resource === 'nfcTags' ? body.resource : 'cards';
+    const what = body.resource === 'members' || body.resource === 'nfcTags' ? body.resource : body.limit === 1 ? 'oneCard' : 'cards';
     return i18next.t(`common:planLimit.${what}`, { plan: i18next.t(`common:planLimit.plans.${body.plan}`, { defaultValue: body.plan ?? '' }), limit: body.limit ?? '' });
   }
   const fields = Array.isArray(body.errors) ? body.errors.map((e: { message?: string }) => e?.message).filter((m): m is string => !!m) : [];

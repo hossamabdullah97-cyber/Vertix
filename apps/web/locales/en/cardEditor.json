@@ -223,6 +223,8 @@
     "back": "Back",
     "next": "Continue",
     "finish": "Create my card",
+    "keep": "Save my card",
+    "carrying": "Saving your card and putting it live…",
     "saving": "Creating…",
     "skip": "Skip and open the editor",
     "start": {

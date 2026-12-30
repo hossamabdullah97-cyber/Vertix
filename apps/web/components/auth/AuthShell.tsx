@@ -1,19 +1,26 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { triedCard, type TriedCard } from '@/lib/try-card';
+import type { FirstCard } from '@/lib/first-card';
+import { useMediaQuery } from '@/lib/useIsPhone';
 import { useStoredTheme } from '@/lib/useStoredTheme';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { Brand } from '@/components/landing/shared';
 import { HeroVisual } from '@/components/landing/HeroVisual';
+
+/** Drawn as visitors see it, so only loaded when there is one. */
+const KeptCard = dynamic(() => import('./KeptCard'), { ssr: false });
 
 /**
  * The frame every sign-in page shares: the form on a quiet sheet, and beside
  * it on wide screens the same card the landing page shows, so arriving here
  * does not feel like leaving the product.
  */
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: React.ReactNode; children: React.ReactNode }) {
+export function AuthShell({ title, subtitle, card = null, children }: { title: string; subtitle?: React.ReactNode; /** The card this sign-up saves. */ card?: FirstCard | null; children: React.ReactNode }) {
+  const wide = useMediaQuery('(min-width: 1024px)', false);
   const { t } = useTranslation('auth');
   const theme = useStoredTheme();
   // The card they tried on the home page goes on here.
@@ -41,10 +48,16 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         </div>
 
         <aside className="relative hidden flex-col items-center justify-center overflow-hidden border-s border-line px-10 py-12 lg:flex">
-          <div className="w-full max-w-[540px] [@media(max-height:820px)]:scale-[0.86]">
-            <HeroVisual card={tried} />
-          </div>
-          <p className="mt-2 max-w-sm text-center text-md leading-relaxed text-muted">{t('showcase')}</p>
+          {card ? (
+            wide && <KeptCard card={card} />
+          ) : (
+            <>
+              <div className="w-full max-w-[540px] [@media(max-height:820px)]:scale-[0.86]">
+                <HeroVisual card={tried} />
+              </div>
+              <p className="mt-2 max-w-sm text-center text-md leading-relaxed text-muted">{t('showcase')}</p>
+            </>
+          )}
         </aside>
       </div>
     </div>
