@@ -1,11 +1,8 @@
-import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useColors } from '@/lib/theme';
 import { calm } from './motion';
 import { SitePart, type FromSite } from './SitePart';
-
-/** The width the page lays a card out at with `fit`. */
-const PHONE = 390;
 
 /**
  * The card drawn by the website itself (/preview/<id>), so it is exactly what
@@ -14,7 +11,7 @@ const PHONE = 390;
  * width however wide it is shown: the page draws itself smaller, as a page
  * shrunk by the app is left half undrawn on Android.
  */
-export const LivePreview = memo(function LivePreview({ cardId, live, interactive = false, onEdit, fit = false, covered = 0, poster, style }: { cardId: string; live?: object; interactive?: boolean; /** A tap on a part says which it was, rather than doing what visitors get. */ onEdit?: (part: string, field?: string) => void; fit?: boolean; /** How much of its foot something stands on: the page keeps the card in what is left. */ covered?: number; /** Shown in its place until the page has drawn the card. */ poster?: ReactNode; style?: StyleProp<ViewStyle> }) {
+export const LivePreview = memo(function LivePreview({ cardId, live, interactive = false, onEdit, fit = false, poster, style }: { cardId: string; live?: object; interactive?: boolean; /** A tap on a part says which it was, rather than doing what visitors get. */ onEdit?: (part: string, field?: string) => void; fit?: boolean; /** Shown in its place until the page has drawn the card. */ poster?: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
   const [wide, setWide] = useState(0);
   const [over, setOver] = useState(!!poster);
@@ -28,14 +25,13 @@ export const LivePreview = memo(function LivePreview({ cardId, live, interactive
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, over]);
-  const sent = useMemo(() => (covered && wide && live ? { ...live, covered: Math.round(fit ? (covered * PHONE) / wide : covered) } : live), [live, covered, wide, fit]);
   const query = [live !== undefined && 'live=1', onEdit && 'edit=1', fit && `fit=${wide}`].filter(Boolean).join('&');
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: c.surface }, style]} onLayout={fit ? (e) => setWide(Math.round(e.nativeEvent.layout.width)) : undefined}>
       {(!fit || wide > 0) && (
         <SitePart
           path={`/preview/${cardId}${query ? `?${query}` : ''}`}
-          live={sent}
+          live={live}
           fit={fit ? wide : undefined}
           scroll={interactive}
           touch={interactive}

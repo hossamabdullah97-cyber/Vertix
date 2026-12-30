@@ -153,7 +153,7 @@ function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: s
     <View style={{ gap: 24 }} testID={`work-${row}`}>
       <WorkForm kind={kind} content={content} onChange={change} trade={trade} lang={lang} />
       {section || amount > 0 ? (
-        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreWork')} testID="work-more">
+        <Fold title={t('infoPart.more')} hint={app('editor.steps.moreWork')} testID="work-more">
           {kind !== 'SOCIAL' && amount > 0 && <Field label={t('work.title')} value={typeof content.title === 'string' ? content.title : ''} onChangeText={(title) => change({ ...content, title })} placeholder={workName(kind, trade, lang)} />}
           {section && (
             <View>

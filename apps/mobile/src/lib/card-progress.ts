@@ -5,7 +5,7 @@ import { isUnfinished } from '@/web/link-kinds';
 export const STEPS = ['photo', 'title', 'ways', 'about', 'cover', 'publish'] as const;
 export type Step = (typeof STEPS)[number];
 /** Where in the editor each is done (`?open=`). */
-export const STEP_OPENS: Record<Step, string> = { photo: 'profile', title: 'profile', ways: 'links', about: 'profile', cover: 'profile', publish: 'profile' };
+export const STEP_OPENS: Record<Step, string> = { photo: 'profile', title: 'profile', ways: 'links', about: 'about', cover: 'look', publish: 'profile' };
 
 const has = (v: unknown) => typeof v === 'string' && !!v.trim();
 

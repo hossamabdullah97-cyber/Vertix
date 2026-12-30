@@ -19,6 +19,8 @@ interface LiveCard {
   part?: string | null;
   /** Words for the buttons that add to the card, each standing where what it adds will be. */
   add?: { account: string; section: string };
+  /** A small window on its look: without the buttons that stay at its foot. */
+  bare?: boolean;
   /** How much of the page's foot the app stands on, in the page's own pixels: the card keeps to what is left. */
   covered?: number;
   /** The app has laid the company's shared look over it already, or is showing an admin their own. */
@@ -146,7 +148,7 @@ export default function CardPreview(props: { params: Promise<{ id: string }> }) 
     <div
       ref={box}
       style={covered ? { height: `calc(100dvh - ${covered}px)` } : undefined}
-      className={`h-[100dvh] ${edits ? 'v-stage v-stage-hints' : ''}`}
+      className={`h-[100dvh] ${edits ? 'v-stage v-stage-hints' : sent?.bare ? 'v-stage-bare' : ''}`}
       // In the app's editor a tap on a part opens where it is changed.
       onClickCapture={
         edits

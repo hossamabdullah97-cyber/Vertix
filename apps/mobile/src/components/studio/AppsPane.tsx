@@ -9,24 +9,63 @@ import { fonts, radius, useColors } from '@/lib/theme';
 import { accountProblem, APP_HOME, checkUrl, isAccount, isLink, valueFromPaste } from '@/web/accounts';
 import { configFor, detectLink, detectMany, FIRST_APPS, handlePrefix, inputOf, isQuickAction, kindByKey, kindOf, LINK_CATEGORIES, LINK_KINDS, quickByDefault, valueOf, valueProblem, type Found, type LinkKind } from '@/web/link-kinds';
 import { BrandTile } from '../BrandTile';
-import { Badge, Button, Field, Icon, Notice, Row, Sheet, startSide, Text, useFill } from '../ui';
+import { Badge, Button, Field, Forward, Icon, Notice, Row, Sheet, startSide, Text, useFill } from '../ui';
 import { CheckRow, Quiet, RoundButton } from './parts';
 
 /** The card's own "Save the number" is always there, so it is not offered as one more app. */
 const OFFERED = LINK_KINDS.filter((k) => k.key !== 'SAVE_CONTACT');
-/** Rows shown before "More apps". */
-const FIRST_SHOWN = 8;
-type RowOf = { id: string; kind: LinkKind; action?: CardAction };
 const KEYBOARD = { phone: 'phone-pad', email: 'email-address', url: 'url', handle: 'default', place: 'default', none: 'default' } as const;
 const bare = (v: string) => v.trim().toLowerCase().replace(/\/+$/, '');
 
+/** What is on the card already, each with its number or address, and a way to one more. */
+export function AccountsPane({ onEdit, onAdd }: { onEdit: (a: CardAction) => void; onAdd: () => void }) {
+  const { t: app } = useTranslation();
+  const c = useColors();
+  const { actions, uiLang } = useStudio();
+  return (
+    <View style={{ gap: 16 }}>
+      {actions.length ? (
+        <View style={{ borderRadius: 22, backgroundColor: c.surface, overflow: 'hidden' }}>
+          {actions.map((a, i) => {
+            const kind = kindOf(a);
+            const name = uiLang === 'ar' ? (kind.arShort ?? kind.arLabel) : kind.label;
+            return (
+              <Pressable key={a.id} onPress={() => onEdit(a)} accessibilityRole="button" accessibilityLabel={`${name}، ${app('editor.steps.edit')}`} testID={`app-${kind.key}`} style={({ pressed }) => ({ backgroundColor: pressed ? c.canvas : 'transparent', borderTopWidth: i ? 1 : 0, borderColor: c.line })}>
+                <Row gap={14} style={{ minHeight: 70, paddingHorizontal: 14 }}>
+                  <View style={{ opacity: a.isActive ? 1 : 0.35 }}>
+                    <BrandTile icon={kind.icon} color={kind.color} size={44} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text weight="semibold" numberOfLines={1}>
+                      {name}
+                    </Text>
+                    <Text size="sm" tone="muted" numberOfLines={1}>
+                      {a.isActive ? `\u2066${valueOf(kind, a.config)}\u2069` : app('editor.steps.hidden')}
+                    </Text>
+                  </View>
+                  <View style={{ borderRadius: 18, paddingHorizontal: 15, minHeight: 36, justifyContent: 'center', backgroundColor: c.canvas }}>
+                    <Text weight="semibold" style={{ fontSize: 14, lineHeight: 21 }}>
+                      {app('editor.steps.edit')}
+                    </Text>
+                  </View>
+                </Row>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : (
+        <Text tone="muted">{app('editor.steps.noApps')}</Text>
+      )}
+      <Button kind="soft" icon="plus" label={app('editor.steps.addApp')} onPress={onAdd} testID="apps-add" />
+    </View>
+  );
+}
+
 /**
- * The card's apps as a plain form: each has its own line to write the number
- * or username in, and only those written show on the card. One box over them
- * finds an app by its name or takes whatever is pasted
- * (apps/web/components/studio/AppsPane.tsx).
+ * One more for the card: pressed from its picture, found by its name, or
+ * pasted. One box takes whatever is pasted, several links at once too.
  */
-export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer choices. */ onEdit: (a: CardAction) => void; /** An app not on the card yet, in its own page: to fill in, or for help finding it. */ onAsk: (kind: LinkKind, initial?: string) => void; onPayments: () => void }) {
+export function AddApps({ onAsk, onPayments }: { /** An app in its own page, to fill in. */ onAsk: (kind: LinkKind, initial?: string) => void; onPayments: () => void }) {
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   const { actions, vcard, addMany, uiLang } = useStudio();
@@ -34,8 +73,6 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
   const [phone, setPhone] = useState<string | null>(null);
   const [unknown, setUnknown] = useState(false);
   const [everything, setEverything] = useState(false);
-  // Where each row stands, kept while the page is open: a row filled in does not jump away.
-  const places = useRef<string[]>([]);
   // A paste of several: what was found, each ticked unless the card has it already.
   const [many, setMany] = useState<(Found & { on: boolean; had: boolean })[] | null>(null);
   const [adding, setAdding] = useState(false);
@@ -126,25 +163,21 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
     );
   }
 
-  const row = (r: RowOf) => <AppRow key={r.id} kind={r.kind} action={r.action} name={uiLang === 'ar' ? (r.kind.arShort ?? r.kind.arLabel) : r.kind.label} onMore={() => (r.action ? onEdit(r.action) : onAsk(r.kind))} />;
-  // The row an app has: its kind's own for the first of each, so filling an empty row keeps it (and the keyboard) in place.
-  const rows: RowOf[] = [];
-  const taken = new Set<string>();
-  for (const a of actions) {
-    const kind = kindOf(a);
-    rows.push({ id: taken.has(kind.key) ? a.id : kind.key, kind, action: a });
-    taken.add(kind.key);
-  }
-  for (const key of FIRST_APPS) if (!taken.has(key)) rows.push({ id: key, kind: kindByKey(key)! });
-  for (const x of rows) if (!places.current.includes(x.id)) places.current.push(x.id);
-  rows.sort((a, b) => places.current.indexOf(a.id) - places.current.indexOf(b.id));
-  const found = query ? matches.map((kind) => rows.find((x) => x.id === kind.key) ?? { id: kind.key, kind }) : [];
-  const shown = everything ? rows : rows.filter((x, n) => x.action || n < Math.max(FIRST_SHOWN, actions.length));
+  const tile = (kind: LinkKind) => (
+    <Pressable key={kind.key} onPress={() => add(kind)} accessibilityRole="button" testID={`add-${kind.key}`} style={({ pressed }) => ({ width: '31.5%', borderRadius: 18, backgroundColor: pressed ? c.canvas : c.surface, alignItems: 'center', gap: 8, paddingVertical: 15, paddingHorizontal: 4 })}>
+      <BrandTile icon={kind.icon} color={kind.color} size={46} />
+      <Text size="sm" weight="medium" numberOfLines={1}>
+        {uiLang === 'ar' ? (kind.arShort ?? kind.arLabel) : kind.label}
+      </Text>
+    </Pressable>
+  );
+  const grid = (kinds: LinkKind[]) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>{kinds.map(tile)}</View>;
+  const first = FIRST_APPS.map((key) => kindByKey(key)!);
 
   return (
     <View style={{ gap: 18 }}>
       <View>
-        <Row gap={10} style={{ backgroundColor: c.canvas, borderRadius: radius.md, paddingStart: 16 }}>
+        <Row gap={10} style={{ backgroundColor: c.surface, borderRadius: radius.md, paddingStart: 16 }}>
           <Icon name="search" size={18} color={c.muted} />
           <TextInput
             value={text}
@@ -183,7 +216,7 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
               {(['WHATSAPP', 'CALL'] as const).map((key) => {
                 const kind = kindByKey(key)!;
                 return (
-                  <Pressable key={key} onPress={() => add(kind, phone)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, borderRadius: 14, backgroundColor: c.canvas, paddingStart: 7, paddingEnd: 15 }}>
+                  <Pressable key={key} onPress={() => add(kind, phone)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, borderRadius: 14, backgroundColor: c.surface, paddingStart: 7, paddingEnd: 15 }}>
                     <BrandTile icon={kind.icon} color={kind.color} size={32} />
                     <Text weight="medium">{label(kind)}</Text>
                   </Pressable>
@@ -200,134 +233,36 @@ export function AppsPane({ onEdit, onAsk, onPayments }: { /** An app's finer cho
       </View>
 
       {query && !phone ? (
-        <View>{found.map(row)}</View>
+        grid(matches)
       ) : (
         <>
-          <View testID="apps-rows">{shown.map(row)}</View>
+          {grid(first)}
           {everything ? (
             LINK_CATEGORIES.map((cat) => {
-              const kinds = OFFERED.filter((k) => k.category === cat && !rows.some((x) => x.id === k.key));
+              const kinds = OFFERED.filter((k) => k.category === cat && !first.includes(k));
               return kinds.length ? (
                 <View key={cat}>
-                  <Text size="sm" tone="muted" style={{ marginBottom: 4 }}>
+                  <Text size="sm" tone="muted" style={{ marginBottom: 8 }}>
                     {t(`platformPicker.categories.${cat}`)}
                   </Text>
-                  {kinds.map((kind) => row({ id: kind.key, kind }))}
+                  {grid(kinds)}
                 </View>
               ) : null;
             })
           ) : (
-            <Button small style={{ alignSelf: 'flex-start' }} label={t('appsPart.moreApps')} kind="secondary" onPress={() => setEverything(true)} testID="apps-more" />
+            <Button small style={{ alignSelf: 'flex-start' }} label={t('appsPart.moreApps')} kind="white" onPress={() => setEverything(true)} testID="apps-more" />
           )}
           <Pressable onPress={onPayments} accessibilityRole="button" testID="apps-payments">
-            <Row gap={12} style={{ minHeight: 54, borderRadius: radius.md, backgroundColor: c.canvas, paddingHorizontal: 16 }}>
+            <Row gap={12} style={{ minHeight: 54, borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: 16 }}>
               <Icon name="wallet" size={20} color={c.muted} />
               <Text weight="medium" style={{ flex: 1 }}>
                 {t('appsPart.payments')}
               </Text>
-              <Icon name="chevron-down" size={17} color={c.faint} />
+              <Forward size={17} color={c.faint} />
             </Row>
           </Pressable>
         </>
       )}
-    </View>
-  );
-}
-
-/** One app and its line: written in it, it is on the card; emptied, it is off it. */
-function AppRow({ kind, action, name, onMore }: { kind: LinkKind; action?: CardAction; name: string; onMore: () => void }) {
-  const { t } = useTranslation('cardEditor');
-  const c = useColors();
-  const { saveRow, removeApp } = useStudio();
-  const input = inputOf(kind);
-  const account = isAccount(kind.key) ? kind.key : null;
-  const stored = action ? valueOf(kind, action.config) : '';
-  const [draft, setDraft] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const value = draft ?? stored;
-  const wrong = account && value.trim() ? accountProblem(account, value) : null;
-  const missing = value.trim() ? valueProblem(kind, value) : null;
-  const problem = wrong ? t(`accounts.problem.${wrong}`) : missing ? t(`composer.problems.${missing}`) : null;
-
-  const done = async () => {
-    setFocused(false);
-    if (draft === null || busy) return;
-    const v = isLink(draft.trim()) ? valueFromPaste(kind, draft) : draft.trim();
-    if (v === stored.trim()) return setDraft(null);
-    if (!v) {
-      setDraft(null);
-      if (action) void removeApp(action);
-      return;
-    }
-    setDraft(v);
-    setChecked(true);
-    if ((account && accountProblem(account, v)) || valueProblem(kind, v)) return;
-    setBusy(true);
-    try {
-      await saveRow(kind, v, action);
-      setDraft(null);
-    } catch {
-      // The banner says why; what was written stays to try again.
-    } finally {
-      setBusy(false);
-    }
-  };
-  const help = !action && account && APP_HOME[account];
-  return (
-    <View style={{ paddingVertical: 5 }} testID={`app-${kind.key}`}>
-      <Row gap={14}>
-        <View style={{ opacity: action && !action.isActive ? 0.35 : 1 }}>
-          <BrandTile icon={kind.icon} color={kind.color} size={40} />
-        </View>
-        {input === 'none' ? (
-          <Text style={{ flex: 1 }}>{name}</Text>
-        ) : (
-          // An address and a username read left to right in both languages.
-          <View style={{ flex: 1, height: 46, borderBottomWidth: 1, borderBottomColor: checked && problem ? c.danger : focused ? c.accent : c.line, flexDirection: 'row', direction: 'ltr', alignItems: 'center', overflow: 'hidden' }}>
-            {input === 'handle' && (
-              <Text size="xs" tone="muted" numberOfLines={1} style={{ maxWidth: '58%', flexShrink: 0 }}>
-                {handlePrefix(kind)}
-              </Text>
-            )}
-            <TextInput
-              accessibilityLabel={name}
-              value={value}
-              onChangeText={(v) => {
-                // A whole link pasted becomes what goes in this line.
-                setDraft(v.length - value.length > 4 ? valueFromPaste(kind, v) : v);
-                setChecked(false);
-              }}
-              onFocus={() => setFocused(true)}
-              onBlur={() => void done()}
-              placeholder={input === 'handle' ? t('composer.placeholders.handle') : name}
-              placeholderTextColor={c.muted}
-              keyboardType={KEYBOARD[input]}
-              autoComplete={input === 'phone' ? 'tel' : input === 'email' ? 'email' : 'off'}
-              autoCapitalize="none"
-              autoCorrect={false}
-              returnKeyType="done"
-              style={{ flex: 1, minWidth: 0, height: '100%', color: c.ink, fontFamily: fonts.regular, fontSize: 14.5, paddingLeft: input === 'handle' ? 1 : 0, paddingRight: 0, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}), textAlign: input === 'handle' || (value && input !== 'place') ? 'left' : startSide() }}
-              testID={`app-${kind.key}-input`}
-            />
-          </View>
-        )}
-        <View style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-          {busy ? (
-            <ActivityIndicator color={c.muted} />
-          ) : action || help ? (
-            <Pressable onPress={onMore} hitSlop={6} accessibilityRole="button" accessibilityLabel={t(action ? 'linksPanel.editNamed' : 'accounts.dontKnowNamed', { name })} testID={`app-${kind.key}-more`}>
-              <Icon name={action ? (action.isActive ? 'dots' : 'eye-off') : 'help'} size={20} color={action ? c.ink : c.muted} />
-            </Pressable>
-          ) : null}
-        </View>
-      </Row>
-      {checked && problem ? (
-        <Text size="sm" tone="danger" style={{ marginStart: 54, marginTop: 4 }}>
-          {problem}
-        </Text>
-      ) : null}
     </View>
   );
 }
