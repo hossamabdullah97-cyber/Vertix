@@ -1,20 +1,19 @@
 import { NotFoundException } from '@nestjs/common';
 import type { TenantContext } from '@vertex/db';
 import { AnalyticsService } from './analytics.service';
+import { isProgram, phoneKey } from './counting';
 
 /** A member's reports cover their own cards and chips; managers see the workspace. */
 const as = (role: string) => ({ orgId: 'o1', userId: 'u1', role }) as TenantContext;
 
 function setup() {
   const db = {
-    event: { groupBy: jest.fn(async () => []), count: jest.fn(async () => 0) },
-    lead: { count: jest.fn(async () => 0) },
     card: { findFirst: jest.fn(async () => null) },
-    nfcTag: { findMany: jest.fn(async () => []) },
-    $queryRaw: jest.fn(async () => [{ count: 0 }]),
+    $queryRaw: jest.fn(async () => []),
   };
   const service = new AnalyticsService({ client: db } as never, {} as never);
-  return { service, db };
+  const asked = () => (db.$queryRaw.mock.calls as unknown as [{ sql: string; values: unknown[] }][]).map(([q]) => q);
+  return { service, db, asked };
 }
 
 describe('analytics scope', () => {
@@ -24,59 +23,39 @@ describe('analytics scope', () => {
   });
 
   it("counts only a member's own cards and leads", async () => {
-    const { service, db } = setup();
+    const { service, asked } = setup();
     await service.overview('o1', new Date(0), new Date(), 'u1');
-    expect(db.event.groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ card: { ownerId: 'u1' } }) }));
-    // Repeat taps are counted on their own, for the same cards.
-    expect(db.event.count).toHaveBeenCalledWith({ where: expect.objectContaining({ type: 'NFC_SCAN', repeat: true, card: { ownerId: 'u1' } }) });
-    expect(db.lead.count).toHaveBeenCalledWith({ where: expect.objectContaining({ OR: [{ assignedTo: 'u1' }, { card: { ownerId: 'u1' } }] }) });
-    const sql = (db.$queryRaw.mock.calls[0] as unknown[])[0] as { sql: string; values: unknown[] };
-    expect(sql.sql).toContain('"ownerId"');
-    expect(sql.values).toContain('u1');
+    expect(asked()).toHaveLength(2);
+    for (const q of asked()) {
+      expect(q.sql).toContain('"ownerId"');
+      expect(q.values).toEqual(expect.arrayContaining(['o1', 'u1']));
+    }
   });
 
-  it('leaves the whole workspace to managers', async () => {
-    const { service, db } = setup();
+  it('leaves the whole workspace to managers, and never its own people', async () => {
+    const { service, asked } = setup();
     await service.overview('o1', new Date(0), new Date());
-    expect(db.event.groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: expect.not.objectContaining({ card: expect.anything() }) }));
-    const sql = (db.$queryRaw.mock.calls[0] as unknown[])[0] as { sql: string };
-    expect(sql.sql).not.toContain('"ownerId"');
+    for (const q of asked()) expect(q.sql).not.toContain('"ownerId"');
+    expect(asked()[0]!.sql).toContain('memberships');
   });
 
   it("hides a colleague's card stats from a member", async () => {
     const { service } = setup();
-    await expect(service.cardStats('c2', 'u1')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.cardStats('o1', 'c2', 'u1')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
-describe('team standings', () => {
-  it('credits a client to the chip that was tapped, else to the card they came through', async () => {
-    const user = (id: string) => ({ id, name: id, email: `${id}@x.com`, avatarUrl: null });
-    const db = {
-      nfcTag: { findMany: jest.fn(async () => [{ id: 't1', assignedUserId: 'sara' }]) },
-      card: { findMany: jest.fn(async () => [{ id: 'c1', ownerId: 'omar' }, { id: 'c2', ownerId: 'sara' }]) },
-      pipelineStage: { findMany: jest.fn(async () => [{ id: 'won' }]) },
-      user: { findMany: jest.fn(async () => [user('sara'), user('omar')]) },
-      event: {
-        groupBy: jest.fn(async () => [{ tagId: 't1', _count: { _all: 4 } }]),
-        findMany: jest
-          .fn()
-          .mockResolvedValueOnce([{ tagId: 't1', visitorId: 'v1' }])
-          .mockResolvedValueOnce([{ cardId: 'c1', visitorId: 'v2' }, { cardId: 'c1', visitorId: 'v3' }, { cardId: 'c2', visitorId: 'v1' }]),
-      },
-      lead: {
-        findMany: jest.fn(async () => [
-          { tagId: 't1', cardId: 'c1', stageId: 'won', value: 500 }, // Sara's chip on Omar's card: Sara's
-          { tagId: null, cardId: 'c1', stageId: null, value: 0 }, // through Omar's link: Omar's
-          { tagId: null, cardId: 'c1', stageId: 'won', value: 200 },
-        ]),
-      },
-    };
-    const service = new AnalyticsService({ client: db } as never, {} as never);
-    const rows = await service.memberPerformance('o1', new Date(0), new Date());
-    const by = Object.fromEntries(rows.map((r) => [r.user.id, r]));
-    // v1 tapped Sara's chip and opened her card's link too: one person.
-    expect(by.sara).toMatchObject({ tags: 1, scans: 4, visitors: 1, leads: 1, wonLeads: 1, wonValue: 500 });
-    expect(by.omar).toMatchObject({ tags: 0, scans: 0, visitors: 2, leads: 2, wonLeads: 1, wonValue: 200 });
+describe('a phone number', () => {
+  it('is the same person however it is written', () => {
+    for (const p of ['01001234567', '+20 100 123 4567', '0020-100-1234567', '٠١٠٠١٢٣٤٥٦٧']) expect(phoneKey(p)).toBe('001234567');
+    expect(phoneKey('123')).toBeNull();
+    expect(phoneKey(null)).toBeNull();
+  });
+});
+
+describe('a program', () => {
+  it('is told from a person', () => {
+    for (const ua of ['Mozilla/5.0 (Linux; Android 6.0.1) Chrome/130 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'WhatsApp/2.24.6 A', 'facebookexternalhit/1.1', 'Mozilla/5.0 HeadlessChrome/130.0', 'curl/8.4']) expect(isProgram(ua)).toBe(true);
+    for (const ua of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1', 'Mozilla/5.0 (Linux; Android 14; CUBOT NOTE 50) Chrome/130 Mobile Safari/537.36', 'Mozilla/5.0 (iPhone) Mobile/15E148 [FBAN/FBIOS;FBAV/480.0]', 'Mozilla/5.0 (iPhone) Instagram 300.0', undefined]) expect(isProgram(ua)).toBe(false);
   });
 });

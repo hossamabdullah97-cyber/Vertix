@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { TenantContext } from '@vertex/db';
+import { Prisma, getTenantContext, type TenantContext } from '@vertex/db';
+import { COUNTED, PERSON } from '../analytics/counting';
 import type { CreateTeamInput, UpdateTeamInput } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from './audit.service';
@@ -49,9 +50,7 @@ export class TeamsService {
         let completedTasks = 0;
 
         if (memberIds.length > 0) {
-          viewsCount = await this.db.event.count({
-            where: { type: 'VIEW', card: { ownerId: { in: memberIds } } },
-          });
+          viewsCount = await this.visitors(memberIds);
           leadsCount = await this.db.lead.count({
             where: { card: { ownerId: { in: memberIds } } },
           });
@@ -107,6 +106,14 @@ export class TeamsService {
     return enriched;
   }
 
+  /** How many different people opened these members' cards. */
+  private async visitors(ownerIds: string[]): Promise<number> {
+    const [r] = await this.db.$queryRaw<{ n: number }[]>(Prisma.sql`
+      SELECT count(DISTINCT ${PERSON})::int AS n FROM events e JOIN cards c ON c.id = e."cardId" AND c."orgId" = ${getTenantContext()?.orgId ?? ''}
+      WHERE e.type = 'VIEW' AND c."ownerId" IN (${Prisma.join(ownerIds)}) AND ${COUNTED}`);
+    return r?.n ?? 0;
+  }
+
   async findOne(id: string) {
     const team = await this.db.team.findFirst({
       where: { id },
@@ -133,9 +140,7 @@ export class TeamsService {
     let completedTasks = 0;
 
     if (memberIds.length > 0) {
-      viewsCount = await this.db.event.count({
-        where: { type: 'VIEW', card: { ownerId: { in: memberIds } } },
-      });
+      viewsCount = await this.visitors(memberIds);
       leadsCount = await this.db.lead.count({
         where: { card: { ownerId: { in: memberIds } } },
       });

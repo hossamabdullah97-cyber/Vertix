@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { expect, signIn, test } from './support';
+import { call, expect, publishedCard, signIn, test } from './support';
 
 const db = (process.env.DATABASE_URL ?? 'postgresql://vertex:vertex@localhost:5432/vertex_connect').split('?')[0]!;
 const sql = (q: string) => execFileSync('psql', [db, '-At', '-c', q]).toString().trim();
@@ -77,7 +77,10 @@ test('a reminder set on a lead reaches its owner when it comes', async ({ page, 
 });
 
 test('the numbers: a bar a day, and each thing people did shows its own', async ({ page, account }) => {
+  // One typed in, one a visitor left on the card: two leads, and one of them left their details.
   await account.api('/leads', { body: { name: 'Mona Adel', phone: '01001112223', source: 'manual' } });
+  const card = await publishedCard(account, 'Mona Numbers');
+  expect((await call('/leads/capture', { body: { slug: card.slug, name: 'Laila Hassan', phone: '01005556667' } })).status).toBe(201);
   await signIn(page, account);
   await page.goto('/analytics');
   const days = page.getByTestId('stats-days');
@@ -88,5 +91,5 @@ test('the numbers: a bar a day, and each thing people did shows its own', async 
   await page.getByRole('radio', { name: '90 days' }).click();
   await expect(days.getByTestId('day-bars').getByRole('listitem')).toHaveCount(13);
   await page.getByRole('tab', { name: 'Leads' }).click();
-  await expect(page.locator('main')).toContainText('1 new lead');
+  await expect(page.locator('main')).toContainText('2 new leads');
 });

@@ -82,6 +82,7 @@ pnpm dev                 # API: http://localhost:4000/api · Web: http://localho
 | GET  | `/api/t/:uid`        | بوابة NFC — مسح وتحويل (302) | عام |
 | GET  | `/api/t/:uid/resolve`| نتيجة المسح JSON (للموبايل) | عام |
 | POST | `/api/track`         | تسجيل حدث عام (مشاهدة/نقر/حفظ) | عام |
+| GET  | `/api/analytics/numbers` | أرقام آخر أيام: أشخاص ومرات، بتوقيت القارئ، مقابل الفترة السابقة | JWT + مؤسسة |
 | GET  | `/api/analytics/overview` | مؤشرات الأداء + زوّار فريدون | JWT + مؤسسة |
 | GET  | `/api/analytics/timeseries` | سلسلة زمنية يومية حسب النوع | JWT + مؤسسة |
 | GET  | `/api/analytics/top-cards` | أكثر البطاقات تفاعلاً | JWT + مؤسسة |

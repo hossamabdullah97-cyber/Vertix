@@ -17,7 +17,7 @@ import type { EditorOrg } from '@/lib/studio';
 import { radius, useColors } from '@/lib/theme';
 import { ground } from '@/lib/tint';
 import { useApi } from '@/lib/use-api';
-import { periodWindows } from '@/web/analytics';
+import { startOf } from '@/web/analytics';
 import { formatList } from '@/web/format';
 import { can, canChangeRoles, canOpen } from '@/web/permissions';
 import { TEAM_LOCKS, teamLookOf } from '@/web/shared';
@@ -70,7 +70,7 @@ function Hub() {
   const { me, workspace, workspaces } = useSession();
   const seesPeople = can(me, 'people');
   const seesTeams = can(me, 'teams');
-  const from = useMemo(() => `?from=${encodeURIComponent(periodWindows(DAYS).from.toISOString())}`, []);
+  const from = useMemo(() => `?from=${encodeURIComponent(startOf(DAYS).toISOString())}`, []);
   const org = useApi<EditorOrg>('/orgs/current');
   const members = useApi<Member[]>(seesPeople ? '/orgs/members' : null);
   const teams = useApi<{ id: string }[]>(seesTeams ? '/orgs/teams' : null);

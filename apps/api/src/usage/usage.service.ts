@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@vertex/db';
+import { COUNTED } from '../analytics/counting';
 import { PrismaService } from '../prisma/prisma.service';
 import { USAGE_FEATURES, dayOf } from './usage-tracker';
 
@@ -167,7 +168,7 @@ export class UsageService {
       SELECT u.id, u.name, u.email, u."createdAt",
         CASE
           WHEN EXISTS (SELECT 1 FROM leads l JOIN cards c ON c.id = l."cardId" WHERE c."ownerId" = u.id AND l.source IN ('card_form', 'meeting', 'quote', 'nfc_scan')) THEN 'lead'
-          WHEN EXISTS (SELECT 1 FROM events e JOIN cards c ON c.id = e."cardId" WHERE c."ownerId" = u.id AND e.type = 'VIEW') THEN 'viewed'
+          WHEN EXISTS (SELECT 1 FROM events e JOIN cards c ON c.id = e."cardId" WHERE c."ownerId" = u.id AND e.type = 'VIEW' AND ${COUNTED}) THEN 'viewed'
           WHEN EXISTS (SELECT 1 FROM cards c WHERE c."ownerId" = u.id AND c."isPublished") THEN 'published'
           WHEN EXISTS (SELECT 1 FROM cards c WHERE c."ownerId" = u.id) THEN 'card'
           ELSE 'signedUp'

@@ -19,7 +19,7 @@ import { GoalsPanel } from '@/components/goals/GoalsPanel';
 import { LeadRow } from '@/components/crm/LeadRow';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { useOnboarding } from '@/lib/onboarding';
-import { eventSeries, periodWindows, rangeQuery, type Overview, type Point } from '@/lib/analytics';
+import { dayKey, numbersPath, type Numbers } from '@/lib/analytics';
 import { dueWhen, isOverdue, meetingWhen, type Lead, type Stage, type Task } from '@/lib/crm';
 import { leadPagePath, type LeadPage, type LeadSummary } from '@/lib/lead-lists';
 import { useShortcut } from '@/lib/shortcuts';
@@ -68,11 +68,10 @@ type HomeState = {
   members: Member[];
   approvals: ApprovalRequest[];
   auditLogs: AuditLog[];
-  ov: Overview | null;
-  ts: Point[];
+  n: Numbers | null;
   occasions: Occasion[];
 };
-const EMPTY: HomeState = { me: null, cards: [], tags: [], leads: [], summary: null, stages: [], tasks: [], members: [], approvals: [], auditLogs: [], ov: null, ts: [], occasions: [] };
+const EMPTY: HomeState = { me: null, cards: [], tags: [], leads: [], summary: null, stages: [], tasks: [], members: [], approvals: [], auditLogs: [], n: null, occasions: [] };
 let homeCache: { orgId: string | null; state: HomeState } | null = null;
 
 export default function HomePage() {
@@ -84,16 +83,14 @@ export default function HomePage() {
   const [known] = useState(() => (homeCache && homeCache.orgId === getActiveOrgId() ? homeCache.state : null));
   const [home, setHome] = useState<HomeState>(known ?? EMPTY);
   const [loading, setLoading] = useState(!known);
-  const [measured, setMeasured] = useState(!!known?.ov);
+  const [measured, setMeasured] = useState(!!known?.n);
   const [error, setError] = useState('');
   const [showOccasions, setShowOccasions] = useState(false);
   const fill = useCallback((patch: Partial<HomeState> | ((h: HomeState) => Partial<HomeState>)) => setHome((h) => ({ ...h, ...(typeof patch === 'function' ? patch(h) : patch) })), []);
-  const { me, cards, tags, leads, summary, stages, tasks, members, approvals, auditLogs, ov, ts, occasions } = home;
+  const { me, cards, tags, leads, summary, stages, tasks, members, approvals, auditLogs, n, occasions } = home;
 
   // The guide, worked out by the API; hiding it is kept on the account, for every device.
   const guide = useOnboarding();
-  // Whole UTC days ending today.
-  const days = useMemo(() => periodWindows(DAYS), []);
 
   const loadOccasions = useCallback(() => authFetch<Occasion[]>('/orgs/occasions').then((o) => fill({ occasions: o }), () => undefined), [fill]);
   const load = useCallback(async () => {
@@ -102,9 +99,8 @@ export default function HomePage() {
     try {
       // The account and its lists together: none of them waits for another.
       const who = authFetch<Me>('/auth/me');
-      const range = rangeQuery(days.from, new Date());
-      void Promise.all([or<Overview | null>('/analytics/overview' + range, null), or<Point[]>('/analytics/timeseries' + range, [])]).then(([o, s]) => {
-        fill({ ov: o, ts: s });
+      void or<Numbers | null>(numbersPath(DAYS), null).then((x) => {
+        fill({ n: x });
         setMeasured(true);
       });
       const [m, c, s, w, st] = await Promise.all([who, or<CardType[]>('/cards', []), or<LeadSummary | null>('/leads/summary', null), or<LeadPage | null>(leadPagePath({ waiting: true }, ROWS), null), or<Stage[]>('/leads/stages', [])]);
@@ -129,7 +125,7 @@ export default function HomePage() {
       setError((e as Error).message);
       setLoading(false);
     }
-  }, [days, fill, loadOccasions]);
+  }, [fill, loadOccasions]);
 
   useEffect(() => {
     if (!getToken()) {
@@ -225,10 +221,12 @@ export default function HomePage() {
     );
   }
 
-  const opened = ov?.totals.VIEW ?? 0;
-  const saved = ov?.totals.SAVE ?? 0;
-  const left = eventSeries(ts, days.keys, 'LEADS').reduce((a, b) => a + b, 0);
-  const activity = Object.values(ov?.totals ?? {}).reduce((a, b) => a + b, 0);
+  // People, each counted once however often they came.
+  const opened = n?.now.people.VIEW ?? 0;
+  const saved = n?.now.people.SAVE ?? 0;
+  const left = n?.now.people.LEFT ?? 0;
+  const activity = n?.now.reached ?? 0;
+  const keys = n?.keys ?? [];
   const total = summary?.total ?? 0;
   const waiting = summary?.waiting ?? 0;
 
@@ -241,14 +239,14 @@ export default function HomePage() {
   // Live, but nobody has answered yet (a view or two is often the owner's own):
   // the card and the ways to send it, rather than a page of zeros.
   const quiet = !!liveCards.length && total === 0;
-  const early = quiet && measured && opened < 5 && !ov?.totals.NFC_SCAN && saved === 0;
+  const early = quiet && measured && opened < 5 && !n?.now.people.NFC_SCAN && saved === 0;
   const numbers = !fresh && !early && (!quiet || measured);
 
-  const perDay = eventSeries(ts, days.keys, 'VIEW');
-  const best = perDay.indexOf(Math.max(...perDay));
-  const bestDay = formatDate(`${days.keys[best]}T12:00:00Z`, locale, { day: 'numeric', month: 'long' });
-  const bestOccasion = occasionOn(occasions, days.keys[best]!)?.occasion.name;
-  const live = can(me, 'analytics') || me?.isSuperAdmin ? occasionOn(occasions, new Date().toISOString().slice(0, 10)) : null;
+  const perDay = n?.daily.people.VIEW ?? [];
+  const best = Math.max(0, perDay.indexOf(Math.max(...perDay)));
+  const bestDay = keys.length ? formatDate(`${keys[best]}T12:00:00Z`, locale, { day: 'numeric', month: 'long' }) : '';
+  const bestOccasion = keys.length ? occasionOn(occasions, keys[best]!)?.occasion.name : undefined;
+  const live = can(me, 'analytics') || me?.isSuperAdmin ? occasionOn(occasions, dayKey()) : null;
 
   const pendingApprovals = approvals.filter((a) => a.status === 'PENDING');
   const unlinked = tags.filter((tg) => !tg.cardId && tg.status !== 'DISABLED');
@@ -331,11 +329,11 @@ export default function HomePage() {
                   <div className="mt-3">
                     <DayBars
                       values={perDay}
-                      labels={days.keys.map((k) => fmt(Number(k.slice(8))))}
-                      names={days.keys.map((k) => formatDate(`${k}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' }))}
+                      labels={keys.map((k) => fmt(Number(k.slice(8))))}
+                      names={keys.map((k) => formatDate(`${k}T12:00:00Z`, locale, { weekday: 'long', day: 'numeric', month: 'long' }))}
                       label={t('metrics.views')}
                       height={176}
-                      markers={markersFor(occasions, days.keys)}
+                      markers={markersFor(occasions, keys)}
                     />
                   </div>
                 )}

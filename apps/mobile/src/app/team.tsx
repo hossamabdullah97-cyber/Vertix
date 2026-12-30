@@ -19,7 +19,7 @@ import { sure } from '@/lib/say';
 import { useSession, useWorkspaceFromLink, type Role } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
-import { periodWindows } from '@/web/analytics';
+import { startOf } from '@/web/analytics';
 import { can, canChangeRoles } from '@/web/permissions';
 import type { Member as Person } from './crm/goals';
 
@@ -206,7 +206,7 @@ function MemberSheet({ member: m, teams, cards, chips, onChange, onClose }: { me
   const { t } = useTranslation('teams');
   const { me } = useSession();
   const roles = useApi<{ id: string; name: string }[]>(m && can(me, 'people') ? '/orgs/roles' : null);
-  const [from] = useState(() => encodeURIComponent(periodWindows(30).from.toISOString()));
+  const [from] = useState(() => encodeURIComponent(startOf(30).toISOString()));
   const results = useApi<{ user: { id: string }; scans: number; leads: number; wonLeads: number }[]>(m && can(me, 'analytics') ? `/analytics/members?from=${from}` : null);
   const [error, setError] = useState<string | null>(null);
   if (!m) return null;

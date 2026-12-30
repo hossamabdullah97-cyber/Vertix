@@ -23,6 +23,9 @@ export const untouched = (now: Bare, made: Bare) => !now.isPublished && !now.act
 /** One's own cards in the order they are leafed through: those people can open, then the drafts. */
 export const inOrder = <T extends { isPublished: boolean }>(cards: T[]): T[] => [...cards.filter((x) => x.isPublished), ...cards.filter((x) => !x.isPublished)];
 
+/** A card's address for its owner to look at: the browser that opens it is theirs, and is not counted as a visitor. */
+export const asOwner = (url: string) => (/\/c\/[^/?#]+(\?|$)/.test(url) ? `${url}${url.includes('?') ? '&' : '?'}own=1` : url);
+
 /** The card's public page: what its QR code and its link open. */
 export function cardUrl(slug: string): string {
   return `${WEB_BASE}/c/${slug}`;

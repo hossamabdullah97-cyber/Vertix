@@ -127,10 +127,10 @@
     "perDay": "{{per}} leads a day, about the same as an ordinary day.",
     "leads": "Leads",
     "reached": "People reached",
-    "taps": "Chip taps",
+    "taps": "Tapped a chip",
     "meetings": "Meeting requests",
     "usual": "Usual day: {{n}}",
-    "views": "{{n}} card visits",
+    "views": "{{n}} opened the cards",
     "followUp": "Following up",
     "contacted": "Reached out to {{c}} of {{n}}",
     "median": "Half of them heard back within {{span}}.",
@@ -140,7 +140,7 @@
     "won_one": "1 deal won from it, worth {{value}}.",
     "won_other": "{{n}} deals won from it, worth {{value}}.",
     "byDay": "Day by day",
-    "dayLine": "{{leads}} leads · {{views}} visits · {{taps}} taps",
+    "dayLine": "{{leads}} leads · {{views}} opened the cards · {{taps}} tapped a chip",
     "hours": "When it was busiest",
     "peak": "Busiest {{from}}–{{to}}",
     "hoursHint": "Taps and card visits by hour of the day, all days together. Worth knowing for who staffs the stand when.",
@@ -271,10 +271,6 @@
     "views": "Card views so far: {{value}}. When someone saves it or leaves their details, your numbers show here."
   },
   "home": {
-    "opened_one": "Your card was opened once",
-    "opened_other": "Your card was opened {{n}} times",
-    "openedAll_one": "Your cards were opened once",
-    "openedAll_other": "Your cards were opened {{n}} times",
     "best": "Last 14 days, most on {{day}}",
     "bestDuring": "Last 14 days, most on {{day}}, during {{occasion}}",
     "numbers": "All numbers",
@@ -298,6 +294,12 @@
     "team": "In the team",
     "manageTeam": "Manage team",
     "more": "More",
-    "leftLabel": "left details"
+    "leftLabel": "left details",
+    "opened_zero": "Nobody has opened your card yet",
+    "opened_one": "1 person opened your card",
+    "opened_other": "{{n}} people opened your card",
+    "openedAll_zero": "Nobody has opened your cards yet",
+    "openedAll_one": "1 person opened your cards",
+    "openedAll_other": "{{n}} people opened your cards"
   }
 }

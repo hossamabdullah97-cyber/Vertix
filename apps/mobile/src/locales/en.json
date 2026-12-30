@@ -256,7 +256,7 @@
     "did": {
       "VIEW": "opened it",
       "SAVE": "saved your number",
-      "LEADS": "new contacts"
+      "LEFT": "left their details"
     },
     "scanRow": "Scan a paper card",
     "mine": "Your cards",

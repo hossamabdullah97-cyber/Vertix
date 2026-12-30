@@ -17,20 +17,21 @@
     "leads": "Leads"
   },
   "csv": {
-    "day": "Day"
+    "day": "Day",
+    "people": "{{what}} (people)",
+    "times": "{{what}} (times)"
   },
   "metrics": {
-    "VIEW": "Views",
-    "CLICK": "Link clicks",
-    "SAVE": "Contact saves",
-    "SHARE": "Shares",
-    "NFC_SCAN": "Unique taps",
-    "repeatTaps_one": "+{{value}} repeat tap by the same person",
-    "repeatTaps_other": "+{{value}} repeat taps by the same people",
+    "VIEW": "Visitors",
+    "CLICK": "Pressed a link",
+    "SAVE": "Saved the number",
+    "SHARE": "Shared the card",
+    "NFC_SCAN": "Tapped a chip",
     "LEADS": "New leads",
     "noActivity": "Nothing happened in this period yet. Share your card's link or tap a chip and the numbers start here.",
     "emptyShare": "Share your card",
-    "emptyChip": "Link a chip"
+    "emptyChip": "Link a chip",
+    "LEFT": "Left their details"
   },
   "sources": {
     "title": "Where visitors come from",
@@ -42,23 +43,23 @@
     "video": "Video call background"
   },
   "topCards": {
-    "title": "Most active cards",
+    "title": "Cards with the most visitors",
     "all": "All cards",
-    "empty": "Nobody interacted with your cards in this period.",
+    "empty": "Nobody opened your cards in this period.",
     "leads_one": "1 lead",
     "leads_other": "{{count}} leads"
   },
   "cards": {
     "title": "Every card",
     "meta": "All time",
-    "note": "Per-card totals cover each card’s whole life; the period above doesn’t change them.",
+    "note": "Each person is counted once, over the whole life of the card; the period above does not change it.",
     "card": "Card",
     "saveRate": "Save rate",
     "empty": "No cards yet.",
     "create": "Create a card"
   },
   "chips": {
-    "summary": "Unique taps {{taps}} · Repeat taps {{repeats}} · Chips tapped {{chips}} · People reached {{people}} · Leads {{leads}}",
+    "summary": "{{people}} people reached · {{taps}} taps in all · {{chips}} chips tapped · {{leads}} leads",
     "title": "Chips tapped in this period",
     "manage": "Manage chips",
     "empty": "No chip was tapped in this period.",
@@ -66,8 +67,8 @@
     "holder": "Carried by",
     "card": "Opens",
     "people": "People reached",
-    "repeats": "Repeat taps",
-    "lastTap": "Last tap"
+    "lastTap": "Last tap",
+    "taps": "All taps"
   },
   "team": {
     "title": "Team standings",
@@ -101,7 +102,7 @@
     "VIEW": "opened your card",
     "CLICK": "tapped a link",
     "SAVE": "saved your contact",
-    "LEADS": "left their details",
+    "LEFT": "left their details",
     "NFC_SCAN": "tapped a chip"
   },
   "tapped": {
@@ -113,5 +114,21 @@
   "best": "Most on {{day}}",
   "bestDuring": "Most on {{day}}, during {{occasion}}",
   "bestWeek": "Most in the week of {{day}}",
-  "week": "{{from}} to {{to}}"
+  "week": "{{from}} to {{to}}",
+  "times": {
+    "VIEW_one": "in {{value}} visit",
+    "VIEW_other": "in {{value}} visits",
+    "CLICK_one": "in {{value}} press",
+    "CLICK_other": "in {{value}} presses",
+    "SAVE_one": "{{value}} time",
+    "SAVE_other": "{{value}} times",
+    "SHARE_one": "{{value}} time",
+    "SHARE_other": "{{value}} times",
+    "NFC_SCAN_one": "in {{value}} tap",
+    "NFC_SCAN_other": "in {{value}} taps",
+    "LEFT_one": "{{value}} time",
+    "LEFT_other": "{{value}} times"
+  },
+  "once": "Someone who came on several days is counted on each of them, and once in the total.",
+  "onceWeeks": "Someone who came in several weeks is counted in each of them, and once in the total."
 }

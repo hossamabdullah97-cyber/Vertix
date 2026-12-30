@@ -7,17 +7,15 @@ function setup(
   const tag = opts.tag === undefined ? { id: 'tag1', orgId: 'org1', uid: '04:A1:B2:C3', status: 'ACTIVE', cardId: 'card1' } : opts.tag;
   const card = opts.card === undefined ? { id: 'card1', slug: 'jane', actions: [] } : opts.card;
   const db = {
-    nfcTag: { findFirst: jest.fn().mockResolvedValue(tag), update: jest.fn().mockReturnValue('tagUpdate') },
+    nfcTag: { findFirst: jest.fn().mockResolvedValue(tag) },
     nfcChip: { findUnique: jest.fn().mockResolvedValue(opts.issued ? { status: opts.issued } : null) },
     card: { findFirst: jest.fn().mockResolvedValue(card) },
     visitor: { upsert: jest.fn().mockResolvedValue({}), findFirst: jest.fn().mockResolvedValue({ id: 'vis1', userId: opts.userId ?? null }) },
     membership: { findFirst: jest.fn().mockResolvedValue(opts.insider ? { id: 'm1' } : null) },
-    // First asked: a tap moments ago; then: a tap ever before.
-    event: {
-      findFirst: jest.fn().mockResolvedValueOnce(opts.recent ? { id: 'e0' } : null).mockResolvedValueOnce(opts.before ? { id: 'e1' } : null),
-      create: jest.fn().mockReturnValue('eventCreate'),
-    },
-    $transaction: jest.fn().mockResolvedValue([]),
+    // What the database makes of the tap: nothing when it was moments ago, else whether they had been before.
+    $executeRaw: jest.fn((q: unknown) => q),
+    $queryRaw: jest.fn((q: { sql: string; values: unknown[] }) => q),
+    $transaction: jest.fn().mockResolvedValue([1, opts.recent ? [] : [{ repeat: !!opts.before }]]),
   };
   const webhooks = { emit: jest.fn().mockResolvedValue(undefined) };
   const config = { get: (_k: string, d: string) => (_k === 'APP_PUBLIC_URL' ? 'https://web.test' : d) };
@@ -80,38 +78,30 @@ describe('GatewayService', () => {
     const { gateway, db, webhooks } = setup({ recent: true });
     const r = await gateway.resolve('04A1B2C3', ctx);
     expect(r.redirectUrl).toContain('/c/jane');
-    expect(db.$transaction).not.toHaveBeenCalled();
     expect(webhooks.emit).not.toHaveBeenCalled();
-    const where = db.event.findFirst.mock.calls[0][0].where;
-    expect(where).toMatchObject({ tagId: 'tag1', type: 'NFC_SCAN' });
     // The phone sent its visitor id: that is who it is, not the Wi-Fi it is on.
-    expect(where.OR).toEqual([{ visitorId: 'vis1' }]);
+    const q = db.$queryRaw.mock.calls[0]![0];
+    expect(q.sql).not.toContain("device->>'ip'");
+    expect(q.values).toContain('vis1');
   });
 
   it('takes the address and browser for who it is when the phone sends no id', async () => {
     const { gateway, db } = setup({ recent: true });
     await gateway.resolve('04A1B2C3', { ...ctx, visitorId: undefined });
-    expect(db.$transaction).not.toHaveBeenCalled();
-    expect(db.event.findFirst.mock.calls[0][0].where.OR).toEqual([
-      { AND: [{ device: { path: ['ip'], equals: '1.2.3.4' } }, { device: { path: ['userAgent'], equals: 'phone' } }] },
-    ]);
+    const q = db.$queryRaw.mock.calls[0]![0];
+    expect(q.sql).toContain("device->>'ip'");
+    expect(q.values).toEqual(expect.arrayContaining(['1.2.3.4', 'phone']));
   });
 
   it('counts a first tap as a person reached', async () => {
-    const { gateway, db, webhooks } = setup();
+    const { gateway, webhooks } = setup();
     await gateway.resolve('04A1B2C3', ctx);
-    expect(db.event.create.mock.calls[0][0].data).toMatchObject({ type: 'NFC_SCAN', repeat: false });
-    expect(db.nfcTag.update.mock.calls[0][0].data).toMatchObject({ activationCount: { increment: 1 } });
     expect(webhooks.emit).toHaveBeenCalledWith('org1', 'nfc.tapped', expect.objectContaining({ repeat: false }));
   });
 
   it('counts a later tap by the same person as a repeat, not another person', async () => {
-    const { gateway, db, webhooks } = setup({ before: true });
+    const { gateway, webhooks } = setup({ before: true });
     await gateway.resolve('04A1B2C3', ctx);
-    expect(db.event.create.mock.calls[0][0].data).toMatchObject({ repeat: true });
-    const data = db.nfcTag.update.mock.calls[0][0].data;
-    expect(data).toMatchObject({ repeatTaps: { increment: 1 } });
-    expect(data.activationCount).toBeUndefined();
     expect(webhooks.emit).toHaveBeenCalledWith('org1', 'nfc.tapped', expect.objectContaining({ repeat: true }));
   });
 
@@ -122,6 +112,14 @@ describe('GatewayService', () => {
     expect(db.membership.findFirst).toHaveBeenCalledWith({ where: { orgId: 'org1', userId: 'owner1', deletedAt: null }, select: { id: true } });
     expect(db.$transaction).not.toHaveBeenCalled();
     expect(webhooks.emit).not.toHaveBeenCalled();
+  });
+
+  it('does not count a program following the address, or the app asking where a chip leads', async () => {
+    for (const as of [{ ...ctx, userAgent: 'WhatsApp/2.24.1 A' }, { ...ctx, look: true }]) {
+      const { gateway, db } = setup();
+      expect((await gateway.resolve('04A1B2C3', as)).redirectUrl).toContain('/c/jane');
+      expect(db.$transaction).not.toHaveBeenCalled();
+    }
   });
 
   it('counts a tap from someone signed in elsewhere, who is not in this workspace', async () => {

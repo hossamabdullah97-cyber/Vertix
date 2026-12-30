@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { COUNTED } from '../analytics/counting';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { AuthService } from '../auth/auth.service';
@@ -128,7 +129,7 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
       ) c ON true
       WHERE u."deletedAt" IS NULL AND u."emailVerified" IS NOT NULL AND coalesce(s.tips, true)
         AND u."createdAt" > ${new Date(now.getTime() - 21 * DAY)}
-        AND NOT EXISTS (SELECT 1 FROM events e JOIN cards c2 ON c2.id = e."cardId" WHERE c2."ownerId" = u.id AND e.type = 'VIEW')`;
+        AND NOT EXISTS (SELECT 1 FROM events e JOIN cards c2 ON c2.id = e."cardId" WHERE c2."ownerId" = u.id AND e.type = 'VIEW' AND ${COUNTED})`;
   }
 
   /** The owner of a company workspace five days or more old, alone in it, with a live card. */

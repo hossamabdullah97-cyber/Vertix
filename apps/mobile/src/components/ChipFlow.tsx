@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ChipStage, ChipSteps } from '@/components/ChipStage';
 import { Button } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
-import { cardUrl } from '@/lib/cards';
+import { asOwner, cardUrl } from '@/lib/cards';
 import { linkChip, resolveTag, sameUrl, tapUrl, type LinkResult, type Resolution } from '@/lib/chips';
 import { buzz } from '@/lib/haptic';
 import { cancelNfc, ChipError, nfcOn, nfcSupported, openNfcSettings, withChip } from '@/lib/nfc';
@@ -159,7 +159,7 @@ export function ChipFlow({ card, children }: { /** The card to link; none to rea
         return (
           <ChipStage mood="good" title={t(how === 'already' ? 'chip.alreadyTitle' : 'chip.doneTitle')} body={t('chip.doneBody', { name: nameOf(card) })}>
             <Button label={t('chip.finish')} kind="white" onPress={() => router.back()} testID="chip-finish" />
-            <Button label={t('chip.see')} kind="glass" icon="external-link" onPress={() => void Linking.openURL(cardUrl(card.slug))} />
+            <Button label={t('chip.see')} kind="glass" icon="external-link" onPress={() => void Linking.openURL(asOwner(cardUrl(card.slug)))} />
             <Button label={t('chip.another')} kind="glass" onPress={() => void link()} />
           </ChipStage>
         );
@@ -168,7 +168,7 @@ export function ChipFlow({ card, children }: { /** The card to link; none to rea
         const slug = state.result?.cardSlug;
         return (
           <ChipStage mood={slug ? 'good' : 'rest'} title={slug ? t('chip.opens', { card: `/c/${slug}` }) : t(state.result?.state === 'new' || state.result?.state === 'unassigned' ? 'chip.free' : state.url ? 'chip.foreignTitle' : 'chip.blank')} body={!slug && !state.result && state.url ? t('chip.foreign', { url: state.url }) : undefined}>
-            {slug ? <Button label={t('chip.openIt')} kind="white" icon="external-link" onPress={() => void Linking.openURL(state.result!.redirectUrl)} /> : null}
+            {slug ? <Button label={t('chip.openIt')} kind="white" icon="external-link" onPress={() => void Linking.openURL(asOwner(state.result!.redirectUrl))} /> : null}
             <Button label={t('chip.readNow')} kind="glass" onPress={() => void read()} />
           </ChipStage>
         );

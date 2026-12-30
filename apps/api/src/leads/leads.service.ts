@@ -5,11 +5,12 @@ import { meetingReplyEmail } from './meeting-mail';
 import { ConfigService } from '@nestjs/config';
 import type { AddLeadActivityInput, CreateLeadInput, LeadCaptureInput, LeadContactInput, MeetingResponseInput } from '@vertex/shared';
 import { normalizeUid } from '@vertex/shared';
-import type { Prisma, TenantContext } from '@vertex/db';
+import { Prisma, type TenantContext } from '@vertex/db';
 import { CardScanError, CardScanner } from './card-scan';
 import { leadsVisibleTo } from './lead-visibility';
 import { TaskRemindersService } from '../tasks/task-reminders.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { phoneKey, phoneKeySql } from '../analytics/counting';
 import { NotificationsService } from '../notifications/notifications.service';
 import { LeadAlertsService } from '../notifications/lead-alerts.service';
 import { WebhookService } from '../integrations/webhook.service';
@@ -154,6 +155,33 @@ export class LeadsService {
    * Public lead capture from a card's exchange form. Runs without tenant
    * context, so orgId is resolved from the card and set explicitly.
    */
+  /**
+   * The lead the same person made on this card in the last few minutes, by
+   * their number (however it is written) or email. `said`: nothing in this
+   * send is new, so it is a double tap or a phone sending again.
+   */
+  private async sentBefore(
+    db: Pick<PrismaService['client'], '$queryRaw'>,
+    card: { id: string; orgId: string },
+    email: string | null,
+    phone: string | null,
+    intent: string,
+    meetingAt: string | undefined,
+  ): Promise<{ id: string; said: boolean } | null> {
+    const number = phoneKey(phone);
+    if (!email && !number) return null;
+    const at = meetingAt ? new Date(meetingAt).toISOString() : null;
+    const [row] = await db.$queryRaw<{ id: string; said: boolean }[]>(Prisma.sql`
+      SELECT l.id, ${intent === 'CONTACT'} OR EXISTS (
+        SELECT 1 FROM lead_activities a WHERE a."leadId" = l.id AND a.metadata->>'intent' = ${intent} AND (a.metadata->>'meetingAt') IS NOT DISTINCT FROM ${at}
+      ) AS said
+      FROM leads l
+      WHERE l."orgId" = ${card.orgId} AND l."cardId" = ${card.id} AND l."deletedAt" IS NULL AND l."createdAt" >= ${new Date(Date.now() - RESEND_WINDOW_MS)}
+        AND (${email ? Prisma.sql`lower(l.email) = ${email.toLowerCase()}` : Prisma.sql`false`} OR ${number ? Prisma.sql`${phoneKeySql(Prisma.sql`l.phone`)} = ${number}` : Prisma.sql`false`})
+      ORDER BY l."createdAt" DESC LIMIT 1`);
+    return row ?? null;
+  }
+
   async capture(input: LeadCaptureInput, ip = 'unknown') {
     // Limits first, so a flood costs one small query per request.
     // Without the phone's id (storage turned off), the address stands in for it.
@@ -195,18 +223,9 @@ export class LeadsService {
     // Checked before the meeting time, which the first send has since taken.
     const email = input.email?.trim() || null;
     const phone = input.phone?.trim() || null;
-    if (email || phone) {
-      const again = await this.db.lead.findFirst({
-        where: {
-          orgId: card.orgId,
-          cardId: card.id,
-          createdAt: { gte: new Date(Date.now() - RESEND_WINDOW_MS) },
-          OR: [...(email ? [{ email: { equals: email, mode: 'insensitive' as const } }] : []), ...(phone ? [{ phone }] : [])],
-        },
-        select: { id: true },
-      });
-      if (again) return { ok: true as const, leadId: again.id };
-    }
+    const intent = input.intent ?? 'CONTACT';
+    const before = await this.sentBefore(this.db, card, email, phone, intent, input.meetingAt);
+    if (before?.said) return { ok: true as const, leadId: before.id };
 
     // A meeting must be at one of the times the card offers and nobody took.
     let meetingAt: string | undefined;
@@ -238,7 +257,6 @@ export class LeadsService {
     // The device the form was sent from: its visits to the card are the lead's history.
     const visitorRow = await this.visitorOf(input.visitorId);
 
-    const intent = input.intent ?? 'CONTACT';
     // A lead that came off a chip says so, so the source reads as the channel it
     // actually arrived through rather than the form it was typed into.
     const source = tag
@@ -251,29 +269,41 @@ export class LeadsService {
     // Meeting/quote requests signal higher intent → hotter lead.
     const temperature = intent === 'CONTACT' ? 'WARM' : 'HOT';
 
-    const lead = await this.db.lead.create({
-      data: {
-        orgId: card.orgId,
-        cardId: card.id,
-        assignedTo: card.ownerId,
-        stageId: stage?.id,
-        tagId: tag?.id ?? null,
-        visitorId: visitorRow?.id ?? null,
-        name: input.name,
-        email: input.email || undefined,
-        phone: input.phone,
-        company: input.company,
-        source,
-        temperature,
-      },
-      select: { id: true },
-    });
-
-    // Activity log captures the intent + any meeting time / note (best-effort).
-    try {
-      const activity = await this.db.leadActivity.create({
+    // One at a time for the same person on the same card, looked at again once
+    // it is this one's turn: two sends in the same instant are one lead. Someone
+    // who left their details and now asks for a meeting is the lead they were.
+    const { lead, activity } = await this.db.$transaction(async (tx) => {
+      const who = phoneKey(phone) ?? email?.toLowerCase();
+      if (who) await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`lead:${card.id}:${who}`}, 0))`);
+      const there = await this.sentBefore(tx, card, email, phone, intent, input.meetingAt);
+      if (there?.said) return { lead: { id: there.id }, activity: null };
+      const made = there
+        ? await tx.lead.update({
+            where: { id: there.id },
+            data: { temperature, ...(email ? { email } : {}), ...(phone ? { phone } : {}), ...(input.company ? { company: input.company } : {}) },
+            select: { id: true },
+          })
+        : await tx.lead.create({
+            data: {
+              orgId: card.orgId,
+              cardId: card.id,
+              assignedTo: card.ownerId,
+              stageId: stage?.id,
+              tagId: tag?.id ?? null,
+              visitorId: visitorRow?.id ?? null,
+              name: input.name,
+              email: input.email || undefined,
+              phone: input.phone,
+              company: input.company,
+              source,
+              temperature,
+            },
+            select: { id: true },
+          });
+      // The activity log has what they asked for, with any meeting time and note.
+      const logged = await tx.leadActivity.create({
         data: {
-          leadId: lead.id,
+          leadId: made.id,
           type: intent === 'MEETING' ? 'MEETING' : 'NOTE',
           metadata: {
             intent,
@@ -285,6 +315,12 @@ export class LeadsService {
         },
         select: { id: true, metadata: true },
       });
+      return { lead: made, activity: logged };
+    });
+    // Its twin got here first, and told whoever needed telling.
+    if (!activity) return { ok: true as const, leadId: lead.id };
+
+    try {
       // The time is held on the owner's calendar until they answer. Not waited
       // for: the visitor's form never depends on Google.
       if (meetingAt && this.calendar) {
@@ -300,7 +336,7 @@ export class LeadsService {
         });
       }
     } catch (err) {
-      this.logger.warn(`lead activity failed: ${(err as Error).message}`);
+      this.logger.warn(`calendar hold failed: ${(err as Error).message}`);
     }
 
     // Notify the card owner of the new lead (public capture → no actor).

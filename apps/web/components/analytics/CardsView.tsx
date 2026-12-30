@@ -4,52 +4,41 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { authFetch, type Card } from '@/lib/client';
-import { shareOf } from '@/lib/analytics';
+import { shareOf, type CardNumbers, type Did } from '@/lib/analytics';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber } from '@/lib/format';
 import { CardThumb } from '@/components/cards/CardThumb';
 import { Num, PanelEmpty, PanelHeader } from './parts';
 
-type CardStats = { VIEW: number; CLICK: number; SAVE: number; SHARE: number; NFC_SCAN: number };
 type SortKey = 'VIEW' | 'CLICK' | 'SAVE' | 'SHARE' | 'NFC_SCAN' | 'leads' | 'saveRate';
 
-const STATS_CONCURRENCY = 4;
-
 /**
- * Every card side by side over its whole life. The API keeps per-card counts
- * all-time only, so this view says so rather than pretend to follow the period.
+ * Every card side by side over its whole life, in people: whoever opened a
+ * card ten times is one. The period above does not change it, and it says so.
  */
 export function CardsView({ cards, leads }: { cards: Card[]; /** By card id; null while it is on its way. */ leads: Record<string, number> | null }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
-  const [stats, setStats] = useState<Record<string, CardStats | null>>({});
+  // undefined while on its way, null when it could not be read.
+  const [stats, setStats] = useState<Record<string, CardNumbers> | null | undefined>(undefined);
   const [sort, setSort] = useState<SortKey>('VIEW');
 
   useEffect(() => {
-    if (!cards.length) return;
-    let cancelled = false;
-    const queue = cards.map((c) => c.id).filter((id) => !(id in stats));
-    const worker = async () => {
-      while (!cancelled && queue.length) {
-        const id = queue.shift()!;
-        const s = await authFetch<CardStats>(`/analytics/cards/${id}`).catch(() => null);
-        if (!cancelled) setStats((prev) => ({ ...prev, [id]: s }));
-      }
-    };
-    Array.from({ length: STATS_CONCURRENCY }, worker);
+    let alive = true;
+    authFetch<Record<string, CardNumbers>>('/analytics/cards').then(
+      (x) => alive && setStats(x),
+      () => alive && setStats(null),
+    );
     return () => {
-      cancelled = true;
+      alive = false;
     };
-    // `stats` is only read to skip cards already fetched.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cards]);
+  }, []);
+  const people = (c: Card, k: Did) => stats && (stats[c.id]?.people[k] ?? 0);
 
   const valueOf = (c: Card, key: SortKey): number => {
-    const s = stats[c.id];
     if (key === 'leads') return leads?.[c.id] ?? 0;
-    if (!s) return -1;
-    if (key === 'saveRate') return shareOf(s.SAVE, s.VIEW);
-    return s[key];
+    if (key === 'saveRate') return shareOf(people(c, 'SAVE') ?? 0, people(c, 'VIEW') ?? 0);
+    return people(c, key) ?? -1;
   };
   const rows = [...cards].sort((a, b) => valueOf(b, sort) - valueOf(a, sort));
 
@@ -93,8 +82,7 @@ export function CardsView({ cards, leads }: { cards: Card[]; /** By card id; nul
           </thead>
           <tbody>
             {rows.map((c) => {
-              const s = c.id in stats ? stats[c.id] : undefined;
-              const pick = (k: keyof CardStats) => (s === undefined ? undefined : s?.[k] ?? null);
+              const pick = (k: Did) => people(c, k);
               const name = ((c.vcardData?.fullName as string) || '').trim();
               return (
                 <tr key={c.id}>
@@ -114,12 +102,12 @@ export function CardsView({ cards, leads }: { cards: Card[]; /** By card id; nul
                       {col.key === 'leads' ? (
                         <Num value={leads === null ? undefined : leads?.[c.id] ?? 0} />
                       ) : col.key === 'saveRate' ? (
-                        s === undefined ? (
+                        stats === undefined ? (
                           <Num value={undefined} />
-                        ) : !s || s.VIEW === 0 ? (
+                        ) : !pick('VIEW') ? (
                           <span className="text-faint">—</span>
                         ) : (
-                          `${formatNumber(Math.round(shareOf(s.SAVE, s.VIEW)), locale)}%`
+                          `${formatNumber(Math.round(shareOf(pick('SAVE') ?? 0, pick('VIEW') ?? 0)), locale)}%`
                         )
                       ) : (
                         <Num value={pick(col.key)} />

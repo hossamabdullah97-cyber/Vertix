@@ -1,10 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { TenantContext } from '@vertex/db';
+import { Prisma, type TenantContext } from '@vertex/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { AnalyticsService } from '../analytics/analytics.service';
+import { COUNTED, PERSON } from '../analytics/counting';
+import { localMidnight } from '../common/zone';
 
-const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 /** The "usual day" an event is compared with: the four weeks before it. */
 const BASELINE_DAYS = 28;
 
@@ -25,7 +28,7 @@ export interface OccasionReport {
   /** Per day over the four weeks before, for "3× your usual day". */
   usual: { leads: number; taps: number; reached: number };
   days: { date: string; taps: number; views: number; leads: number }[];
-  /** Taps and card visits by hour of the day, in the workspace's time zone, all days together. */
+  /** People by hour of the day, in the workspace's time zone, all days together. */
   hours: number[];
   members: Awaited<ReturnType<AnalyticsService['memberPerformance']>>;
   chips: Awaited<ReturnType<AnalyticsService['tagPerformance']>>;
@@ -46,8 +49,9 @@ export interface OccasionReport {
 /**
  * What an exhibition, a launch or any other occasion the workspace marked
  * brought in, the whole of it, measured against an ordinary day: the case a
- * company makes for its next stand. Days are whole UTC days, as on the
- * charts; hours are in DEFAULT_TIMEZONE, which is where the stand was.
+ * company makes for its next stand. Days and hours are those of
+ * DEFAULT_TIMEZONE, which is where the stand was. Taps, visits and reached
+ * are people, each counted once.
  */
 @Injectable()
 export class OccasionReportService {
@@ -67,8 +71,10 @@ export class OccasionReportService {
     const orgId = tenant.orgId;
     const zone = this.config.get<string>('DEFAULT_TIMEZONE') || 'Africa/Cairo';
 
-    const from = new Date(`${dayKey(o.startsOn)}T00:00:00Z`);
-    const end = new Date(new Date(`${dayKey(o.endsOn)}T00:00:00Z`).getTime() + DAY);
+    // Its days are days where it is held: from midnight there, not in London.
+    const at = (key: string, plus = 0) => localMidnight(zone, Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)) + plus);
+    const from = at(dayKey(o.startsOn));
+    const end = at(dayKey(o.endsOn), 1);
     // A running occasion is measured up to now.
     const to = now < end ? now : end;
     const days = Math.round((end.getTime() - from.getTime()) / DAY);
@@ -80,28 +86,26 @@ export class OccasionReportService {
       endsOn: dayKey(o.endsOn),
       days,
       status,
-      day: status === 'live' ? Math.floor((now.getTime() - from.getTime()) / DAY) + 1 : null,
+      day: status === 'live' ? Math.floor((now.getTime() - from.getTime() + HOUR) / DAY) + 1 : null,
     } as const;
 
-    const baseFrom = new Date(from.getTime() - BASELINE_DAYS * DAY);
+    const baseFrom = at(dayKey(o.startsOn), -BASELINE_DAYS);
     const empty = status === 'upcoming';
     const window = empty ? { from, to: from } : { from, to };
 
     const [overview, baseline, members, chips, dayRows, hourRows, [meetings], [reply], [won], leads] = await Promise.all([
       this.analytics.overview(orgId, window.from, window.to),
-      this.analytics.overview(orgId, baseFrom, from),
+      this.analytics.timeseries(orgId, baseFrom, from, undefined, zone),
       empty ? Promise.resolve([]) : this.analytics.memberPerformance(orgId, window.from, window.to),
-      empty ? Promise.resolve([]) : this.analytics.tagPerformance(window.from, window.to, 5),
-      this.db.$queryRaw<{ day: string; taps: number; views: number }[]>`
-        SELECT to_char(date_trunc('day', "createdAt"), 'YYYY-MM-DD') AS day,
-               count(*) FILTER (WHERE type = 'NFC_SCAN')::int AS taps,
-               count(*) FILTER (WHERE type = 'VIEW')::int AS views
-        FROM events WHERE "orgId" = ${orgId} AND NOT "repeat" AND "createdAt" >= ${window.from} AND "createdAt" < ${window.to}
-        GROUP BY 1`,
-      this.db.$queryRaw<{ hour: number; n: number }[]>`
-        SELECT extract(hour FROM ("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${zone})::int AS hour, count(*)::int AS n
-        FROM events WHERE "orgId" = ${orgId} AND type IN ('NFC_SCAN', 'VIEW') AND NOT "repeat" AND "createdAt" >= ${window.from} AND "createdAt" < ${window.to}
-        GROUP BY 1`,
+      empty ? Promise.resolve([]) : this.analytics.tagPerformance(orgId, window.from, window.to, 5),
+      this.analytics.timeseries(orgId, window.from, window.to, undefined, zone),
+      // People at the stand by hour: a tap and the page it opens are one person.
+      this.db.$queryRaw<{ hour: number; n: number }[]>(Prisma.sql`
+        SELECT hour, sum(people)::int AS n FROM (
+          SELECT extract(hour FROM (e."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${zone})::int AS hour, date_trunc('day', (e."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${zone}) AS day, count(DISTINCT ${PERSON}) AS people
+          FROM events e WHERE e."orgId" = ${orgId} AND e.type IN ('NFC_SCAN', 'VIEW') AND e."createdAt" >= ${window.from} AND e."createdAt" < ${window.to} AND ${COUNTED}
+          GROUP BY 1, 2) h
+        GROUP BY 1`),
       this.db.$queryRaw<{ n: number }[]>`
         SELECT count(*)::int AS n FROM lead_activities la JOIN leads l ON l.id = la."leadId"
         WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND la.type = 'MEETING'
@@ -139,24 +143,25 @@ export class OccasionReportService {
 
     // Every day of the occasion, the quiet ones too.
     const byDay = new Map(dayRows.map((r) => [r.day, r]));
-    const leadsByDay = new Map<string, number>();
-    for (const l of leads) leadsByDay.set(dayKey(l.createdAt), (leadsByDay.get(dayKey(l.createdAt)) ?? 0) + 1);
-    const dayList: OccasionReport['days'] = [];
-    for (let t = from.getTime(); t < end.getTime(); t += DAY) {
-      const key = dayKey(new Date(t));
-      dayList.push({ date: key, taps: byDay.get(key)?.taps ?? 0, views: byDay.get(key)?.views ?? 0, leads: leadsByDay.get(key) ?? 0 });
-    }
+    const dayList: OccasionReport['days'] = Array.from({ length: days }, (_, i) => {
+      const key = dayKey(new Date(Date.parse(`${dayKey(o.startsOn)}T00:00:00Z`) + i * DAY));
+      const d = byDay.get(key);
+      return { date: key, taps: d?.people.NFC_SCAN ?? 0, views: d?.people.VIEW ?? 0, leads: d?.LEADS ?? 0 };
+    });
     const hours = Array.from({ length: 24 }, () => 0);
     for (const r of hourRows) hours[r.hour] = r.n;
+
+    // An ordinary day: the people of each day, averaged over all of them, the quiet ones too.
+    const usual = (of: (d: (typeof baseline)[number]) => number) => Math.round((baseline.reduce((n, d) => n + of(d), 0) / BASELINE_DAYS) * 10) / 10;
 
     const person = (u?: { name: string | null; email: string } | null) => (u ? u.name || u.email : null);
 
     return {
       occasion,
       totals: {
-        taps: overview.totals.NFC_SCAN ?? 0,
+        taps: overview.people.NFC_SCAN,
         reached: overview.uniqueVisitors,
-        views: overview.totals.VIEW ?? 0,
+        views: overview.people.VIEW,
         leads: overview.leads,
         meetings: meetings?.n ?? 0,
         contacted: reply?.contacted ?? 0,
@@ -164,9 +169,9 @@ export class OccasionReportService {
         won: { count: won?.n ?? 0, value: won?.value ?? 0 },
       },
       usual: {
-        leads: Math.round((baseline.leads / BASELINE_DAYS) * 10) / 10,
-        taps: Math.round(((baseline.totals.NFC_SCAN ?? 0) / BASELINE_DAYS) * 10) / 10,
-        reached: Math.round((baseline.uniqueVisitors / BASELINE_DAYS) * 10) / 10,
+        leads: usual((d) => d.LEADS),
+        taps: usual((d) => d.people.NFC_SCAN),
+        reached: usual((d) => d.reached),
       },
       days: dayList,
       hours,

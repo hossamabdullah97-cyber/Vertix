@@ -1,30 +1,7 @@
 import type { GoalPeriod } from '@vertex/shared';
+import { localMidnight, offsetMs } from '../common/zone';
 
 const DAY = 86_400_000;
-
-/** How far `zone` is ahead of UTC at `at`, in ms. */
-function offsetMs(zone: string, at: Date): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: zone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).formatToParts(at);
-  const n = (type: string) => Number(parts.find((p) => p.type === type)?.value);
-  return Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')) - (at.getTime() - at.getMilliseconds());
-}
-
-/** The instant a local calendar day starts in `zone`. */
-function localMidnight(zone: string, y: number, m: number, d: number): Date {
-  const guess = Date.UTC(y, m, d);
-  // Twice, so a day on which the clocks change still lands on its own midnight.
-  const first = guess - offsetMs(zone, new Date(guess));
-  return new Date(guess - offsetMs(zone, new Date(first)));
-}
 
 /**
  * The week (from Sunday, the first working day in Egypt) or calendar month

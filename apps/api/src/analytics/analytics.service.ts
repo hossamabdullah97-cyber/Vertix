@@ -2,6 +2,8 @@ import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common'
 import { randomUUID } from 'node:crypto';
 import { Prisma, type TenantContext } from '@vertex/db';
 import { CARD_VIAS } from './card-vias';
+import { CONTACT, COUNTED, LEFT, PERSON, TAP_MS, TARGET, VISIT_MS, isProgram, onCardsOf, targetOf } from './counting';
+import { lastDays } from '../common/zone';
 import { PrismaService } from '../prisma/prisma.service';
 import { WebhookService } from '../integrations/webhook.service';
 import { LIVE_ORG } from '../common/live-org';
@@ -9,8 +11,42 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { CardActivityService } from './card-activity.service';
 
 const EVENT_TYPES = ['VIEW', 'CLICK', 'SAVE', 'SHARE', 'NFC_SCAN'] as const;
-/** Opening a card again within this long is the same view. */
-const VIEW_WINDOW_MS = 30 * 60 * 1000;
+/** What people do with a card. LEFT: they left their details on it. */
+const DID = [...EVENT_TYPES, 'LEFT'] as const;
+type Did = (typeof DID)[number];
+/** A period of more days than this is also read by week. */
+const LONG = 60;
+/** An event kept on a phone with no signal is taken up to this late. */
+const LATE_MS = 7 * 24 * 60 * 60 * 1000;
+
+const zeros = () => Object.fromEntries(DID.map((k) => [k, 0])) as Record<Did, number>;
+
+/** One period in numbers. */
+export interface Measure {
+  /** How many different people did each thing. */
+  people: Record<Did, number>;
+  /** How many times it was done: visits, presses, taps, forms. */
+  times: Record<Did, number>;
+  /** Taps by someone who had tapped the same chip before, of `times.NFC_SCAN`. */
+  repeatTaps: number;
+  /** Different people who did anything at all. */
+  reached: number;
+  /** Every lead added, whoever added it; the ones people left themselves are LEFT. */
+  leads: number;
+}
+export interface Numbers {
+  days: number;
+  zone: string;
+  /** The calendar days, oldest first, the last of them today. */
+  keys: string[];
+  now: Measure;
+  /** As many days before, up to the same hour, so a day half gone is set against half a day. */
+  before: Measure;
+  /** Per day, in the order of `keys`. Someone who came on two days is in both, and once in `now`. */
+  daily: { people: Record<Did, number[]>; times: Record<Did, number[]>; leads: number[] };
+  /** A long period by week, counted back from today: people once a week. */
+  weeks?: { from: string; to: string; people: Record<Did, number>; times: Record<Did, number> }[];
+}
 /** A lead coming back is told to its owner at most this often. */
 export const RETURN_ALERT_MS = 12 * 60 * 60 * 1000;
 
@@ -36,9 +72,11 @@ export class AnalyticsService {
     slug: string,
     type: 'VIEW' | 'CLICK' | 'SAVE' | 'SHARE',
     visitorId: string | undefined,
-    ctx: { ip?: string; userAgent?: string; referrer?: string; metadata?: Record<string, unknown>; viewerId?: string },
+    ctx: { ip?: string; userAgent?: string; referrer?: string; metadata?: Record<string, unknown>; viewerId?: string; ago?: number },
   ): Promise<{ visitorId: string }> {
     const anonymousId = visitorId || randomUUID();
+    // A search engine or a link preview is nobody.
+    if (isProgram(ctx.userAgent)) return { visitorId: anonymousId };
     const card = await this.db.card.findFirst({
       where: { slug, isPublished: true, ...LIVE_ORG },
       select: { id: true, orgId: true, ownerId: true },
@@ -60,29 +98,17 @@ export class AnalyticsService {
           anonymousId,
           device: { userAgent: ctx.userAgent, ip: ctx.ip },
         },
-        select: { id: true },
+        select: { id: true, userId: true },
       });
-      // A view is one look at the card: opening it again (a reload, the back
-      // button, the same link twice) within the half hour is the same look.
-      if (type === 'VIEW') {
-        const recent = await this.db.event.findFirst({
-          where: { cardId: card.id, visitorId: visitor.id, type: 'VIEW', createdAt: { gte: new Date(Date.now() - VIEW_WINDOW_MS) } },
-          select: { id: true },
-        });
-        if (recent) return { visitorId: anonymousId };
-      }
-      await this.db.event.create({
-        data: {
-          orgId: card.orgId,
-          cardId: card.id,
-          visitorId: visitor.id,
-          type,
-          referrer: ctx.referrer,
-          device: { userAgent: ctx.userAgent, ip: ctx.ip },
-          // Non-financial click context (e.g. payment platform + identity).
-          metadata: (ctx.metadata ?? undefined) as never,
-        },
-      });
+      // Signed out since, but a browser of theirs all the same.
+      if (visitor.userId && (await this.isInsider(card, visitor.userId))) return { visitorId: anonymousId };
+
+      // Sent late (no signal at the time): it happened then, by how long ago the phone says.
+      const late = ctx.ago && ctx.ago > 0 ? Math.min(ctx.ago, LATE_MS) : 0;
+      const at = new Date(Date.now() - late);
+      if (!(await this.recordOnce(card, visitor.id, type, at, ctx))) return { visitorId: anonymousId };
+      // Told only as it happens, not hours after.
+      if (late > VISIT_MS) return { visitorId: anonymousId };
 
       // A lead opening the card again is a client thinking about it.
       if (type === 'VIEW') await this.noteReturn(card, visitor.id);
@@ -111,6 +137,35 @@ export class AnalyticsService {
   }
 
   /**
+   * Records an event, unless it is the same act again: a reload, the back
+   * button, the same button pressed twice, or a send repeated because its
+   * answer was lost, within one visit. One at a time per visitor and card, so
+   * two that arrive in the same instant are still one. Returns whether it was new.
+   */
+  private async recordOnce(
+    card: { id: string; orgId: string },
+    visitorId: string,
+    type: 'VIEW' | 'CLICK' | 'SAVE' | 'SHARE',
+    at: Date,
+    ctx: { ip?: string; userAgent?: string; referrer?: string; metadata?: Record<string, unknown> },
+  ): Promise<boolean> {
+    // Two statements in one transaction: the second looks once the first has its turn.
+    const [, made] = await this.db.$transaction([
+      this.db.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${card.id}:${visitorId}`}, 0))`),
+      this.db.$executeRaw(Prisma.sql`
+        INSERT INTO events (id, "orgId", "cardId", "visitorId", type, referrer, device, metadata, "createdAt")
+        SELECT ${randomUUID()}, ${card.orgId}, ${card.id}, ${visitorId}, ${type}::"EventType", ${ctx.referrer ?? null},
+          ${JSON.stringify({ userAgent: ctx.userAgent, ip: ctx.ip })}::jsonb, ${ctx.metadata ? JSON.stringify(ctx.metadata) : null}::jsonb, ${at}
+        WHERE NOT EXISTS (
+          SELECT 1 FROM events e
+          WHERE e."cardId" = ${card.id} AND e."visitorId" = ${visitorId} AND e.type = ${type}::"EventType"
+            AND e."createdAt" > ${new Date(at.getTime() - VISIT_MS)} AND e."createdAt" < ${new Date(at.getTime() + VISIT_MS)}
+            AND ${TARGET} = ${targetOf(type, ctx.metadata)})`),
+    ]);
+    return made > 0;
+  }
+
+  /**
    * A new visit from someone who already left their details on this
    * workspace's cards: their leads remember when they were last here, and
    * whoever looks after them is told (not for the visit they left the details
@@ -124,7 +179,7 @@ export class AnalyticsService {
       });
       for (const lead of leads) {
         await this.db.lead.update({ where: { id: lead.id }, data: { lastVisitAt: now } });
-        if (now.getTime() - lead.createdAt.getTime() < VIEW_WINDOW_MS) continue;
+        if (now.getTime() - lead.createdAt.getTime() < VISIT_MS) continue;
         // Claimed in one statement, so two visits at once tell them once.
         const claimed = await this.db.lead.updateMany({
           where: { id: lead.id, OR: [{ returnAlertAt: null }, { returnAlertAt: { lt: new Date(now.getTime() - RETURN_ALERT_MS) } }] },
@@ -180,217 +235,212 @@ export class AnalyticsService {
     return viewer.role === 'EMPLOYEE' ? viewer.userId : undefined;
   }
 
-  /** The same limit in raw SQL, which bypasses the tenant extension. */
-  private ownCardsSql(mine?: string) {
-    return mine ? Prisma.sql`AND "cardId" IN (SELECT id FROM cards WHERE "ownerId" = ${mine})` : Prisma.empty;
+  /**
+   * Everything a period adds up to, in whole and by calendar day in `zone`,
+   * from one reading, so no two numbers on a page can disagree. `to` itself is
+   * left out: the instant one period ends is the instant the next begins.
+   * Raw SQL bypasses the tenant extension, so the workspace is named here.
+   */
+  private async measure(orgId: string, from: Date, to: Date, zone: string, mine?: string, weeksTo?: string): Promise<{ all: Measure; byDay: Map<string, Measure> }> {
+    // The day it was there; or, by week, the last day of the week counted back from `weeksTo`.
+    const local = (at: Prisma.Sql) => Prisma.sql`(((${at} AT TIME ZONE 'UTC') AT TIME ZONE ${zone})::date)`;
+    const bucket = (at: Prisma.Sql) =>
+      weeksTo ? Prisma.sql`to_char(${weeksTo}::date - ((${weeksTo}::date - ${local(at)}) / 7) * 7, 'YYYY-MM-DD')` : Prisma.sql`to_char(${local(at)}, 'YYYY-MM-DD')`;
+    const [events, leads] = await Promise.all([
+      this.db.$queryRaw<{ day: string | null; type: Did | null; people: number; times: number; repeats: number }[]>(Prisma.sql`
+        SELECT day, type, count(DISTINCT person)::int AS people, count(*)::int AS times, count(*) FILTER (WHERE again)::int AS repeats
+        FROM (
+          SELECT ${bucket(Prisma.sql`e."createdAt"`)} AS day, e.type::text AS type, ${PERSON} AS person, e."repeat" AS again
+          FROM events e
+          WHERE e."orgId" = ${orgId} AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED} ${onCardsOf(mine)}
+        ) x
+        GROUP BY GROUPING SETS ((day, type), (day), (type), ())`),
+      this.db.$queryRaw<{ day: string | null; people: number; times: number; leads: number }[]>(Prisma.sql`
+        SELECT day, count(DISTINCT who) FILTER (WHERE theirs)::int AS people, count(*) FILTER (WHERE theirs)::int AS times, count(*)::int AS leads
+        FROM (
+          SELECT ${bucket(Prisma.sql`l."createdAt"`)} AS day, ${CONTACT} AS who, coalesce(${LEFT}, false) AS theirs
+          FROM leads l
+          WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."createdAt" >= ${from} AND l."createdAt" < ${to}
+            ${mine ? Prisma.sql`AND (l."assignedTo" = ${mine} OR l."cardId" IN (SELECT id FROM cards WHERE "ownerId" = ${mine}))` : Prisma.empty}
+        ) x
+        GROUP BY GROUPING SETS ((day), ())`),
+    ]);
+    const none = (): Measure => ({ people: zeros(), times: zeros(), repeatTaps: 0, reached: 0, leads: 0 });
+    const all = none();
+    const byDay = new Map<string, Measure>();
+    const of = (day: string | null) => {
+      if (day === null) return all;
+      let m = byDay.get(day);
+      if (!m) byDay.set(day, (m = none()));
+      return m;
+    };
+    for (const r of events) {
+      const m = of(r.day);
+      if (r.type === null) m.reached = r.people;
+      else {
+        m.people[r.type] = r.people;
+        m.times[r.type] = r.times;
+        if (r.type === 'NFC_SCAN') m.repeatTaps = r.repeats;
+      }
+    }
+    for (const r of leads) {
+      const m = of(r.day);
+      m.people.LEFT = r.people;
+      m.times.LEFT = r.times;
+      m.leads = r.leads;
+    }
+    return { all, byDay };
+  }
+
+  /** The last `days` calendar days where the reader is, against as many before them. */
+  async numbers(orgId: string, days: number, zone: string, mine?: string, now = new Date()): Promise<Numbers> {
+    const { from, before, keys } = lastDays(zone, days, now);
+    const until = new Date(Math.min(before.getTime() + (now.getTime() - from.getTime()), from.getTime()));
+    // Up to the next instant: what happened this very moment is in.
+    const to = new Date(now.getTime() + 1);
+    const [cur, prev, byWeek] = await Promise.all([
+      this.measure(orgId, from, to, zone, mine),
+      this.measure(orgId, before, until, zone, mine),
+      days > LONG ? this.measure(orgId, from, to, zone, mine, keys.at(-1)) : null,
+    ]);
+    const weeks: NonNullable<Numbers['weeks']> = [];
+    for (let end = keys.length - 1; byWeek && end >= 0; end -= 7) {
+      const w = byWeek.byDay.get(keys[end]!);
+      weeks.unshift({ from: keys[Math.max(0, end - 6)]!, to: keys[end]!, people: w?.people ?? zeros(), times: w?.times ?? zeros() });
+    }
+    const per = (pick: (m: Measure) => number) => keys.map((k) => (cur.byDay.has(k) ? pick(cur.byDay.get(k)!) : 0));
+    const each = (side: 'people' | 'times') => Object.fromEntries(DID.map((d) => [d, per((m) => m[side][d])])) as Record<Did, number[]>;
+    return { days, zone, keys, now: cur.all, before: prev.all, daily: { people: each('people'), times: each('times'), leads: per((m) => m.leads) }, ...(byWeek ? { weeks } : {}) };
   }
 
   async overview(orgId: string, from: Date, to: Date, mine?: string) {
-    // Per-type counts via groupBy (orgId auto-injected by the tenant extension).
-    const range = { createdAt: { gte: from, lte: to }, ...(mine ? { card: { ownerId: mine } } : {}) };
+    const { all } = await this.measure(orgId, from, to, 'UTC', mine);
+    const totals = Object.fromEntries(EVENT_TYPES.map((t) => [t, all.times[t]])) as Record<string, number>;
     // A chip's taps count the people who tapped it; their later taps are repeats.
-    const [grouped, repeatTaps] = await Promise.all([
-      this.db.event.groupBy({ by: ['type'], where: { ...range, repeat: false }, _count: { _all: true } }),
-      this.db.event.count({ where: { ...range, type: 'NFC_SCAN', repeat: true } }),
-    ]);
-
-    const totals: Record<string, number> = {};
-    for (const t of EVENT_TYPES) totals[t] = 0;
-    for (const g of grouped) totals[g.type] = g._count._all;
-
-    // Unique visitors via raw SQL — must filter orgId explicitly (raw bypasses the extension).
-    const uv = await this.db.$queryRaw<Array<{ count: number }>>(Prisma.sql`
-      SELECT count(DISTINCT "visitorId")::int AS count
-      FROM events
-      WHERE "orgId" = ${orgId}
-        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
-        AND "visitorId" IS NOT NULL
-        ${this.ownCardsSql(mine)}
-    `);
-
-    const leads = await this.db.lead.count({
-      where: {
-        createdAt: { gte: from, lte: to },
-        ...(mine ? { OR: [{ assignedTo: mine }, { card: { ownerId: mine } }] } : {}),
-      },
-    });
-
+    totals.NFC_SCAN = all.times.NFC_SCAN - all.repeatTaps;
     return {
       totals,
-      repeatTaps,
-      uniqueVisitors: uv[0]?.count ?? 0,
-      leads,
+      people: all.people,
+      repeatTaps: all.repeatTaps,
+      uniqueVisitors: all.reached,
+      leads: all.leads,
       from: from.toISOString(),
       to: to.toISOString(),
     };
   }
 
-  async timeseries(orgId: string, from: Date, to: Date, mine?: string) {
-    const rows = await this.db.$queryRaw<
-      Array<{ day: Date; type: string; count: number }>
-    >(Prisma.sql`
-      SELECT date_trunc('day', "createdAt") AS day, type, count(*)::int AS count
-      FROM events
-      WHERE "orgId" = ${orgId}
-        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
-        AND NOT "repeat"
-        ${this.ownCardsSql(mine)}
-      GROUP BY day, type
-      ORDER BY day ASC
-    `);
-
-    // The leads of each day beside them, so a chart of leads needs no list of them.
-    const leads = await this.db.$queryRaw<Array<{ day: Date; count: number }>>(Prisma.sql`
-      SELECT date_trunc('day', "createdAt") AS day, count(*)::int AS count
-      FROM leads
-      WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL
-        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
-        ${mine ? Prisma.sql`AND ("assignedTo" = ${mine} OR "cardId" IN (SELECT id FROM cards WHERE "ownerId" = ${mine}))` : Prisma.empty}
-      GROUP BY day
-    `);
-
-    const byDay = new Map<string, Record<string, number>>();
-    for (const r of [...rows, ...leads.map((l) => ({ ...l, type: 'LEADS' }))]) {
-      const key = r.day.toISOString().slice(0, 10);
-      if (!byDay.has(key)) {
-        byDay.set(key, { VIEW: 0, CLICK: 0, SAVE: 0, SHARE: 0, NFC_SCAN: 0, LEADS: 0 });
-      }
-      byDay.get(key)![r.type] = r.count;
-    }
-    return Array.from(byDay.entries()).map(([day, counts]) => ({
-      day,
-      ...counts,
-    }));
+  /** Per day of `zone`; days on which nothing happened are left out. */
+  async timeseries(orgId: string, from: Date, to: Date, mine?: string, zone = 'UTC') {
+    const { byDay } = await this.measure(orgId, from, to, zone, mine);
+    return [...byDay.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([day, m]) => ({
+        day,
+        VIEW: m.times.VIEW,
+        CLICK: m.times.CLICK,
+        SAVE: m.times.SAVE,
+        SHARE: m.times.SHARE,
+        NFC_SCAN: m.times.NFC_SCAN - m.repeatTaps,
+        LEADS: m.leads,
+        people: m.people,
+        reached: m.reached,
+      }));
   }
 
-  /** Lifetime event counts for a single card, keyed by event type. */
-  async cardStats(cardId: string, mine?: string) {
+  /** Every card over its whole life, and all of them together under "_": how many people did each thing, and how many times. */
+  async allCards(orgId: string, mine?: string, cardId?: string) {
+    const only = cardId ? Prisma.sql`AND e."cardId" = ${cardId}` : Prisma.empty;
+    const [events, left] = await Promise.all([
+      this.db.$queryRaw<{ card: string; type: Did; people: number; times: number; repeats: number }[]>(Prisma.sql`
+        SELECT coalesce(card, '_') AS card, type, count(DISTINCT person)::int AS people, count(*)::int AS times, count(*) FILTER (WHERE again)::int AS repeats
+        FROM (
+          SELECT e."cardId" AS card, e.type::text AS type, ${PERSON} AS person, e."repeat" AS again
+          FROM events e JOIN cards c ON c.id = e."cardId" AND c."deletedAt" IS NULL
+          WHERE e."orgId" = ${orgId} AND ${COUNTED} ${onCardsOf(mine)} ${only}
+        ) x
+        GROUP BY GROUPING SETS ((card, type), (type))`),
+      this.db.$queryRaw<{ card: string; people: number; times: number }[]>(Prisma.sql`
+        SELECT coalesce(card, '_') AS card, count(DISTINCT who)::int AS people, count(*)::int AS times FROM (
+        SELECT l."cardId" AS card, ${CONTACT} AS who
+        FROM leads l JOIN cards c ON c.id = l."cardId" AND c."deletedAt" IS NULL WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."cardId" IS NOT NULL AND ${LEFT}
+          ${mine ? Prisma.sql`AND l."cardId" IN (SELECT id FROM cards WHERE "ownerId" = ${mine})` : Prisma.empty}
+          ${cardId ? Prisma.sql`AND l."cardId" = ${cardId}` : Prisma.empty}
+        ) x GROUP BY GROUPING SETS ((card), ())`),
+    ]);
+    const out: Record<string, Pick<Measure, 'people' | 'times' | 'repeatTaps'>> = {};
+    const of = (id: string) => (out[id] ??= { people: zeros(), times: zeros(), repeatTaps: 0 });
+    for (const r of events) {
+      of(r.card).people[r.type] = r.people;
+      of(r.card).times[r.type] = r.times;
+      if (r.type === 'NFC_SCAN') of(r.card).repeatTaps = r.repeats;
+    }
+    for (const r of left) {
+      of(r.card).people.LEFT = r.people;
+      of(r.card).times.LEFT = r.times;
+    }
+    return out;
+  }
+
+  /** Lifetime counts for a single card, keyed by event type; `people` counts each person once. */
+  async cardStats(orgId: string, cardId: string, mine?: string) {
     if (mine && !(await this.db.card.findFirst({ where: { id: cardId, ownerId: mine }, select: { id: true } }))) {
       throw new NotFoundException('Card not found');
     }
-    const grouped = await this.db.event.groupBy({
-      by: ['type'],
-      where: { cardId, repeat: false },
-      _count: { _all: true },
-    });
-    const counts: Record<string, number> = {
-      VIEW: 0,
-      CLICK: 0,
-      SAVE: 0,
-      SHARE: 0,
-      NFC_SCAN: 0,
-    };
-    for (const g of grouped) counts[g.type] = g._count._all;
-    return counts;
+    const c = (await this.allCards(orgId, mine, cardId))[cardId] ?? { people: zeros(), times: zeros(), repeatTaps: 0 };
+    return { VIEW: c.times.VIEW, CLICK: c.times.CLICK, SAVE: c.times.SAVE, SHARE: c.times.SHARE, NFC_SCAN: c.times.NFC_SCAN - c.repeatTaps, people: c.people };
   }
 
-  async topCards(from: Date, to: Date, limit = 5, mine?: string) {
-    const grouped = await this.db.event.groupBy({
-      by: ['cardId'],
-      where: { createdAt: { gte: from, lte: to }, cardId: { not: null }, repeat: false, ...(mine ? { card: { ownerId: mine } } : {}) },
-      _count: { _all: true },
-      orderBy: { _count: { cardId: 'desc' } },
-      take: limit,
-    });
-    const ids = grouped.map((g) => g.cardId!).filter(Boolean);
-    const cards = await this.db.card.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, slug: true },
-    });
-    const slugById = new Map(cards.map((c) => [c.id, c.slug]));
-    return grouped.map((g) => ({
-      cardId: g.cardId,
-      // null: the card has since been deleted (the page says so in its language).
-      slug: slugById.get(g.cardId!) ?? null,
-      events: g._count._all,
-    }));
+  /** The cards most people opened. */
+  async topCards(orgId: string, from: Date, to: Date, limit = 5, mine?: string) {
+    const rows = await this.db.$queryRaw<{ cardId: string; slug: string | null; people: number; events: number }[]>(Prisma.sql`
+      SELECT e."cardId", max(c.slug) FILTER (WHERE c."deletedAt" IS NULL) AS slug, count(DISTINCT ${PERSON})::int AS people, count(*)::int AS events
+      FROM events e LEFT JOIN cards c ON c.id = e."cardId"
+      WHERE e."orgId" = ${orgId} AND e."cardId" IS NOT NULL AND e.type = 'VIEW' AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED} ${onCardsOf(mine)}
+      GROUP BY 1 ORDER BY people DESC, events DESC, 1 LIMIT ${limit}`);
+    // slug null: the card has since been deleted (the page says so in its language).
+    return rows;
   }
 
   /**
-   * Per-chip performance: how many taps each piece of hardware produced, how
-   * many distinct people were behind them, and how many clients came of it.
-   *
-   * Visitors are counted distinctly rather than as taps, because a chip tapped
-   * twenty times by its own owner has reached one person, not twenty.
+   * Per-chip performance: how many people each piece of hardware reached, how
+   * many taps that took, and how many clients came of it. A chip tapped twenty
+   * times by one person has reached one person, not twenty.
    */
-  async tagPerformance(from: Date, to: Date, limit = 50, mine?: string) {
+  async tagPerformance(orgId: string, from: Date, to: Date, limit = 50, mine?: string) {
     // A member's chips are the ones handed to them.
-    const own = mine
-      ? (await this.db.nfcTag.findMany({ where: { assignedUserId: mine }, select: { id: true } })).map((t) => t.id)
-      : null;
-    const scans = await this.db.event.groupBy({
-      by: ['tagId'],
-      where: { createdAt: { gte: from, lte: to }, tagId: own ? { in: own } : { not: null }, type: 'NFC_SCAN' },
-      _count: { _all: true },
-      orderBy: { _count: { tagId: 'desc' } },
-      take: limit,
+    const rows = await this.db.$queryRaw<{ tagId: string; people: number; scans: number; repeats: number; leads: number }[]>(Prisma.sql`
+      SELECT e."tagId", count(DISTINCT ${PERSON})::int AS people, count(*) FILTER (WHERE NOT e."repeat")::int AS scans, count(*) FILTER (WHERE e."repeat")::int AS repeats,
+        (SELECT count(DISTINCT ${CONTACT})::int FROM leads l WHERE l."tagId" = e."tagId" AND l."deletedAt" IS NULL AND l."createdAt" >= ${from} AND l."createdAt" < ${to}) AS leads
+      FROM events e
+      WHERE e."orgId" = ${orgId} AND e."tagId" IS NOT NULL AND e.type = 'NFC_SCAN' AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED}
+        ${mine ? Prisma.sql`AND e."tagId" IN (SELECT id FROM nfc_tags WHERE "assignedUserId" = ${mine})` : Prisma.empty}
+      GROUP BY e."tagId" ORDER BY people DESC, count(*) DESC, e."tagId" LIMIT ${limit}`);
+    if (!rows.length) return [];
+    const tags = await this.db.nfcTag.findMany({
+      where: { id: { in: rows.map((r) => r.tagId) } },
+      select: {
+        id: true,
+        uid: true,
+        hardwareType: true,
+        lastScanAt: true,
+        assignedUser: { select: { id: true, name: true, email: true } },
+        card: { select: { id: true, slug: true } },
+      },
     });
-    const tagIds = scans.map((g) => g.tagId!).filter(Boolean);
-    if (tagIds.length === 0) return [];
-
-    const [tags, visitorRows, leadRows, repeatRows] = await Promise.all([
-      this.db.nfcTag.findMany({
-        where: { id: { in: tagIds } },
-        select: {
-          id: true,
-          uid: true,
-          hardwareType: true,
-          lastScanAt: true,
-          assignedUser: { select: { id: true, name: true, email: true } },
-          card: { select: { id: true, slug: true } },
-        },
-      }),
-      // groupBy cannot count distinct, so the visitor pairs are reduced here.
-      this.db.event.findMany({
-        where: {
-          tagId: { in: tagIds },
-          type: 'NFC_SCAN',
-          visitorId: { not: null },
-          createdAt: { gte: from, lte: to },
-        },
-        select: { tagId: true, visitorId: true },
-        distinct: ['tagId', 'visitorId'],
-      }),
-      this.db.lead.groupBy({
-        by: ['tagId'],
-        where: { tagId: { in: tagIds }, createdAt: { gte: from, lte: to } },
-        _count: { _all: true },
-      }),
-      this.db.event.groupBy({
-        by: ['tagId'],
-        where: { tagId: { in: tagIds }, type: 'NFC_SCAN', repeat: true, createdAt: { gte: from, lte: to } },
-        _count: { _all: true },
-      }),
-    ]);
-    const repeatsByTag = new Map(repeatRows.map((r) => [r.tagId!, r._count._all]));
-
-    const visitorsByTag = new Map<string, number>();
-    for (const row of visitorRows) {
-      if (!row.tagId) continue;
-      visitorsByTag.set(row.tagId, (visitorsByTag.get(row.tagId) ?? 0) + 1);
-    }
-    const leadsByTag = new Map(leadRows.map((r) => [r.tagId!, r._count._all]));
     const tagById = new Map(tags.map((t) => [t.id, t]));
-
-    return scans.map((g) => {
-      const tag = tagById.get(g.tagId!);
+    return rows.map((r) => {
+      const tag = tagById.get(r.tagId);
       return {
-        tagId: g.tagId,
+        tagId: r.tagId,
         uid: tag?.uid ?? null,
         hardwareType: tag?.hardwareType ?? null,
-        holder: tag?.assignedUser
-          ? {
-              id: tag.assignedUser.id,
-              name: tag.assignedUser.name,
-              email: tag.assignedUser.email,
-            }
-          : null,
+        holder: tag?.assignedUser ?? null,
         cardSlug: tag?.card?.slug ?? null,
         // Taps by people new to the chip, and the repeat taps of people who had been.
-        scans: g._count._all - (repeatsByTag.get(g.tagId!) ?? 0),
-        repeats: repeatsByTag.get(g.tagId!) ?? 0,
-        visitors: visitorsByTag.get(g.tagId!) ?? 0,
-        leads: leadsByTag.get(g.tagId!) ?? 0,
+        scans: r.scans,
+        repeats: r.repeats,
+        visitors: r.people,
+        leads: r.leads,
         lastScanAt: tag?.lastScanAt?.toISOString() ?? null,
       };
     });
@@ -402,114 +452,62 @@ export class AnalyticsService {
    *
    * A client is credited to whoever brought them: the holder of the chip that
    * was tapped (NfcTag.assignedUserId, so a member is credited for the chip in
-   * their pocket even on someone else's card), and otherwise the owner of the
-   * card whose link, QR code or form they came through. Members with a card
-   * but no chip are ranked too.
+   * their pocket even on someone else's card), otherwise the owner of the card
+   * whose link, QR code or form they came through, otherwise whoever added
+   * them (a paper card scanned, a name typed in). Members with a card but no
+   * chip are ranked too.
    *
    * Ordered by clients won, then clients, then people reached: a member whose
    * card is opened constantly but closes nothing should not lead the table.
    */
   async memberPerformance(orgId: string, from: Date, to: Date, mine?: string) {
-    // A member sees their own line, not how colleagues are doing.
-    const [tags, cards] = await Promise.all([
-      this.db.nfcTag.findMany({
-        where: { assignedUserId: mine ?? { not: null } },
-        select: { id: true, assignedUserId: true },
-      }),
-      this.db.card.findMany({ where: mine ? { ownerId: mine } : {}, select: { id: true, ownerId: true } }),
+    const own = (who: Prisma.Sql) => (mine ? Prisma.sql`AND ${who} = ${mine}` : Prisma.empty);
+    const [holders, reached, leads] = await Promise.all([
+      this.db.$queryRaw<{ who: string; tags: number }[]>(Prisma.sql`
+        SELECT who, sum(tags)::int AS tags FROM (
+          SELECT "assignedUserId" AS who, count(*) AS tags FROM nfc_tags WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL AND "assignedUserId" IS NOT NULL GROUP BY 1
+          UNION ALL SELECT DISTINCT "ownerId", 0 FROM cards WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL
+        ) h WHERE true ${own(Prisma.sql`who`)} GROUP BY who`),
+      // Someone who tapped the chip and later opened the link is one person reached. The
+      // page a colleague's chip opened is that colleague's visitor, not the card owner's.
+      this.db.$queryRaw<{ who: string; people: number; scans: number }[]>(Prisma.sql`
+        SELECT who, count(DISTINCT person)::int AS people, count(*) FILTER (WHERE first)::int AS scans FROM (
+          SELECT t."assignedUserId" AS who, ${PERSON} AS person, NOT e."repeat" AS first
+          FROM events e JOIN nfc_tags t ON t.id = e."tagId"
+          WHERE e."orgId" = ${orgId} AND e.type = 'NFC_SCAN' AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED}
+          UNION ALL
+          SELECT c."ownerId", ${PERSON}, false
+          FROM events e JOIN cards c ON c.id = e."cardId"
+          WHERE e."orgId" = ${orgId} AND e.type = 'VIEW' AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED}
+            AND NOT EXISTS (
+              SELECT 1 FROM events tap JOIN nfc_tags ct ON ct.id = tap."tagId"
+              WHERE tap."visitorId" = e."visitorId" AND tap."cardId" = e."cardId" AND tap.type = 'NFC_SCAN'
+                AND tap."createdAt" <= e."createdAt" AND tap."createdAt" > e."createdAt" - ${`${TAP_MS} milliseconds`}::interval
+                AND ct."assignedUserId" <> c."ownerId")
+        ) r WHERE who IS NOT NULL ${own(Prisma.sql`who`)} GROUP BY who`),
+      this.db.$queryRaw<{ who: string; leads: number; won: number; value: number }[]>(Prisma.sql`
+        SELECT who, count(*)::int AS leads, count(*) FILTER (WHERE won)::int AS won, coalesce(sum(value) FILTER (WHERE won), 0)::float8 AS value FROM (
+          SELECT coalesce(t."assignedUserId", c."ownerId", l."assignedTo") AS who, coalesce(s."isWon", false) AS won, l.value
+          FROM leads l LEFT JOIN nfc_tags t ON t.id = l."tagId" LEFT JOIN cards c ON c.id = l."cardId" LEFT JOIN pipeline_stages s ON s.id = l."stageId"
+          WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."createdAt" >= ${from} AND l."createdAt" < ${to}
+        ) x WHERE who IS NOT NULL ${own(Prisma.sql`who`)} GROUP BY who`),
     ]);
-    if (tags.length === 0 && cards.length === 0) return [];
-
-    const tagIds = tags.map((t) => t.id);
-    const cardIds = cards.map((c) => c.id);
-    const holderByTag = new Map(tags.map((t) => [t.id, t.assignedUserId!]));
-    const ownerByCard = new Map(cards.map((c) => [c.id, c.ownerId]));
-    const userIds = [...new Set([...holderByTag.values(), ...ownerByCard.values()])];
-
-    // The stage a lead sits in is how this product records a win, so the won
-    // stages have to be resolved before the leads can be judged.
-    const wonStages = await this.db.pipelineStage.findMany({
-      where: { orgId, isWon: true },
-      select: { id: true },
-    });
-    const wonStageIds = new Set(wonStages.map((s) => s.id));
-
-    const [users, scanRows, tagVisitors, cardVisitors, leads] = await Promise.all([
-      this.db.user.findMany({
-        where: { id: { in: userIds } },
-        select: { id: true, name: true, email: true, avatarUrl: true },
-      }),
-      this.db.event.groupBy({
-        by: ['tagId'],
-        where: { tagId: { in: tagIds }, type: 'NFC_SCAN', repeat: false, createdAt: { gte: from, lte: to } },
-        _count: { _all: true },
-      }),
-      this.db.event.findMany({
-        where: { tagId: { in: tagIds }, type: 'NFC_SCAN', visitorId: { not: null }, createdAt: { gte: from, lte: to } },
-        select: { tagId: true, visitorId: true },
-        distinct: ['tagId', 'visitorId'],
-      }),
-      // People who opened a member's card some other way (link, QR code).
-      this.db.event.findMany({
-        where: { cardId: { in: cardIds }, tagId: null, type: 'VIEW', visitorId: { not: null }, createdAt: { gte: from, lte: to } },
-        select: { cardId: true, visitorId: true },
-        distinct: ['cardId', 'visitorId'],
-      }),
-      this.db.lead.findMany({
-        where: { OR: [{ tagId: { in: tagIds } }, { cardId: { in: cardIds } }], createdAt: { gte: from, lte: to } },
-        select: { tagId: true, cardId: true, stageId: true, value: true },
-      }),
-    ]);
-
-    interface Row {
-      user: { id: string; name: string | null; email: string; avatarUrl: string | null };
-      tags: number;
-      scans: number;
-      visitors: number;
-      leads: number;
-      wonLeads: number;
-      wonValue: number;
-    }
-    const byUser = new Map<string, Row>(
-      users.map((u) => [
-        u.id,
-        { user: { id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl ?? null }, tags: 0, scans: 0, visitors: 0, leads: 0, wonLeads: 0, wonValue: 0 },
-      ]),
-    );
-    const rowOf = (userId: string | undefined) => (userId ? byUser.get(userId) : undefined);
-
-    for (const tag of tags) {
-      const row = rowOf(tag.assignedUserId!);
-      if (row) row.tags += 1;
-    }
-    for (const g of scanRows) {
-      const row = rowOf(holderByTag.get(g.tagId!));
-      if (row) row.scans += g._count._all;
-    }
-    // A person who tapped the chip and later opened the link is one person reached.
-    const reached = new Map<string, Set<string>>();
-    const reach = (userId: string | undefined, visitorId: string | null) => {
-      if (!userId || !visitorId || !byUser.has(userId)) return;
-      if (!reached.has(userId)) reached.set(userId, new Set());
-      reached.get(userId)!.add(visitorId);
-    };
-    for (const v of tagVisitors) reach(holderByTag.get(v.tagId!), v.visitorId);
-    for (const v of cardVisitors) reach(ownerByCard.get(v.cardId!), v.visitorId);
-    for (const [userId, people] of reached) byUser.get(userId)!.visitors = people.size;
-    for (const lead of leads) {
-      // The chip that was tapped wins; a tag outside this list falls back to the card.
-      const row = rowOf((lead.tagId && holderByTag.get(lead.tagId)) || (lead.cardId ? ownerByCard.get(lead.cardId) : undefined));
-      if (!row) continue;
-      row.leads += 1;
-      if (lead.stageId && wonStageIds.has(lead.stageId)) {
-        row.wonLeads += 1;
-        row.wonValue += lead.value;
-      }
-    }
-
-    return [...byUser.values()].sort(
-      (a, b) => b.wonLeads - a.wonLeads || b.leads - a.leads || b.visitors - a.visitors,
-    );
+    const ids = [...new Set([...holders, ...reached, ...leads].map((r) => r.who))];
+    if (!ids.length) return [];
+    const users = await this.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true, avatarUrl: true } });
+    const by = <T extends { who: string }>(rows: T[]) => new Map(rows.map((r) => [r.who, r]));
+    const [h, r, l] = [by(holders), by(reached), by(leads)];
+    return users
+      .map((u) => ({
+        user: { id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl ?? null },
+        tags: h.get(u.id)?.tags ?? 0,
+        scans: r.get(u.id)?.scans ?? 0,
+        visitors: r.get(u.id)?.people ?? 0,
+        leads: l.get(u.id)?.leads ?? 0,
+        wonLeads: l.get(u.id)?.won ?? 0,
+        wonValue: l.get(u.id)?.value ?? 0,
+      }))
+      .sort((a, b) => b.wonLeads - a.wonLeads || b.leads - a.leads || b.visitors - a.visitors);
   }
 
   /**
@@ -519,15 +517,15 @@ export class AnalyticsService {
    * with the visit.
    */
   async links(orgId: string, from: Date, to: Date, mine?: string) {
-    const rows = await this.db.$queryRaw<Array<{ kind: string | null; type: string | null; action: string | null; platform: string | null; count: number }>>(Prisma.sql`
-      SELECT metadata->>'kind' AS kind, metadata->>'type' AS type, metadata->>'actionId' AS action, metadata->>'platform' AS platform, count(*)::int AS count
-      FROM events
-      WHERE "orgId" = ${orgId} AND type = 'CLICK'
-        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
-        AND metadata IS NOT NULL
-        ${this.ownCardsSql(mine)}
+    const rows = await this.db.$queryRaw<Array<{ kind: string | null; type: string | null; action: string | null; platform: string | null; count: number; people: number }>>(Prisma.sql`
+      SELECT e.metadata->>'kind' AS kind, e.metadata->>'type' AS type, e.metadata->>'actionId' AS action, e.metadata->>'platform' AS platform, count(*)::int AS count, count(DISTINCT ${PERSON})::int AS people
+      FROM events e
+      WHERE e."orgId" = ${orgId} AND e.type = 'CLICK'
+        AND e."createdAt" >= ${from} AND e."createdAt" < ${to}
+        AND e.metadata IS NOT NULL AND ${COUNTED}
+        ${onCardsOf(mine)}
       GROUP BY 1, 2, 3, 4
-      ORDER BY count DESC
+      ORDER BY people DESC, count DESC
       LIMIT 200
     `);
     const ids = rows.flatMap((r) => (r.action ? [r.action] : []));
@@ -540,12 +538,12 @@ export class AnalyticsService {
         `)
       : [];
     const byId = new Map(actions.map((a) => [a.id, a]));
-    type Tapped = { type: string; platform: string | null; url: string | null; count: number };
+    type Tapped = { type: string; platform: string | null; url: string | null; count: number; people: number };
     return rows.flatMap((r): Tapped[] => {
-      if (r.kind === 'payment') return r.platform ? [{ type: 'PAYMENT', platform: r.platform, url: null, count: r.count }] : [];
+      if (r.kind === 'payment') return r.platform ? [{ type: 'PAYMENT', platform: r.platform, url: null, count: r.count, people: r.people }] : [];
       const action = r.action ? byId.get(r.action) : undefined;
       const type = action?.type ?? r.type;
-      return type ? [{ type, platform: null, url: action?.url ?? null, count: r.count }] : [];
+      return type ? [{ type, platform: null, url: action?.url ?? null, count: r.count, people: r.people }] : [];
     });
   }
 
@@ -555,14 +553,14 @@ export class AnalyticsService {
    * The request's own referrer says nothing: it is always the card's page.
    */
   async referrers(orgId: string, from: Date, to: Date, limit = 6, mine?: string) {
-    return this.db.$queryRaw<Array<{ referrer: string; events: number }>>(Prisma.sql`
-      SELECT CASE WHEN metadata->>'via' IN (${Prisma.join([...CARD_VIAS])}) THEN metadata->>'via' ELSE COALESCE(NULLIF(left(metadata->>'from', 100), ''), 'direct') END AS referrer, count(*)::int AS events
-      FROM events
-      WHERE "orgId" = ${orgId} AND type = 'VIEW'
-        AND "createdAt" >= ${from} AND "createdAt" <= ${to}
-        ${this.ownCardsSql(mine)}
+    return this.db.$queryRaw<Array<{ referrer: string; events: number; people: number }>>(Prisma.sql`
+      SELECT CASE WHEN e.metadata->>'via' IN (${Prisma.join([...CARD_VIAS])}) THEN e.metadata->>'via' ELSE COALESCE(NULLIF(left(e.metadata->>'from', 100), ''), 'direct') END AS referrer, count(*)::int AS events, count(DISTINCT ${PERSON})::int AS people
+      FROM events e
+      WHERE e."orgId" = ${orgId} AND e.type = 'VIEW'
+        AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED}
+        ${onCardsOf(mine)}
       GROUP BY 1
-      ORDER BY events DESC
+      ORDER BY people DESC, events DESC
       LIMIT ${limit}
     `);
   }

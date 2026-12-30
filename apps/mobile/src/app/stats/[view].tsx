@@ -1,18 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BarRow } from '@/components/charts';
 import { Face } from '@/components/Face';
 import { Badge, Button, Card, Divider, Empty, Ghost, Icon, ListItem, Notice, Row, Screen, SectionTitle, Segmented, Text } from '@/components/ui';
-import { api } from '@/lib/api';
 import { ltr, type FullCard } from '@/lib/card-editor';
 import { cardName } from '@/lib/cards';
 import { number, relative } from '@/lib/format';
 import { currentLang } from '@/lib/i18n';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
-import { periodWindows, shareOf } from '@/web/analytics';
+import { shareOf, startOf, type CardNumbers, type Did } from '@/web/analytics';
 import { formatMoney, sourceMeta, stageKey, type Stage } from '@/web/crm';
 import type { LeadSummary } from '@/web/lead-lists';
 
@@ -24,7 +23,7 @@ export default function StatsView() {
   const { view, days } = useLocalSearchParams<{ view: View4; days?: string }>();
   const { t } = useTranslation('analytics');
   const [period, setPeriod] = useState<string>(PERIODS.includes(days as '7') ? days! : '30');
-  const from = `?from=${encodeURIComponent(periodWindows(Number(period)).from.toISOString())}`;
+  const from = `?from=${encodeURIComponent(startOf(Number(period)).toISOString())}`;
   return (
     <>
       <Stack.Screen options={{ title: t(`views.${view}`) }} />
@@ -32,7 +31,7 @@ export default function StatsView() {
         <Cards />
       ) : (
         <Shown
-          path={view === 'chips' ? `/analytics/nfc-tags${from}` : view === 'team' ? `/analytics/members${from}` : `/leads/summary${from}`}
+          path={view === 'chips' ? `/analytics/nfc-tags${from}&limit=500` : view === 'team' ? `/analytics/members${from}` : `/leads/summary${from}`}
           head={<Segmented value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ value: p as string, label: t(`period.d${p}`) }))} />}
           draw={(data) => (view === 'chips' ? <Chips rows={data as ChipRow[]} /> : view === 'team' ? <Team rows={data as MemberRow[]} /> : <Leads summary={data as LeadSummary} />)}
         />
@@ -71,39 +70,21 @@ function Figures({ items }: { items: { label: string; value: string }[] }) {
   );
 }
 
-type CardStats = Record<'VIEW' | 'CLICK' | 'SAVE' | 'SHARE' | 'NFC_SCAN', number>;
-/** Every card over its whole life: the API keeps a card's counts that way. */
+/** Every card over its whole life, in people: whoever opened one ten times is one. */
 function Cards() {
   const { t } = useTranslation('analytics');
   const cards = useApi<FullCard[]>('/cards');
   const summary = useApi<LeadSummary>('/leads/summary');
-  const [stats, setStats] = useState<Record<string, CardStats | null>>({});
-  const ids = (cards.data ?? []).map((x) => x.id).join(',');
-  useEffect(() => {
-    let alive = true;
-    const queue = ids ? ids.split(',') : [];
-    // A few at a time: a workspace may have a hundred cards.
-    const worker = async () => {
-      for (let id = queue.shift(); id && alive; id = queue.shift()) {
-        const at = id;
-        const s = await api<CardStats>(`/analytics/cards/${at}`).catch(() => null);
-        if (alive) setStats((all) => ({ ...all, [at]: s }));
-      }
-    };
-    void Promise.all([0, 1, 2, 3].map(worker));
-    return () => {
-      alive = false;
-    };
-  }, [ids]);
-  const rows = [...(cards.data ?? [])].sort((a, b) => (stats[b.id]?.VIEW ?? -1) - (stats[a.id]?.VIEW ?? -1));
+  const stats = useApi<Record<string, CardNumbers>>('/analytics/cards');
+  const people = (id: string, k: Did) => stats.data?.[id]?.people[k] ?? 0;
+  const rows = [...(cards.data ?? [])].sort((a, b) => people(b.id, 'VIEW') - people(a.id, 'VIEW'));
   return (
     <Screen edges={[]}>
       <Text tone="muted">{t('cards.meta')}</Text>
       {cards.loading && !cards.data ? [0, 1, 2].map((i) => <Ghost key={i} height={150} />) : null}
       {cards.data && !rows.length ? <Empty icon="id-card" title={t('cards.empty')} /> : null}
       {rows.map((x) => {
-        const s = stats[x.id];
-        const n = (k: keyof CardStats) => (s ? number(s[k]) : s === null ? '—' : '…');
+        const n = (k: Did) => (stats.data ? number(people(x.id, k)) : stats.error ? '—' : '…');
         return (
           <Card key={x.id}>
             <Text weight="semibold" numberOfLines={1}>
@@ -119,7 +100,7 @@ function Cards() {
                 { label: t('metrics.SAVE'), value: n('SAVE') },
                 { label: t('metrics.NFC_SCAN'), value: n('NFC_SCAN') },
                 { label: t('metrics.LEADS'), value: summary.data ? number(summary.data.byCard[x.id] ?? 0) : '…' },
-                { label: t('cards.saveRate'), value: s ? `${Math.round(shareOf(s.SAVE, s.VIEW))}%` : '…' },
+                { label: t('cards.saveRate'), value: stats.data ? `${Math.round(shareOf(people(x.id, 'SAVE'), people(x.id, 'VIEW')))}%` : '…' },
               ]}
             />
           </Card>
@@ -153,7 +134,7 @@ function Chips({ rows }: { rows: ChipRow[] }) {
           <Text size="sm" tone="muted" numberOfLines={1}>
             {[r.cardSlug ? ltr(`/c/${r.cardSlug}`) : t('deletedCard'), r.lastScanAt && relative(r.lastScanAt)].filter(Boolean).join(' · ')}
           </Text>
-          <Figures items={[{ label: t('metrics.NFC_SCAN'), value: number(r.scans) }, { label: t('chips.repeats'), value: number(r.repeats) }, { label: t('metrics.LEADS'), value: number(r.leads) }]} />
+          <Figures items={[{ label: t('chips.people'), value: number(r.visitors) }, { label: t('chips.taps'), value: number(r.scans + r.repeats) }, { label: t('metrics.LEADS'), value: number(r.leads) }]} />
         </Card>
       ))}
       <Button label={t('chips.manage')} kind="secondary" onPress={() => router.push('/chips')} />
