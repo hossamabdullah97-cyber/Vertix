@@ -53,10 +53,12 @@ export function QuickStart({ card, onSkip }: { /** The empty card to fill in; no
   useEffect(() => {
     if (before) void firstCard().then((had) => had && setDraft({ ...had, ready: false }));
   }, [before]);
+  /** Finished, and on the way to signing up: what is still being kept by then must not undo that. */
+  const finished = useRef(false);
   // What is written is still there if the app is closed.
   useEffect(() => {
     if (!before || !(draft.fullName || draft.title || draft.mobile)) return;
-    const timer = setTimeout(() => keepFirstCard(draft), 500);
+    const timer = setTimeout(() => keepFirstCard({ ...draft, ready: finished.current }), 500);
     return () => clearTimeout(timer);
   }, [before, draft]);
 
@@ -104,6 +106,7 @@ export function QuickStart({ card, onSkip }: { /** The empty card to fill in; no
   // Back here from signing up: not finished after all, until its button is pressed again.
   useFocusEffect(
     useCallback(() => {
+      finished.current = false;
       const had = firstCardNow();
       if (before && had?.ready) keepFirstCard({ ...had, ready: false });
     }, [before]),
@@ -112,6 +115,7 @@ export function QuickStart({ card, onSkip }: { /** The empty card to fill in; no
   const numberProblem = (v: string) => (v.trim() && valueProblem(kindByKey('CALL')!, v) ? t('composer.problems.phone') : null);
   const finish = async () => {
     if (before) {
+      finished.current = true;
       keepFirstCard({ ...draft, ready: true });
       return router.push('/register');
     }

@@ -41,6 +41,11 @@ test.describe('the home page on a phone', () => {
     await expect(page.getByLabel('Job title')).toHaveValue('Architect');
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
+    // On a slow connection, and pressed the moment the number is in: the card is still what sign-up saves.
+    await page.route(/\/login\?/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1200));
+      await route.continue();
+    });
     await page.getByRole('textbox', { name: 'Mobile' }).fill('01001234567');
     await page.getByRole('button', { name: 'Save my card' }).click();
 

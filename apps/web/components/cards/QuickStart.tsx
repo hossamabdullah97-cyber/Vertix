@@ -286,6 +286,8 @@ function Steps({
 
   const theme = { accent, mode, cover: 'solid', lang, font };
 
+  /** Finished, and on the way to signing up: what is still being kept by then must not undo that. */
+  const finished = useRef(false);
   // Kept as it is written, so leaving the page loses nothing.
   const kept = useMemo<FirstCard>(
     () => ({ fullName, nameAlt, title, company, location, avatar, cover, mobile, whatsapp, waSame, apps, accent: picked || cardColors[0] ? accent : null, ready: false }),
@@ -293,7 +295,7 @@ function Steps({
   );
   useEffect(() => {
     if (!before || (!kept.fullName.trim() && !kept.title.trim() && !kept.mobile.trim())) return;
-    const timer = setTimeout(() => keepFirstCard(kept), 300);
+    const timer = setTimeout(() => keepFirstCard({ ...kept, ready: finished.current }), 300);
     return () => clearTimeout(timer);
   }, [before, kept]);
 
@@ -441,6 +443,7 @@ function Steps({
       return;
     }
     if (!before) return void commit();
+    finished.current = true;
     keepFirstCard({ ...kept, ready: true });
     router.push('/login?mode=register');
   };
