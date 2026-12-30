@@ -7,6 +7,7 @@ import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { OrgMark } from '@/components/OrgMark';
+import { Journey } from './Journey';
 import { PLANS, PLAN_BADGE, type AdminOrg } from './shared';
 
 interface Kpis {
@@ -112,27 +113,30 @@ export function Overview({ orgs, onOpen }: { orgs: AdminOrg[] | null; onOpen: (t
       </dl>
 
       <div className="grid items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <section className="v-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold text-ink">{t('overview.recent')}</h2>
-            <button onClick={() => onOpen('workspaces')} className="v-hit text-base font-medium text-accent hover:underline">
-              {t('overview.seeAll')}
-            </button>
-          </div>
-          <ul className="-mx-5 mt-3 divide-y divide-line">
-            {recent.map((o) => (
-              <li key={o.id} className="flex items-center gap-3 px-5 py-3">
-                <OrgMark name={o.name} size={38} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-md font-medium text-ink">{o.name}</span>
-                  <span className="block truncate text-sm text-muted">{o.owner ? o.owner.name || o.owner.email : t('workspaces.noOwner')}</span>
-                </span>
-                <span className={`v-badge ${PLAN_BADGE[o.plan]}`}>{t(`plans.${o.plan}`)}</span>
-                <span className="hidden w-24 shrink-0 text-end text-sm text-muted sm:block">{formatDate(o.createdAt, locale, { month: 'short', day: 'numeric' })}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="space-y-4 md:space-y-5">
+          <Journey />
+          <section className="v-card p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold text-ink">{t('overview.recent')}</h2>
+              <button onClick={() => onOpen('workspaces')} className="v-hit text-base font-medium text-accent hover:underline">
+                {t('overview.seeAll')}
+              </button>
+            </div>
+            <ul className="-mx-5 mt-3 divide-y divide-line">
+              {recent.map((o) => (
+                <li key={o.id} className="flex items-center gap-3 px-5 py-3">
+                  <OrgMark name={o.name} size={38} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-md font-medium text-ink">{o.name}</span>
+                    <span className="block truncate text-sm text-muted">{o.owner ? o.owner.name || o.owner.email : t('workspaces.noOwner')}</span>
+                  </span>
+                  <span className={`v-badge ${PLAN_BADGE[o.plan]}`}>{t(`plans.${o.plan}`)}</span>
+                  <span className="hidden w-24 shrink-0 text-end text-sm text-muted sm:block">{formatDate(o.createdAt, locale, { month: 'short', day: 'numeric' })}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         <div className="space-y-4 md:space-y-5">
           <section className="v-card p-5">

@@ -1,5 +1,5 @@
 import { UsageTracker, featureOf } from './usage-tracker';
-import { retention, weekStart } from './usage.service';
+import { journeySteps, retention, weekStart } from './usage.service';
 
 describe('which part of the product a call is', () => {
   it('maps paths to features, counts sign-in alone as use, and skips what is not use', () => {
@@ -30,6 +30,24 @@ describe('noting use', () => {
     expect(createMany.mock.calls.map((c) => (c as unknown as [{ data: { feature: string }[] }])[0].data.map((r) => r.feature))).toEqual([['_', 'on:web', 'leads'], ['on:android', 'cards']]);
     tracker.note('u1', 'leads', 'web', new Date('2026-10-07T10:00:00Z'));
     expect(createMany).toHaveBeenLastCalledWith({ data: [{ userId: 'u1', day: '2026-10-07', feature: '_' }, { userId: 'u1', day: '2026-10-07', feature: 'on:web' }, { userId: 'u1', day: '2026-10-07', feature: 'leads' }], skipDuplicates: true });
+  });
+});
+
+describe('how far new accounts get', () => {
+  it('counts whoever got further as having done the steps before, and says where the rest stopped', () => {
+    const steps = journeySteps([
+      { step: 'signedUp', n: 6 },
+      { step: 'published', n: 3 },
+      { step: 'lead', n: 1 },
+    ]);
+    expect(steps).toEqual([
+      { step: 'signedUp', reached: 10, stopped: 6 },
+      { step: 'card', reached: 4, stopped: 0 },
+      { step: 'published', reached: 4, stopped: 3 },
+      { step: 'viewed', reached: 1, stopped: 0 },
+      { step: 'lead', reached: 1, stopped: 0 },
+    ]);
+    expect(journeySteps([]).every((s) => s.reached === 0 && s.stopped === 0)).toBe(true);
   });
 });
 

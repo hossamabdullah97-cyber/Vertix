@@ -100,6 +100,7 @@ export const AR_MESSAGES: Record<string, string> = {
   'Approval request has already been resolved': 'تم البت في طلب الموافقة بالفعل',
 
   // Cards
+  'Unknown step': 'خطوة غير معروفة',
   'Card not found': 'البطاقة غير موجودة',
   'Invoice not found': 'الفاتورة غير موجودة',
   'Error not found': 'الخطأ غير موجود',

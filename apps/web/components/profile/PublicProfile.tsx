@@ -1423,6 +1423,8 @@ function FormProblem({ id, text }: { id: string; text: string }) {
 function ExchangeBody({ profile, t, preview, tagUid, vcardUrl }: { profile: ProfileData; t: ProfileStrings; preview: boolean; tagUid?: string; vcardUrl: string }) {
   const [intent, setIntent] = useState<Intent>('CONTACT');
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', note: '', website: '' });
+  // Asked for first: a name and a number. The email and the company wait behind a button.
+  const [more, setMore] = useState(false);
   const [date, setDate] = useState('');
   // The chosen slot's instant.
   const [slot, setSlot] = useState('');
@@ -1466,7 +1468,7 @@ function ExchangeBody({ profile, t, preview, tagUid, vcardUrl }: { profile: Prof
     contact: !form.email.trim() && !form.phone.trim() ? 'oneOf' : null,
     note: intent === 'QUOTE' && !form.note.trim() ? 'required' : null,
   });
-  const words = { name: t.nameNeeded, email: t.emailWrong, phone: t.phoneWrong, contact: t.needContact, note: t.noteNeeded };
+  const words = { name: t.nameNeeded, email: t.emailWrong, phone: t.phoneWrong, contact: more ? t.needContact : t.needPhone, note: t.noteNeeded };
   const problem = (k: keyof typeof words) => (checks.shown(k) ? words[k] : '');
 
   async function submit(e: React.FormEvent) {
@@ -1585,11 +1587,22 @@ function ExchangeBody({ profile, t, preview, tagUid, vcardUrl }: { profile: Prof
       </div>
       <input className={field} placeholder={t.fullName} value={form.name} onChange={set('name')} autoComplete="name" aria-label={t.fullName} {...checks.bind('name', 'xf-name')} />
       <FormProblem id="xf-name" text={problem('name')} />
-      <input className={field} type="email" dir="ltr" placeholder={t.email} value={form.email} onChange={set('email')} autoComplete="email" aria-label={t.email} style={{ textAlign: profile.lang === 'ar' ? 'right' : 'left' }} {...checks.bind('email', 'xf-email')} />
-      <FormProblem id="xf-email" text={problem('email')} />
       <input className={field} type="tel" dir="ltr" placeholder={t.phone} value={form.phone} onChange={set('phone')} autoComplete="tel" aria-label={t.phone} style={{ textAlign: profile.lang === 'ar' ? 'right' : 'left' }} {...checks.bind('phone', 'xf-phone')} />
       <FormProblem id="xf-phone" text={problem('phone') || problem('contact')} />
-      <input className={field} placeholder={`${t.company} (${t.optional})`} value={form.company} onChange={set('company')} autoComplete="organization" aria-label={t.company} />
+      {/* A name and a number are enough; the rest is there for whoever wants to say more. */}
+      {more ? (
+        <>
+          <input autoFocus className={field} type="email" dir="ltr" placeholder={`${t.email} (${t.optional})`} value={form.email} onChange={set('email')} autoComplete="email" aria-label={t.email} style={{ textAlign: profile.lang === 'ar' ? 'right' : 'left' }} {...checks.bind('email', 'xf-email')} />
+          <FormProblem id="xf-email" text={problem('email')} />
+          <input className={field} placeholder={`${t.company} (${t.optional})`} value={form.company} onChange={set('company')} autoComplete="organization" aria-label={t.company} />
+        </>
+      ) : (
+        <button type="button" onClick={() => setMore(true)} className="flex h-11 w-full items-center gap-2 rounded-[12px] px-1 text-start text-base font-medium text-[var(--p-fg)]">
+          <Icon name="plus" size={16} className="shrink-0" />
+          {t.addMore}
+          <span className="truncate font-normal text-[var(--p-muted)]">{t.addMoreWhat}</span>
+        </button>
+      )}
 
       {intent === 'MEETING' && (
         <div className="space-y-2.5 pt-1">

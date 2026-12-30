@@ -18,8 +18,9 @@ test('a lead’s whole story is in one place, and its owner hears when they come
   await saved;
   await v.getByRole('button', { name: 'Exchange' }).click();
   await v.locator('input[autocomplete=name]').fill('Laila Visitor');
-  await v.locator('input[type=email]').fill('laila.visitor@example.test');
   await v.locator('input[type=tel]').fill('01009998866');
+  await v.getByRole('button', { name: 'Add more' }).click();
+  await v.locator('input[type=email]').fill('laila.visitor@example.test');
   await v.getByRole('button', { name: 'Send my details' }).click();
   const find = async () => (await account.api<{ id: string; name: string }[]>('/leads')).data.find((l) => l.name === 'Laila Visitor');
   await expect.poll(find, { timeout: 15_000 }).toBeTruthy();
