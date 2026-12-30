@@ -95,8 +95,7 @@ test('a card owner connects their Google Calendar: busy times leave the card, an
     expect(google.events.at(-1)).toMatchObject({ method: 'PATCH', path: '/calendars/primary/events/evt-e2e', body: { status: 'confirmed', summary: 'Meeting with Laila Visitor' } });
 
     // 5. Disconnected: the card offers every time again.
-    await page.goto(`/cards/${card.id}?tab=content`);
-    await meetings.click();
+    await page.goto(`/cards/${card.id}?tab=meetings`);
     await row.getByRole('button', { name: 'Disconnect' }).click();
     await expect(row).toContainText('Connect your calendar');
     expect(await slots()).toContain(taken);
