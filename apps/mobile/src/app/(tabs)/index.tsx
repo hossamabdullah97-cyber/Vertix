@@ -13,6 +13,7 @@ import { DeleteThis, MyCards } from '@/components/MyCards';
 import { Dots, Pager } from '@/components/Pager';
 import { Mark } from '@/components/Setting';
 import { TAB_ROOM } from '@/components/TabBar';
+import { Small } from '@/components/studio/CardPoster';
 import { Top } from '@/components/Top';
 import { Badge, Button, Card, Empty, Forward, Ghost, Icon, ListItem, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -20,8 +21,10 @@ import { identityOf, type FullCard } from '@/lib/card-editor';
 import { faceOf } from '@/lib/card-face';
 import { progressOf, STEP_OPENS } from '@/lib/card-progress';
 import { cardName, inOrder, untouched } from '@/lib/cards';
+import { cardOf, firstCard, firstCardNow, forgetFirstCard, keepFirstCard, makeFirstCard } from '@/lib/first-card';
 import { takeFirstRun } from '@/lib/first-run';
 import { number } from '@/lib/format';
+import { currentLang } from '@/lib/i18n';
 import { useReturn } from '@/lib/leads';
 import { useNumbers } from '@/lib/numbers';
 import { useSession } from '@/lib/session';
@@ -101,10 +104,30 @@ export default function MyCard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted]);
 
-  // Straight from making the account: the first card, a question at a time.
+  // A card made on this phone before there was an account: now it can be saved. Else, straight from signing up, the first one.
+  const [making, setMaking] = useState<'busy' | { failed: string } | null>(null);
+  const saveFirst = async (): Promise<boolean> => {
+    const waiting = await firstCard();
+    if (!waiting?.ready) return false;
+    setMaking('busy');
+    try {
+      const { id } = await makeFirstCard(waiting, currentLang(), undefined, keepFirstCard);
+      forgetFirstCard();
+      await refresh();
+      router.push(`/card/made/${id}`);
+      setTimeout(() => setMaking(null), 400);
+    } catch (e) {
+      setMaking({ failed: (e as Error).message });
+    }
+    return true;
+  };
+  const asked = useRef(false);
   useEffect(() => {
-    if (!data || !takeFirstRun() || data.length) return;
-    void newCard();
+    if (!data || asked.current) return;
+    asked.current = true;
+    void saveFirst().then((had) => {
+      if (!had && takeFirstRun() && !data.length) void newCard();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
@@ -134,6 +157,31 @@ export default function MyCard() {
   const { top } = useSafeAreaInsets();
   const tall = Math.round(Math.max(420, Math.min(620, height * 0.64)));
 
+  if (making)
+    return (
+      <Screen contentStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 18 }}>
+        {making === 'busy' ? (
+          <>
+            <ActivityIndicator size="large" color={c.accent} />
+            <Text weight="medium" style={{ textAlign: 'center' }}>
+              {t('first.saving')}
+            </Text>
+          </>
+        ) : (
+          <>
+            <View style={{ alignItems: 'center', gap: 16 }}>
+              {firstCardNow() && <Small card={cardOf(firstCardNow()!, currentLang())} />}
+              <Text size="xl" weight="semibold" accessibilityRole="header" style={{ textAlign: 'center' }}>
+                {t('first.unsaved')}
+              </Text>
+            </View>
+            <Notice tone="danger">{making.failed}</Notice>
+            <Button label={t('crash.retry')} onPress={() => void saveFirst()} testID="first-retry" />
+            <Button kind="ghost" label={t('first.drop')} onPress={() => (forgetFirstCard(), setMaking(null))} testID="first-drop" />
+          </>
+        )}
+      </Screen>
+    );
   if (!card)
     return (
       <Screen contentStyle={{ paddingTop: 10, paddingBottom: TAB_ROOM }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.accent} colors={[c.accent]} />}>

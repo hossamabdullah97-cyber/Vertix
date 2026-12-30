@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Image, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { pickPhoto, uploadImage, type ImageSource } from '@/lib/upload';
+import { pickPhoto, uploadImage, type ImageSource, type Picked } from '@/lib/upload';
 import { useColors } from '@/lib/theme';
 import { askWhere } from '../Sources';
 import { Icon, Text, useFill } from '../ui';
@@ -14,16 +14,24 @@ export function askSource(title: string, words: { camera: string; library: strin
   askWhere(title, then);
 }
 
-/** Picks a photo for a place on the card, uploads it, and hands back its address (and where it is on this phone, for its colours). */
-export function usePhoto(title: string, aspect: [number, number] | undefined, onChange: (url: string, local: string) => void) {
+/**
+ * Picks a photo for a place on the card, uploads it, and hands back its address
+ * (and where it is on this phone, for its colours). With `later` it is not sent
+ * anywhere yet: the picture itself is handed back, with the file to send.
+ */
+export function usePhoto(title: string, aspect: [number, number] | undefined, onChange: (url: string, local: string, file?: Picked) => void, later = false) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const from = async (source: ImageSource) => {
     setProblem('');
     try {
-      const f = await pickPhoto(source, aspect);
+      const f = await pickPhoto(source, aspect, later);
       if (!f) return;
+      if (later) {
+        const { data, ...file } = f;
+        return onChange(data ?? f.uri, data ?? f.uri, file);
+      }
       setBusy(true);
       onChange(await uploadImage(f), f.uri);
     } catch (e) {

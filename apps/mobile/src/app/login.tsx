@@ -8,6 +8,7 @@ import { Welcome } from '@/components/Welcome';
 import { Button, Card, Field, Notice, Row, Screen, Text } from '@/components/ui';
 import { AppleSignIn, type AppleCredential } from '@/components/AppleSignIn';
 import { ApiError, appleLogin, completeTwoStep, login } from '@/lib/api';
+import { firstCardNow } from '@/lib/first-card';
 import { signInOnWebsite } from '@/lib/web-sign-in';
 import { useSession } from '@/lib/session';
 
@@ -157,7 +158,7 @@ function Login() {
         {!mfa && (
           <Row gap={6} style={{ justifyContent: 'center', paddingVertical: 8 }}>
             <Text tone="muted">{t('login.noAccount')}</Text>
-            <Pressable accessibilityRole="link" onPress={() => router.push('/register')} hitSlop={10} testID="login-register">
+            <Pressable accessibilityRole="link" onPress={() => router.push(firstCardNow()?.ready ? '/register' : '/start')} hitSlop={10} testID="login-register">
               <Text tone="accent" weight="medium">
                 {t('login.register')}
               </Text>
