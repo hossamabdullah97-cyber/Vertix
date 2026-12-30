@@ -26,6 +26,9 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
         ],
       },
+      // Files that stay as they are under their name: a phone that has been here asks for none of them again.
+      { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      ...['covers', 'samples', 'brands'].map((dir) => ({ source: `/${dir}/:path*`, headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=604800' }] })),
     ];
   },
   // Which build a browser was running when it reported an error (lib/report-error.ts).

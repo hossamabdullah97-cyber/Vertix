@@ -48,6 +48,9 @@ describe('buildVCard', () => {
 
   it('splits the name for sorting', () => {
     expect(buildVCard({ fullName: 'Mariam Khaled Ali' })).toContain('N:Ali;Mariam Khaled;;;');
+    // Two words, one name.
+    expect(buildVCard({ fullName: 'حسام عبد الله' })).toContain('N:عبد الله;حسام;;;');
+    expect(buildVCard({ fullName: 'عبد الله' })).toContain('N:الله;عبد;;;');
   });
 
   it('carries the card links, labelled, without repeating the main phone', () => {

@@ -1,7 +1,7 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import i18next, { type TFunction, type i18n as I18nInstance, type InitOptions } from 'i18next';
 import { resources } from './resources';
-import { DEFAULT_NAMESPACE, FALLBACK_LOCALE, LOCALE_COOKIE, NAMESPACES, resolveLocale, type Locale, type Namespace } from './config';
+import { DEFAULT_NAMESPACE, FALLBACK_LOCALE, LOCALE_COOKIE, NAMESPACES, resolveLocale, spokenLocale, type Locale, type Namespace } from './config';
 
 /**
  * Translations for server components: the same t() the client has (plurals,
@@ -11,9 +11,10 @@ import { DEFAULT_NAMESPACE, FALLBACK_LOCALE, LOCALE_COOKIE, NAMESPACES, resolveL
  */
 const instances = new Map<Locale, I18nInstance>();
 
-/** The language the page is in, from the cookie the client keeps. */
+/** The language the page is in: the one chosen here before (a cookie), else the first of the reader's own that there is. */
 export async function serverLocale(): Promise<Locale> {
-  return resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
+  return resolveLocale(chosen ?? spokenLocale((await headers()).get('accept-language')));
 }
 
 export function getT(locale: Locale, ns: Namespace | Namespace[]): TFunction {

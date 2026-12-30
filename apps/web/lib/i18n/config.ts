@@ -70,3 +70,18 @@ export function resolveLocale(value: unknown): Locale {
   }
   return DEFAULT_LOCALE;
 }
+
+/** The first language we have of those a browser asks for ("ar-EG,ar;q=0.9,en;q=0.8"), the most wanted first. */
+export function spokenLocale(accept: string | null | undefined): Locale | undefined {
+  return (accept ?? '')
+    .split(',')
+    .map((part, i) => {
+      const [tag = '', ...rest] = part.trim().split(';');
+      const q = Number(rest.find((r) => r.trim().startsWith('q='))?.trim().slice(2) ?? 1);
+      return { base: tag.toLowerCase().split('-')[0], q: Number.isFinite(q) ? q : 0, i };
+    })
+    .filter((x) => x.q > 0)
+    .sort((a, b) => b.q - a.q || a.i - b.i)
+    .map((x) => x.base)
+    .find(isLocale);
+}
