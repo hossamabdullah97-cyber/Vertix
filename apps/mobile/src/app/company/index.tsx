@@ -115,6 +115,7 @@ function Hub() {
     {
       key: 'work',
       rows: [
+        { key: 'report', icon: 'chart-bar', to: '/stats/company', show: can(me, 'analytics') },
         { key: 'results', icon: 'bars-up', to: '/stats/team', show: can(me, 'analytics') },
         { key: 'chips', icon: 'nfc', to: '/chips', show: can(me, 'chips') },
         { key: 'integrations', icon: 'layers', to: '/company/integrations', show: canOpen(me, '/integrations') },

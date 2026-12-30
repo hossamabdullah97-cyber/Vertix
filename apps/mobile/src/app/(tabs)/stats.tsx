@@ -10,14 +10,17 @@ import { Press, Rise } from '@/components/motion';
 import { Mark } from '@/components/Setting';
 import { Glow } from '@/components/Stage';
 import { TAB_ROOM } from '@/components/TabBar';
-import { Button, Card, Empty, Ghost, Icon, ListItem, Notice, Row, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, Empty, Forward, Ghost, Icon, ListItem, Notice, Row, SectionTitle, Text } from '@/components/ui';
 import { cap, date, number } from '@/lib/format';
 import { tick } from '@/lib/haptic';
 import { currentLang } from '@/lib/i18n';
 import { useReturn } from '@/lib/leads';
 import { useNumbers, type Metric } from '@/lib/numbers';
 import { saveFile } from '@/lib/save-file';
+import { todoSaid } from '@/lib/report';
 import { isManager, useSession } from '@/lib/session';
+import { reportPath, todosOf, type CompanyReport } from '@/web/company-report';
+import { can } from '@/web/permissions';
 import { toast } from '@/components/Toast';
 import { csvCell } from '@/web/export-leads';
 import { radius, useColors, useShadow, useTint, type Tint } from '@/lib/theme';
@@ -52,7 +55,7 @@ export default function Stats() {
   const shadow = useShadow();
   const tint = useTint();
   const { top } = useSafeAreaInsets();
-  const { workspace } = useSession();
+  const { me, workspace } = useSession();
   const params = useLocalSearchParams<{ metric?: Metric }>();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('7');
   const [metric, setMetric] = useState<Metric>('VIEW');
@@ -68,8 +71,14 @@ export default function Stats() {
     void links.reload();
     void refs.reload();
     void numbers.reload();
+    void report.refresh();
   };
-  useReturn(() => (void links.refresh(), void refs.refresh(), numbers.refresh()));
+  useReturn(() => (void links.refresh(), void refs.refresh(), numbers.refresh(), void report.refresh()));
+
+  // Whoever runs a team starts from how the company does.
+  const runs = me?.workspaceKind === 'TEAM' && can(me, 'analytics');
+  const report = useApi<CompanyReport>(runs ? reportPath(30) : null);
+  const first3 = report.data ? todosOf(report.data)[0] : undefined;
 
   const main = numbers.of(metric);
   const keys = numbers.keys;
@@ -188,6 +197,11 @@ export default function Stats() {
 
         <View style={{ marginTop: -LAP, borderTopStartRadius: LAP, borderTopEndRadius: LAP, backgroundColor: c.page, paddingHorizontal: 16, paddingTop: 18, gap: 18 }}>
           {numbers.error && !numbers.data ? <Notice tone="danger">{numbers.error}</Notice> : null}
+          {runs ? (
+            <Card padded={false}>
+              <ListItem title={t('translation:report.open')} subtitle={report.data && first3 ? todoSaid(report.data, first3, t) : t('translation:report.body')} leading={<Mark icon="chart-bar" size={46} />} trailing={<Forward color={c.faint} />} onPress={() => router.push('/stats/company')} testID="stats-company" />
+            </Card>
+          ) : null}
           {first ? (
             <Ghost height={190} />
           ) : nothing ? (

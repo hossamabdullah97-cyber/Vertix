@@ -6,11 +6,12 @@ import { Quiet } from '@/components/studio/parts';
 import { TimeField } from '@/components/studio/TimeField';
 import { Button, Card, Divider, Empty, Field, Icon, LoadingPage, Notice, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { api } from '@/lib/api';
-import { date } from '@/lib/format';
+import { date, number } from '@/lib/format';
 import { sure } from '@/lib/say';
 import { isManager, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
+import { readCost } from '@/web/company-report';
 import type { Occasion } from '@/web/shared';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -23,7 +24,7 @@ export default function Occasions() {
   const { workspace } = useSession();
   const may = !!workspace && isManager(workspace.role);
   const list = useApi<Occasion[]>('/orgs/occasions');
-  const [draft, setDraft] = useState<{ id?: string; name: string; startsOn: string; endsOn: string } | null>(null);
+  const [draft, setDraft] = useState<{ id?: string; name: string; startsOn: string; endsOn: string; cost: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async (work: () => Promise<unknown>) => {
@@ -43,7 +44,9 @@ export default function Occasions() {
     if (!draft) return;
     const { id, ...json } = { ...draft, name: draft.name.trim() };
     if (json.endsOn < json.startsOn) return setError(t('occasions.errors.range'));
-    void run(() => api(id ? `/orgs/occasions/${id}` : '/orgs/occasions', { method: id ? 'PATCH' : 'POST', json }));
+    const cost = readCost(draft.cost);
+    if (cost === undefined) return setError(t('company:cost.bad'));
+    void run(() => api(id ? `/orgs/occasions/${id}` : '/orgs/occasions', { method: id ? 'PATCH' : 'POST', json: { ...json, cost } }));
   };
   if (list.loading && !list.data) return <LoadingPage />;
   const all = list.data ?? [];
@@ -65,11 +68,12 @@ export default function Occasions() {
             <Field label={t('occasions.name')} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} placeholder={t('occasions.namePlaceholder')} testID="occasion-name" />
             <TimeField kind="date" label={t('occasions.from')} value={draft.startsOn} onChange={(v) => setDraft({ ...draft, startsOn: v, endsOn: v > draft.endsOn ? v : draft.endsOn })} />
             <TimeField kind="date" label={t('occasions.to')} value={draft.endsOn} onChange={(v) => setDraft({ ...draft, endsOn: v })} />
+            <Field label={t('occasions.cost')} value={draft.cost} onChangeText={(cost) => setDraft({ ...draft, cost })} keyboardType="number-pad" testID="occasion-cost" />
             <Button label={t(draft.id ? 'occasions.save' : 'occasions.add')} busy={busy} disabled={!draft.name.trim()} onPress={save} testID="occasion-save" />
             <Quiet label={t('occasions.cancel')} tone="muted" onPress={() => setDraft(null)} />
           </Card>
         ) : may ? (
-          <Button small style={{ alignSelf: 'flex-start' }} label={t('occasions.addTitle')} icon="plus" onPress={() => setDraft({ name: '', startsOn: now, endsOn: now })} testID="occasion-add" />
+          <Button small style={{ alignSelf: 'flex-start' }} label={t('occasions.addTitle')} icon="plus" onPress={() => setDraft({ name: '', startsOn: now, endsOn: now, cost: '' })} testID="occasion-add" />
         ) : null}
         {!groups.length && !draft ? <Empty icon="calendar" title={t(may ? 'occasions.empty' : 'occasions.emptyViewer')} /> : null}
         {groups.map((g) => (
@@ -92,7 +96,7 @@ export default function Occasions() {
                     {may && (
                       <Row gap={20} style={{ paddingStart: 33 }}>
                         {o.startsOn <= now && <Quiet label={t('occasions.report')} testID="occasion-report" onPress={() => router.push(`/crm/occasion/${o.id}`)} />}
-                        <Quiet label={t('occasions.edit')} tone="muted" onPress={() => setDraft({ ...o })} />
+                        <Quiet label={t('occasions.edit')} tone="muted" onPress={() => setDraft({ id: o.id, name: o.name, startsOn: o.startsOn, endsOn: o.endsOn, cost: o.cost ? number(o.cost) : '' })} />
                         <Quiet label={t('occasions.delete')} tone="danger" onPress={() => void sure(t('occasions.deleteTitle'), t('occasions.delete'), t('occasions.deleteBody', { name: o.name })).then((yes) => void (yes && run(() => api(`/orgs/occasions/${o.id}`, { method: 'DELETE' }))))} />
                       </Row>
                     )}

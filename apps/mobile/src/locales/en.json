@@ -1069,6 +1069,10 @@
       "run": "Running it"
     },
     "rows": {
+      "report": {
+        "title": "Company report",
+        "body": "Who is waiting, and where sales come from"
+      },
       "members": {
         "title": "Team",
         "body": "Who is with you, and what each one sees"
@@ -1183,5 +1187,24 @@
       "more": "Find out more",
       "close": "Close"
     }
+  },
+  "report": {
+    "open": "Company report",
+    "body": "Who is waiting, and where sales come from",
+    "share": "Share the report",
+    "pdf": "A PDF to print is on the website, in Analytics.",
+    "shared": "{{org}} report, {{from}} to {{to}}",
+    "reminder": "Each person gets one notification with how many they have.",
+    "span": {
+      "minutes_one": "1 minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "1 hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "1 day",
+      "days_other": "{{count}} days"
+    },
+    "best": "Best source of sales: {{source}} ({{value}}).",
+    "waiting_one": "1 waiting",
+    "waiting_other": "{{count}} waiting"
   }
 }

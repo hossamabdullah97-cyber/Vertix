@@ -1131,6 +1131,10 @@
       "run": "الإدارة"
     },
     "rows": {
+      "report": {
+        "title": "تقرير الشركة",
+        "body": "من ينتظر الرد، ومن أين يأتي البيع"
+      },
       "members": {
         "title": "الفريق",
         "body": "من معك، وما يراه كل واحد"
@@ -1249,5 +1253,40 @@
       "more": "اعرف المزيد",
       "close": "إغلاق"
     }
+  },
+  "report": {
+    "open": "تقرير الشركة",
+    "body": "من ينتظر الرد، ومن أين يأتي البيع",
+    "share": "شارك التقرير",
+    "pdf": "نسخة PDF للطباعة موجودة على الموقع، في صفحة الأرقام.",
+    "shared": "تقرير {{org}}، {{from}} إلى {{to}}",
+    "reminder": "كل موظف يصله إشعار واحد بعدد عملائه.",
+    "span": {
+      "minutes_zero": "أقل من دقيقة",
+      "minutes_one": "دقيقة",
+      "minutes_two": "دقيقتان",
+      "minutes_few": "{{count}} دقائق",
+      "minutes_many": "{{count}} دقيقة",
+      "minutes_other": "{{count}} دقيقة",
+      "hours_zero": "أقل من ساعة",
+      "hours_one": "ساعة",
+      "hours_two": "ساعتان",
+      "hours_few": "{{count}} ساعات",
+      "hours_many": "{{count}} ساعة",
+      "hours_other": "{{count}} ساعة",
+      "days_zero": "أقل من يوم",
+      "days_one": "يوم",
+      "days_two": "يومان",
+      "days_few": "{{count}} أيام",
+      "days_many": "{{count}} يوماً",
+      "days_other": "{{count}} يوم"
+    },
+    "best": "أكثر مصدر جلب بيعاً: {{source}} ({{value}}).",
+    "waiting_zero": "لا أحد ينتظر",
+    "waiting_one": "واحد ينتظر",
+    "waiting_two": "اثنان ينتظران",
+    "waiting_few": "{{count}} ينتظرون",
+    "waiting_many": "{{count}} ينتظرون",
+    "waiting_other": "{{count}} ينتظرون"
   }
 }

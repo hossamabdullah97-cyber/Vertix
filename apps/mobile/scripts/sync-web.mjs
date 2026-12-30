@@ -12,8 +12,8 @@ import ts from 'typescript';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const web = join(app, '../web');
-const RULES = ['accounts', 'actions', 'analytics', 'apiErrors', 'backdrop', 'brandIcons', 'card-preview', 'card-text', 'color', 'contact-sync', 'covers', 'crm', 'export-leads', 'format', 'help', 'import-leads', 'import-members', 'integrations', 'lead-lists', 'link-kinds', 'look', 'mentions', 'notifications', 'occasions', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'qr-art', 'role-guide', 'signature', 'templates', 'timeline', 'visit-source', 'work'];
-const WORDS = ['analytics', 'billing', 'cardEditor', 'cards', 'common', 'crm', 'dashboard', 'integrations', 'nav', 'nfc', 'notifications', 'organizations', 'paymentLinks', 'settings', 'teams'];
+const RULES = ['accounts', 'actions', 'analytics', 'apiErrors', 'backdrop', 'brandIcons', 'card-preview', 'card-text', 'color', 'company-report', 'contact-sync', 'covers', 'crm', 'export-leads', 'format', 'help', 'import-leads', 'import-members', 'integrations', 'lead-lists', 'link-kinds', 'look', 'mentions', 'notifications', 'occasions', 'palette', 'paymentBrands', 'permissions', 'phone-display', 'profile', 'profileI18n', 'qr-art', 'role-guide', 'signature', 'templates', 'timeline', 'visit-source', 'work'];
+const WORDS = ['analytics', 'billing', 'cardEditor', 'cards', 'common', 'company', 'crm', 'dashboard', 'integrations', 'nav', 'nfc', 'notifications', 'organizations', 'paymentLinks', 'settings', 'teams'];
 
 /** The same file, reading its neighbours here and the website's address from the app's settings. */
 const adapt = (from, text) =>
@@ -30,6 +30,13 @@ const part = (text, from, to) => {
   const [a, b] = [text.indexOf(from), text.indexOf(to)];
   if (a < 0 || b < 0) throw new Error(`Not found: ${a < 0 ? from : to}`);
   return `${text.slice(a, text.indexOf('\n}\n', b) + 3)}\n`;
+};
+
+/** What lies between two lines. */
+const between = (text, from, to) => {
+  const [a, b] = [text.indexOf(from), text.indexOf(to)];
+  if (a < 0 || b < a) throw new Error(`Not found: ${a < 0 ? from : to}`);
+  return `${text.slice(a, b).trimEnd()}\n`;
 };
 
 /** Reading a logo's colours needs a browser's canvas: the website's own code for it, to run in a page the app opens out of sight. */
@@ -55,6 +62,7 @@ function copies() {
     [join(app, 'src/web/ready-messages.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'export const TEMPLATE_FIELDS', 'export function renderTemplate'))],
     [join(app, 'src/web/field-values.ts'), adapt('packages/shared/src/index.ts', `import type { CustomFieldDef, CustomFieldValue } from './shared';\n\n${part(read(join(app, '../../packages/shared/src/index.ts')), 'export function coerceFieldValue', 'export function coerceFieldValue')}`)],
     [join(app, 'src/web/device.ts'), adapt('packages/shared/src/index.ts', part(read(join(app, '../../packages/shared/src/index.ts')), 'export type DeviceKind', 'export function describeDevice'))],
+    [join(app, 'src/web/company-shapes.ts'), adapt('packages/shared/src/index.ts', `import type { LostReason } from './shared';\n\n${between(read(join(app, '../../packages/shared/src/index.ts')), 'export const SALE_SOURCES', '/** Why a date range cannot')}`)],
     [join(app, 'src/web/logo-script.ts'), logoScript(read)],
     ...['en', 'ar'].flatMap((l) => WORDS.map((n) => [join(app, 'src/locales/web', l, `${n}.json`), read(join(web, 'locales', l, `${n}.json`))])),
   ];
