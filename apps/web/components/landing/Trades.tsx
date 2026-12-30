@@ -20,7 +20,7 @@ export async function Trades() {
               <div className="mt-5 flex justify-center sm:mt-6">
                 {/* A boundary each, so the browser is let in between one card and the next; its room is kept until then. */}
                 <Suspense fallback={<div className="h-[574px] w-[288px] rounded-[46px] bg-line" />}>
-                  <Phone profile={sampleCard(trade, locale)} />
+                  <Phone profile={sampleCard(trade, locale)} later />
                 </Suspense>
               </div>
             </li>

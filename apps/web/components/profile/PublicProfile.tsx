@@ -1,7 +1,7 @@
 'use client';
 
 import { spacedPhone } from '@/lib/phone-display';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { API_URL, type PublicCardAction } from '@/lib/api';
 import { resolveAction } from '@/lib/brandIcons';
 import { appLink, platformOf } from '@/lib/appLinks';
@@ -54,6 +54,8 @@ type MainFirst = { label: string; href: string; onClick: (e: React.MouseEvent) =
 
 type Resolved = { a: PublicCardAction; href: string; label: string; sub: string; icon: string; color: string; quick: boolean };
 
+const CoverLater = createContext(false);
+
 export function PublicProfile({
   profile,
   preview = false,
@@ -61,6 +63,7 @@ export function PublicProfile({
   query = {},
   onLang,
   add,
+  later = false,
 }: {
   profile: ProfileData;
   /**
@@ -80,6 +83,8 @@ export function PublicProfile({
   onLang?: (lang: 'en' | 'ar') => void;
   /** In the app's editor: buttons that add to the card, each where what it adds will stand. */
   add?: { account: string; section: string };
+  /** A sample further down a page: its cover waits until it is near. */
+  later?: boolean;
 }) {
   const t = profileStrings(profile.lang);
   const dir = profile.lang === 'ar' ? 'rtl' : 'ltr';
@@ -363,7 +368,9 @@ export function PublicProfile({
       }`}>
       {preview && !inline ? (
         <div data-card-scroll className="no-scrollbar relative h-full overflow-y-auto">
-          <div className="flex min-h-full flex-col">{body}</div>
+          <CoverLater.Provider value={later}>
+            <div className="flex min-h-full flex-col">{body}</div>
+          </CoverLater.Provider>
         </div>
       ) : (
         body
@@ -881,10 +888,11 @@ function CoverArt({ profile }: { profile: ProfileData }) {
 
 /** A photo filling the cover: the part of it the owner chose, as dark as they want it. */
 function Photo({ src, look, alt = '' }: { src: string; look: ProfileData['look']; alt?: string }) {
+  const later = useContext(CoverLater);
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" style={look.coverPos === 50 ? undefined : { objectPosition: `50% ${look.coverPos}%` }} />
+      <img src={src} alt={alt} {...(later ? { loading: 'lazy' as const } : { fetchPriority: 'high' as const })} className="absolute inset-0 h-full w-full object-cover" style={look.coverPos === 50 ? undefined : { objectPosition: `50% ${look.coverPos}%` }} />
       {look.coverDim > 0 && <span aria-hidden className="absolute inset-0 bg-black" style={{ opacity: look.coverDim / 100 }} />}
     </>
   );

@@ -49,7 +49,7 @@ export async function Pricing({ prices }: { prices: Partial<Record<'PERSONAL' | 
                       <span className="text-sm text-muted">{t('billing:plan.perMonth')}</span>
                     </>
                   ) : (
-                    <span className="text-lg font-medium leading-[30px] text-muted">{t('billing:plan.priceSoon')}</span>
+                    <span className="text-lg leading-[30px] text-muted">{t('billing:plan.priceSoon')}</span>
                   )}
                 </p>
                 {plan === 'ENTERPRISE' ? (
@@ -168,7 +168,7 @@ async function Personal({ price }: { price: number | null }) {
               <span className="text-sm text-muted">{t('billing:plan.perMonth')}</span>
             </>
           ) : (
-            <span className="text-lg font-medium leading-[30px] text-muted">{t('billing:plan.priceSoon')}</span>
+            <span className="text-lg leading-[30px] text-muted">{t('billing:plan.priceSoon')}</span>
           )}
         </p>
         <Link href={START} className="v-btn !h-12 w-full">

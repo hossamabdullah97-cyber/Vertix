@@ -10,6 +10,8 @@ export type ReadyCover = (typeof READY_COVERS)[number];
 export const readyCoverUrl = (key: ReadyCover, origin = typeof window === 'undefined' ? '' : window.location.origin) => `${origin}/covers/${key}.jpg`;
 /** The small picture its tile shows. */
 export const readyCoverThumb = (key: ReadyCover) => `/covers/${key}-s.jpg`;
+/** The part of it a sample card shows, for the home page: a third of the size. */
+export const readyCoverSample = (key: ReadyCover) => `/covers/${key}-m.webp`;
 /** Which ready photo an address is; null for the owner's own. */
 export const readyCoverOf = (url: string): ReadyCover | null => {
   const m = /\/covers\/([a-z]+)\.jpg$/.exec(url);

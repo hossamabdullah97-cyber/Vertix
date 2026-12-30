@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ProfileData } from '@/lib/profile';
 import { qrLookOf } from '@/lib/qr-art';
 import { lookOf } from '@/lib/look';
-import { LOOKS, isArabic, lookPhoto, tryLook, type TriedCard } from '@/lib/try-card';
+import { readyCoverSample } from '@/lib/covers';
+import { LOOKS, isArabic, tryLook, type TriedCard } from '@/lib/try-card';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { VMark } from '@/components/brand/VMark';
@@ -28,13 +28,12 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
   const look = tryLook(card.look);
   const { accent } = look;
   const mode = 'light';
-  const coverImage = lookPhoto(look);
+  const coverImage = look.photo ? readyCoverSample(look.photo) : '';
   // In the script the name is written in, as the real one will be.
   const lang = name ? (isArabic(name) ? 'ar' : 'en') : locale;
   // The visitor's own, or the sample person's until they type.
   const who = name || t(mine ? 'try.name' : 'sample.name');
   const job = title || (mine ? '' : t('sample.title'));
-  const reduce = useReducedMotion();
   const profile = useMemo<ProfileData>(
     () => ({
       slug: 'mariam-khaled',
@@ -77,25 +76,22 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
     [t, mine, who, job, accent, coverImage, lang],
   );
 
-  const enter = (delay: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] as [number, number, number, number] } };
-
   return (
     <figure aria-label={t('sample.label')} className="relative mx-auto h-[252px] w-full max-w-[540px] max-sm:overflow-hidden sm:h-[620px]">
       <div aria-hidden className="pointer-events-none select-none">
         {/* The NFC card, behind the phone. */}
-        <motion.div {...enter(0.15)} className="absolute start-2 top-[300px] hidden sm:block">
+        <div className="v-enter absolute start-2 top-[300px] hidden sm:block">
           <div className="w-[236px] -rotate-[8deg] rtl:rotate-[8deg]">
             <ChipCard name={who} title={job} />
           </div>
-        </motion.div>
+        </div>
 
         <div className="absolute start-1/2 top-4 -translate-x-1/2 rtl:translate-x-1/2 sm:top-6">
           <Phone profile={profile} />
         </div>
 
         {/* The lead it brought in. */}
-        <motion.div {...enter(0.7)} className="absolute bottom-[88px] end-2 hidden sm:block">
+        <div className="v-enter absolute bottom-[88px] end-2 hidden sm:block" style={{ animationDelay: '0.7s' }}>
           <div className="flex w-[264px] items-center gap-3 rounded-[20px] bg-surface p-3.5 shadow-[0_16px_40px_-16px_rgba(20,23,28,0.35)]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-accent text-white">
               <Icon name="calendar" size={20} />
@@ -107,7 +103,7 @@ export function HeroVisual({ card = NOTHING }: { card?: TriedCard }) {
               <p className="mt-0.5 text-sm text-muted">{t(mine ? 'sample.lead.viaYours' : 'sample.lead.via')}</p>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </figure>
   );

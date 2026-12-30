@@ -107,7 +107,7 @@ export function TryCard() {
         {!signedIn && (
           <p className="flex min-h-11 items-center justify-center gap-1.5 text-base text-muted sm:hidden">
             {t('hero.have')}
-            <Link href="/login" className="v-hit font-medium text-accent">
+            <Link href="/login" className="v-hit font-semibold text-accent">
               {t('nav.signIn')}
             </Link>
           </p>
