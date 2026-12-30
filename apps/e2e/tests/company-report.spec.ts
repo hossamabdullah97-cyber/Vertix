@@ -11,7 +11,7 @@ test('the company report: who is waiting, why a deal was lost, and what an event
   confirmEmail(rep);
   sql(`INSERT INTO memberships (id, "userId", "orgId", role, status, "updatedAt") VALUES ('m${rep.userId}', '${rep.userId}', '${account.orgId}', 'EMPLOYEE', 'ACTIVE', now())`);
   const card = await publishedCard(account, 'Hana Report');
-  // Each from a phone of their own, as in life: without one they all count against this address's hourly limit, which the other tests share.
+  // Each from a phone of their own, as in life.
   for (const [i, name] of ['Mona Waiting', 'Hany Price', 'Laila Won'].entries())
     expect((await call('/leads/capture', { body: { slug: card.slug, name, phone: `0100111222${i}`, visitorId: `report-${account.orgId}-${i}` } })).status).toBe(201);
   const stage = (n: string) => sql(`SELECT id FROM pipeline_stages WHERE "orgId" = '${account.orgId}' AND name = '${n}'`);

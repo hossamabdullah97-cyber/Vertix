@@ -184,9 +184,10 @@ export class LeadsService {
 
   async capture(input: LeadCaptureInput, ip = 'unknown') {
     // Limits first, so a flood costs one small query per request.
-    // Without the phone's id (storage turned off), the address stands in for it.
+    // Without the phone's id (storage turned off), the address stands in for it,
+    // counted apart: a busy hall's known phones do not use up its few.
     const device = input.visitorId?.trim().slice(0, 64);
-    const visitor = device ? `phone:${device}` : `address:${ip}`;
+    const visitor = device ? `phone:${device}` : `unknown:${ip}`;
     const keys: [string, number][] = [
       [`capture:${visitor}:${input.slug}`, CAPTURE_LIMITS.visitorCard],
       [`capture:${visitor}`, CAPTURE_LIMITS.visitor],

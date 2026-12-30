@@ -114,6 +114,14 @@ describe('LeadsService.capture guards', () => {
     expect(db.lead.create).toHaveBeenCalledTimes(CAPTURE_LIMITS.addressCard);
   });
 
+  it('still hears a visitor whose phone keeps no id, after a busy hall on the same Wi-Fi', async () => {
+    const { service, db } = setup();
+    const hall = CAPTURE_LIMITS.visitor + 5;
+    for (let i = 0; i < hall; i++) await service.capture({ ...form, visitorId: `phone-${i}` }, '5.5.5.5');
+    await service.capture(form, '5.5.5.5');
+    expect(db.lead.create).toHaveBeenCalledTimes(hall + 1);
+  });
+
   it('counts by address when the phone keeps no id', async () => {
     const { service } = setup();
     for (let i = 0; i < CAPTURE_LIMITS.visitorCard; i++) await service.capture(form, '1.2.3.4');
