@@ -11,7 +11,9 @@ test('the company report: who is waiting, why a deal was lost, and what an event
   confirmEmail(rep);
   sql(`INSERT INTO memberships (id, "userId", "orgId", role, status, "updatedAt") VALUES ('m${rep.userId}', '${rep.userId}', '${account.orgId}', 'EMPLOYEE', 'ACTIVE', now())`);
   const card = await publishedCard(account, 'Hana Report');
-  for (const name of ['Mona Waiting', 'Hany Price', 'Laila Won']) await call('/leads/capture', { body: { slug: card.slug, name, phone: `0100${String(name.length).padStart(7, '1')}` } });
+  // Each from a phone of their own, as in life: without one they all count against this address's hourly limit, which the other tests share.
+  for (const [i, name] of ['Mona Waiting', 'Hany Price', 'Laila Won'].entries())
+    expect((await call('/leads/capture', { body: { slug: card.slug, name, phone: `0100111222${i}`, visitorId: `report-${account.orgId}-${i}` } })).status).toBe(201);
   const stage = (n: string) => sql(`SELECT id FROM pipeline_stages WHERE "orgId" = '${account.orgId}' AND name = '${n}'`);
   const lead = (n: string) => sql(`SELECT id FROM leads WHERE "orgId" = '${account.orgId}' AND name = '${n}'`);
   sql(`UPDATE leads SET "assignedTo" = '${rep.userId}', "createdAt" = now() - interval '3 days 2 hours' WHERE id = '${lead('Mona Waiting')}'`);
