@@ -469,6 +469,7 @@ const en: HelpStrings = {
       summary: 'Who opened your cards, from where, and what came of it.',
       body: [
         { p: 'Analytics shows views, saves, taps and leads for any period, where they came from (link, QR or chip), your best cards, and the team’s numbers. Export any of it as CSV.' },
+        { p: 'Whoever runs a team starts with the company report on the website: who is waiting for an answer, who answers fastest, where sales come from, whether the last event paid for itself, and why deals are lost. Save it as a PDF for your meeting.' },
         { p: 'For an exhibition or event, open its report to see the results of those days against your usual, hour by hour, by person and by chip.' },
       ],
       action: 'Open analytics',
@@ -919,6 +920,7 @@ const ar: HelpStrings = {
       summary: 'من فتح بطاقاتك، ومن أين، وماذا نتج عن ذلك.',
       body: [
         { p: 'تعرض صفحة «الأرقام» المشاهدات والحفظ واللمسات والعملاء لأي فترة، ومصدرها (رابط أو QR أو شريحة)، وأفضل بطاقاتك، وأرقام الفريق. ويمكن تصدير أيٍّ منها CSV.' },
+        { p: 'من يدير فريقاً يبدأ بتقرير الشركة على الموقع: من ينتظر الرد، ومن يرد أسرع، ومن أين يأتي البيع، وهل غطّت آخر مناسبة تكلفتها، ولماذا تُخسر الصفقات. احفظه ملف PDF لاجتماعك.' },
         { p: 'لمعرض أو فعالية، افتح تقريرها لترى نتائج تلك الأيام مقارنة بالمعتاد، ساعة بساعة، ولكل شخص ولكل شريحة.' },
       ],
       action: 'افتح الأرقام',

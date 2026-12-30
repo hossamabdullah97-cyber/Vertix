@@ -17,6 +17,7 @@ const SELECT = {
   metAt: true,
   photoUrl: true,
   stageId: true,
+  lostReason: true,
   assignedTo: true,
   firstContactedAt: true,
   lastContactedAt: true,

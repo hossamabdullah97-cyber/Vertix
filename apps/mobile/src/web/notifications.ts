@@ -92,6 +92,8 @@ export function describe(n: Notif, t: TFunction, locale: Locale = 'en'): { title
         body: [str(m.company), t('notifications:types.followUpBody', { count: days })].filter(Boolean).join(' · '),
       };
     }
+    case 'leads.waiting':
+      return { title: t('notifications:types.leadsWaiting', { count: typeof m.count === 'number' ? m.count : 1 }), body: t('notifications:types.leadsWaitingBody') };
     case 'lead.follow_up_due': {
       const name = str(m.name);
       return {
@@ -212,6 +214,7 @@ export function linkOf(n: Notif): string | null {
     case 'lead.mentioned':
       return str(m.leadId) ? `/leads?lead=${encodeURIComponent(str(m.leadId))}` : '/leads';
     case 'lead.imported':
+    case 'leads.waiting':
       return '/leads';
     case 'lead.captured':
     case 'lead.follow_up':

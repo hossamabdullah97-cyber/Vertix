@@ -24,7 +24,10 @@ import { SmartFilters } from '@/components/crm/SmartFilters';
 import { LIST_PAGE, useLeadLists } from '@/components/crm/useLeadLists';
 import { useCustomFields } from '@/lib/custom-fields';
 import { downloadText, leadsCsv } from '@/lib/export-leads';
-import { type Lead, type LeadDetail, type Stage, type Temp, type Task, type TaskPriority, sourceMeta, stageKey } from '@/lib/crm';
+import { type Lead, type LeadDetail, type Stage, type Temp, type Task, type TaskPriority, isLostStage, sourceMeta, stageKey } from '@/lib/crm';
+import { pounds } from '@/lib/company-report';
+import type { LostReason } from '@vertex/shared';
+import { LostReasonSheet } from '@/components/crm/LostReason';
 import type { LeadQuery, LeadSummary } from '@/lib/lead-lists';
 import { useMediaQuery, useIsPhone } from '@/lib/useIsPhone';
 import { useShortcut } from '@/lib/shortcuts';
@@ -180,6 +183,10 @@ export default function LeadsPage() {
   };
   const firstStage = useMemo(() => [...stages].sort((a, b) => a.order - b.order)[0]?.id, [stages]);
 
+  /** The lead just lost, to ask why. */
+  const [askLost, setAskLost] = useState<string | null>(null);
+  const lostLead = askLost ? (byId[askLost] ?? all?.find((l) => l.id === askLost) ?? null) : null;
+
   async function patchLead(
     id: string,
     patch: {
@@ -190,12 +197,16 @@ export default function LeadsPage() {
       email?: string | null;
       phone?: string | null;
       company?: string | null;
+      lostReason?: LostReason | null;
       customFields?: Record<string, string | number | boolean | null>;
     },
     label: string,
   ) {
     const before = byId[id] ?? all?.find((l) => l.id === id);
     if (!before) return;
+    // Moved on from being lost, why it was lost goes too, as the server does.
+    const to = patch.stageId === undefined ? undefined : stages.find((s) => s.id === patch.stageId);
+    if (patch.stageId !== undefined && !(to && isLostStage(to)) && before.lostReason) patch = { ...patch, lostReason: null };
     // A field's value lays over the lead's others; an empty one takes it off.
     const merged = (l: Lead) => {
       if (!patch.customFields) return { ...l, ...patch, customFields: l.customFields };
@@ -213,7 +224,9 @@ export default function LeadsPage() {
       const saved = await authFetch<{ customFields?: Lead['customFields'] }>(`/leads/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
       if (patch.customFields) change(id, (l) => ({ ...l, customFields: saved.customFields ?? null }));
       if (patch.stageId !== undefined || patch.value !== undefined) refreshSummary();
-      flash(label);
+      // The question says it moved; a message over it would cover the answers.
+      if (to && isLostStage(to) && !before.lostReason) setAskLost(id);
+      else flash(label);
     } catch (e) {
       change(id, () => before);
       if (patch.stageId !== undefined) store.move(id, patch.stageId, before.stageId, firstStage);
@@ -496,6 +509,16 @@ export default function LeadsPage() {
       {/* After the lead's panel, so it opens over it. */}
       <FieldsManager open={managingFields} onClose={() => setManagingFields(false)} />
 
+      <LostReasonSheet
+        open={!!lostLead}
+        who={lostLead ? [lostLead.name || lostLead.company || lostLead.email || lostLead.phone, lostLead.value > 0 ? pounds(lostLead.value, locale) : ''].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') : ''}
+        value={lostLead?.lostReason}
+        onClose={() => setAskLost(null)}
+        onPick={(lostReason) => {
+          if (lostLead) void patchLead(lostLead.id, { lostReason }, t('toasts.leadUpdated'));
+          setAskLost(null);
+        }}
+      />
       <MergeDuplicates
         open={!!reviewing}
         focus={reviewing?.focus}
@@ -537,6 +560,7 @@ export default function LeadsPage() {
       onContacted: contacted,
       duplicates: lead ? dupes.of(lead.id) : [],
       onReviewDuplicates: () => lead && setReviewing({ focus: lead.id }),
+      onAskLost: () => lead && setAskLost(lead.id),
       onManageFields: () => setManagingFields(true),
     };
   }

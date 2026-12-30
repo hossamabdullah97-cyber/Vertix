@@ -34,7 +34,7 @@ test('a card’s video call background is chosen, downloaded, and its visits are
   await visitor.goto(`${WEB}/c/${card.slug}?via=video`);
   await expect.poll(async () => (await account.api('/analytics/referrers')).data).toEqual([{ referrer: 'video', events: 1, people: 1 }]);
   await other.close();
-  await page.goto('/analytics');
+  await page.goto('/analytics?view=overview');
   await expect(page.getByText('Video call background')).toBeVisible();
 });
 

@@ -4,6 +4,7 @@ import { can } from '@/lib/permissions';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import type { LostReason } from '@vertex/shared';
 import { authFetch, type Me } from '@/lib/client';
 import { Icon } from '@/components/Icon';
 import { useLocale } from '@/components/i18n/LanguageProvider';
@@ -29,6 +30,7 @@ import {
   waitingSpan,
   currencyLabel,
   returnedAt,
+  isLostStage,
 } from '@/lib/crm';
 import { Heat } from './LeadCard';
 import { MeetingRequest, meetingRequestOf } from './MeetingRequest';
@@ -52,6 +54,7 @@ type LeadPatch = {
   email?: string | null;
   phone?: string | null;
   company?: string | null;
+  lostReason?: LostReason | null;
   customFields?: Record<string, string | number | boolean | null>;
 };
 
@@ -68,6 +71,8 @@ type PanelProps = {
   /** Other leads that look like the same person. */
   duplicates?: Lead[];
   onReviewDuplicates?: () => void;
+  /** Asks why the deal was lost. */
+  onAskLost?: () => void;
   /** Opens the workspace's field list, for those who may change it. */
   onManageFields?: () => void;
 };
@@ -134,7 +139,7 @@ export function LeadPanel({ lead, inline = false, onClose, ...rest }: PanelProps
 /** How many of the latest events show before the whole story is asked for. */
 const LATEST = 4;
 
-function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onToggleTask, onContacted, duplicates = [], onReviewDuplicates, onManageFields }: PanelProps & { lead: Lead; onClose?: () => void }) {
+function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onToggleTask, onContacted, duplicates = [], onReviewDuplicates, onAskLost, onManageFields }: PanelProps & { lead: Lead; onClose?: () => void }) {
   const { t } = useTranslation('crm');
   const { locale } = useLocale();
   const src = sourceMeta(lead.source);
@@ -523,6 +528,14 @@ function PanelBody({ lead, stages, tasks, busy, onClose, onPatch, onAddTask, onT
               </button>
             ))}
           </div>
+          {stage && isLostStage(stage) && onAskLost && (
+            <p className="mt-2.5 flex items-center gap-3 text-md text-muted" data-testid="lead-lost-reason">
+              {lead.lostReason && <span>{t(`company:lost.${lead.lostReason}`)}</span>}
+              <button type="button" onClick={onAskLost} className="v-hit font-medium text-accent">
+                {t(lead.lostReason ? 'company:ask.change' : 'company:ask.add')}
+              </button>
+            </p>
+          )}
         </section>
 
         <section ref={story} className="scroll-mt-4">

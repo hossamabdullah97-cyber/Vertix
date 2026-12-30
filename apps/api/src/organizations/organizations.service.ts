@@ -172,9 +172,9 @@ export class OrganizationsService {
           activities: { orderBy: { createdAt: 'asc' }, select: { type: true, metadata: true, createdAt: true } },
         },
       }),
-      db.pipelineStage.findMany({ orderBy: { order: 'asc' }, select: { name: true, order: true, color: true, isWon: true } }),
+      db.pipelineStage.findMany({ orderBy: { order: 'asc' }, select: { name: true, order: true, color: true, isWon: true, isLost: true } }),
       db.nfcTag.findMany({ select: { uid: true, status: true, hardwareType: true, cardId: true, activationCount: true, lastScanAt: true, assignedUser: { select: { email: true } } } }),
-      db.occasion.findMany({ orderBy: { startsOn: 'asc' }, select: { name: true, startsOn: true, endsOn: true } }),
+      db.occasion.findMany({ orderBy: { startsOn: 'asc' }, select: { name: true, startsOn: true, endsOn: true, cost: true } }),
       db.messageTemplate.findMany({ orderBy: { order: 'asc' }, select: { name: true, channel: true, subject: true, body: true } }),
     ]);
     if (!org) throw new BadRequestException('Organization not found');

@@ -44,6 +44,7 @@ export function Sheet({
   closeLabel,
   children,
   footer,
+  above = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -52,6 +53,8 @@ export function Sheet({
   closeLabel: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Opens over another panel, which is dimmed like the page. */
+  above?: boolean;
 }) {
   const { dir } = useLocale();
   // The title names the dialog, as a screen reader announces it.
@@ -79,7 +82,7 @@ export function Sheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="v-scrim fixed inset-0 z-40 bg-canvas/60"
+            className={`v-scrim fixed inset-0 bg-canvas/60 ${above ? 'z-50' : 'z-40'}`}
           />
           <motion.aside
             ref={panelRef}

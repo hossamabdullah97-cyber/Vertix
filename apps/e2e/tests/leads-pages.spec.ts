@@ -82,7 +82,7 @@ test('the numbers: a bar a day, and each thing people did shows its own', async 
   const card = await publishedCard(account, 'Mona Numbers');
   expect((await call('/leads/capture', { body: { slug: card.slug, name: 'Laila Hassan', phone: '01005556667' } })).status).toBe(201);
   await signIn(page, account);
-  await page.goto('/analytics');
+  await page.goto('/analytics?view=overview');
   const days = page.getByTestId('stats-days');
   await expect(days).toContainText('opened your card');
   await page.getByRole('button', { name: /left their details/ }).click();

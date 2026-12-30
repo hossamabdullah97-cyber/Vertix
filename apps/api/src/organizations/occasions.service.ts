@@ -27,13 +27,14 @@ export class OccasionsService {
     return this.prisma.client;
   }
 
-  private shape(o: { id: string; name: string; startsOn: Date; endsOn: Date }): Occasion {
-    return { id: o.id, name: o.name, startsOn: day(o.startsOn), endsOn: day(o.endsOn) };
+  private shape(o: { id: string; name: string; startsOn: Date; endsOn: Date; cost: number | null }, costs = true): Occasion {
+    return { id: o.id, name: o.name, startsOn: day(o.startsOn), endsOn: day(o.endsOn), ...(costs ? { cost: o.cost } : {}) };
   }
 
-  async list(): Promise<Occasion[]> {
+  /** What each cost is for those who run the workspace. */
+  async list(viewer: TenantContext): Promise<Occasion[]> {
     const rows = await this.db.occasion.findMany({ orderBy: { startsOn: 'desc' } });
-    return rows.map((o) => this.shape(o));
+    return rows.map((o) => this.shape(o, viewer.role !== 'EMPLOYEE'));
   }
 
   async create(tenant: TenantContext, input: CreateOccasionInput): Promise<Occasion> {
@@ -45,6 +46,7 @@ export class OccasionsService {
         name: input.name,
         startsOn: toDate(input.startsOn),
         endsOn: toDate(input.endsOn),
+        cost: input.cost ?? null,
         createdById: tenant.userId,
       },
     });
@@ -61,7 +63,7 @@ export class OccasionsService {
     if (problem) throw new BadRequestException(problem);
     const o = await this.db.occasion.update({
       where: { id },
-      data: { ...(input.name !== undefined ? { name: input.name } : {}), startsOn: toDate(startsOn), endsOn: toDate(endsOn) },
+      data: { ...(input.name !== undefined ? { name: input.name } : {}), startsOn: toDate(startsOn), endsOn: toDate(endsOn), ...(input.cost !== undefined ? { cost: input.cost } : {}) },
     });
     await this.audit.log(tenant, 'occasion.updated', { targetType: 'occasion', targetId: o.id, metadata: { name: o.name } });
     return this.shape(o);

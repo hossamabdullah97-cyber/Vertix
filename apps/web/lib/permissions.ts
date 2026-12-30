@@ -29,6 +29,7 @@ const PAGES: { prefix: string; allow: (me: Who) => boolean }[] = [
   { prefix: '/workspace', allow: (me) => can(me, 'workspace') || canChangeRoles(me) },
   { prefix: '/integrations', allow: (me) => can(me, 'integrations') },
   { prefix: '/billing', allow: (me) => can(me, 'billing', 'full') },
+  { prefix: '/analytics/report', allow: (me) => can(me, 'analytics') },
   { prefix: '/analytics/events', allow: (me) => can(me, 'analytics') },
 ];
 

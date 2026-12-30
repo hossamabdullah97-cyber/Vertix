@@ -162,12 +162,12 @@ export class WeeklyReportService implements OnModuleInit, OnModuleDestroy {
         FROM leads WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL AND "createdAt" >= ${from} AND "createdAt" < ${now}`,
       this.db.$queryRaw<{ id: string; name: string | null; company: string | null; createdAt: Date }[]>`
         SELECT l.id, l.name, l.company, l."createdAt" FROM leads l LEFT JOIN pipeline_stages s ON s.id = l."stageId"
-        WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."firstContactedAt" IS NULL AND NOT coalesce(s."isWon", false)
+        WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."firstContactedAt" IS NULL AND NOT coalesce(s."isWon" OR s."isLost", false)
           AND l."createdAt" >= ${new Date(now.getTime() - 14 * 24 * HOUR)} AND l."createdAt" <= ${new Date(now.getTime() - 24 * HOUR)}
         ORDER BY l."createdAt" ASC LIMIT 5`,
       this.db.$queryRaw<{ n: number }[]>`
         SELECT count(*)::int AS n FROM leads l LEFT JOIN pipeline_stages s ON s.id = l."stageId"
-        WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."firstContactedAt" IS NULL AND NOT coalesce(s."isWon", false)
+        WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND l."firstContactedAt" IS NULL AND NOT coalesce(s."isWon" OR s."isLost", false)
           AND l."createdAt" >= ${new Date(now.getTime() - 14 * 24 * HOUR)} AND l."createdAt" <= ${new Date(now.getTime() - 24 * HOUR)}`,
     ]);
 

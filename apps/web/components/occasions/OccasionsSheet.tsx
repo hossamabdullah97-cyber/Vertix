@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { authFetch } from '@/lib/client';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import type { Occasion } from '@/lib/occasions';
+import { readCost } from '@/lib/company-report';
+import { currencyLabel } from '@/lib/crm';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/ui/Sheet';
@@ -50,6 +52,7 @@ export function OccasionsSheet({
   const [name, setName] = useState('');
   const [from, setFrom] = useState(todayKey);
   const [to, setTo] = useState(todayKey);
+  const [cost, setCost] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState<Occasion | null>(null);
@@ -59,6 +62,7 @@ export function OccasionsSheet({
     setName('');
     setFrom(todayKey());
     setTo(todayKey());
+    setCost('');
     setError('');
   }
 
@@ -71,16 +75,19 @@ export function OccasionsSheet({
     setName(o.name);
     setFrom(o.startsOn);
     setTo(o.endsOn);
+    setCost(o.cost ? formatNumber(o.cost, locale) : '');
     setError('');
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (to < from) return setError(t('occasions.errors.range'));
+    const spent = readCost(cost);
+    if (spent === undefined) return setError(t('company:cost.bad'));
     setBusy(true);
     setError('');
     try {
-      const body = JSON.stringify({ name: name.trim(), startsOn: from, endsOn: to });
+      const body = JSON.stringify({ name: name.trim(), startsOn: from, endsOn: to, cost: spent });
       if (editing) await authFetch(`/orgs/occasions/${editing.id}`, { method: 'PATCH', body });
       else await authFetch('/orgs/occasions', { method: 'POST', body });
       reset();
@@ -127,6 +134,13 @@ export function OccasionsSheet({
               <input type="date" className="v-field" value={to} min={from} onChange={(e) => setTo(e.target.value)} required />
             </label>
           </div>
+          <label className="block">
+            <span className="mb-1 block text-base text-muted">{t('occasions.cost')}</span>
+            <span className="relative block">
+              <input className="v-field !pe-14" value={cost} onChange={(e) => setCost(e.target.value)} inputMode="numeric" autoComplete="off" />
+              <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-base text-muted">{currencyLabel(locale)}</span>
+            </span>
+          </label>
           {error && (
             <p role="alert" className="text-base text-red-600 dark:text-red-400">
               {error}

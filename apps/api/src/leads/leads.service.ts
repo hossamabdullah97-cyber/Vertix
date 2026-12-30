@@ -427,6 +427,7 @@ export class LeadsService {
         metAt: true,
         photoUrl: true,
         stageId: true,
+        lostReason: true,
         assignedTo: true,
         firstContactedAt: true,
         lastContactedAt: true,
@@ -455,6 +456,7 @@ export class LeadsService {
         metAt: true,
         photoUrl: true,
         stageId: true,
+        lostReason: true,
         assignedTo: true,
         firstContactedAt: true,
         lastContactedAt: true,
@@ -763,7 +765,7 @@ export class LeadsService {
   listStages() {
     return this.db.pipelineStage.findMany({
       orderBy: { order: 'asc' },
-      select: { id: true, name: true, order: true, color: true, isWon: true },
+      select: { id: true, name: true, order: true, color: true, isWon: true, isLost: true },
     });
   }
 
@@ -775,6 +777,7 @@ export class LeadsService {
       stageId?: string | null;
       temperature?: string;
       value?: number;
+      lostReason?: string | null;
       name?: string | null;
       email?: string | null;
       phone?: string | null;
@@ -794,13 +797,16 @@ export class LeadsService {
 
     // A caller-supplied stageId must belong to the active org's pipeline —
     // otherwise a lead could be parked in another tenant's stage.
+    // Why it was lost goes with being lost: moved on from there, it is forgotten.
+    let lostReason = input.lostReason;
     if (input.stageId) {
       const stage = await this.db.pipelineStage.findFirst({
         where: { id: input.stageId },
-        select: { id: true },
+        select: { id: true, isLost: true },
       });
       if (!stage) throw new NotFoundException('Pipeline stage not found');
-    }
+      if (!stage.isLost) lostReason = null;
+    } else if (input.stageId === null) lostReason = null;
 
     const updated = await this.db.lead.update({
       where: { id },
@@ -808,6 +814,7 @@ export class LeadsService {
         ...(input.stageId !== undefined ? { stageId: input.stageId } : {}),
         ...(input.temperature ? { temperature: input.temperature as never } : {}),
         ...(typeof input.value === 'number' ? { value: Math.max(0, Math.round(input.value)) } : {}),
+        ...(lostReason !== undefined ? { lostReason } : {}),
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.email !== undefined ? { email: input.email } : {}),
         ...(input.phone !== undefined ? { phone: input.phone } : {}),
@@ -816,7 +823,7 @@ export class LeadsService {
         ...(input.photoUrl !== undefined ? { photoUrl: input.photoUrl } : {}),
         ...(customFields !== undefined ? { customFields } : {}),
       },
-      select: { id: true, stageId: true, temperature: true, value: true, name: true, email: true, phone: true, company: true, metAt: true, photoUrl: true, customFields: true },
+      select: { id: true, stageId: true, lostReason: true, temperature: true, value: true, name: true, email: true, phone: true, company: true, metAt: true, photoUrl: true, customFields: true },
     });
 
     // Record a STAGE_CHANGE activity so the timeline reflects real movement.

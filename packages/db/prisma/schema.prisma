@@ -395,6 +395,8 @@ model PipelineStage {
   /// rename and translate, and reporting that reads a literal name would go
   /// quietly to zero the day someone renames theirs.
   isWon     Boolean   @default(false)
+  /// The same for the stage that means it was lost.
+  isLost    Boolean   @default(false)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime? // Soft delete
@@ -420,6 +422,8 @@ model Lead {
   value       Int         @default(0) // estimated deal value (whole currency units)
   temperature Temperature @default(COLD)
   source      String?     // lead source (nfc_scan, share, ...)
+  /// Why the deal was lost, while it is: PRICE, SLOW, COMPETITOR, TIMING, OTHER.
+  lostReason  String?
   /// Where they were met, in the owner's words: an exhibition, a client's office.
   metAt       String?
   /// Their photo, taken or chosen by whoever met them.
@@ -1511,6 +1515,8 @@ model Occasion {
   name        String
   startsOn    DateTime @db.Date
   endsOn      DateTime @db.Date
+  /// What it cost in all, in pounds; null until someone says.
+  cost        Int?
   createdById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
