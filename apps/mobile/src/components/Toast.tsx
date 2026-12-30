@@ -37,7 +37,9 @@ export function Toasts() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   // Over the four pages it stands above their bar, not on it.
-  const lift = ['/', '/leads', '/stats', '/more'].includes(usePathname()) ? 92 : 18;
+  const path = usePathname();
+  // And over the button at the foot of the card's editor.
+  const lift = ['/', '/leads', '/stats', '/more'].includes(path) || /^\/card\/edit\//.test(path) ? 92 : 18;
   const id = said?.id;
   const lasts = said?.undo ? 6000 : 2400;
   useEffect(() => {

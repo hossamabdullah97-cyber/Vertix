@@ -1,19 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Keyboard, Modal, Pressable, StyleSheet, useColorScheme, useWindowDimensions, View, type ScrollView } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Keyboard, Modal, Pressable, StyleSheet, useColorScheme, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BrandTile } from '@/components/BrandTile';
 import { CardTop } from '@/components/CardTop';
 import { LivePreview } from '@/components/LivePreview';
 import { useLogoReader } from '@/components/LogoReader';
-import { Press } from '@/components/motion';
 import { ShareSheet } from '@/components/ShareCard';
-import { AppsPane, Composer } from '@/components/studio/AppsPane';
+import { AccountsPane, AddApps, Composer } from '@/components/studio/AppsPane';
 import { BrandPane } from '@/components/studio/BrandPane';
-import { Drawer } from '@/components/studio/Drawer';
-import { InfoPane } from '@/components/studio/InfoPane';
-import { ColorsAndFont, Detail, ReadyDesigns, type LookDetail } from '@/components/studio/LookPane';
+import { BackArrow, EditPage, Rows, StepRow } from '@/components/studio/EditPage';
+import { AboutPane, InfoPane } from '@/components/studio/InfoPane';
+import { ColorsAndFont, Detail, LookStart, ReadyDesigns, type LookStep } from '@/components/studio/LookPane';
 import { Meetings } from '@/components/studio/Meetings';
 import { Presence } from '@/components/studio/Presence';
 import { Menu } from '@/components/studio/Menu';
@@ -21,8 +20,9 @@ import { RoundButton } from '@/components/studio/parts';
 import { Payments } from '@/components/studio/Payments';
 import { QuickStart } from '@/components/studio/QuickStart';
 import { SettingsPane } from '@/components/studio/SettingsPane';
-import { WorkPane, type WorkOpen } from '@/components/studio/WorkPane';
-import { Button, Forward, Icon, Loading, Notice, OnTile, Row, Text } from '@/components/ui';
+import { WORK_ICONS, WorkPane, type WorkOpen } from '@/components/studio/WorkPane';
+import { toast } from '@/components/Toast';
+import { Button, Icon, Loading, Notice, OnTile, Row, Text } from '@/components/ui';
 import { look } from '@/lib/cache';
 import { faceOf } from '@/lib/card-face';
 import type { CardAction, FullCard } from '@/lib/card-editor';
@@ -32,26 +32,20 @@ import { useSession, useWorkspaceFromLink } from '@/lib/session';
 import { StudioProvider, useStudio, type EditorOrg } from '@/lib/studio';
 import { useColors } from '@/lib/theme';
 import { isUnfinished, kindOf, shortName, type LinkKind } from '@/web/link-kinds';
-import { surprise, lookOf, type Look } from '@/web/look';
+import { lookOf, type Look } from '@/web/look';
 import { teamLookFrom } from '@/web/shared';
-import { isWorkKind, textOf, workName } from '@/web/work';
+import { amountOf, isWorkKind, textOf, workName, type WorkKind } from '@/web/work';
 
-const CONTENT = ['info', 'apps', 'work', 'payments', 'meetings'] as const;
-type Content = (typeof CONTENT)[number];
-const LOOKS = ['ready', 'colors', 'cover', 'layout', 'name', 'apps', 'sections', 'buttons', 'brand', 'language'] as const;
-type Looks = (typeof LOOKS)[number];
-/** What the drawer holds: one of the two lists, one thing from them, or the card's settings. */
-type Step = { on: 'content' } | { on: 'look' } | { on: 'settings' } | { on: 'fill'; what: Content; work?: WorkOpen | null; at?: { field: string } } | { on: 'dress'; what: Looks };
+/** A page of the editor over its list of steps. */
+type Page = { on: 'info' | 'apps' | 'pick' | 'about' | 'look' | 'payments' | 'meetings' | 'settings' } | { on: 'work'; work?: WorkOpen | null } | { on: 'dress'; what: LookStep };
 
-const CONTENT_ICONS: Record<Content, string> = { info: 'user', apps: 'grid', work: 'briefcase', payments: 'wallet', meetings: 'calendar' };
-const LOOK_ICONS: Record<Looks, string> = { ready: 'copy', colors: 'palette', cover: 'image', layout: 'layout', name: 'user', apps: 'grid', sections: 'list', buttons: 'button', brand: 'building', language: 'globe' };
-
-/** What the drawer opens on for an address (`?open=`), under the names the website and older links use. */
-const PLACES: Record<string, Step> = {
-  profile: { on: 'fill', what: 'info' },
-  links: { on: 'fill', what: 'apps' },
-  apps: { on: 'fill', what: 'apps' },
-  content: { on: 'fill', what: 'work' },
+/** What the editor opens on for an address (`?open=`), under the names the website and older links use. */
+const PLACES: Record<string, Page> = {
+  profile: { on: 'info' },
+  links: { on: 'apps' },
+  apps: { on: 'apps' },
+  about: { on: 'about' },
+  content: { on: 'work' },
   design: { on: 'look' },
   look: { on: 'look' },
   brand: { on: 'dress', what: 'brand' },
@@ -60,76 +54,82 @@ const PLACES: Record<string, Step> = {
   settings: { on: 'settings' },
 };
 /** The part of the card each look is about, by the names the card's page gives them. */
-const ABOUT: Record<Looks, string | null> = { ready: 'cover', colors: 'cover', cover: 'cover', layout: 'cover', name: 'identity', apps: 'action', sections: 'section', buttons: 'main', brand: 'cover', language: 'cover' };
-/** The foot of the screen: the two buttons, and the line over them. */
-const BAR = 98;
-/** What either list takes, all of it in sight. */
-const LIST = 416;
-/** The name, the photo and the work, and the rest folded. */
-const INFO = 478;
+const ABOUT: Record<LookStep, string | null> = { ready: 'cover', colors: 'cover', cover: 'cover', layout: 'cover', name: 'identity', apps: 'action', sections: 'section', buttons: 'main', brand: 'cover', language: 'cover' };
+/** The sections most trades want, each a press away. */
+const FIRST_WORK: WorkKind[] = ['MENU', 'PORTFOLIO'];
 
 /**
- * The card editor. The screen is the card itself, whole and scrolled by a
- * finger, and what is pressed on it is changed: one thing at a time, in a
- * drawer the card stays in sight above. What is not on the card yet, and how
- * all of it looks, is behind the two buttons under it.
+ * The card editor: a list of what a card is made of, each with whether it is
+ * there and one word for what a press does. Every one opens a page of its own
+ * with a button that saves it and comes back here. Nothing has to be guessed:
+ * the four that matter are numbered, and the next of them stands out.
  */
-function Editor({ start, sure }: { start: Step | null; /** The card is as the server has it: until then it is looked at, not changed. */ sure: boolean }) {
+function Editor({ start, sure }: { start: Page | null; /** The card is as the server has it: until then it is looked at, not changed. */ sure: boolean }) {
   const { t } = useTranslation('cardEditor');
   const { t: app } = useTranslation();
   const c = useColors();
   const s = useStudio();
-  const { bottom } = useSafeAreaInsets();
-  const [steps, setSteps] = useState<Step[]>(start ? [start] : []);
+  const { height } = useWindowDimensions();
+  const [pages, setPages] = useState<Page[]>(start ? [start] : []);
   const [composer, setComposer] = useState<{ kind: LinkKind; action?: CardAction; initial?: string } | null>(null);
   const [preview, setPreview] = useState(false);
   const [menu, setMenu] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [covered, setCovered] = useState(0);
+  /** A section being left: what is written in it is saved first. */
+  const [away, setAway] = useState(false);
   const { read, reader } = useLogoReader();
-  const scroll = useRef<ScrollView>(null);
   const name = cardName(s.card);
-  const say = (key: string, more: Record<string, unknown> = {}) => app(`editor.tap.${key}`, more);
+  const say = (key: string, more: Record<string, unknown> = {}) => app(`editor.steps.${key}`, more);
 
   // ---------------------------------------------------------------- going about
 
-  const step = steps.at(-1) ?? null;
-  // What it is closing on stays drawn while it slides away.
-  const last = useRef<Step>(step ?? { on: 'content' });
-  if (step) last.current = step;
-  const held = last.current;
-  const push = (to: Step) => (Keyboard.dismiss(), setSteps([...steps, to]));
-  const back = useCallback(() => (Keyboard.dismiss(), setSteps((x) => x.slice(0, -1))), []);
-  const done = () => (Keyboard.dismiss(), setSteps([]));
-  const jump = (to: Step) => (Keyboard.dismiss(), setSteps([to]));
-  // The phone's own back button goes back in the drawer first.
-  const inside = steps.length > 0;
+  const page = pages.at(-1) ?? null;
+  const open = (to: Page) => (Keyboard.dismiss(), setPages([...pages, to]));
+  /** Said once everything has reached the server. */
+  const [told, setTold] = useState(false);
+  const leave = useCallback(() => {
+    Keyboard.dismiss();
+    setAway(true);
+    // Once what is written has been handed over to be saved.
+    setTimeout(() => {
+      setPages((x) => x.slice(0, -1));
+      setAway(false);
+    }, 30);
+  }, []);
+  const save = () => {
+    void s.saveAbout();
+    s.saveNow();
+    leave();
+    setTold(true);
+  };
+  useEffect(() => {
+    if (!told || s.saveState === 'saving') return;
+    // A save asked for as the page closes starts a moment after it.
+    const timer = setTimeout(() => {
+      setTold(false);
+      if (s.saveState === 'saved') toast(app('editor.steps.saved'));
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [told, s.saveState, app]);
+  // The phone's own back button goes to the list first.
+  const inside = pages.length > 0;
   useFocusEffect(
     useCallback(() => {
       if (!inside) return;
-      const sub = BackHandler.addEventListener('hardwareBackPress', () => (back(), true));
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => (leave(), true));
       return () => sub.remove();
-    }, [inside, back]),
+    }, [inside, leave]),
   );
+  // One more on the card: back to the others, with it among them.
+  const had = useRef(s.actions.length);
+  useEffect(() => {
+    const more = s.actions.length > had.current;
+    had.current = s.actions.length;
+    if (!more || page?.on !== 'pick') return;
+    setPages((x) => (x.some((p) => p.on === 'apps') ? x.slice(0, -1) : [...x.slice(0, -1), { on: 'apps' }]));
+    toast(app('editor.steps.added'));
+  }, [s.actions.length, page?.on, app]);
 
-  /** What a press on a part of the card opens. */
-  const editPart = (part: string, field?: string) => {
-    if (part.startsWith('action:')) {
-      const a = s.actions.find((x) => x.id === part.slice(7));
-      if (a) setComposer({ kind: kindOf(a), action: a });
-    } else if (part === 'add:account') jump({ on: 'fill', what: 'apps' });
-    else if (part === 'add:section') jump({ on: 'fill', what: 'work' });
-    else if (part === 'cover') jump({ on: 'dress', what: 'cover' });
-    else if (part === 'main') jump({ on: 'dress', what: 'buttons' });
-    else if (part === 'payments') jump({ on: 'fill', what: 'payments' });
-    else if (part.startsWith('section:')) {
-      const section = s.sections.find((x) => x.id === part.slice(8));
-      if (!section || !isWorkKind(section.type)) return jump({ on: 'fill', what: 'info' });
-      // The first of a kind has its kind's own row.
-      const kind = section.type;
-      jump({ on: 'fill', what: 'work', work: { row: s.sections.find((x) => x.type === kind) === section ? kind : section.id, kind } });
-    } else jump({ on: 'fill', what: 'info', at: field ? { field } : undefined });
-  };
   const share = async () => {
     // A draft goes live first, which ends on the same sheet.
     if (!s.card.isPublished) {
@@ -143,179 +143,183 @@ function Editor({ start, sure }: { start: Step | null; /** The card is as the se
     setTimeout(() => setSharing(true), preview ? 320 : 0);
   };
   const shareWord = t(s.card.isPublished ? 'phoneBar.share' : 'commandBar.publish');
+  const shareCard = say(s.card.isPublished ? 'share' : 'publish');
 
   const items = [
-    { key: 'see', icon: 'eye', label: say('asVisitor'), onPress: () => setPreview(true) },
+    ...(s.undo ? [{ key: 'undo', icon: 'undo', label: t('commandBar.undo'), onPress: s.undo }] : []),
     ...(s.redo ? [{ key: 'redo', icon: 'redo', label: t('commandBar.redo'), onPress: s.redo }] : []),
     { key: 'signature', icon: 'mail', label: t('signature.open'), onPress: () => router.push(`/card/signature/${s.id}`) },
     { key: 'backdrop', icon: 'monitor', label: t('backdrop.open'), onPress: () => router.push(`/card/backdrop/${s.id}`) },
     { key: 'chip', icon: 'nfc', label: t('nfc.link'), onPress: () => router.push({ pathname: '/chip', params: { cardId: s.id } }) },
-    { key: 'settings', icon: 'settings', label: t('settingsPart.open'), onPress: () => jump({ on: 'settings' }) },
+    { key: 'settings', icon: 'settings', label: t('settingsPart.open'), onPress: () => open({ on: 'settings' }) },
     ...(s.card.isPublished ? [{ key: 'unpublish', icon: 'eye-off', label: t('commandBar.unpublish'), onPress: () => void s.setPublished(false).catch(() => undefined) }] : []),
   ];
 
-  // ---------------------------------------------------------------- the card, and what is said of it
+  // ---------------------------------------------------------------- the steps, and how far along they are
 
-  const shownApp = s.actions.find((x) => x.isActive)?.id;
-  /** The part of the card to have in sight over the drawer. */
-  const partOf = (x: Step | null) => {
-    if (!x || x.on === 'settings' || x.on === 'content') return null;
-    if (x.on === 'look') return 'cover';
-    const about = x.on === 'dress' ? ABOUT[x.what] : { info: 'identity', apps: 'action', work: 'section', payments: 'payments', meetings: 'main' }[x.what];
-    return about === 'action' ? (shownApp ? `action:${shownApp}` : null) : about === 'section' ? (s.sections[0] ? `section:${s.sections[0].id}` : null) : about;
-  };
-  const part = s.live.part ?? partOf(step);
+  const [fullName, title] = [textOf(s.vcard.fullName), textOf(s.vcard.title)];
+  const ways = s.actions.filter((x) => x.isActive);
+  const dressed = !!s.coverImage || s.look.own.length > 0 || s.look.layout !== 'classic' || s.look.accent.toLowerCase() !== '#2563eb';
+  const basic = [
+    { on: 'info' as const, done: !!(fullName && title), now: title ? [fullName, title].filter(Boolean).join(' · ') : '' },
+    { on: 'apps' as const, done: ways.length > 0, now: [...new Set(ways.map((x) => shortName(kindOf(x), s.uiLang)))].join(s.uiLang === 'ar' ? '، ' : ', ') },
+    { on: 'about' as const, done: !!s.about.trim(), now: s.about.trim().replace(/\s+/g, ' ') },
+    { on: 'look' as const, done: dressed, now: dressed ? t(`look.layouts.${s.look.layout}`) : '' },
+  ];
+  const next = basic.find((x) => !x.done);
+  const count = basic.filter((x) => x.done).length;
+  const sections = s.sections.filter((x) => isWorkKind(x.type));
+  const held = (kind: WorkKind) => sections.filter((x) => x.type === kind && x.isVisible).reduce((n, x) => n + amountOf(kind, x.content), 0);
+  const others = sections.filter((x) => x.isVisible && !FIRST_WORK.includes(x.type as WorkKind) && amountOf(x.type as WorkKind, x.content) > 0);
+  const pays = (s.paymentLinks ?? []).filter((x) => x.isActive !== false).length;
+  const days = s.card.theme?.availability as { enabled?: boolean; days?: number[] } | null | undefined;
+  const meets = !!days?.days?.length && days.enabled !== false;
+  const extra = [
+    ...FIRST_WORK.map((kind) => ({ key: kind, icon: WORK_ICONS[kind], title: workName(kind, s.look.trade, s.uiLang), done: held(kind) > 0, now: held(kind) ? t('work.count', { count: held(kind) }) : t(`work.about.${kind}`), to: { on: 'work', work: { row: kind, kind } } as Page })),
+    { key: 'payments', icon: 'wallet', title: say('names.payments'), done: pays > 0, now: pays ? say('onCard', { n: pays }) : say('empty.payments'), to: { on: 'payments' } as Page },
+    { key: 'meetings', icon: 'calendar', title: say('names.meetings'), done: meets, now: say(meets ? 'meetingsOn' : 'empty.meetings'), to: { on: 'meetings' } as Page },
+    { key: 'more', icon: 'list', title: say('names.more'), done: others.length > 0, now: others.length ? others.map((x) => workName(x.type as WorkKind, s.look.trade, s.uiLang)).join(s.uiLang === 'ar' ? '، ' : ', ') : say('empty.more'), to: { on: 'work' } as Page },
+  ];
 
-  const title =
-    held.on === 'content' ? say('contentTitle') : held.on === 'look' ? say('lookTitle') : held.on === 'settings' ? t('settingsPart.title') : held.on === 'dress' ? say(`looks.${held.what}`) : held.work ? workName(held.work.kind, s.look.trade, s.uiLang) : say(`items.${held.what}`);
-  const days = (s.card.theme?.availability as { enabled?: boolean; days?: number[] } | null | undefined) ?? null;
-  const many = (n: number) => (n ? say('on', { n }) : say('none'));
-  const now: Record<Content, string> = {
-    info: [s.vcard.fullName, s.vcard.title].map(textOf).filter(Boolean).join(' · ') || say('none'),
-    apps: many(s.actions.filter((x) => x.isActive).length),
-    work: many(s.sections.filter((x) => x.isVisible && isWorkKind(x.type)).length),
-    payments: many((s.paymentLinks ?? []).filter((x) => x.isActive !== false).length),
-    meetings: say(days?.days?.length && days.enabled !== false ? 'open' : 'closed'),
-  };
-
-  const tile = (key: string, icon: string, press: () => void) => (
-    <Press key={key} onPress={press} give={0.95} testID={`look-${key}`} style={{ width: '25%', alignItems: 'center', paddingVertical: 8, gap: 7 }}>
-      <View style={{ width: 54, height: 54, borderRadius: 18, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={23} />
-      </View>
-      <Text numberOfLines={2} style={{ fontSize: 12, lineHeight: 17, textAlign: 'center', paddingHorizontal: 2 }}>
-        {say(`looks.${key}`)}
-      </Text>
-    </Press>
+  const list = () => (
+    <View>
+      <Row gap={16} style={{ borderRadius: 22, backgroundColor: c.surface, padding: 14 }}>
+        <Small card={s.live.card} />
+        <View style={{ flex: 1 }}>
+          <Text weight="semibold" style={{ fontSize: 17, lineHeight: 26 }} testID="steps-done">
+            {next ? say('progress', { n: count }) : say('complete')}
+          </Text>
+          <View accessibilityElementsHidden importantForAccessibility="no" style={{ height: 8, borderRadius: 4, backgroundColor: c.elevated, marginTop: 9, marginBottom: 13, overflow: 'hidden' }}>
+            <View style={{ width: `${count * 25}%`, height: '100%', borderRadius: 4, backgroundColor: c.success }} />
+          </View>
+          <Button small kind="secondary" label={say('see')} onPress={() => setPreview(true)} testID="editor-preview" />
+        </View>
+      </Row>
+      <Heading title={say('basic')} hint={say('basicHint')} />
+      <Rows>
+        {basic.map((x, i) => (
+          <StepRow
+            key={x.on}
+            first={!i}
+            lead={
+              <Text weight="semibold" style={{ fontSize: 15, lineHeight: 22, color: x === next ? c.onAccent : c.muted }}>
+                {i + 1}
+              </Text>
+            }
+            title={say(`names.${x.on}`)}
+            now={x === next ? say('next', { what: say(`empty.${x.on}`) }) : x.now || say(`empty.${x.on}`)}
+            done={x.done}
+            next={x === next}
+            word={say(x.done ? 'edit' : 'add')}
+            onPress={() => open({ on: x.on })}
+            testID={`step-${x.on}`}
+          />
+        ))}
+      </Rows>
+      <Heading title={say('extra')} hint={say('extraHint')} />
+      <Rows>
+        {extra.map((x, i) => (
+          <StepRow key={x.key} first={!i} lead={<Icon name={x.icon} size={17} color={c.muted} />} title={x.title} now={x.now} done={x.done} word={say(x.done ? 'edit' : 'add')} onPress={() => open(x.to)} testID={`step-${x.key}`} />
+        ))}
+      </Rows>
+    </View>
   );
 
-  const inDrawer = () => {
-    if (held.on === 'settings') return <SettingsPane />;
-    if (held.on === 'content')
-      return CONTENT.map((k) => (
-        <Pressable key={k} onPress={() => push({ on: 'fill', what: k })} accessibilityRole="button" testID={`fill-${k}`} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-          <Row gap={14} style={{ minHeight: 64 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={CONTENT_ICONS[k]} size={21} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text weight="medium" numberOfLines={1}>
-                {say(`items.${k}`)}
-              </Text>
-              <Text size="sm" tone="muted" numberOfLines={1}>
-                {now[k]}
-              </Text>
-            </View>
-            <Forward size={18} color={c.faint} />
-          </Row>
-        </Pressable>
-      ));
-    if (held.on === 'look')
-      return (
-        <View style={{ gap: 14 }}>
-          {s.apart && (
-            <View style={{ borderRadius: 20, backgroundColor: c.canvas, padding: 16, gap: 12 }}>
-              <Text>{t('look.team.apart')}</Text>
-              <Row gap={8} style={{ flexWrap: 'wrap' }}>
-                <Button small label={t('look.team.apply')} onPress={() => void s.saveOrg({ team: teamLookFrom(s.theme, s.vcard, s.team!.locks) }).catch(() => undefined)} />
-                <Button small kind="ghost" label={t('look.team.return')} onPress={() => s.onDressed({ look: { ...lookOf(s.inTeam!.theme, s.inTeam!.vcardData), own: s.look.own }, coverImage: (s.inTeam!.vcardData.coverImage as string) ?? '' })} />
-              </Row>
-            </View>
-          )}
-          <Row gap={0} style={{ flexWrap: 'wrap', alignItems: 'flex-start', marginHorizontal: -8 }}>
-            {tile('surprise', 'shuffle', () => s.onDressed(surprise(s.look, s.coverImage, !!s.profile.brand?.mark)))}
-            {LOOKS.filter((k) => k !== 'sections' || s.sections.length > 0).map((k) => tile(k, LOOK_ICONS[k], () => push({ on: 'dress', what: k })))}
-          </Row>
-        </View>
-      );
-    if (held.on === 'dress') return held.what === 'ready' ? <ReadyDesigns /> : held.what === 'colors' ? <ColorsAndFont /> : held.what === 'brand' ? <BrandPane read={read} /> : <Detail id={held.what as LookDetail} />;
-    switch (held.what) {
+  // ---------------------------------------------------------------- the pages
+
+  const titleOf = (x: Page) => (x.on === 'settings' ? t('settingsPart.title') : x.on === 'pick' ? say('pick') : x.on === 'dress' ? say(`looks.${x.what}`) : x.on === 'work' ? (x.work ? workName(x.work.kind, s.look.trade, s.uiLang) : say('names.more')) : say(`names.${x.on}`));
+  const inPage = (x: Page) => {
+    switch (x.on) {
       case 'info':
-        return <InfoPane read={read} at={sure ? held.at : undefined} />;
+        return <InfoPane read={read} />;
+      case 'about':
+        return <AboutPane />;
       case 'apps':
-        return <AppsPane onEdit={(action) => setComposer({ kind: kindOf(action), action })} onAsk={(kind, initial) => setComposer({ kind, initial })} onPayments={() => push({ on: 'fill', what: 'payments' })} />;
-      case 'work':
-        return (
-          <WorkPane
-            open={held.work ?? null}
-            away={!step}
-            onOpen={(work) => {
-              Keyboard.dismiss();
-              if (work && held.work) setSteps([...steps.slice(0, -1), { on: 'fill', what: 'work', work }]);
-              else if (work) push({ on: 'fill', what: 'work', work });
-              else back();
-            }}
-            onMain={() => push({ on: 'dress', what: 'buttons' })}
-          />
-        );
+        return <AccountsPane onEdit={(action) => setComposer({ kind: kindOf(action), action })} onAdd={() => open({ on: 'pick' })} />;
+      case 'pick':
+        return <AddApps onAsk={(kind, initial) => setComposer({ kind, initial })} onPayments={() => open({ on: 'payments' })} />;
       case 'payments':
         return <Payments cardId={s.id} links={s.paymentLinks} onChange={s.setPaymentLinks} />;
       case 'meetings':
         return <Meetings />;
+      case 'settings':
+        return <SettingsPane />;
+      case 'work':
+        return (
+          <WorkPane
+            open={x.work ?? null}
+            away={away}
+            onOpen={(work) => {
+              if (work && x.work) setPages([...pages.slice(0, -1), { on: 'work', work }]);
+              else if (work) open({ on: 'work', work });
+              else leave();
+            }}
+            onMain={() => open({ on: 'dress', what: 'buttons' })}
+          />
+        );
+      case 'look':
+        return (
+          <View style={{ gap: 22 }}>
+            {s.apart && (
+              <View style={{ borderRadius: 20, backgroundColor: c.canvas, padding: 16, gap: 12 }}>
+                <Text>{t('look.team.apart')}</Text>
+                <Row gap={8} style={{ flexWrap: 'wrap' }}>
+                  <Button small label={t('look.team.apply')} onPress={() => void s.saveOrg({ team: teamLookFrom(s.theme, s.vcard, s.team!.locks) }).catch(() => undefined)} />
+                  <Button small kind="ghost" label={t('look.team.return')} onPress={() => s.onDressed({ look: { ...lookOf(s.inTeam!.theme, s.inTeam!.vcardData), own: s.look.own }, coverImage: (s.inTeam!.vcardData.coverImage as string) ?? '' })} />
+                </Row>
+              </View>
+            )}
+            <LookStart onOpen={(what) => open({ on: 'dress', what })} />
+          </View>
+        );
+      case 'dress':
+        return x.what === 'ready' ? <ReadyDesigns /> : x.what === 'colors' ? <ColorsAndFont /> : x.what === 'brand' ? <BrandPane read={read} /> : <Detail id={x.what} />;
     }
   };
 
-  const [account, section] = [say('addAccount'), say('addSection')];
-  const live = useMemo(() => ({ ...s.live, part, add: { account, section } }), [s.live, part, account, section]);
-  const foot = BAR + Math.max(bottom, 8);
-  // The same for as long as the editor is open: the card's page is not drawn again for each letter typed.
-  const pressed = useRef(editPart);
-  pressed.current = editPart;
-  const onEdit = useCallback((x: string, field?: string) => pressed.current(x, field), []);
+  // How it looks is chosen with the card in sight, at rest on the part it is about.
+  const dressing = page?.on === 'look' || page?.on === 'dress';
+  const about = page?.on === 'dress' ? ABOUT[page.what] : 'cover';
+  const shownApp = ways[0]?.id;
+  const part = about === 'action' ? (shownApp ? `action:${shownApp}` : null) : about === 'section' ? (s.sections[0] ? `section:${s.sections[0].id}` : null) : about;
   const [seen] = useState(() => <Poster card={s.live.card} />);
-  return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
-      <Row gap={4} style={{ height: 54, paddingEnd: 6, paddingStart: 4 }}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
-          <BackArrow />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text weight="semibold" numberOfLines={1} style={{ fontSize: 15, lineHeight: 22 }}>
-            {name}
-          </Text>
-          <Pressable onPress={s.saveState === 'failed' ? s.retry : undefined} disabled={s.saveState !== 'failed'} testID="save-state">
-            <Row gap={5}>
-              {s.saveState === 'saving' ? <ActivityIndicator size={12} color={c.muted} /> : <Icon name={s.saveState === 'saved' ? 'check' : 'x'} size={13} color={s.saveState === 'failed' ? c.danger : c.muted} />}
-              <Text size="xs" tone={s.saveState === 'failed' ? 'danger' : 'muted'}>
-                {t(`status.${s.saveState === 'failed' ? 'offline' : s.saveState}`)}
-              </Text>
-            </Row>
-          </Pressable>
-        </View>
-        {s.undo ? <RoundButton icon="undo" label={t('commandBar.undo')} onPress={s.undo} size={38} testID="look-undo" /> : null}
-        <Button small label={shareWord} onPress={() => void share()} testID="editor-share" />
-        <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('commandBar.more')} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-menu">
-          <Icon name="dots" size={21} />
-        </Pressable>
-      </Row>
-      <Presence cardId={s.id} />
-      {s.error ? (
-        <View style={{ paddingHorizontal: 14, paddingBottom: 10 }}>
-          <Notice tone="danger">{s.error}</Notice>
-        </View>
-      ) : null}
+  const grey = !page || page.on === 'apps' || page.on === 'pick';
+  const more = (
+    <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('commandBar.more')} style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }} testID="editor-menu">
+      <Icon name="dots" size={21} />
+    </Pressable>
+  );
 
-      <View style={{ flex: 1, backgroundColor: c.canvas }}>
-        {/* Never moved nor resized: a page that is, is not all drawn on Android. It is told instead how much of it is covered. */}
-        <View style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: foot, backgroundColor: '#FFFFFF' }} testID="editor-card">
-          <LivePreview cardId={s.id} live={live} covered={Math.max(0, covered - foot)} fit interactive onEdit={onEdit} poster={seen} style={FILL} />
-        </View>
-        <Foot height={foot} onContent={() => jump({ on: 'content' })} onLook={() => jump({ on: 'look' })} />
-        <Drawer
-          open={!!step}
-          step={JSON.stringify(held)}
-          tall={held.on === 'content' || (held.on === 'look' && !s.apart) ? LIST : held.on === 'fill' && held.what === 'info' ? INFO : held.on === 'look' || held.on === 'dress' ? 0.52 : 0.74}
-          title={title}
-          onBack={steps.length > 1 ? back : undefined}
-          onDone={done}
-          low={foot}
-          still={!sure}
-          onStand={setCovered}
-          scroll={scroll}
-        >
-          {inDrawer()}
-        </Drawer>
-      </View>
+  return (
+    <View style={FILL}>
+      <EditPage
+        step={JSON.stringify(page)}
+        title={page ? titleOf(page) : say('title')}
+        onBack={page ? leave : () => (router.canGoBack() ? router.back() : router.replace('/'))}
+        corner={!page ? more : dressing && s.undo ? <RoundButton icon="undo" label={t('commandBar.undo')} onPress={s.undo} size={40} testID="look-undo" /> : undefined}
+        top={
+          dressing ? (
+            <View style={{ height: Math.round(Math.max(210, Math.min(330, height * 0.38))), borderBottomWidth: 1, borderColor: c.line }} testID="editor-card">
+              <LivePreview cardId={s.id} live={{ ...s.live, part, bare: about !== 'main' }} fit interactive poster={seen} style={FILL} />
+            </View>
+          ) : undefined
+        }
+        action={!page ? { label: shareCard, onPress: () => void share(), testID: 'editor-share' } : page.on === 'pick' || page.on === 'settings' || (page.on === 'work' && !page.work) || (page.on === 'apps' && !s.actions.length) ? undefined : { label: say(page.on === 'apps' ? 'done' : 'save'), onPress: page.on === 'apps' ? leave : save, testID: 'editor-save' }}
+        still={!sure && !!page}
+        grey={grey}
+        notice={
+          <>
+            <Presence cardId={s.id} />
+            {s.error ? (
+              <Pressable onPress={s.retry} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 10 }} testID="save-failed">
+                <Notice tone="danger">{s.error}</Notice>
+              </Pressable>
+            ) : null}
+          </>
+        }
+      >
+        {page ? inPage(page) : list()}
+      </EditPage>
 
       {reader}
       {/* A page of its own, and grey: its fields are white. */}
@@ -326,8 +330,8 @@ function Editor({ start, sure }: { start: Step | null; /** The card is as the se
       <ShareSheet open={sharing} onClose={() => setSharing(false)} card={s.live.card} name={name} />
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
-          <Row gap={8} style={{ height: 54, paddingHorizontal: 12, justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setPreview(false)} accessibilityRole="button" testID="preview-back" style={{ minHeight: 38, borderRadius: 19, backgroundColor: c.canvas, paddingHorizontal: 15, justifyContent: 'center' }}>
+          <Row gap={8} style={{ height: 58, paddingHorizontal: 12, justifyContent: 'space-between' }}>
+            <Pressable onPress={() => setPreview(false)} accessibilityRole="button" testID="preview-back" style={{ minHeight: 40, borderRadius: 20, backgroundColor: c.canvas, paddingHorizontal: 15, justifyContent: 'center' }}>
               <Row gap={8}>
                 <BackArrow size={17} />
                 <Text size="sm" weight="medium">
@@ -337,31 +341,42 @@ function Editor({ start, sure }: { start: Step | null; /** The card is as the se
             </Pressable>
             <Button small label={shareWord} onPress={() => void share()} testID="preview-share" />
           </Row>
-          {preview && <LivePreview cardId={s.id} live={{ ...s.live, part: null }} interactive style={{ flex: 1 }} />}
+          {preview && <LivePreview cardId={s.id} live={{ ...s.live, part: null }} fit interactive poster={<Poster card={s.live.card} />} style={FILL} />}
         </SafeAreaView>
       </Modal>
-    </SafeAreaView>
+    </View>
+  );
+}
+
+function Heading({ title, hint }: { title: string; hint: string }) {
+  return (
+    <View style={{ marginTop: 22, marginBottom: 10, marginHorizontal: 4 }}>
+      <Text weight="semibold" accessibilityRole="header" style={{ fontSize: 17, lineHeight: 26 }}>
+        {title}
+      </Text>
+      <Text size="sm" tone="muted">
+        {hint}
+      </Text>
+    </View>
+  );
+}
+
+/** The card in small, as the app draws it: a picture of how it stands now. */
+function Small({ card }: { card: FullCard }) {
+  const { width } = useWindowDimensions();
+  const c = useColors();
+  const [w, h] = [104, 148];
+  const by = w / width;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: w, height: h, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}>
+      <View style={{ position: 'absolute', top: 0, left: 0, width, height: h / by, transformOrigin: 'top left', transform: [{ scale: by }] }}>
+        <Poster card={card} />
+      </View>
+    </View>
   );
 }
 
 const FILL = { flex: 1 } as const;
-
-/** What can be done with the card besides pressing it. */
-function Foot({ height, onContent, onLook }: { height: number; onContent?: () => void; onLook?: () => void }) {
-  const { t } = useTranslation();
-  const c = useColors();
-  return (
-    <View style={{ position: 'absolute', start: 0, end: 0, bottom: 0, height, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 14, paddingTop: 7, gap: 6 }}>
-      <Text size="sm" tone="muted" numberOfLines={1} style={{ textAlign: 'center' }}>
-        {t('editor.tap.hint')}
-      </Text>
-      <Row gap={10}>
-        <Button kind="secondary" icon="pen" label={t('editor.tap.content')} onPress={onContent} style={{ flex: 1 }} testID="edit-content" />
-        <Button kind="secondary" icon="palette" label={t('editor.tap.look')} onPress={onLook} style={{ flex: 1 }} testID="edit-look" />
-      </Row>
-    </View>
-  );
-}
 
 /** How tall each arrangement's top is on the card's page, laid out 390 wide. */
 const TOPS: Record<Look['layout'], number> = { classic: 400, centered: 330, spotlight: 380, banner: 392, split: 372, minimal: 226 };
@@ -400,44 +415,24 @@ function Poster({ card }: { card: FullCard }) {
   );
 }
 
-/** The editor before its card has come: the same screen, with what the app knows of the card already. */
+/** The editor before its card has come: its first page, with what the app knows of the card already. */
 function Coming({ card }: { card: FullCard }) {
-  const { t } = useTranslation('cardEditor');
+  const { t } = useTranslation();
   const c = useColors();
-  const { bottom } = useSafeAreaInsets();
-  const foot = BAR + Math.max(bottom, 8);
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.surface }}>
-      <Row gap={4} style={{ height: 54, paddingStart: 4 }}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('commandBar.backToCards')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="editor-back">
-          <BackArrow />
-        </Pressable>
-        <Text weight="semibold" numberOfLines={1} style={{ flex: 1, fontSize: 15, lineHeight: 22 }}>
-          {cardName(card)}
-        </Text>
-        <ActivityIndicator size={16} color={c.muted} style={{ marginEnd: 18 }} />
-      </Row>
-      <View style={{ flex: 1 }}>
-        <View style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: foot, overflow: 'hidden' }}>
-          <Poster card={card} />
+    <EditPage step="coming" grey title={t('editor.steps.title')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+      <Row gap={16} style={{ borderRadius: 22, backgroundColor: c.surface, padding: 14 }}>
+        <Small card={card} />
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <ActivityIndicator color={c.muted} />
         </View>
-        <Foot height={foot} />
-      </View>
-    </SafeAreaView>
-  );
-}
-
-function BackArrow({ size = 20 }: { size?: number }) {
-  const { i18n } = useTranslation();
-  return (
-    <View style={i18n.language === 'ar' ? undefined : { transform: [{ scaleX: -1 }] }}>
-      <Icon name="arrow" size={size} />
-    </View>
+      </Row>
+    </EditPage>
   );
 }
 
 /** A card with nothing on it opens in the guided steps instead; the editor is one tap away. */
-function Opened({ start, sure, onMade }: { start: Step | null; sure: boolean; /** The guided steps have made the card: it is read again whole. */ onMade: () => void }) {
+function Opened({ start, sure, onMade }: { start: Page | null; sure: boolean; /** The guided steps have made the card: it is read again whole. */ onMade: () => void }) {
   const { vcard, actions, sections } = useStudio();
   const [guided, setGuided] = useState(() => !vcard.fullName && !actions.length && !sections.length && (!start || start === PLACES.profile));
   // Every part of it stands on white.

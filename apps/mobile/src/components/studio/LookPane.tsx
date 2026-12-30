@@ -15,15 +15,19 @@ import { useStudio } from '@/lib/studio';
 import { radius, useColors } from '@/lib/theme';
 import { CARD_COLORS, READY_COVERS, readyCoverOf, readyCoverThumb, readyCoverUrl } from '@/web/covers';
 import { kindOf, shortName } from '@/web/link-kinds';
-import { BUTTON_STYLES, CARD_FONTS, COVER_H, COVER_STYLES, DESIGNS, DESIGN_FIELDS, dress, GALLERY_STYLES, LAYOUTS, LINK_STYLES, MENU_STYLES, NAME_SIZE, PANELS, PHOTO_SHAPES, wears, type CardFont, type DesignField, type Look, type MainAction } from '@/web/look';
+import { BUTTON_STYLES, CARD_FONTS, COVER_H, COVER_STYLES, DESIGNS, DESIGN_FIELDS, dress, GALLERY_STYLES, LAYOUTS, LINK_STYLES, MENU_STYLES, NAME_SIZE, PANELS, PHOTO_SHAPES, surprise, wears, type CardFont, type DesignField, type Look, type MainAction } from '@/web/look';
 import { isWorkKind, textOf, workName } from '@/web/work';
 import { BrandTile } from '../BrandTile';
-import { Icon, Notice, Row, Text } from '../ui';
+import { Button, Icon, Notice, Row, Text } from '../ui';
+import { MoreRow } from './EditPage';
 import { Looks, type LookChoice } from './Looks';
 import { Colors, Fold, Part, RoundButton, Slide, Swipe, SwitchRow, useRing, Word } from './parts';
 import { usePhoto } from './PhotoField';
 import { useMainName, WORK_ICONS } from './WorkPane';
 
+/** Everything of the look that has a page. */
+export type LookStep = LookDetail | 'ready' | 'brand' | 'colors';
+const LOOK_ICONS: Record<LookStep, string> = { ready: 'copy', colors: 'palette', cover: 'image', layout: 'layout', name: 'user', apps: 'grid', sections: 'list', buttons: 'button', brand: 'building', language: 'globe' };
 export type LookDetail = 'cover' | 'layout' | 'name' | 'apps' | 'sections' | 'buttons' | 'language';
 
 const BACKGROUNDS = ['#FFFFFF', '#FAF6EF', '#F1F4F9', '#14171C', '#0C1B33', '#201018'] as const;
@@ -117,7 +121,7 @@ export function ColorsAndFont() {
         </Part>
       )}
       {!locked.includes('colors') && (
-        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreColors')} testID="colors-more">
+        <Fold title={t('infoPart.more')} hint={app('editor.steps.moreColors')} testID="colors-more">
           <Part title={t('look.background')} hint={auto ? t('design.autoHint') : t('look.backgroundHint')}>
             <Colors
               name={t('look.background')}
@@ -246,16 +250,47 @@ function OrderRow({ name, lead, up, down }: { name: string; lead: React.ReactNod
   );
 }
 
-function CoverPart() {
+/** What most owners change of the look, on one page: a design, the colour, the picture; the rest is a press further. */
+export function LookStart({ onOpen }: { onOpen: (what: LookStep) => void }) {
+  const { t: app } = useTranslation();
+  const { t } = useTranslation('cardEditor');
+  const c = useColors();
+  const { look, coverImage, onLook, onDressed, offered, locked, profile, sections } = useStudio();
+  // The one worn first, then the next to try.
+  const worn = DESIGNS.find((d) => wears(look, coverImage, d, true));
+  const list = [...(worn ? [worn] : []), ...DESIGNS.filter((d) => d !== worn)].slice(0, 3);
+  const more: LookStep[] = ['brand', 'colors', 'cover', 'layout', 'name', 'apps', ...(sections.length ? (['sections'] as const) : []), 'buttons', 'language'];
+  return (
+    <View style={{ gap: 26 }}>
+      <Part title={app('editor.steps.design')}>
+        <Looks choices={list.map((d): LookChoice => ({ key: d.key, name: t(`look.designs.${d.key}`), ...dress(look, coverImage, d, true) }))} on={worn?.key ?? null} onPick={onDressed} />
+        <Row gap={10}>
+          <Button small kind="secondary" label={app('editor.steps.allDesigns')} onPress={() => onOpen('ready')} style={{ flex: 1 }} testID="look-ready" />
+          <Button small kind="secondary" icon="shuffle" label={t('look.surprise')} onPress={() => onDressed(surprise(look, coverImage, !!profile.brand?.mark))} style={{ flex: 1 }} testID="look-surprise" />
+        </Row>
+      </Part>
+      <Part title={app('editor.steps.colour')}>{locked.includes('colors') ? <Locked /> : <Colors name={t('look.accent')} value={look.accent} offered={[...offered, ...CARD_COLORS, '#0E7C86', '#6D4AFF']} onPick={(accent) => onLook({ accent }, 'colors')} />}</Part>
+      {locked.includes('cover') ? null : <CoverPhotos none />}
+      <Part title={app('editor.steps.moreLook')}>
+        <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
+          {more.map((k, i) => (
+            <MoreRow key={k} first={!i} icon={LOOK_ICONS[k]} title={app(`editor.steps.looks.${k}`)} onPress={() => onOpen(k)} testID={`look-${k}`} />
+          ))}
+        </View>
+      </Part>
+    </View>
+  );
+}
+
+/** The owner's picture over the card, or one of ours. */
+function CoverPhotos({ none = false }: { /** With none at all as a choice too. */ none?: boolean }) {
   const { t: app } = useTranslation();
   const { t } = useTranslation('cardEditor');
   const c = useColors();
   const ring = useRing();
-  const { look, coverImage, ownCover, onLook, onCover, locked, profile } = useStudio();
+  const { coverImage, ownCover, onCover } = useStudio();
   const photo = usePhoto(t('profile.coverLabel'), [4, 3], (url) => onCover(url, true));
-  if (locked.includes('cover')) return <Locked />;
   const mine = [coverImage, ownCover].find((url) => url && !readyCoverOf(url)) ?? '';
-  const patterns = COVER_STYLES.filter((x) => x !== 'logo' || profile.brand?.mark);
   const tile = { width: 72, height: 72, backgroundColor: c.canvas } as const;
   const picture = (key: string, uri: string, on: boolean, label: string, pick: () => void) => (
     <Pressable key={key} onPress={pick} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} testID={`cover-${key}`} style={[tile, ring(on, 16)]}>
@@ -264,17 +299,33 @@ function CoverPart() {
   );
   const at = readyCoverOf(coverImage);
   return (
-    <>
-      <Part title={t('look.coverPhoto')}>
-        <Swipe label={t('look.coverPhoto')} at={at ? READY_COVERS.indexOf(at) + (mine ? 2 : 1) : undefined}>
-          <Pressable onPress={photo.library} accessibilityRole="button" accessibilityLabel={t('coverPart.upload')} testID="cover-upload" style={[tile, { borderRadius: 16, alignItems: 'center', justifyContent: 'center' }]}>
-            {photo.busy ? <ActivityIndicator color={c.muted} /> : <Icon name="camera" size={23} />}
+    <Part title={t('look.coverPhoto')}>
+      <Swipe label={t('look.coverPhoto')} at={at ? READY_COVERS.indexOf(at) + (mine ? 2 : 1) + (none ? 1 : 0) : undefined}>
+        <Pressable onPress={photo.library} accessibilityRole="button" accessibilityLabel={t('coverPart.upload')} testID="cover-upload" style={[tile, { borderRadius: 16, alignItems: 'center', justifyContent: 'center' }]}>
+          {photo.busy ? <ActivityIndicator color={c.muted} /> : <Icon name="camera" size={23} />}
+        </Pressable>
+        {none && (
+          <Pressable onPress={() => onCover('')} accessibilityRole="button" accessibilityState={{ selected: !coverImage }} testID="cover-none" style={[tile, ring(!coverImage, 16), { alignItems: 'center', justifyContent: 'center' }]}>
+            <Text size="sm">{app('editor.steps.none')}</Text>
           </Pressable>
-          {mine ? picture('mine', mine, coverImage === mine, t('coverPart.mine'), () => onCover(mine, true)) : null}
-          {READY_COVERS.map((k) => picture(k, `${WEB_BASE}${readyCoverThumb(k)}`, at === k, t(`coverPart.ready.${k}`), () => onCover(readyCoverUrl(k))))}
-        </Swipe>
-        {photo.problem ? <Notice tone="danger">{photo.problem}</Notice> : null}
-      </Part>
+        )}
+        {mine ? picture('mine', mine, coverImage === mine, t('coverPart.mine'), () => onCover(mine, true)) : null}
+        {READY_COVERS.map((k) => picture(k, `${WEB_BASE}${readyCoverThumb(k)}`, at === k, t(`coverPart.ready.${k}`), () => onCover(readyCoverUrl(k))))}
+      </Swipe>
+      {photo.problem ? <Notice tone="danger">{photo.problem}</Notice> : null}
+    </Part>
+  );
+}
+
+function CoverPart() {
+  const { t: app } = useTranslation();
+  const { t } = useTranslation('cardEditor');
+  const { look, coverImage, onLook, onCover, locked, profile } = useStudio();
+  if (locked.includes('cover')) return <Locked />;
+  const patterns = COVER_STYLES.filter((x) => x !== 'logo' || profile.brand?.mark);
+  return (
+    <>
+      <CoverPhotos />
       <Part title={t('look.orColour')}>
         <Looks
           height={78}
@@ -288,7 +339,7 @@ function CoverPart() {
         />
       </Part>
       {look.layout !== 'minimal' || coverImage ? (
-        <Fold title={t('infoPart.more')} hint={app('editor.tap.moreCover')} testID="cover-more">
+        <Fold title={t('infoPart.more')} hint={app('editor.steps.moreCover')} testID="cover-more">
           {look.layout !== 'minimal' && (
             <Part title={t('look.coverHeight')}>
               <Slide name={t('look.coverHeight')} low={t('look.short')} high={t('look.tall')} min={COVER_H.min} max={COVER_H.max} step={10} value={look.coverH ?? OWN_HEIGHT[look.layout]} onChange={(coverH) => onLook({ coverH })} />

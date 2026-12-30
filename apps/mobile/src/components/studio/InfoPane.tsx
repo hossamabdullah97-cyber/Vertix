@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View, type TextInput } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useStudio } from '@/lib/studio';
 import { useColors } from '@/lib/theme';
@@ -12,19 +12,16 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 export const phoneProblem = (v: string) => (v.trim() && (v.replace(/\D/g, '').length < 7 || !/^[+\d\s().-]+$/.test(v.trim())) ? 'phone' : null);
 export const emailProblem = (v: string) => (v.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? 'email' : null);
 
-/** What is asked of everyone; the rest is folded under it. */
-const SHORT = ['fullName', 'title', 'company'];
-
 /**
- * Who the card is for: the photo or logo, the name and work. A few
- * lines about them, the number and email people save, languages and the second
+ * Who the card is for: the photo or logo, the name and work. The
+ * place, the number and email people save, languages and the second
  * language are folded under them (apps/web/components/studio/InfoPane.tsx).
  */
-export function InfoPane({ read, at }: { read: (src: string) => Promise<LogoRead>; /** The line pressed on the card: ready to be written in. */ at?: { field: string } }) {
+export function InfoPane({ read }: { read: (src: string) => Promise<LogoRead>}) {
   const { t: app } = useTranslation();
   const { t } = useTranslation('cardEditor');
   const c = useColors();
-  const { vcard, setVcard, about, setAbout, saveAbout, followContact, offerColors } = useStudio();
+  const { vcard, setVcard, followContact, offerColors } = useStudio();
   const avatar = str(vcard.avatar);
   const photo = usePhoto(t('infoPart.photo'), [1, 1], (url, local) => {
     setVcard({ avatar: url });
@@ -34,15 +31,7 @@ export function InfoPane({ read, at }: { read: (src: string) => Promise<LogoRead
   // What the number was when it was tapped, to know which apps carry it.
   const before = useRef({ phone: '', email: '' });
 
-  const inputs = useRef<Record<string, TextInput | null>>({});
-  useEffect(() => {
-    if (!at) return;
-    // Once what holds it has come to rest.
-    const timer = setTimeout(() => inputs.current[at.field]?.focus(), 340);
-    return () => clearTimeout(timer);
-  }, [at]);
-
-  const line = (key: string, label: string, placeholder: string, more: object = {}) => <Field ref={(el) => void (inputs.current[key] = el)} label={label} value={str(vcard[key])} onChangeText={(v) => setVcard({ [key]: v })} placeholder={placeholder} testID={`info-${key}`} {...more} />;
+  const line = (key: string, label: string, placeholder: string, more: object = {}) => <Field label={label} value={str(vcard[key])} onChangeText={(v) => setVcard({ [key]: v })} placeholder={placeholder} testID={`info-${key}`} {...more} />;
   const contact = (key: 'phone' | 'email') => {
     const value = str(vcard[key]);
     const problem = (key === 'phone' ? phoneProblem : emailProblem)(value);
@@ -81,8 +70,7 @@ export function InfoPane({ read, at }: { read: (src: string) => Promise<LogoRead
       {line('title', t('profile.jobTitle'), t('profile.jobTitlePlaceholder'), { autoComplete: 'organization-title' })}
       {line('company', t('profile.company'), t('profile.companyPlaceholder'), { autoComplete: 'organization' })}
 
-      <Fold title={t('infoPart.more')} hint={app('editor.tap.moreInfo')} open={!!at && !SHORT.includes(at.field)} testID="info-more">
-        <Field ref={(el) => void (inputs.current.about = el)} label={t('profileTab.about')} value={about} onChangeText={setAbout} onBlur={() => void saveAbout()} placeholder={t('sections.bioPlaceholder')} multiline maxLength={1000} textAlignVertical="top" style={{ minHeight: 118, paddingTop: 14 }} testID="info-about" />
+      <Fold title={t('infoPart.more')} hint={app('editor.steps.moreInfo')} testID="info-more">
         {line('location', t('profile.location'), t('profile.locationPlaceholder'))}
         <Text size="sm" tone="muted">
           {t('infoPart.savedContact')}
@@ -137,6 +125,19 @@ function SecondLanguage() {
           )}
         </>
       )}
+    </View>
+  );
+}
+
+/** A few lines about them, under their accounts on the card. */
+export function AboutPane() {
+  const { t } = useTranslation('cardEditor');
+  const { t: app } = useTranslation();
+  const { about, setAbout, saveAbout } = useStudio();
+  return (
+    <View style={{ gap: 14 }}>
+      <Text tone="muted">{app('editor.steps.aboutHint')}</Text>
+      <Field label={t('profileTab.about')} value={about} onChangeText={setAbout} onBlur={() => void saveAbout()} placeholder={t('sections.bioPlaceholder')} multiline maxLength={1000} textAlignVertical="top" style={{ minHeight: 170, paddingTop: 14 }} testID="info-about" />
     </View>
   );
 }

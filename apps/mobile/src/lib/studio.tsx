@@ -276,12 +276,6 @@ function useStudioState(initial: FullCard) {
       await fillContact(fill);
     });
   };
-  const saveRow = (kind: LinkKind, value: string, action?: CardAction) => {
-    const kept = { ...action?.config };
-    // The value's own keys are replaced whole (a username may have become a link).
-    for (const k of ['phone', 'email', 'url', 'query']) delete kept[k];
-    return saveApp(kind, { ...kept, ...configFor(kind, value), isQuick: action ? isQuickAction(action) : quickByDefault(kind) }, action);
-  };
   const addMany = (items: Found[]) =>
     run(async () => {
       const fill: Record<string, string> = {};
@@ -424,11 +418,12 @@ function useStudioState(initial: FullCard) {
     clearError: () => setError(''),
     retry,
     about,
+    /** What is waiting to be saved goes now. */
+    saveNow: retry,
     setAbout: setAboutDraft,
     saveAbout,
     actions,
     saveApp,
-    saveRow,
     addMany,
     followContact,
     removeApp: (a: CardAction) => removeWithUndo('actions', a.id, say('links.removed')),

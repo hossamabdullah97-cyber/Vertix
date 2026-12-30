@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { LookThumb } from '@/components/studio/LookThumb';
 import { toApp, useFromApp, useHeightInApp } from '@/lib/app-bridge';
 import type { Look, ProfileData } from '@/lib/profile';
@@ -33,6 +33,11 @@ export default function LooksInApp() {
   const sent = useFromApp<Looks>();
   const box = useRef<HTMLDivElement>(null);
   useHeightInApp(box, !!sent);
+  // The page is its colour to the last line, however its height is rounded.
+  const page = sent?.colors.page;
+  useEffect(() => {
+    if (page) document.body.style.background = page;
+  }, [page]);
   if (!sent) return null;
   const { profile, choices, on, height, colors } = sent;
   return (
