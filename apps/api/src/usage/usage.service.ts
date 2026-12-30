@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@vertex/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { USAGE_FEATURES, dayOf } from './usage-tracker';
 
@@ -12,13 +13,33 @@ export interface UsageView {
   tiles: { dau: number; wau: number; mau: number; signups: number; signupsBefore: number; workspaces: number; activeWorkspaces: number };
   /** People active each day of the range, and in the same days before it. */
   daily: { day: string; users: number; before: number }[];
-  /** Of the people who signed up in the range (and still have an account), how many got how far. */
-  funnel: { step: 'signedUp' | 'confirmed' | 'card' | 'published' | 'viewed' | 'lead'; users: number }[];
   /** People who used each part in the last 30 days. */
   adoption: { feature: string; users: number }[];
   /** Weekly sign-up cohorts, and the share of each active in each week after. */
   retention: { week: string; size: number; weeks: (number | null)[] }[];
   plans: { plan: string; workspaces: number }[];
+}
+
+/** From an account to its first client: each step takes the ones before it as done. */
+export const JOURNEY = ['signedUp', 'card', 'published', 'viewed', 'lead'] as const;
+export type JourneyStep = (typeof JOURNEY)[number];
+export type JourneyRange = 30 | 90 | 'all';
+export interface JourneyView {
+  range: JourneyRange;
+  /** `reached`: got here or further. `stopped`: this is as far as they got (nobody stops at the last). */
+  steps: { step: JourneyStep; reached: number; stopped: number }[];
+}
+export interface JourneyPerson {
+  id: string;
+  name: string | null;
+  email: string;
+  createdAt: Date;
+}
+
+/** From how many got no further than each step to how many reached it. */
+export function journeySteps(last: { step: string; n: number }[]): JourneyView['steps'] {
+  const at = JOURNEY.map((step) => last.find((r) => r.step === step)?.n ?? 0);
+  return JOURNEY.map((step, i) => ({ step, reached: at.slice(i).reduce((a, b) => a + b, 0), stopped: i === JOURNEY.length - 1 ? 0 : at[i]! }));
 }
 
 /** Monday 00:00 UTC of the week `d` is in. */
@@ -66,9 +87,10 @@ export function retention(cohorts: { id: string; createdAt: Date }[], active: { 
 
 /**
  * How the product is used, for the people who run it: active people per
- * day, how far new sign-ups get, which parts are used, whether people come
- * back week after week, and the workspaces by plan. Counts only; nothing
- * about what anyone did.
+ * day, which parts are used, whether people come back week after week, and the
+ * workspaces by plan: counts only, nothing about what anyone did. And how far
+ * new accounts get on the way to a first client, with who stopped where, read
+ * from the accounts and cards themselves.
  */
 @Injectable()
 export class UsageService {
@@ -90,7 +112,7 @@ export class UsageService {
     const before = new Date(from.getTime() - range * DAY);
     const cohortFrom = new Date(weekStart(now).getTime() - (WEEKS - 1) * 7 * DAY);
 
-    const [first, dau, wau, mau, perDay, signups, signupsBefore, funnel, adoption, plans, workspaces, activeWorkspaces, cohort] = await Promise.all([
+    const [first, dau, wau, mau, perDay, signups, signupsBefore, adoption, plans, workspaces, activeWorkspaces, cohort] = await Promise.all([
       this.db.$queryRaw<{ day: string | null }[]>`SELECT min(day) AS day FROM activity_days`,
       this.distinctActive(now, tomorrow),
       this.distinctActive(new Date(now.getTime() - 6 * DAY), tomorrow),
@@ -99,14 +121,6 @@ export class UsageService {
         SELECT day, count(*)::int AS n FROM activity_days WHERE feature = '_' AND day >= ${dayOf(before)} AND day < ${dayOf(tomorrow)} GROUP BY day`,
       this.db.user.count({ where: { createdAt: { gte: from }, deletedAt: null } }),
       this.db.user.count({ where: { createdAt: { gte: before, lt: from }, deletedAt: null } }),
-      this.db.$queryRaw<{ signed: number; confirmed: number; card: number; published: number; viewed: number; lead: number }[]>`
-        SELECT count(*)::int AS signed,
-          count(*) FILTER (WHERE u."emailVerified" IS NOT NULL)::int AS confirmed,
-          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM cards c WHERE c."ownerId" = u.id))::int AS card,
-          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM cards c WHERE c."ownerId" = u.id AND c."isPublished"))::int AS published,
-          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM events e JOIN cards c ON c.id = e."cardId" WHERE c."ownerId" = u.id AND e.type = 'VIEW'))::int AS viewed,
-          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM leads l WHERE l."assignedTo" = u.id OR l."cardId" IN (SELECT c.id FROM cards c WHERE c."ownerId" = u.id)))::int AS lead
-        FROM users u WHERE u."createdAt" >= ${from} AND u."deletedAt" IS NULL`,
       this.db.$queryRaw<{ feature: string; n: number }[]>`
         SELECT feature, count(DISTINCT "userId")::int AS n FROM activity_days
         WHERE feature <> '_' AND feature NOT LIKE 'on:%' AND day >= ${dayOf(new Date(now.getTime() - 29 * DAY))} GROUP BY feature`,
@@ -129,24 +143,45 @@ export class UsageService {
       const d = new Date(from.getTime() + i * DAY);
       return { day: dayOf(d), users: byDay.get(dayOf(d)) ?? 0, before: byDay.get(dayOf(new Date(d.getTime() - range * DAY))) ?? 0 };
     });
-    const f = funnel[0] ?? { signed: 0, confirmed: 0, card: 0, published: 0, viewed: 0, lead: 0 };
 
     return {
       since: first[0]?.day ?? null,
       range,
       tiles: { dau, wau, mau, signups, signupsBefore, workspaces, activeWorkspaces: activeWorkspaces[0]?.n ?? 0 },
       daily,
-      funnel: [
-        { step: 'signedUp', users: f.signed },
-        { step: 'confirmed', users: f.confirmed },
-        { step: 'card', users: f.card },
-        { step: 'published', users: f.published },
-        { step: 'viewed', users: f.viewed },
-        { step: 'lead', users: f.lead },
-      ],
       adoption: USAGE_FEATURES.map((feature) => ({ feature, users: adoption.find((a) => a.feature === feature)?.n ?? 0 })).sort((a, b) => b.users - a.users),
       retention: retention(cohort, active, now),
       plans: plans.map((p) => ({ plan: p.plan, workspaces: p.n })).sort((a, b) => b.workspaces - a.workspaces),
     };
+  }
+
+  /**
+   * How far each new account got: the furthest thing that happened, whatever
+   * was skipped before it. The people who run the platform are left out. A
+   * lead counts when someone left it on the person's own card, not when they
+   * typed or scanned it in themselves.
+   */
+  private journeyOf(range: JourneyRange, now: Date) {
+    const from = range === 'all' ? new Date(0) : new Date(now.getTime() - (range - 1) * DAY);
+    return Prisma.sql`
+      SELECT u.id, u.name, u.email, u."createdAt",
+        CASE
+          WHEN EXISTS (SELECT 1 FROM leads l JOIN cards c ON c.id = l."cardId" WHERE c."ownerId" = u.id AND l.source IN ('card_form', 'meeting', 'quote', 'nfc_scan')) THEN 'lead'
+          WHEN EXISTS (SELECT 1 FROM events e JOIN cards c ON c.id = e."cardId" WHERE c."ownerId" = u.id AND e.type = 'VIEW') THEN 'viewed'
+          WHEN EXISTS (SELECT 1 FROM cards c WHERE c."ownerId" = u.id AND c."isPublished") THEN 'published'
+          WHEN EXISTS (SELECT 1 FROM cards c WHERE c."ownerId" = u.id) THEN 'card'
+          ELSE 'signedUp'
+        END AS step
+      FROM users u WHERE u."createdAt" >= ${from} AND u."deletedAt" IS NULL AND NOT u."isSuperAdmin"`;
+  }
+
+  async journey(range: JourneyRange = 30, now = new Date()): Promise<JourneyView> {
+    const last = await this.db.$queryRaw<{ step: string; n: number }[]>`SELECT step, count(*)::int AS n FROM (${this.journeyOf(range, now)}) p GROUP BY step`;
+    return { range, steps: journeySteps(last) };
+  }
+
+  /** Who got no further than a step, the newest first. */
+  stoppedAt(step: JourneyStep, range: JourneyRange = 30, now = new Date()): Promise<JourneyPerson[]> {
+    return this.db.$queryRaw<JourneyPerson[]>`SELECT id, name, email, "createdAt" FROM (${this.journeyOf(range, now)}) p WHERE step = ${step} ORDER BY "createdAt" DESC LIMIT 50`;
   }
 }

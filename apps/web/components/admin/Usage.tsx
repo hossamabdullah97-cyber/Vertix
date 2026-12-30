@@ -14,15 +14,15 @@ interface UsageView {
   range: number;
   tiles: { dau: number; wau: number; mau: number; signups: number; signupsBefore: number; workspaces: number; activeWorkspaces: number };
   daily: { day: string; users: number; before: number }[];
-  funnel: { step: string; users: number }[];
   adoption: { feature: string; users: number }[];
   retention: { week: string; size: number; weeks: (number | null)[] }[];
   plans: { plan: string; workspaces: number }[];
 }
 
 /**
- * How the product is used: active people, how far new sign-ups get, which
- * parts are used, whether people come back, and the workspaces by plan.
+ * How the product is used: active people, which parts are used, whether
+ * people come back, and the workspaces by plan. How far new accounts get is
+ * on the overview (Journey).
  */
 export function Usage() {
   const { t } = useTranslation('admin');
@@ -52,8 +52,6 @@ export function Usage() {
         { key: 'workspaces', value: n(v.tiles.workspaces), hint: t('usage.tiles.activeWorkspaces', { count: v.tiles.activeWorkspaces }) },
       ]
     : [];
-
-  const top = v?.funnel[0]?.users ?? 0;
 
   return (
     <div className="space-y-5">
@@ -106,19 +104,16 @@ export function Usage() {
           </section>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <section className="v-card" data-testid="usage-funnel">
-              <PanelHeader title={t('usage.funnelTitle')} meta={t('usage.funnelMeta', { days: v.range })} />
-              <BarList
-                max={Math.max(1, top)}
-                rows={v.funnel.map((s) => ({ key: s.step, label: t(`usage.steps.${s.step}`), value: s.users, aside: top ? pct(s.users / top) : '—' }))}
-              />
-            </section>
             <section className="v-card" data-testid="usage-adoption">
               <PanelHeader title={t('usage.adoptionTitle')} meta={t('usage.adoptionMeta')} />
               <BarList
                 max={Math.max(1, v.tiles.mau)}
                 rows={v.adoption.map((a) => ({ key: a.feature, label: t(`usage.features.${a.feature}`), value: a.users, aside: v.tiles.mau ? pct(a.users / v.tiles.mau) : '—' }))}
               />
+            </section>
+            <section className="v-card">
+              <PanelHeader title={t('usage.plansTitle')} />
+              <BarList rows={v.plans.map((p) => ({ key: p.plan, label: t(`billing:plans.${p.plan}`, { defaultValue: p.plan }), value: p.workspaces }))} />
             </section>
           </div>
 
@@ -157,11 +152,6 @@ export function Usage() {
                 </tbody>
               </table>
             </div>
-          </section>
-
-          <section className="v-card">
-            <PanelHeader title={t('usage.plansTitle')} />
-            <BarList rows={v.plans.map((p) => ({ key: p.plan, label: t(`billing:plans.${p.plan}`, { defaultValue: p.plan }), value: p.workspaces }))} />
           </section>
         </>
       )}

@@ -52,6 +52,33 @@
     "h": "{{count}}h",
     "m": "{{count}}m"
   },
+  "journey": {
+    "title": "From sign-up to a first client",
+    "all": "All time",
+    "none": "Nobody signed up in this period.",
+    "most": "Most stop here: {{what}} ({{n}} of {{all}}).",
+    "steps": {
+      "signedUp": "Signed up",
+      "card": "Made a card",
+      "published": "Published it",
+      "viewed": "Someone opened it",
+      "lead": "A visitor left their details"
+    },
+    "stopped": {
+      "signedUp": "Signed up, no card yet",
+      "card": "Made a card, not published",
+      "published": "Published, nobody has opened it",
+      "viewed": "Opened, no visitor left details"
+    },
+    "advice": {
+      "signedUp": "Help them make the first card.",
+      "card": "Ask what is missing before they publish.",
+      "published": "Remind them to share it: link, QR or chip.",
+      "viewed": "Their card is seen. Suggest a clearer first button or an offer."
+    },
+    "write": "Email {{name}}",
+    "newest": "The newest {{n}} are shown."
+  },
   "plans": {
     "FREE": "Free",
     "PERSONAL": "Personal",
@@ -452,16 +479,6 @@
     "activeTitle": "Active people per day",
     "activePeople": "Active people",
     "periodBefore": "Period before",
-    "funnelTitle": "How far new sign-ups get",
-    "funnelMeta": "Signed up in the last {{days}} days",
-    "steps": {
-      "signedUp": "Signed up",
-      "confirmed": "Confirmed their email",
-      "card": "Made a card",
-      "published": "Published it",
-      "viewed": "Had a visitor",
-      "lead": "Got a lead"
-    },
     "adoptionTitle": "What people use",
     "adoptionMeta": "Share of people active in 30 days",
     "features": {
