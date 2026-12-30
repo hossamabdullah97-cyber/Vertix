@@ -103,7 +103,9 @@ export function buildVCard(data: Record<string, unknown> = {}, extras: VCardExtr
     lines.push(`FN:${esc(fullName)}`);
     // Address books sort by N; split the last word off as the family name.
     const parts = fullName.split(/\s+/);
-    const family = parts.length > 1 ? parts.pop()! : '';
+    // "عبد الله" and "Abu Bakr" are one name written as two words.
+    const two = parts.length > 2 && /^(عبد|أبو|ابو|بن|ابن|آل|ال|abd|abdel|abdul|abu|abou|bin|ibn|el|al)$/i.test(parts[parts.length - 2]!);
+    const family = parts.length > 1 ? parts.splice(two ? -2 : -1).join(' ') : '';
     lines.push(`N:${esc(family)};${esc(parts.join(' '))};;;`);
   }
   if (company) lines.push(`ORG:${esc(company)}`);

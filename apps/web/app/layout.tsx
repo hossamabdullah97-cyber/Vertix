@@ -1,10 +1,11 @@
 import { INSTALL_SCRIPT, THEME_SCRIPT } from '@/lib/themeScript';
 import type { Metadata, Viewport } from 'next';
-import { cookies, headers } from 'next/headers';
+import { headers } from 'next/headers';
 import './globals.css';
 import { LanguageProvider } from '@/components/i18n/LanguageProvider';
 import { WorkspaceScope } from '@/components/WorkspaceScope';
-import { LOCALE_COOKIE, dirOf, resolveLocale } from '@/lib/i18n/config';
+import { dirOf } from '@/lib/i18n/config';
+import { serverLocale } from '@/lib/i18n/server';
 import Script from 'next/script';
 import { resources } from '@/lib/i18n/resources';
 import { messagesUrl } from '@/lib/i18n/bundle';
@@ -26,9 +27,9 @@ export default async function RootLayout(
     children: React.ReactNode;
   }
 ) {
-  // Resolve the initial locale from the cookie so SSR markup (lang/dir) matches
-  // the client and there's no flash of the wrong language/direction.
-  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  // The language chosen here before, else the browser's own, so the markup
+  // (lang/dir) matches the client and never flashes the wrong direction.
+  const locale = await serverLocale();
   // A public card carries its own few strings (lib/profileI18n), so it skips
   // the app's translations and i18next: a visitor's phone downloads neither.
   const publicCard = (await headers()).get(CARD_SURFACE_HEADER) === '1';

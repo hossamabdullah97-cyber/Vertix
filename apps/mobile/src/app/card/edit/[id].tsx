@@ -437,15 +437,15 @@ function BackArrow({ size = 20 }: { size?: number }) {
 }
 
 /** A card with nothing on it opens in the guided steps instead; the editor is one tap away. */
-function Opened({ start, sure }: { start: Step | null; sure: boolean }) {
-  const { vcard, actions, sections, reload } = useStudio();
+function Opened({ start, sure, onMade }: { start: Step | null; sure: boolean; /** The guided steps have made the card: it is read again whole. */ onMade: () => void }) {
+  const { vcard, actions, sections } = useStudio();
   const [guided, setGuided] = useState(() => !vcard.fullName && !actions.length && !sections.length && (!start || start === PLACES.profile));
   // Every part of it stands on white.
   return (
     <OnTile.Provider value>
       {guided ? (
         <View pointerEvents={sure ? 'auto' : 'none'} style={FILL}>
-          <QuickStart onSkip={() => setGuided(false)} onDone={() => void reload().then(() => setGuided(false))} />
+          <QuickStart onSkip={() => setGuided(false)} onDone={onMade} />
         </View>
       ) : (
         <Editor start={start} sure={sure} />
@@ -466,6 +466,7 @@ export default function EditCard() {
   const [card, setCard] = useState<FullCard | null>(() => (inWorkspace ? (look<FullCard>(at, path)?.data ?? null) : null));
   const [turn, setTurn] = useState(0);
   const [sure, setSure] = useState(false);
+  const [again, setAgain] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   // The server's copy, fresh: nothing is changed before it has come, and another than was shown takes its place.
@@ -489,7 +490,7 @@ export default function EditCard() {
     return () => {
       on = false;
     };
-  }, [at, path, inWorkspace]);
+  }, [at, path, inWorkspace, again]);
 
   const known = card ?? look<FullCard[]>(at, '/cards')?.data?.find((x) => x.id === id);
   if (inWorkspace && !card && !error && known) return <Coming card={known} />;
@@ -508,7 +509,7 @@ export default function EditCard() {
     );
   return (
     <StudioProvider key={`${card.id}:${turn}`} initial={card}>
-      <Opened start={PLACES[open ?? ''] ?? null} sure={sure} />
+      <Opened start={PLACES[open ?? ''] ?? null} sure={sure} onMade={() => setAgain((n) => n + 1)} />
     </StudioProvider>
   );
 }
