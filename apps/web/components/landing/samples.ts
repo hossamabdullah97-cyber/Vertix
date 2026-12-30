@@ -1,5 +1,5 @@
 import { buildProfile, type ProfileData } from '@/lib/profile';
-import type { ReadyCover } from '@/lib/covers';
+import { readyCoverSample, type ReadyCover } from '@/lib/covers';
 import type { Lang, Trade } from '@/lib/work';
 
 /**
@@ -47,8 +47,8 @@ const CARDS: Record<SampleTrade, { cover: ReadyCover; name: Words; title: Words;
         type: 'PROJECTS',
         content: {
           items: [
-            { name: w('Villa, 420 m²', 'فيلا مستقلة، 420 م²')[l], text: w('New Cairo, ready to move in', 'التجمع الخامس، تسليم فوري')[l], image: photo('villa') },
-            { name: w('Three-bedroom flat, 180 m²', 'شقة ثلاث غرف، 180 م²')[l], text: w('Pay over seven years', 'تقسيط على سبع سنوات')[l], image: photo('living') },
+            { name: w('Villa, 420 m²', 'فيلا مستقلة، 420 م²')[l], text: w('New Cairo, ready to move in', 'التجمع الخامس، تسليم فوري')[l], image: '/samples/villa.webp' },
+            { name: w('Three-bedroom flat, 180 m²', 'شقة ثلاث غرف، 180 م²')[l], text: w('Pay over seven years', 'تقسيط على سبع سنوات')[l], image: '/samples/living.webp' },
           ],
         },
       },
@@ -91,7 +91,7 @@ export function sampleCard(trade: SampleTrade, lang: Lang): ProfileData {
   return buildProfile({
     slug: `sample-${trade}`,
     theme: { ...c.theme, lang },
-    vcardData: { fullName: c.name[lang], title: c.title[lang], coverImage: `/covers/${c.cover}.jpg` },
+    vcardData: { fullName: c.name[lang], title: c.title[lang], coverImage: readyCoverSample(c.cover) },
     actions: c.apps.map((k, order) => ({ id: k, order, ...APPS[k] })) as ProfileData['actions'],
     sections: c.sections(lang).map((s, order) => ({ id: `${trade}-${order}`, order, isVisible: true, ...s })) as ProfileData['sections'],
     paymentLinks: [],

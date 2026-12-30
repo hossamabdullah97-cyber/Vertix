@@ -13,7 +13,7 @@ export async function Faq() {
         <div className="max-sm:divide-y max-sm:divide-line sm:space-y-2">
           {QUESTIONS.map((q) => (
             <details key={q} className="group sm:rounded-[18px] sm:bg-elevated">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] py-2.5 text-md font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:rounded-[18px] sm:px-6 sm:py-4 sm:text-lg [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] py-2.5 text-md font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:rounded-[18px] sm:px-6 sm:py-4 sm:text-lg [&::-webkit-details-marker]:hidden">
                 {t(`faq.items.${q}.q`)}
                 <Icon name="plus" size={18} className="shrink-0 text-muted transition-transform duration-200 group-open:rotate-45" />
               </summary>
