@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useMemo, use } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useConnection } from '@/lib/outbox';
 import { offerUndo } from '@/lib/undo';
 import { problemOf, useChecks } from '@/lib/validate';
 import { authFetch, getToken, peek, remember, type Card as CardType, type Me, type Section, type CardAction, type NfcTag } from '@/lib/client';
@@ -13,7 +14,7 @@ import { ORG_UPDATED } from '@/components/OrgMark';
 import { CardProfiles } from '@/components/CardProfiles';
 import PaymentLinksManager, { type PaymentLinkRow } from '@/components/cards/PaymentLinksManager';
 import { LinkComposer, type LinkDraft } from '@/components/cards/LinkComposer';
-import { configFor, kindOf, isQuickAction, quickByDefault, valueProblem, type Found, type LinkKind } from '@/lib/link-kinds';
+import { configFor, kindOf, quickByDefault, shortName, valueProblem, type Found, type LinkKind } from '@/lib/link-kinds';
 import QuickStart from '@/components/cards/QuickStart';
 import { LinkChip } from '@/components/nfc/LinkChip';
 import AppShell from '@/components/AppShell';
@@ -28,20 +29,21 @@ import { PresenceBadge, useCardPresence } from '@/components/cards/Presence';
 import { Icon } from '@/components/Icon';
 import { MoveCard } from '@/components/cards/MoveCard';
 import { useMediaQuery } from '@/lib/useIsPhone';
-import { useBackStep } from '@/lib/useBackStep';
+import { useBackSteps } from '@/lib/useBackStep';
 import { contactAfter, sameNumber } from '@/lib/contact-sync';
 import { withCover } from '@/lib/covers';
-import type { StagePart } from '@/components/studio/CardStage';
-import { EditorFrame, type EditorPage } from '@/components/studio/EditorFrame';
+import { CardStage, type StagePart } from '@/components/studio/CardStage';
+import { EditorFrame } from '@/components/studio/EditorFrame';
+import { AskToSave } from '@/components/studio/AskToSave';
+import { isHeld, placeOf, StepList, tabOf, type Page, type Step } from '@/components/studio/steps';
 import { BrandPane, type EditorOrg } from '@/components/studio/BrandPane';
-import { ColorsAndFont, Details, LOOK_GROUPS, ReadyDesigns, type LookDetail, type LookGroup, type LookPaneProps } from '@/components/studio/LookPane';
-import { InfoPane } from '@/components/studio/InfoPane';
-import { AppsPane } from '@/components/studio/AppsPane';
-import { WorkPane, type WorkDraft } from '@/components/studio/WorkPane';
-import { amountOf, bookLabel, isWorkKind, menuLabel, projectsLabel, TRADE_WORK, workOrder, type WorkKind } from '@/lib/work';
+import { ColorsAndFont, Detail, LookStart, ReadyDesigns, type LookPaneProps, type LookStep } from '@/components/studio/LookPane';
+import { AboutPane, InfoPane } from '@/components/studio/InfoPane';
+import { AccountsPane, PickPane } from '@/components/studio/AppsPane';
+import { useSectionSays, WORK_ICONS, WorkList, WorkPage, type WorkDraft, type WorkHandle } from '@/components/studio/WorkPane';
+import { amountOf, bookLabel, isWorkKind, menuLabel, projectsLabel, TRADE_WORK, workName, workOrder, type WorkKind } from '@/lib/work';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { useStudioProfile } from '@/components/preview/useStudioProfile';
-import { surprise } from '@/lib/look';
 import { Field, Fold } from '@/components/studio/parts';
 
 /** The parts of the theme this editor holds: the look, and three switches beside it. */
@@ -61,32 +63,14 @@ function identityPayload(
   return { slug, templateId, theme, vcardData: vcard };
 }
 
-/** Where in the editor an address opens (`?tab=`): a page, a part of the form, or a group of the look. */
-type Place = { page: EditorPage; part?: DataPart; group?: LookGroup; settings?: boolean };
-const DATA_PARTS = ['info', 'apps', 'content'] as const;
-type DataPart = (typeof DATA_PARTS)[number];
-/** Older addresses still open what now holds what they showed. */
-const PLACES: Record<string, Place> = {
-  info: { page: 'data', part: 'info' },
-  profile: { page: 'data', part: 'info' },
-  apps: { page: 'data', part: 'apps' },
-  links: { page: 'data', part: 'apps' },
-  content: { page: 'data', part: 'content' },
-  extras: { page: 'data', part: 'content' },
-  sections: { page: 'data', part: 'content' },
-  look: { page: 'look' },
-  cover: { page: 'look' },
-  card: { page: 'look' },
-  design: { page: 'look' },
-  templates: { page: 'look' },
-  brand: { page: 'look', group: 'brand' },
-  colors: { page: 'look', group: 'colors' },
-  details: { page: 'look', group: 'details' },
-  settings: { page: 'data', settings: true },
-  profiles: { page: 'data', settings: true },
-  nfc: { page: 'data', settings: true },
+/** The two sections most cards have, offered on the list itself; the others are a press further. */
+const FIRST_WORK: WorkKind[] = ['MENU', 'PORTFOLIO'];
+
+/** Two bodies that say the same: a field typed in and emptied again is not a change. */
+const sameBody = (a: string, b: string) => {
+  const plain = (x: string) => JSON.stringify(JSON.parse(x, (_, v: unknown) => (v === '' || v === null ? undefined : v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([k], [l]) => (k < l ? -1 : 1))) : v)));
+  return a === b || plain(a) === plain(b);
 };
-const placeOf = (tab: string | null): Place => PLACES[tab ?? ''] ?? { page: 'data' };
 
 export default function CardBuilderStudio(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
@@ -97,7 +81,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
   // Visual Builder States
   const [justPublished, setJustPublished] = useState(false);
-  // The card stands beside the form on a wide screen; on a phone or a tablet it is on the page itself.
+  // The card stands beside the steps on a wide screen; on a phone or a tablet it is a press away.
   const wide = useMediaQuery('(min-width: 1024px)', true);
   const [windowHeight, setWindowHeight] = useState(800);
   useEffect(() => {
@@ -114,18 +98,27 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     // A moment later, so the tap that moved the focus still lands where it was aimed.
     typingTimer.current = setTimeout(() => setTyping(on), on ? 60 : 180);
   };
-  // Payments and meeting times under Content, opened by the ways in from elsewhere (back from connecting a calendar, for one).
-  const [openFold, setOpenFold] = useState<'payments' | 'meetings' | null>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('connected') ? 'meetings' : null,
-  );
-  // The page open, kept in the address (?tab=) so a reload or a link comes back to it.
+  // The pages open over the list of steps, the last on top. Said in the address (?tab=), so a reload or a link comes back to it.
   // Read from the router: on the way here from another page, the window's own address is still that page's.
   const asked = useSearchParams();
-  const [start] = useState(() => placeOf(asked.get('tab')));
-  const [page, setPage] = useState<EditorPage>(start.page);
-  const [group, setGroup] = useState<LookGroup>(start.group ?? 'ready');
-  const [detail, setDetail] = useState<LookDetail | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(!!start.settings);
+  // Back from connecting a calendar: to the meeting times it is for.
+  const [pages, setPages] = useState<Page[]>(() => (asked.get('connected') !== null ? [{ on: 'meetings' }] : placeOf(asked.get('tab'))));
+  const page = pages[pages.length - 1] ?? null;
+  /** What the steps that wait for "Save" started from; none while there is no such step open. */
+  const [start, setStart] = useState<{ body: string } | null>(null);
+  const holdRef = useRef(isHeld(pages));
+  /** A step being left with something not saved: where to, once that is settled. */
+  const [leaving, setLeaving] = useState<{ to: Page[]; focus?: string } | null>(null);
+  const [keeping, setKeeping] = useState(false);
+  /** The section open, asked to save or to let go. */
+  const work = useRef<WorkHandle | null>(null);
+  /** A word that something was done, for a moment. */
+  const [said, setSaid] = useState('');
+  useEffect(() => {
+    if (!said) return;
+    const at = setTimeout(() => setSaid(''), 1900);
+    return () => clearTimeout(at);
+  }, [said]);
   // The whole card, over the page, on a phone.
   const [preview, setPreview] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'Saved' | 'Saving...' | 'Offline'>('Saved');
@@ -141,8 +134,6 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const [error, setError] = useState('');
 
   // UX Enhancement States
-  // The button being added or changed, asked for in one dialog before it reaches the card.
-  const [composer, setComposer] = useState<{ kind: LinkKind; action?: CardAction; initial?: string } | null>(null);
   // The About text as it is typed; null while it is what the card holds.
   const [aboutDraft, setAboutDraft] = useState<string | null>(null);
   // Colours taken from the card's own pictures (and the workspace logo), offered as accents.
@@ -263,6 +254,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       }
       applyCard(c);
       pushHistory(lastSavedRef.current);
+      if (holdRef.current) setStart({ body: lastSavedRef.current });
 
       // Decide the guided path only on the very first load, so finishing it (or
       // skipping) is never undone by a later refetch.
@@ -313,6 +305,7 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       pushHistory(lastSavedRef.current);
       const vc = (seen.vcardData as Record<string, string>) ?? {};
       setGuided(!vc.fullName && (seen.actions?.length ?? 0) === 0 && (seen.sections?.length ?? 0) === 0);
+      if (holdRef.current) setStart({ body: lastSavedRef.current });
       shownRef.current = JSON.stringify(seen);
       loadedRef.current = true;
     }
@@ -325,8 +318,12 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (!latestRef.current) return; // nor before its values are on screen (a re-run of this effect can see the blank first render)
     if (suppressSaveRef.current) { suppressSaveRef.current = false; return; } // ignore server echoes
     const body = JSON.stringify(identityPayload(slug, templateId, vcard, { ...look, lang, openInApp, brand: showBrand }));
+    /** One more step to go back through, unless it is itself one being gone back to. */
+    const step = () => (restoringRef.current === body ? (restoringRef.current = null) : pushHistory(body));
     if (body === lastSavedRef.current) {
       // Nothing to save: back to what the card already holds (e.g. the link put right again).
+      pendingRef.current = null;
+      if (holdRef.current) step();
       setAutoSaveStatus((st) => (st === 'Offline' ? 'Saved' : st));
       return;
     }
@@ -337,14 +334,18 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     }
     touchedRef.current = true;
     pendingRef.current = body;
+    if (holdRef.current) {
+      // Waits for "Save"; it can still be gone back through, and goes out if the page is closed.
+      const at = setTimeout(step, 400);
+      return () => clearTimeout(at);
+    }
     setAutoSaveStatus('Saving...');
     const handle = setTimeout(async () => {
       try {
         const updated = await authFetch<CardType>(`/cards/${id}`, { method: 'PATCH', body });
         lastSavedRef.current = body;
         if (pendingRef.current === body) pendingRef.current = null;
-        if (restoringRef.current === body) restoringRef.current = null;
-        else pushHistory(body);
+        step();
         setCard((prev) => (prev ? { ...prev, ...updated } : updated));
         setAutoSaveStatus('Saved');
       } catch (e) {
@@ -361,8 +362,9 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const coverUrl = vcard.coverImage ?? '';
   const orgLogo = typeof org?.branding?.logo === 'string' ? org.branding.logo : '';
   const logoUrl = look.logo ?? orgLogo;
+  const dressing = page?.on === 'look' || page?.on === 'dress';
   useEffect(() => {
-    if (page !== 'look') return;
+    if (!dressing) return;
     let cancelled = false;
     void Promise.all([logoUrl, avatarUrl, coverUrl].map((src) => (src ? logoColors(src) : []))).then((all) => {
       const found = all.flatMap((c) => c.slice(0, 3));
@@ -371,13 +373,13 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     return () => {
       cancelled = true;
     };
-  }, [page, logoUrl, avatarUrl, coverUrl, addColors]);
+  }, [dressing, logoUrl, avatarUrl, coverUrl, addColors]);
 
   // The page open is said in the address, so a reload or a shared link comes back to it.
-  const openedAt = settingsOpen ? 'settings' : page === 'look' ? (group === 'ready' ? 'look' : group) : '';
+  const openedAt = tabOf(pages);
   const arrived = useRef(false);
   useEffect(() => {
-    // An address that named a part of the form keeps it until something else is opened.
+    // An older address keeps its own word until something else is opened.
     if (!arrived.current) return void (arrived.current = true);
     const at = setTimeout(() => {
       const url = new URL(window.location.href);
@@ -388,8 +390,20 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     return () => clearTimeout(at);
   }, [openedAt]);
 
-  // The phone's Back closes an app's finer choices before it leaves the card.
-  useBackStep(!!composer && !wide, () => setComposer(null));
+  const stepBack = useRef<() => void>(() => undefined);
+  useBackSteps(pages.length > 0 || preview, () => stepBack.current());
+  const sectionSays = useSectionSays();
+  // Without a connection a save waits on this device (lib/outbox.ts), and the line at the top says so: nobody is kept on the step for it.
+  const waiting = useConnection().pending > 0;
+  const saveTurn = useRef(0);
+  const onHeld = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!keeping || !waiting || !onHeld.current) return;
+    saveTurn.current++;
+    setKeeping(false);
+    onHeld.current();
+    onHeld.current = null;
+  }, [keeping, waiting]);
 
   // Opened from the getting-started guide to share the card: its ways to be shared open at once.
   const cardLoaded = !!card;
@@ -397,25 +411,12 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     if (!cardLoaded || new URLSearchParams(window.location.search).get('share') !== '1') return;
     setJustPublished(true);
   }, [cardLoaded]);
-  // An address naming a part of the form, or back from connecting a calendar: straight to it.
-  useEffect(() => {
-    const to = openFold === 'meetings' ? 'studio-meetings' : start.part && start.part !== 'info' ? `part-${start.part}` : '';
-    if (!cardLoaded || guided !== false || !to) return;
-    const at = setTimeout(() => document.getElementById(to)?.scrollIntoView({ block: 'start' }), 60);
-    return () => clearTimeout(at);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cardLoaded, guided]);
-
   // Undo / Redo Actions — both restore a full snapshot through applyCard, the
   // single entry point for turning a card object into editor state.
-  const restoreSnapshot = (index: number) => {
-    const step = history[index];
-    if (!step) return;
-    setHistoryIndex(index);
-    historyIndexRef.current = index;
-    const { slug: sl, templateId: tpl, theme: th, vcardData } = JSON.parse(step) as ReturnType<typeof identityPayload>;
-    // Set as edits, not as server data: the autosave then writes the step back.
-    restoringRef.current = step;
+  /** What the editor holds is put back to an earlier body, as edits: it is then saved like any other. */
+  const putBack = (body: string) => {
+    const { slug: sl, templateId: tpl, theme: th, vcardData } = JSON.parse(body) as ReturnType<typeof identityPayload>;
+    restoringRef.current = body;
     suppressSaveRef.current = false;
     setSlug(sl);
     setTemplateId(tpl);
@@ -424,6 +425,13 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     setLang(th.lang === 'ar' ? 'ar' : 'en');
     setOpenInApp(th.openInApp);
     setShowBrand(th.brand);
+  };
+  const restoreSnapshot = (index: number) => {
+    const step = history[index];
+    if (!step) return;
+    setHistoryIndex(index);
+    historyIndexRef.current = index;
+    putBack(step);
   };
   const handleUndo = () => {
     // A change still on its way to being saved is the last one: it is what goes.
@@ -451,6 +459,30 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     await authFetch(`/cards/${id}`, { method: 'PATCH', body });
     lastSavedRef.current = body;
     pushHistory(body);
+  };
+
+  /** What waited for "Save", saved now, after whatever is already on its way. */
+  const persist = () => {
+    const turn = queueRef.current.then(async () => {
+      if (bodyRef.current === lastSavedRef.current) return;
+      const body = bodyRef.current;
+      setError('');
+      setAutoSaveStatus('Saving...');
+      try {
+        const updated = await authFetch<CardType>(`/cards/${id}`, { method: 'PATCH', body });
+        lastSavedRef.current = body;
+        if (pendingRef.current === body) pendingRef.current = null;
+        pushHistory(body);
+        setCard((prev) => (prev ? { ...prev, ...updated } : updated));
+        setAutoSaveStatus('Saved');
+      } catch (e) {
+        setError((e as Error).message);
+        setAutoSaveStatus('Offline');
+        throw e;
+      }
+    });
+    queueRef.current = turn.catch(() => undefined);
+    return turn;
   };
 
   /**
@@ -529,7 +561,6 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       .then(() => offerUndo(message, () => run(() => authFetch(`/cards/${id}/${kind}/${itemId}/restore`, { method: 'POST' }))))
       .catch(() => {});
 
-  const openComposer = (kind: LinkKind, action?: CardAction, initial?: string) => setComposer({ kind, action, initial });
   /** The new order shows at once; the card's own comes back if it is refused. */
   const reorderApps = (ids: string[]) => {
     const before = actions;
@@ -549,17 +580,11 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       if (Object.keys(fill).length) await authFetch(`/cards/${id}`, { method: 'PATCH', body: JSON.stringify({ vcardData: { ...heldVcard(), ...fill } }) });
     });
   };
-  const saveLink = async ({ config }: LinkDraft) => {
-    if (!composer) return;
-    await saveApp(composer.kind, config, composer.action);
-    setComposer(null);
-  };
-  /** A line of the form: its number or username made into an app, or changed in the one it holds. */
-  const saveRow = (kind: LinkKind, value: string, action?: CardAction) => {
-    const kept = { ...((action?.config ?? {}) as Record<string, unknown>) };
-    // The value's own keys are replaced whole (a username may have become a link).
-    for (const k of ['phone', 'email', 'url', 'query']) delete kept[k];
-    return saveApp(kind, { ...kept, ...configFor(kind, value), isQuick: action ? isQuickAction(action) : quickByDefault(kind) }, action);
+  /** The app's page, saved: back among the others, with it there. */
+  const saveLink = async (of: Extract<Page, { on: 'app' }>, { config }: LinkDraft) => {
+    await saveApp(of.kind, config, of.action);
+    settle([{ on: 'apps' }]);
+    setSaid(t(of.action ? 'steps.saved' : 'steps.added'));
   };
 
   /**
@@ -585,14 +610,16 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const addApp = (kind: LinkKind, initial?: string) => {
     const known = kind.type === 'CALL' || kind.type === 'WHATSAPP' ? vcard.phone : kind.type === 'EMAIL' ? vcard.email : '';
     if (initial === undefined && known?.trim() && !valueProblem(kind, known) && !actions.some((a) => kindOf(a).key === kind.key)) {
-      void addMany([{ kind, value: known.trim() }]).catch(() => {});
+      void addMany([{ kind, value: known.trim() }])
+        .then(() => (settle([{ on: 'apps' }]), setSaid(t('steps.added'))))
+        .catch(() => {});
       return;
     }
-    openComposer(kind, undefined, initial ?? known ?? undefined);
+    go([...pages, { on: 'app', kind, initial: initial ?? known ?? undefined }]);
   };
 
   /** The number or email changed in the details: the apps that carried the old one carry the new. */
-  const followContact = (key: 'phone' | 'email', from: string, to: string) => {
+  const followContact = async (key: 'phone' | 'email', from: string, to: string) => {
     if (problemOf(to, { kind: 'email' }) && key === 'email') return;
     if (key === 'phone' && (to.replace(/\D/g, '').length < 7 || !/^[+\d\s().-]+$/.test(to))) return;
     const held = actions.filter((a) => {
@@ -600,13 +627,11 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
       return key === 'phone' ? (a.type === 'CALL' || a.type === 'WHATSAPP') && sameNumber(v, from) : a.type === 'EMAIL' && v.trim().toLowerCase() === from.toLowerCase();
     });
     if (!held.length) return;
-    void run(() => Promise.all(held.map((a) => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ config: { ...a.config, [key]: to } }) })))).catch(() => {});
+    await run(() => Promise.all(held.map((a) => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ config: { ...a.config, [key]: to } }) }))));
   };
 
   /** What the open section holds as it is written, so the card shows it before it is saved. */
   const [workDraft, setWorkDraft] = useState<WorkDraft | null>(null);
-  /** The section to open among them: one tapped on the card. */
-  const [askedSection, setAskedSection] = useState<string | null>(null);
   const sectionsRef = useRef(sections);
   sectionsRef.current = sections;
   /** A section saved, or made in the place its trade gives it; its id. */
@@ -683,8 +708,8 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
   const cardName = (vcard.fullName || card.slug).trim();
   const saving = autoSaveStatus === 'Saving...';
-  const statusLabel =
-    autoSaveStatus === 'Saved' ? t('status.saved') : saving ? t('status.saving') : t('status.offline');
+  const statusLabel = () =>
+    unsaved ? t('steps.unsaved') : autoSaveStatus === 'Saved' ? t('status.saved') : saving ? t('status.saving') : t('status.offline');
   const togglePublish = async () => {
     const publishing = !card.isPublished;
     const c = await run(() =>
@@ -730,16 +755,16 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     { key: 'signature', label: t('signature.open'), icon: 'mail', href: `/cards/${id}/signature` },
     { key: 'backdrop', label: t('backdrop.open'), icon: 'monitor', href: `/cards/${id}/backdrop` },
     { key: 'chip', label: t('nfc.link'), icon: 'tag', href: `/tags?add=1&card=${id}` },
-    { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => openPlace({ page, settings: true }) },
+    { key: 'settings', label: t('settingsPart.open'), icon: 'settings', onSelect: () => go([{ on: 'settings' }]) },
     ...(card.isPublished ? [{ key: 'unpublish', label: t('commandBar.unpublish'), icon: 'eye-off', onSelect: () => void togglePublish() }] : []),
     { key: 'delete', label: t('settings.deleteCard'), icon: 'trash', onSelect: () => setShowDeleteConfirm(true), danger: true, separated: true },
   ];
 
-  const headerActions = (
+  const headerActions = () => (
     <div className="flex items-center gap-1.5">
-      <span role="status" title={statusLabel} className="me-1 flex items-center gap-1.5 text-xs text-faint">
-        {saveIcon(13)}
-        <span className="sr-only sm:not-sr-only">{statusLabel}</span>
+      <span role="status" title={statusLabel()} className="me-1 flex items-center gap-1.5 text-xs text-faint">
+        {!unsaved && saveIcon(13)}
+        <span className="sr-only sm:not-sr-only">{statusLabel()}</span>
       </span>
       {(
         [
@@ -769,53 +794,22 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
     </div>
   );
 
-  /** Goes to a page of the editor, and to one part or field of it. */
-  const openPlace = (to: Place, focus?: string) => {
-    setSettingsOpen(!!to.settings);
-    setPage(to.page);
-    if (to.group) setGroup(to.group);
-    setPreview(false);
-    if (to.page !== 'data') setComposer(null);
-    const target = focus ?? (to.part && `part-${to.part}`);
-    if (!target) return;
-    setTimeout(() => {
-      const el = document.getElementById(target);
-      if (el?.matches('input, textarea')) {
-        // What is folded away opens first.
-        el.closest('details')?.setAttribute('open', '');
-        el.focus();
-      }
-      el?.scrollIntoView({ block: focus && !focus.startsWith('part-') ? 'center' : 'start' });
-    }, 90);
-  };
-  const openContent = (fold: 'payments' | 'meetings') => {
-    setOpenFold(fold);
-    openPlace({ page: 'data' }, `studio-${fold}`);
-  };
-
   // What a tap on a part of the card opens.
   const editPart = (target: string) => {
-    if (target.startsWith('action:')) {
-      const a = actions.find((x) => x.id === target.slice(7));
-      if (!a) return;
-      openPlace({ page: 'data', part: 'apps' });
-      // Once the whole card has closed, and with it its step in the phone's Back.
-      return void setTimeout(() => openComposer(kindOf(a), a), preview ? 160 : 0);
-    }
-    const detailOf: Record<string, LookDetail> = { cover: 'cover', main: 'buttons' };
-    if (detailOf[target]) {
-      setDetail(detailOf[target]);
-      return openPlace({ page: 'look', group: 'details' });
-    }
-    if (target === 'photo') return openPlace({ page: 'data', part: 'info' });
-    if (target === 'identity') return openPlace({ page: 'data' }, 'info-fullName');
-    if (target === 'details') return openPlace({ page: 'data' }, 'info-location');
-    if (target === 'about') return openPlace({ page: 'data' }, 'info-about');
-    if (target === 'payments') return openContent('payments');
-    if (target.startsWith('section:')) {
-      openPlace({ page: 'data' }, 'part-content');
-      setAskedSection(target.slice(8));
-    }
+    const [part, of] = target.split(/:(.*)/s);
+    if (part === 'action') {
+      const a = actions.find((x) => x.id === of);
+      if (a) go([{ on: 'apps' }, { on: 'app', kind: kindOf(a), action: a }]);
+    } else if (part === 'section') {
+      const s = sections.find((x) => x.id === of);
+      if (s && isWorkKind(s.type)) go([{ on: 'section', kind: s.type, row: sections.find((x) => x.type === s.type) === s ? s.type : s.id }]);
+    } else if (part === 'cover') go([{ on: 'look' }, { on: 'dress', what: 'cover' }]);
+    else if (part === 'main') go([{ on: 'look' }, { on: 'dress', what: 'buttons' }]);
+    else if (part === 'photo') go([{ on: 'info' }]);
+    else if (part === 'identity') go([{ on: 'info' }], 'info-fullName');
+    else if (part === 'details') go([{ on: 'info' }], 'info-location');
+    else if (part === 'about') go([{ on: 'about' }], 'info-about');
+    else if (part === 'payments') go([{ on: 'payments' }]);
   };
 
   // Content is saved whole, so a field left while the one before it is still being saved is laid over it, not over what the card held.
@@ -836,18 +830,102 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const saveAbout = async () => {
     if (aboutDraft === null) return;
     const text = aboutDraft.trim();
-    if (text === storedAbout.trim()) {
-      setAboutDraft(null);
-      return;
+    if (text === storedAbout.trim()) return setAboutDraft(null);
+    // A failure is said in the banner, and the text stays in the field to try again.
+    if (bio) await patchSection(bio, 'body', text);
+    else if (text) await run(() => authFetch(`/cards/${id}/sections`, { method: 'POST', body: JSON.stringify({ type: 'BIO', content: { body: text } }) }));
+    setAboutDraft(null);
+  };
+
+  // ---------------------------------------------------------------- going about
+
+  /** Something in the open step is not on the card yet. */
+  const dirty = !!start && (!sameBody(start.body, bodyRef.current) || (aboutDraft !== null && aboutDraft.trim() !== storedAbout.trim()));
+  const openSection = page?.on === 'section' ? page : null;
+  const sectionOf = (x: { row: string; kind: WorkKind }) => sections.find((s) => (x.row === x.kind ? s.type === x.kind : s.id === x.row));
+  const unsaved = dirty || (!!openSection && !!workDraft && JSON.stringify(workDraft.content) !== JSON.stringify(sectionOf(openSection)?.content ?? {}));
+
+  /** There, with nothing left to ask about. */
+  const settle = (to: Page[], focus?: string) => {
+    // A link that cannot be used is not left waiting: nothing else on the card would save.
+    if (page?.on === 'settings' && card && problemOf(slug, { required: true, min: 3 })) setSlug(card.slug);
+    if (!isHeld(to)) {
+      holdRef.current = false;
+      setStart(null);
+    } else if (!holdRef.current) {
+      holdRef.current = true;
+      setStart({ body: bodyRef.current });
     }
+    setLeaving(null);
+    setPreview(false);
+    setPages(to);
+    if (!focus) return;
+    setTimeout(() => {
+      const el = document.getElementById(focus);
+      // What is folded away opens first.
+      el?.closest('details')?.setAttribute('open', '');
+      el?.focus();
+      el?.scrollIntoView({ block: 'center' });
+    }, 90);
+  };
+  /** To another page of the editor; what is not saved is asked about first. */
+  function go(to: Page[], focus?: string) {
+    const left = isHeld(pages) && !isHeld(to) && dirty;
+    const closed = openSection && !to.some((x) => x.on === 'section' && x.row === openSection.row) && work.current?.dirty();
+    if (left || closed) return setLeaving({ to, focus });
+    settle(to, focus);
+  }
+  const back = () => go(pages.slice(0, -1));
+  // Back closes one page at a time before it leaves the card.
+  stepBack.current = () => (preview ? setPreview(false) : leaving ? setLeaving(null) : back());
+
+  /** What the open step holds goes to the card; false when it was refused, and is still here to try again. */
+  const keep = async (): Promise<boolean> => {
+    setKeeping(true);
     try {
-      if (bio) await patchSection(bio, 'body', text);
-      else if (text) await run(() => authFetch(`/cards/${id}/sections`, { method: 'POST', body: JSON.stringify({ type: 'BIO', content: { body: text } }) }));
-      setAboutDraft(null);
+      if (openSection) return (await work.current?.save()) ?? true;
+      const was = start && (JSON.parse(start.body) as ReturnType<typeof identityPayload>).vcardData;
+      await saveAbout();
+      await persist();
+      // The apps that carried the old number or email carry the new.
+      for (const key of ['phone', 'email'] as const) {
+        const [from, to] = [(was?.[key] ?? '').trim(), (vcard[key] ?? '').trim()];
+        if (from && to && from !== to) await followContact(key, from, to);
+      }
+      return true;
     } catch {
-      // The error banner says why; the text stays in the field to try again.
+      return false;
+    } finally {
+      setKeeping(false);
     }
   };
+  const saveStep = async (to: Page[], focus?: string) => {
+    const mine = ++saveTurn.current;
+    onHeld.current = () => settle(to, focus);
+    const kept = await keep();
+    // Gone on already, with the change waiting for a connection.
+    if (mine !== saveTurn.current) return;
+    onHeld.current = null;
+    if (!kept) return void setLeaving(null);
+    settle(to, focus);
+    setSaid(t('steps.saved'));
+  };
+  const letGo = () => {
+    if (!leaving) return;
+    if (openSection) work.current?.drop();
+    else if (start) {
+      setAboutDraft(null);
+      // To where it was before any of it, in what can be gone back through as well.
+      const at = history.lastIndexOf(start.body);
+      if (at >= 0) {
+        setHistoryIndex(at);
+        historyIndexRef.current = at;
+      }
+      if (bodyRef.current !== start.body) putBack(start.body);
+    }
+    settle(leaving.to, leaving.focus);
+  };
+
   /** One place earlier or later among the apps, for whoever does not drag them. */
   const placesOf = (appId: string) => {
     const ids = actions.map((a) => a.id);
@@ -894,7 +972,28 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const apart = !!inTeam && manages && JSON.stringify([lookOf(inTeam.theme), inTeam.vcardData.coverImage || '']) !== JSON.stringify([lookOf(shown.theme), vcard.coverImage || '']);
 
   const shownCard = { ...card, vcardData: shown.vcardData, theme: { ...card.theme, ...shown.theme } } as CardType;
-  const stage = { card: shownCard, sections: shownSections, actions, paymentLinks, part: STAGE_PART[page === 'look' ? 'look' : (composer && 'apps') || 'info'], section: page === 'data' && workDraft ? (workDraft.id ?? DRAFT_SECTION) : null, onEdit: editPart };
+  const partOf = (): { part: StagePart; app?: string | null; section?: string | null; lit?: boolean } => {
+    switch (page?.on) {
+      case 'info':
+        return { part: 'identity', lit: true };
+      case 'about':
+        return { part: 'about', lit: true };
+      case 'apps':
+      case 'pick':
+        return { part: 'apps', lit: actions.some((a) => a.isActive) };
+      case 'app':
+        return { part: 'apps', app: page.action?.id ?? null, lit: !!page.action?.isActive };
+      case 'payments':
+        return { part: 'payments', lit: true };
+      case 'section':
+        return { part: 'content', section: workDraft ? (workDraft.id ?? DRAFT_SECTION) : null, lit: !!workDraft };
+      case 'dress':
+        return page.what === 'name' ? { part: 'identity' } : page.what === 'apps' ? { part: 'apps' } : page.what === 'sections' ? { part: 'content' } : page.what === 'buttons' ? { part: 'main' } : { part: 'cover' };
+      default:
+        return { part: 'cover' };
+    }
+  };
+  const stage = { card: shownCard, sections: shownSections, actions, paymentLinks, ...partOf(), onEdit: editPart };
 
   const settingsPane = (
         <div className="space-y-6">
@@ -1035,153 +1134,161 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
   const mainName = (m: MainAction) =>
     m === 'menu' ? menuLabel(look.trade, uiLang) : m === 'projects' ? projectsLabel(look.trade, uiLang) : m === 'booking' ? bookLabel(look.trade, uiLang) : t(`look.main.${m}`);
 
-  const jump = (
-    <div className="flex gap-2 px-4 py-2.5 lg:px-6">
-      {DATA_PARTS.map((part) => (
-        <button
-          key={part}
-          type="button"
-          onClick={() => document.getElementById(`part-${part}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
-          data-testid={`jump-${part}`}
-          className="h-11 min-w-0 flex-1 truncate rounded-[14px] bg-elevated px-2 text-md font-medium text-ink hover:bg-line"
-        >
-          {t(`pages.parts.${part}`)}
-        </button>
-      ))}
-    </div>
-  );
-  const groups = (
-    <div role="tablist" aria-label={t('pages.look')} className="flex gap-1.5 px-3 py-2.5 lg:px-6">
-      {LOOK_GROUPS.map((g) => (
-        <button
-          key={g}
-          type="button"
-          role="tab"
-          aria-selected={group === g}
-          onClick={() => setGroup(g)}
-          data-testid={`look-${g}`}
-          className={`h-11 flex-auto whitespace-nowrap rounded-[14px] px-2 text-base font-medium transition-colors max-[380px]:px-1.5 max-[380px]:text-sm ${group === g ? 'bg-ink text-surface' : 'bg-elevated text-ink hover:bg-line'}`}
-        >
-          {t(`look.groups.${g}`)}
-        </button>
-      ))}
-    </div>
-  );
-  const settingsBar = (
-    <div className="flex min-h-12 items-center gap-1 px-2 lg:px-3">
-      <button type="button" onClick={() => setSettingsOpen(false)} aria-label={t('settingsPart.back')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-muted hover:bg-elevated hover:text-ink">
-        <Icon name="arrow" size={17} className="rotate-180 rtl:rotate-0" />
-      </button>
-      <h2 className="text-lg font-semibold text-ink">{t('settingsPart.title')}</h2>
-    </div>
-  );
-  const heading = (part: DataPart, hint?: string) => (
-    <div className="mb-3">
-      <h2 className="text-xl font-semibold text-ink">{t(`pages.titles.${part}`)}</h2>
-      {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
-    </div>
-  );
-  const PART_BOX = 'scroll-mt-[180px] lg:scroll-mt-[124px]';
+  // ---------------------------------------------------------------- the steps, and how far along they are
 
-  const data = (pane: LookPaneProps) => (
-    <div className="space-y-10">
-      <section id="part-info" className={PART_BOX} data-testid="pane-info">
-        {heading('info')}
-        <InfoPane
-          vcard={vcard}
-          onChange={setVcard}
-          about={about}
-          onAbout={setAboutDraft}
-          onAboutDone={() => void saveAbout()}
-          onColors={addColors}
-          say={say}
-          bind={checks.bind}
-          onNumber={followContact}
-          lang={lang}
-        />
-      </section>
-      <section id="part-apps" className={PART_BOX} data-testid="pane-apps">
-        {/* An app's finer choices open in the list's place, and the list comes back as it was. */}
-        <div className={composer ? 'hidden' : undefined}>
-          {heading('apps', t('appsPart.formHint'))}
-          <AppsPane
+  const comma = locale === 'ar' ? '، ' : ', ';
+  const [fullName, jobTitle] = [(vcard.fullName ?? '').trim(), (vcard.title ?? '').trim()];
+  const ways = actions.filter((a) => a.isActive);
+  const dressed = !!vcard.coverImage || look.own.length > 0 || look.layout !== 'classic' || look.accent.toLowerCase() !== '#2563eb';
+  const amountHeld = (kind: WorkKind) => extras.filter((s) => s.type === kind && s.isVisible).reduce((n, s) => n + amountOf(kind, s.content), 0);
+  const more = [...new Set(extras.filter((s) => isWorkKind(s.type) && !FIRST_WORK.includes(s.type) && amountHeld(s.type) > 0).map((s) => s.type as WorkKind))];
+  const pays = paymentLinks.filter((l) => l.isActive !== false).length;
+  const times = (card.theme as { availability?: { enabled?: boolean; days?: number[] } | null } | null)?.availability;
+  const meets = !!times?.days?.length && times.enabled !== false;
+  const basic: Step[] = [
+    { key: 'info', title: t('steps.names.info'), done: !!(fullName && jobTitle), now: jobTitle ? [fullName, jobTitle].filter(Boolean).join(' · ') : t('steps.empty.info'), onOpen: () => go([{ on: 'info' }]) },
+    // With none yet there is nothing to look at among them: straight to picking the first.
+    { key: 'apps', title: t('steps.names.apps'), done: ways.length > 0, now: ways.length ? [...new Set(ways.map((a) => shortName(kindOf(a), uiLang)))].join(comma) : t('steps.empty.apps'), onOpen: () => go(actions.length ? [{ on: 'apps' }] : [{ on: 'apps' }, { on: 'pick' }]) },
+    { key: 'about', title: t('steps.names.about'), done: !!storedAbout.trim(), now: storedAbout.trim().replace(/\s+/g, ' ') || t('steps.empty.about'), onOpen: () => go([{ on: 'about' }]) },
+    { key: 'look', title: t('steps.names.look'), done: dressed, now: dressed ? t(`look.layouts.${look.layout}`) : t('steps.empty.look'), onOpen: () => go([{ on: 'look' }]) },
+  ];
+  const extra: Step[] = [
+    ...FIRST_WORK.map((kind): Step => ({ key: kind, icon: WORK_ICONS[kind], title: workName(kind, look.trade, uiLang), done: amountHeld(kind) > 0, now: sectionSays(kind, sectionOf({ row: kind, kind })), onOpen: () => go([{ on: 'section', row: kind, kind }]) })),
+    { key: 'payments', icon: 'wallet', title: t('steps.names.payments'), done: pays > 0, now: pays ? t('steps.onCard', { n: pays }) : t('steps.empty.payments'), onOpen: () => go([{ on: 'payments' }]) },
+    { key: 'meetings', icon: 'clock', title: t('steps.names.meetings'), done: meets, now: t(meets ? 'steps.meetingsOn' : 'steps.empty.meetings'), onOpen: () => go([{ on: 'meetings' }]) },
+    { key: 'more', icon: 'list', title: t('steps.names.more'), done: more.length > 0, now: more.length ? more.map((kind) => workName(kind, look.trade, uiLang)).join(comma) : t('steps.empty.more'), onOpen: () => go([{ on: 'work' }]) },
+  ];
+
+  // ---------------------------------------------------------------- the pages
+
+  const titleOf = (x: Page) =>
+    x.on === 'settings' ? t('settingsPart.title') : x.on === 'pick' ? t('steps.pick') : x.on === 'app' ? (locale === 'ar' ? x.kind.arLabel : x.kind.label) : x.on === 'dress' ? t(`steps.looks.${x.what}`) : x.on === 'section' ? workName(x.kind, look.trade, uiLang) : x.on === 'work' ? t('steps.names.more') : t(`steps.names.${x.on}`);
+  const dress = (what: LookStep) => go([...pages, { on: 'dress', what }]);
+  const inPage = (x: Page, pane: LookPaneProps) => {
+    switch (x.on) {
+      case 'info':
+        return <InfoPane vcard={vcard} onChange={setVcard} onColors={addColors} say={say} bind={checks.bind} lang={lang} />;
+      case 'about':
+        return <AboutPane about={about} onAbout={setAboutDraft} />;
+      case 'apps':
+        return <AccountsPane actions={actions} onEdit={(a) => go([...pages, { on: 'app', kind: kindOf(a), action: a }])} onPick={() => go([...pages, { on: 'pick' }])} />;
+      case 'pick':
+        return (
+          <PickPane
             actions={actions}
             onAdd={addApp}
-            onAddMany={addMany}
-            onSave={saveRow}
-            onRemove={(a) => void removeWithUndo('actions', a.id, t('links.removed'))}
-            onEdit={(a) => openComposer(kindOf(a), a)}
-            onMore={(kind) => openComposer(kind)}
-            onPayments={() => openContent('payments')}
+            onAddMany={async (items) => {
+              await addMany(items);
+              settle([{ on: 'apps' }]);
+              setSaid(t('steps.added'));
+            }}
+            onPayments={() => go([{ on: 'payments' }])}
           />
-        </div>
-        <LinkComposer
-          inline
-          kind={composer?.kind ?? null}
-          // As it is now: it may have been hidden or changed since it was picked.
-          action={composer?.action && (actions.find((a) => a.id === composer.action!.id) ?? composer.action)}
-          initial={composer?.initial}
-          onClose={() => setComposer(null)}
-          onSubmit={saveLink}
-          onDelete={
-            composer?.action &&
-            (() => {
-              const a = composer.action!;
-              setComposer(null);
-              void removeWithUndo('actions', a.id, t('links.removed'));
-            })
-          }
-          onHide={
-            composer?.action &&
-            (() => {
-              // As it is now, which is what the button said: the copy picked may be older.
-              const a = actions.find((x) => x.id === composer.action!.id) ?? composer.action!;
-              setComposer(null);
-              void run(() => authFetch(`/cards/${id}/actions/${a.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !a.isActive }) })).catch(() => {});
-            })
-          }
-          onMove={composer?.action && placesOf(composer.action.id)}
-        />
-      </section>
-      <section id="part-content" className={PART_BOX} data-testid="pane-content">
-        {heading('content', t('contentPart.formHint'))}
-        <WorkPane
-          sections={extras}
-          trade={look.trade}
-          // Another trade starts from its own first button, not the one picked for the last.
-          onTrade={(trade) => onLook({ trade, cta: null })}
-          lang={lang}
-          profile={pane.profile}
-          onSave={saveWork}
-          onLeave={leaveWork}
-          onDraft={setWorkDraft}
-          onShow={(s, visible) => void run(() => authFetch(`/cards/${id}/sections/${s.id}`, { method: 'PATCH', body: JSON.stringify({ isVisible: visible }) })).catch(() => {})}
-          onRemove={(s) => void removeWithUndo('sections', s.id, t('sections.removed'))}
-          asked={askedSection}
-          onAsked={() => setAskedSection(null)}
-          wide={wide}
-          main={mainName(main)}
-          onMain={() => {
-            setDetail('buttons');
-            openPlace({ page: 'look', group: 'details' });
-          }}
-        >
-          <Fold id="studio-payments" title={t('paymentLinks:title')} hint={t('contentPart.payments')} icon="wallet" open={openFold === 'payments'} onOpen={(o) => setOpenFold((f) => (o ? 'payments' : f === 'payments' ? null : f))}>
-            <PaymentLinksManager cardId={id} onChange={setPaymentLinks} compact />
-          </Fold>
-          <Fold id="studio-meetings" title={t('meetings.title')} hint={t('contentPart.meetings')} icon="clock" open={openFold === 'meetings'} onOpen={(o) => setOpenFold((f) => (o ? 'meetings' : f === 'meetings' ? null : f))}>
-            <MeetingHours cardId={id} slug={card.slug} lang={lang} stored={(card.theme as Record<string, unknown> | null)?.availability} />
-          </Fold>
-        </WorkPane>
-      </section>
-      <button type="button" onClick={() => openPlace({ page: 'look' })} className="v-btn !h-14 w-full text-lg" data-testid="to-look">
-        {t('pages.toLook')}
+        );
+      case 'app': {
+        // As it is now: it may have been hidden or changed since it was picked.
+        const now = x.action && (actions.find((a) => a.id === x.action!.id) ?? x.action);
+        return (
+          <LinkComposer
+            inline
+            kind={x.kind}
+            action={now}
+            initial={x.initial}
+            onClose={back}
+            onSubmit={(draft) => saveLink({ ...x, action: now }, draft)}
+            onDelete={now && (() => (settle([{ on: 'apps' }]), void removeWithUndo('actions', now.id, t('links.removed'))))}
+            onHide={now && (() => (settle([{ on: 'apps' }]), void run(() => authFetch(`/cards/${id}/actions/${now.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !now.isActive }) })).catch(() => {})))}
+            onMove={now && placesOf(now.id)}
+          />
+        );
+      }
+      case 'payments':
+        return <PaymentLinksManager cardId={id} onChange={setPaymentLinks} compact />;
+      case 'meetings':
+        return <MeetingHours cardId={id} slug={card.slug} lang={lang} stored={(card.theme as Record<string, unknown> | null)?.availability} onSaved={(availability) => setCard((c) => c && { ...c, theme: { ...(c.theme as Record<string, unknown>), availability } as CardType['theme'] })} />;
+      case 'work':
+        return (
+          <WorkList
+            sections={extras}
+            trade={look.trade}
+            // Another trade starts from its own first button, not the one picked for the last.
+            onTrade={(trade) => onLook({ trade, cta: null })}
+            onOpen={(row, kind) => go([...pages, { on: 'section', row, kind }])}
+            main={mainName(main)}
+            onMain={() => dress('buttons')}
+          />
+        );
+      case 'section':
+        return (
+          <WorkPage
+            key={x.row}
+            kind={x.kind}
+            section={sectionOf(x)}
+            trade={look.trade}
+            lang={lang}
+            profile={pane.profile}
+            handle={work}
+            onSave={saveWork}
+            onLeave={leaveWork}
+            onDraft={setWorkDraft}
+            onShow={(s, visible) => void run(() => authFetch(`/cards/${id}/sections/${s.id}`, { method: 'PATCH', body: JSON.stringify({ isVisible: visible }) })).catch(() => {})}
+            onRemove={(s) => (settle(pages.slice(0, -1)), void removeWithUndo('sections', s.id, t('sections.removed')))}
+            onAnother={(row) => settle([...pages.slice(0, -1), { on: 'section', row, kind: x.kind }])}
+            wide={wide}
+          />
+        );
+      case 'settings':
+        return settingsPane;
+      case 'look':
+      case 'dress':
+        return (
+          <>
+            {apart && (
+              <div className="mb-6 rounded-[18px] bg-elevated p-4" data-testid="team-apart">
+                <p className="text-md text-ink">{t('look.team.apart')}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => void saveOrg({ team: teamLookFrom(theme, vcard, team!.locks) }).catch(() => {})} className="v-btn !h-11">
+                    {t('look.team.apply')}
+                  </button>
+                  <button type="button" onClick={() => onDressed({ ...lookOf(inTeam!.theme, inTeam!.vcardData), own: look.own }, (inTeam!.vcardData.coverImage as string) ?? '')} className="v-btn v-btn-ghost !h-11">
+                    {t('look.team.return')}
+                  </button>
+                </div>
+              </div>
+            )}
+            {x.on !== 'dress' ? (
+              <LookStart {...pane} onOpen={dress} />
+            ) : x.what === 'ready' ? (
+              <ReadyDesigns {...pane} />
+            ) : x.what === 'colors' ? (
+              <ColorsAndFont {...pane} />
+            ) : x.what === 'brand' ? (
+              <BrandPane {...pane} org={org} canManage={manages} onOrg={saveOrg} cardId={id} theme={{ ...theme }} vcard={vcard} />
+            ) : (
+              <Detail {...pane} what={x.what} />
+            )}
+          </>
+        );
+    }
+  };
+
+  /** What stands at the foot: the step saved, or left when there is nothing to save on it. */
+  const footOf = () => {
+    const button = (label: string, onClick: () => void, testId: string) => (
+      <button type="button" onClick={onClick} disabled={keeping} className="v-btn !h-[52px] w-full text-lg" data-testid={testId}>
+        {keeping && <Icon name="loader" size={17} className="animate-spin" />}
+        {label}
       </button>
-    </div>
-  );
+    );
+    if (!page) return wide ? undefined : button(t(card.isPublished ? 'steps.share' : 'steps.publish'), share, 'editor-share');
+    const waits = page.on === 'info' || page.on === 'about' || page.on === 'look' || page.on === 'section' || (page.on === 'dress' && !pages.some((x) => x.on === 'look'));
+    if (waits) return button(t('steps.save'), () => void saveStep(pages.slice(0, -1)), 'step-save');
+    if (page.on === 'dress' || page.on === 'payments' || page.on === 'meetings' || (page.on === 'apps' && actions.length > 0)) return button(t('steps.done'), back, 'step-done');
+    return undefined;
+  };
 
   return (
-    <AppShell title={title} action={headerActions} bleed mobileTitle={false} focus={!wide} screen>
+    <AppShell title={title} action={headerActions()} bleed mobileTitle={false} focus={!wide} screen>
       {wide && problem}
       <Editing
         card={shownCard}
@@ -1207,28 +1314,22 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
           onLang: setLang,
           brand: company ? showBrand : null,
           onBrand: () => setShowBrand((v) => !v),
-          open: detail,
-          onOpen: setDetail,
         }}
       >
         {(pane) => (
           <EditorFrame
             wide={wide}
-            page={page}
-            onPage={(p) => openPlace({ page: p })}
+            at={pages.map((x) => (x.on === 'dress' ? x.what : x.on === 'section' ? x.row : x.on === 'app' ? `${x.kind.key}${x.action?.id ?? ''}` : x.on)).join('/')}
+            title={page ? titleOf(page) : undefined}
+            onBack={back}
             windowHeight={windowHeight}
             notice={problem}
-            jump={jump}
-            groups={groups}
-            scrollKey={group}
-            settings={settingsOpen ? settingsBar : undefined}
+            foot={footOf()}
+            said={said}
+            dressing={dressing}
             typing={typing}
             stage={stage}
-            undo={historyIndex > 0 || autoSaveStatus === 'Saving...' ? handleUndo : undefined}
-            onSurprise={() => {
-              const to = surprise(pane.look, pane.coverImage, !!pane.profile.brand?.mark);
-              onDressed(to.look, to.coverImage);
-            }}
+            undo={historyIndex > 0 || dirty ? handleUndo : undefined}
             preview={preview}
             onPreview={setPreview}
             previewAction={
@@ -1245,60 +1346,44 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
                   <span className="block truncate text-lg font-semibold leading-tight text-ink">{cardName}</span>
                   <span className="flex items-center gap-1.5 text-sm text-muted" role="status">
                     {saveIcon(12)}
-                    {statusLabel}
+                    {statusLabel()}
                   </span>
                 </span>
-                <button type="button" onClick={() => setPreview(true)} className="v-btn !h-11 px-4 text-md" data-testid="see-card">
-                  {t('phoneBar.see')}
+                <button type="button" onClick={() => setPreview(true)} className="v-btn v-btn-ghost !h-11 px-3.5 text-md" data-testid="see-card">
+                  <Icon name="eye" size={17} /> {t('steps.preview')}
                 </button>
                 <ActionMenu label={t('commandBar.more')} items={menu} />
               </>
             }
           >
             <div
-              className="[&_input]:scroll-mt-48 [&_textarea]:scroll-mt-48"
+              inert={keeping}
               onFocusCapture={(e) => !wide && (e.target as HTMLElement).matches('textarea, input:not([type=file]):not([type=color]):not([type=checkbox]):not([type=range])') && setTypingSoon(true)}
               onBlurCapture={() => setTypingSoon(false)}
             >
-              {settingsOpen ? (
-                settingsPane
-              ) : page === 'data' ? (
-                data(pane)
+              {page ? (
+                inPage(page, pane)
               ) : (
-                <>
-                  {apart && (
-                    <div className="mb-6 rounded-[18px] bg-elevated p-4" data-testid="team-apart">
-                      <p className="text-md text-ink">{t('look.team.apart')}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => void saveOrg({ team: teamLookFrom(theme, vcard, team!.locks) }).catch(() => {})} className="v-btn !h-11">
-                          {t('look.team.apply')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDressed({ ...lookOf(inTeam!.theme, inTeam!.vcardData), own: look.own }, (inTeam!.vcardData.coverImage as string) ?? '')}
-                          className="v-btn v-btn-ghost !h-11"
-                        >
-                          {t('look.team.return')}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {group === 'ready' && <ReadyDesigns {...pane} />}
-                  {group === 'brand' && <BrandPane {...pane} org={org} canManage={manages} onOrg={saveOrg} cardId={id} theme={{ ...theme }} vcard={vcard} />}
-                  {group === 'colors' && <ColorsAndFont {...pane} />}
-                  {group === 'details' && <Details {...pane} />}
-                  {!wide && (
-                    <button type="button" onClick={share} className="v-btn mt-10 !h-14 w-full text-lg" data-testid="look-share">
-                      {card.isPublished ? t('phoneBar.share') : t('commandBar.publish')}
-                    </button>
-                  )}
-                </>
+                <StepList
+                  basic={basic}
+                  extra={extra}
+                  picture={
+                    wide ? undefined : (
+                      <button type="button" onClick={() => setPreview(true)} aria-label={t('phoneBar.see')} className="shrink-0 rounded-[14px]">
+                        <span inert className="block">
+                          <CardStage {...stage} lit={false} part="cover" onEdit={undefined} height={138} scale={98 / 390} still bare />
+                        </span>
+                      </button>
+                    )
+                  }
+                />
               )}
             </div>
           </EditorFrame>
         )}
       </Editing>
 
+      <AskToSave open={!!leaving} busy={keeping} onSave={() => leaving && void saveStep(leaving.to, leaving.focus)} onDiscard={letGo} onStay={() => setLeaving(null)} />
       <ConfirmDialog
         open={showDeleteConfirm}
         title={t('settings.deleteTitle', { name: cardName })}
@@ -1318,9 +1403,6 @@ export default function CardBuilderStudio(props: { params: Promise<{ id: string 
 
 /** The section being written for the first time, before it has an id of its own. */
 const DRAFT_SECTION = 'draft';
-
-/** What the card beside the form shows: its top, or its apps while one is being changed. */
-const STAGE_PART: Record<'look' | 'info' | 'apps', StagePart> = { look: 'cover', info: 'identity', apps: 'apps' };
 
 /** The card as the look's pages draw it: made once here, for all their small pictures. */
 function Editing({

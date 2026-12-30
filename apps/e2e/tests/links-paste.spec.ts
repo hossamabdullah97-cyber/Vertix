@@ -20,6 +20,7 @@ test('a bio pasted at once becomes all its buttons, after a look at what was fou
 
   await signIn(page, account);
   await page.goto(`/cards/${id}?tab=apps`);
+  await page.getByTestId('apps-add').click();
   await paste(
     page,
     'link-paste',
@@ -53,11 +54,12 @@ test('on a phone, the paste works the same way', async ({ page, account }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await signIn(page, account);
   await page.goto(`/cards/${id}?tab=apps`);
+  await page.getByTestId('apps-add').click();
   // Typed or pasted with spaces between: the same.
   await page.getByTestId('link-paste').fill('tiktok.com/@phone.paste facebook.com/phone.paste');
   await page.getByTestId('link-paste').press('Enter');
   await expect(page.getByTestId('links-many')).toContainText('What we found (2)');
   await page.getByTestId('links-many-add').click();
-  await expect(page.getByRole('textbox', { name: 'TikTok' })).toHaveValue('phone.paste');
-  await expect(page.getByRole('textbox', { name: 'Facebook' })).toHaveValue('phone.paste');
+  await expect(page.getByTestId('app-TIKTOK')).toContainText('phone.paste');
+  await expect(page.getByTestId('app-FACEBOOK')).toContainText('phone.paste');
 });

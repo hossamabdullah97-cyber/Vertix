@@ -36,7 +36,7 @@ function zones(): string[] {
  * When the card's owner takes meetings: the times visitors can pick in the
  * card's "Meeting" form come from here. Saves as it changes.
  */
-export function MeetingHours({ cardId, slug, stored, lang }: { cardId: string; slug: string; stored: unknown; lang?: string }) {
+export function MeetingHours({ cardId, slug, stored, lang, onSaved }: { cardId: string; slug: string; stored: unknown; lang?: string; onSaved?: (value: MeetingHoursValue) => void }) {
   const { t } = useTranslation('cardEditor');
   const { locale } = useLocale();
   const saved = (stored && typeof stored === 'object' ? stored : null) as Partial<MeetingHoursValue> | null;
@@ -46,6 +46,11 @@ export function MeetingHours({ cardId, slug, stored, lang }: { cardId: string; s
   const [value, setValue] = useState<MeetingHoursValue | null>(saved?.timezone ? withZone(saved.timezone) : null);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const first = useRef(true);
+  const told = useRef(onSaved);
+  told.current = onSaved;
+  /** A change still waiting for its moment goes out as the page is left. */
+  const waiting = useRef<(() => void) | null>(null);
+  useEffect(() => () => waiting.current?.(), []);
 
   // A card never set up uses the server's default zone; ask what it is, and
   // fall back to this computer's zone for a card not published yet.
@@ -74,11 +79,14 @@ export function MeetingHours({ cardId, slug, stored, lang }: { cardId: string; s
       return;
     }
     setStatus('saving');
-    const timer = setTimeout(() => {
-      authFetch(`/cards/${cardId}`, { method: 'PATCH', body: JSON.stringify({ theme: { availability: value } }) })
-        .then(() => setStatus('saved'))
+    const send = () => {
+      waiting.current = null;
+      authFetch(`/cards/${cardId}`, { method: 'PATCH', body: JSON.stringify({ theme: { availability: value } }), keepalive: true })
+        .then(() => (setStatus('saved'), told.current?.(value)))
         .catch(() => setStatus('failed'));
-    }, 600);
+    };
+    waiting.current = send;
+    const timer = setTimeout(send, 600);
     return () => clearTimeout(timer);
   }, [value, cardId]);
 

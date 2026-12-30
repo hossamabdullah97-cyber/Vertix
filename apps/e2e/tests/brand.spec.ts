@@ -24,12 +24,14 @@ test('a logo makes the company’s designs, and its look is kept on every card',
   // Its two colours, no third made of the blur between them; the card takes the first.
   await expect(page.getByTestId('logo-color')).toHaveCount(2);
   const first = (await page.getByTestId('logo-color').first().getAttribute('aria-label'))!;
-  await expect.poll(async () => (await account.api<{ theme: { accent: string } }>(`/cards/${mine.id}`)).data.theme.accent).toBe(first);
   const org = (await account.api<{ branding: Record<string, string> }>('/orgs/current')).data.branding;
   expect(org.logo).toMatch(/\/uploads\//);
   expect(org.markOf).toBe(org.logo);
   await page.getByTestId('brand-dark').click();
+  await page.getByTestId('step-done').click();
+  await page.getByTestId('step-save').click();
   await expect.poll(async () => (await account.api<{ theme: Record<string, unknown> }>(`/cards/${mine.id}`)).data.theme).toMatchObject({ accent: first, cover: 'logo', bg: '#14171C' });
+  await page.goto(`/cards/${mine.id}?tab=brand`);
 
   // Locked, the colours are the company's on the other card too; its font stays its own.
   await page.getByTestId('lock-colors').getByRole('switch').click();

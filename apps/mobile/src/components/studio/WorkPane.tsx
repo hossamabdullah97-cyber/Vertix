@@ -91,6 +91,7 @@ function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: s
   const latest = useRef(content);
   latest.current = content;
   const [making, setMaking] = useState(false);
+  const pending = useRef<(() => void) | null>(null);
   const here = open && !away;
   const isOpen = useRef(here);
   isOpen.current = here;
@@ -117,6 +118,9 @@ function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: s
     if (was.current === here) return;
     was.current = here;
     if (!here) {
+      // A price list typed and not added yet goes with it.
+      pending.current?.();
+      pending.current = null;
       saver.flush();
       setWorkDraft(null);
       return;
@@ -151,7 +155,7 @@ function WorkRow({ row, kind, section, open, away, onOpen, onAnother }: { row: s
     );
   return (
     <View style={{ gap: 24 }} testID={`work-${row}`}>
-      <WorkForm kind={kind} content={content} onChange={change} trade={trade} lang={lang} />
+      <WorkForm kind={kind} content={content} onChange={change} trade={trade} lang={lang} pending={pending} />
       {section || amount > 0 ? (
         <Fold title={t('infoPart.more')} hint={app('editor.steps.moreWork')} testID="work-more">
           {kind !== 'SOCIAL' && amount > 0 && <Field label={t('work.title')} value={typeof content.title === 'string' ? content.title : ''} onChangeText={(title) => change({ ...content, title })} placeholder={workName(kind, trade, lang)} />}

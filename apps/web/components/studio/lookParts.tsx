@@ -103,32 +103,3 @@ export function Switch({ on, onChange, title, hint, testId }: { on: boolean; onC
     </div>
   );
 }
-
-/** One row of a list where one is open at a time, in its own place. */
-export function Opens({ id, icon, title, now, open, onOpen, children }: { id: string; icon: string; title: string; now: string; open: boolean; onOpen: (open: boolean) => void; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  // Opened low on the screen, or left above it as another closed, it is brought to its place: all it holds is then seen.
-  useEffect(() => {
-    if (first.current) return void (first.current = false);
-    if (!open) return;
-    const el = ref.current;
-    const top = el?.getBoundingClientRect().top ?? 0;
-    if (el && (top > window.innerHeight * 0.45 || top < parseFloat(getComputedStyle(el).scrollMarginTop))) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, [open]);
-  return (
-    <div ref={ref} className="scroll-mt-[var(--ed-top,128px)] border-b border-line last:border-b-0" data-testid={`look-${id}`}>
-      <button type="button" onClick={() => onOpen(!open)} aria-expanded={open} className="flex min-h-[70px] w-full items-center gap-3.5 text-start">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-elevated text-ink">
-          <Icon name={icon} size={20} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-md font-medium text-ink">{title}</span>
-          <span className="block truncate text-sm text-muted">{now}</span>
-        </span>
-        <Icon name="chevron-down" size={17} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && <div className="space-y-6 pb-6 pt-1">{children}</div>}
-    </div>
-  );
-}

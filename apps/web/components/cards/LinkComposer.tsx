@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
@@ -33,7 +33,6 @@ export function LinkComposer({
   onMove,
   plain = false,
   inline = false,
-  finish,
 }: {
   /** The kind being added or edited; null closes the dialog. */
   kind: LinkKind | null;
@@ -50,8 +49,6 @@ export function LinkComposer({
   onMove?: { back?: () => void; forward?: () => void };
   /** In the place of what opened it, as a page of the same panel, rather than over it. */
   inline?: boolean;
-  /** Set to what the panel's own "Done" does while this is open: saves what was changed, or goes back when nothing was. */
-  finish?: React.MutableRefObject<(() => void) | null>;
   /** Only what it opens, without the finer choices of a button already on a card. */
   plain?: boolean;
 }) {
@@ -136,31 +133,6 @@ export function LinkComposer({
     }
   }
 
-  const stored = (action?.config ?? {}) as Record<string, unknown>;
-  const touched = !kind || !action ? !!value.trim() : value !== valueOf(kind, stored) || message !== (typeof stored.text === 'string' ? stored.text : '') || primary !== (stored.isPrimary === true);
-  useEffect(() => {
-    if (!finish) return;
-    finish.current = kind ? () => (touched ? void submit() : onClose()) : null;
-    return () => {
-      finish.current = null;
-    };
-  });
-
-  // In a panel it opens at its top, and what was under it comes back where it was left.
-  const formRef = useRef<HTMLFormElement>(null);
-  const isOpen = !!kind;
-  useLayoutEffect(() => {
-    if (!inline || !isOpen) return;
-    let box = formRef.current?.parentElement ?? null;
-    while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-    if (!box) return;
-    const [scroller, was] = [box, box.scrollTop];
-    scroller.scrollTop += formRef.current!.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 124;
-    return () => {
-      scroller.scrollTop = was;
-    };
-  }, [inline, isOpen]);
-
   /** One tap: whatever the phone copied (the app's Copy link), down to what goes in the field. */
   const paste = async () => {
     if (!kind) return;
@@ -193,14 +165,9 @@ export function LinkComposer({
   const content = kind && (
     <>
             <header className={`flex items-center gap-3.5 pb-1 ${inline ? '' : 'px-5 pt-5'}`}>
-              {inline && (
-                <button type="button" onClick={onClose} aria-label={t('appsPart.back')} title={t('appsPart.back')} data-testid="composer-back" className="-me-1 -ms-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-ink hover:bg-elevated">
-                  <Icon name="arrow-left" size={19} className="rtl:rotate-180" />
-                </button>
-              )}
               <BrandTile icon={kind.icon} color={kind.color} size={46} radius={12} />
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="truncate text-lg font-semibold text-ink">
+                <h2 id={titleId} className={inline ? 'sr-only' : 'truncate text-lg font-semibold text-ink'}>
                   {action ? t('composer.editTitle', { name }) : t('composer.addTitle', { name })}
                 </h2>
                 <p className="text-md text-muted">{t(`composer.ask.${input}`)}</p>
@@ -363,7 +330,7 @@ export function LinkComposer({
 
   if (inline)
     return kind ? (
-      <form ref={formRef} role="group" aria-labelledby={titleId} onSubmit={submit} data-testid="composer">
+      <form role="group" aria-labelledby={titleId} onSubmit={submit} data-testid="composer">
         {content}
       </form>
     ) : null;

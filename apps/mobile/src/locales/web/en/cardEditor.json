@@ -512,7 +512,6 @@
   },
   "phoneBar": {
     "share": "Share",
-    "done": "Done",
     "see": "View card",
     "back": "Back to editing"
   },
@@ -535,8 +534,7 @@
       "chars": "Only letters, numbers, dots, dashes and underscores.",
       "otherSite": "That link is for another app.",
       "url": "Write the whole address, like yoursite.com"
-    },
-    "dontKnowNamed": "How do I find my {{name}} account?"
+    }
   },
   "coverPart": {
     "kind": "Cover",
@@ -576,20 +574,15 @@
     "addFirst": "Tap the ones you use",
     "more": "More",
     "payments": "InstaPay and wallets",
-    "back": "Back to your apps",
     "drag": "Drag to reorder",
     "hold": "Hold and drag to reorder",
     "place": "Its place on the card",
     "earlier": "Move earlier",
     "later": "Move later",
-    "formHint": "Fill in what you have and leave the rest. Only what you write shows.",
     "moreApps": "More apps"
   },
   "contentPart": {
-    "another": "Add another",
-    "payments": "InstaPay, wallets and payment links",
-    "meetings": "Visitors pick a time from the card",
-    "formHint": "Say what you do, and we put the sections it needs first. Only what you fill in shows."
+    "another": "Add another"
   },
   "lookPart": {
     "title": "More options",
@@ -599,34 +592,10 @@
   "settingsPart": {
     "open": "Card settings",
     "title": "Card settings",
-    "back": "Back to the card",
     "variants": "Different versions of the card for different people"
   },
-  "pages": {
-    "heading": "Parts of the editor",
-    "data": "My details",
-    "look": "Card look",
-    "toLook": "Next: card look",
-    "parts": {
-      "info": "About you",
-      "apps": "Accounts",
-      "content": "Your work"
-    },
-    "titles": {
-      "info": "Your photo and name",
-      "apps": "Your numbers and accounts",
-      "content": "Show your work"
-    }
-  },
   "look": {
-    "groups": {
-      "ready": "Ready",
-      "brand": "Your brand",
-      "colors": "Colours & font",
-      "details": "Details"
-    },
     "surprise": "Another look",
-    "enlarge": "Enlarge the card",
     "locked": "Your company keeps this the same on every card.",
     "keep": {
       "title": "Keep my {{what}}",
@@ -679,18 +648,6 @@
     "anyColor": "{{name}}: any colour",
     "colorCode": "{{name}}: colour code",
     "code": "Colour code",
-    "parts": {
-      "cover": "Cover",
-      "layout": "Layout",
-      "name": "Name and photo",
-      "apps": "Apps",
-      "buttons": "Buttons and corners",
-      "language": "Card language",
-      "sections": "Sections of your work"
-    },
-    "coverReady": "A ready photo",
-    "coverOwn": "Your photo",
-    "coverColour": "Colour: {{pattern}}",
     "coverPhoto": "A photo",
     "orColour": "Or a colour",
     "coverHeight": "Cover height",
@@ -710,7 +667,6 @@
       "split": "Halves",
       "minimal": "Simple"
     },
-    "nameNow": "Size and shape",
     "nameSize": "Name size",
     "small": "Small",
     "big": "Big",
@@ -739,7 +695,6 @@
     "monoHint": "Instead of the apps' own colours",
     "order": "Their order",
     "orderHint": "Hold one and drag it to its place.",
-    "mainNow": "First button: {{name}}",
     "mainTitle": "The card's first button",
     "mainHint": "It stays in sight while people scroll your card.",
     "main": {
@@ -811,9 +766,7 @@
       "text": "Words only"
     },
     "boxed": "Each section in a box",
-    "boxedHint": "Instead of straight on the card",
-    "sectionsNow_one": "{{count}} section",
-    "sectionsNow_other": "{{count}} sections"
+    "boxedHint": "Instead of straight on the card"
   },
   "work": {
     "trade": "What you do",
@@ -1064,5 +1017,75 @@
     "changes": "If your details change, download it again. Visits that come from it show in Analytics as “Video call background”.",
     "toComputer": "Send it to my computer",
     "save": "Save it on this phone"
+  },
+  "steps": {
+    "progress": "{{n}} of 4 done",
+    "complete": "Your card is complete",
+    "basic": "The basics",
+    "basicHint": "Do them in order. You can change them any time.",
+    "extra": "Optional extras",
+    "extraHint": "Your card works without them. Add what suits your work.",
+    "next": "Next: {{what}}",
+    "add": "Add",
+    "edit": "Edit",
+    "save": "Save",
+    "done": "Done",
+    "saved": "Saved",
+    "added": "Added to your card",
+    "hidden": "Hidden from the card",
+    "none": "None",
+    "names": {
+      "info": "Photo, name and job",
+      "apps": "Numbers and accounts",
+      "about": "About you",
+      "look": "How your card looks",
+      "payments": "Payment link",
+      "meetings": "Meeting times",
+      "more": "More sections"
+    },
+    "empty": {
+      "info": "Your name, job and company",
+      "apps": "So people can reach you",
+      "about": "A line or two about your work",
+      "look": "Design, colour and cover photo",
+      "payments": "InstaPay or a wallet",
+      "meetings": "Visitors pick a time with you",
+      "more": "Video, branches, reviews and more"
+    },
+    "meetingsOn": "Open for booking",
+    "onCard": "On the card: {{n}}",
+    "aboutHint": "Shown under your accounts on the card.",
+    "noApps": "No accounts on your card yet. Start with WhatsApp or your phone number.",
+    "addApp": "Add an account",
+    "pick": "Choose what to add",
+    "design": "Design",
+    "allDesigns": "All designs",
+    "colour": "Colour",
+    "moreLook": "More choices",
+    "looks": {
+      "ready": "Ready designs",
+      "colors": "Font and more colours",
+      "cover": "Cover in detail",
+      "layout": "Card layout",
+      "name": "Name size and photo shape",
+      "apps": "Accounts: shape and order",
+      "sections": "Sections: shape and order",
+      "buttons": "Buttons and corners",
+      "brand": "Your brand and logo",
+      "language": "Card language"
+    },
+    "share": "Share your card",
+    "publish": "Publish your card",
+    "back": "Back to the steps",
+    "preview": "Preview",
+    "progressHint": "Do the next step to get your card ready.",
+    "completeHint": "You can change any part, any time.",
+    "aboutLabel": "Write a line or two about your work",
+    "unsaved": "Press Save to keep the change",
+    "saving": "Saving…",
+    "ask": "Save your changes?",
+    "askBody": "What you changed is not saved yet.",
+    "discard": "Discard changes",
+    "stay": "Keep editing"
   }
 }

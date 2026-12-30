@@ -42,11 +42,13 @@ test('what the guided start asks for is kept on the card, not only as its button
     .poll(async () => (await account.api<{ actions: { type: string }[] }>(`/cards/${created.data.id}`)).data.actions.map((a) => a.type))
     .toEqual(['WHATSAPP', 'CALL', 'EMAIL', 'WEBSITE']);
 
-  // The studio shows them filled in, not empty.
+  // The editor shows them filled in, and the steps they make up ticked.
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Phone', exact: true })).toHaveValue('+201029665534');
-  await expect(page.getByRole('textbox', { name: 'WhatsApp', exact: true })).toHaveValue('+201129052244');
-  await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue('hossam@example.test');
+  await expect(page.getByTestId('step-info')).toContainText('Hossam Abdullah · Founder');
+  await page.getByTestId('step-apps').click();
+  await expect(page.getByTestId('app-CALL')).toContainText('+201029665534');
+  await expect(page.getByTestId('app-WHATSAPP')).toContainText('+201129052244');
+  await expect(page.getByTestId('app-EMAIL')).toContainText('hossam@example.test');
 });
 
 test('a photo of the paper card fills the card in, and it can go live from there', async ({ page, account }) => {
@@ -78,7 +80,7 @@ test('a photo of the paper card fills the card in, and it can go live from there
   expect(card.theme.accent).not.toBe('#534ab7');
   await expect.poll(async () => (await account.api<{ isPublished: boolean }>(`/cards/${id}`)).data.isPublished).toBe(true);
   await page.getByTestId('quickstart-edit').click();
-  await expect(page.getByRole('tab', { name: 'Card look' })).toBeVisible();
+  await expect(page.getByTestId('step-look')).toBeVisible();
 });
 
 test('from sign-up to a live card: what the account knows is not asked again', async ({ page }) => {
@@ -140,7 +142,7 @@ test('from sign-up to a live card: what the account knows is not asked again', a
 
     // On into the studio: the welcome does not pop up over it, the card being made.
     await page.getByTestId('quickstart-edit').click();
-    // On a phone the studio opens on the card itself.
+    // On a phone the list of steps opens with the card in small.
     await expect(page.getByTestId('card-stage')).toBeVisible();
     await expect(page.getByTestId('studio-phone-bar').getByTestId('see-card')).toBeVisible();
     await expect(page.getByRole('dialog', { name: /Welcome/ })).toHaveCount(0);
