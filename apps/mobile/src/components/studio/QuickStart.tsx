@@ -78,7 +78,8 @@ export function QuickStart({ card, onSkip }: { /** The empty card to fill in; no
 
   const drawn = useMemo(() => cardOf(draft, lang, card), [draft, lang, card]);
   const live = useMemo(() => ({ card: drawn, paymentLinks: [], part: null, asIs: true, bare: true }), [drawn]);
-  const [poster] = useState(() => <Poster card={drawn} />);
+  // As it is now: on a slow connection it is what stands there for a while.
+  const poster = useMemo(() => <Poster card={drawn} />, [drawn]);
 
   const go = (to: number) => {
     setStep(to);
