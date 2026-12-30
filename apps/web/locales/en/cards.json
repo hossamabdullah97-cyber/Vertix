@@ -7,8 +7,9 @@
     "cards_other": "{{count}} cards",
     "live_one": "1 live",
     "live_other": "{{count}} live",
-    "views_one": "1 view all time",
-    "views_other": "{{value}} views all time"
+    "views_zero": "Nobody has opened them yet",
+    "views_one": "Opened by 1 person so far",
+    "views_other": "Opened by {{value}} people so far"
   },
   "filters": {
     "status": "Filter by status",
@@ -37,7 +38,7 @@
     "draft": "Draft"
   },
   "metrics": {
-    "views": "Views",
+    "views": "Visitors",
     "taps": "Taps",
     "leads": "Leads"
   },

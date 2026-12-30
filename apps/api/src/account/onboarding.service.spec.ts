@@ -25,7 +25,7 @@ function setup(o: Opts = {}) {
     user: { findUnique: jest.fn(async () => ({ onboarding: o.state ?? null })), update: jest.fn(async () => ({})) },
     leadAlertSettings: { findUnique: jest.fn(async () => (o.alerts ? { userId: 'u1' } : null)) },
     card: { findMany: jest.fn(async () => o.cards ?? []) },
-    event: { count: jest.fn(async () => o.views ?? 0) },
+    $queryRaw: jest.fn(async () => (o.views ? [{}] : [])),
     lead: { count: jest.fn(async () => o.leads ?? 0) },
     nfcTag: { count: jest.fn(async () => o.chips ?? 0) },
     organization: { findUnique: jest.fn(async () => ({ kind: o.kind ?? 'TEAM' })) },

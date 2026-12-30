@@ -22,7 +22,6 @@ import { toast } from '@/components/Toast';
 import { csvCell } from '@/web/export-leads';
 import { radius, useColors, useShadow, useTint, type Tint } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
-import { byWeek } from '@/web/analytics';
 import { kindOf, shortName } from '@/web/link-kinds';
 import { paymentBrand } from '@/web/paymentBrands';
 import { isVia } from '@/web/visit-source';
@@ -32,7 +31,8 @@ interface Tapped {
   type: string;
   platform: string | null;
   url: string | null;
-  count: number;
+  /** Different people who pressed it. */
+  people: number;
 }
 const PERIODS = ['7', '30', '90'] as const;
 /** How far the sheet climbs over the blue. */
@@ -40,7 +40,7 @@ const LAP = 30;
 const METRICS: { key: Metric; icon: string; tint: Tint }[] = [
   { key: 'VIEW', icon: 'eye', tint: 'blue' },
   { key: 'CLICK', icon: 'tap', tint: 'violet' },
-  { key: 'LEADS', icon: 'people', tint: 'teal' },
+  { key: 'LEFT', icon: 'people', tint: 'teal' },
   { key: 'SAVE', icon: 'bookmark', tint: 'amber' },
   { key: 'NFC_SCAN', icon: 'nfc', tint: 'green' },
 ];
@@ -61,9 +61,9 @@ export default function Stats() {
   }, [params.metric]);
   const days = Number(period);
   const numbers = useNumbers(days);
-  const from = `?from=${encodeURIComponent(numbers.windows.from.toISOString())}`;
+  const from = `?from=${encodeURIComponent(numbers.from.toISOString())}`;
   const links = useApi<Tapped[]>(`/analytics/links${from}`);
-  const refs = useApi<{ referrer: string; events: number }[]>(`/analytics/referrers${from}`);
+  const refs = useApi<{ referrer: string; people: number }[]>(`/analytics/referrers${from}`);
   const reload = () => {
     void links.reload();
     void refs.reload();
@@ -72,10 +72,10 @@ export default function Stats() {
   useReturn(() => (void links.refresh(), void refs.refresh(), numbers.refresh()));
 
   const main = numbers.of(metric);
-  const keys = numbers.windows.keys;
+  const keys = numbers.keys;
   // Ninety days are read as weeks; fewer, as days.
-  const weeks = days === 90 ? byWeek(main.values, keys) : null;
-  const values = weeks ? weeks.map((w) => w.value) : main.values;
+  const weeks = numbers.weeks;
+  const values = weeks ? weeks.map((w) => w.people[metric]) : main.values;
   const starts = weeks ? weeks.map((w) => w.from) : keys;
   const every = days === 7 ? 1 : days === 30 ? 7 : 4;
   const labels = starts.map((k, i) => ((starts.length - 1 - i) % every ? '' : date(`${k}T12:00:00Z`, days === 7 ? { weekday: 'narrow' } : { day: 'numeric', month: 'numeric' })));
@@ -92,13 +92,13 @@ export default function Stats() {
       const kind = x.type === 'PAYMENT' ? null : kindOf({ type: x.type, config: { url: x.url ?? '' } });
       const key = kind?.key ?? `pay-${x.platform}`;
       const had = all.get(key);
-      if (had) had.count += x.count;
-      else all.set(key, { label: kind ? shortName(kind, currentLang()) : paymentBrand(x.platform ?? '').label, icon: kind?.icon ?? 'wallet', color: kind?.color ?? '#3E5C76', count: x.count });
+      if (had) had.count += x.people;
+      else all.set(key, { label: kind ? shortName(kind, currentLang()) : paymentBrand(x.platform ?? '').label, icon: kind?.icon ?? 'wallet', color: kind?.color ?? '#3E5C76', count: x.people });
     }
     return [...all].sort((a, b) => b[1].count - a[1].count).slice(0, 6);
   }, [links.data]);
   const came = refs.data ?? [];
-  const cameAll = came.reduce((n, r) => n + r.events, 0);
+  const cameAll = came.reduce((n, r) => n + r.people, 0);
   const place = (r: string) => {
     if (r === 'direct' || isVia(r)) return t(`sources.${r}`);
     try {
@@ -113,7 +113,11 @@ export default function Stats() {
 
   /** Each day's numbers, as a file Excel opens. */
   async function keep() {
-    const rows = [[t('csv.day'), ...METRICS.map((m) => t(`metrics.${m.key}`))], ...keys.map((k, i) => [k, ...METRICS.map((m) => numbers.of(m.key).values[i] ?? 0)])];
+    const daily = numbers.data!.daily;
+    const rows = [
+      [t('csv.day'), ...METRICS.flatMap((m) => [t('csv.people', { what: t(`metrics.${m.key}`) }), t('csv.times', { what: t(`metrics.${m.key}`) })])],
+      ...keys.map((k, i) => [k, ...METRICS.flatMap((m) => [daily.people[m.key][i] ?? 0, daily.times[m.key][i] ?? 0])]),
+    ];
     try {
       if (await saveFile(`vertex-analytics-${keys[0]}-${keys[keys.length - 1]}.csv`, `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}`, 'text/csv;charset=utf-8')) toast(t('translation:company.exported'));
     } catch (e) {
@@ -218,6 +222,11 @@ export default function Stats() {
                     <Text size="sm" tone="muted" numberOfLines={1} style={{ marginTop: 2 }}>
                       {cap(t(`did.${m.key}`))}
                     </Text>
+                    {numbers.of(m.key).times > numbers.of(m.key).total ? (
+                      <Text size="xs" tone="faint" numberOfLines={1}>
+                        {t(`times.${m.key}`, { count: numbers.of(m.key).times, value: number(numbers.of(m.key).times) })}
+                      </Text>
+                    ) : null}
                   </Press>
                 );
               })}
@@ -240,7 +249,7 @@ export default function Stats() {
           <SectionTitle>{t('translation:results.from')}</SectionTitle>
           <Card>
             {came.map((r) => (
-              <BarRow key={r.referrer} label={place(r.referrer)} value={`${Math.round((r.events / cameAll) * 100)}%`} share={r.events / cameAll} />
+              <BarRow key={r.referrer} label={place(r.referrer)} value={`${Math.round((r.people / cameAll) * 100)}%`} share={r.people / cameAll} />
             ))}
           </Card>
         </View>

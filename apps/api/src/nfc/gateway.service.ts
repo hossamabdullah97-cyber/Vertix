@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { normalizeUid, type ActionType, type NfcResolution } from '@vertex/shared';
+import { Prisma } from '@vertex/db';
+import { isProgram } from '../analytics/counting';
 import { PrismaService } from '../prisma/prisma.service';
 import { resolveActionTarget } from './action-resolver';
 import { WebhookService } from '../integrations/webhook.service';
@@ -13,6 +15,8 @@ export interface ScanContext {
   userAgent?: string;
   referrer?: string;
   apiBaseUrl: string; // e.g. http://localhost:4000/api
+  /** Only asking where the chip leads: not a tap. */
+  look?: boolean;
 }
 
 /**
@@ -188,6 +192,8 @@ export class GatewayService {
     visitorId: string,
     ctx: ScanContext,
   ): Promise<'new' | 'repeat' | false> {
+    // A link preview or a crawler following the address is nobody tapping.
+    if (ctx.look || isProgram(ctx.userAgent)) return false;
     try {
       const visitor = await this.db.visitor.findFirst({
         where: { anonymousId: visitorId },
@@ -203,51 +209,38 @@ export class GatewayService {
       // Who tapped: the phone's own visitor id when it sent one. Address and
       // browser stand in only when it did not, since two people on the same
       // Wi-Fi with the same phone share both and would be taken for one.
-      const same: Record<string, unknown>[] = [];
-      if (ctx.visitorId && visitor) same.push({ visitorId: visitor.id });
-      else if (ctx.ip) {
-        const byIp = { device: { path: ['ip'], equals: ctx.ip } };
-        same.push(
-          ctx.userAgent
-            ? { AND: [byIp, { device: { path: ['userAgent'], equals: ctx.userAgent } }] }
-            : byIp,
-        );
-      } else if (visitor) same.push({ visitorId: visitor.id });
-      if (same.length) {
-        const recent = await this.db.event.findFirst({
-          where: {
-            tagId: tag.id,
-            type: 'NFC_SCAN',
-            createdAt: { gte: new Date(Date.now() - SCAN_DEDUP_MS) },
-            OR: same,
-          },
-          select: { id: true },
-        });
-        if (recent) return false;
-      }
-      const repeat = same.length
-        ? !!(await this.db.event.findFirst({ where: { tagId: tag.id, type: 'NFC_SCAN', OR: same }, select: { id: true } }))
-        : false;
-      await this.db.$transaction([
-        this.db.event.create({
-          data: {
-            orgId: tag.orgId,
-            cardId,
-            // Which physical chip produced this scan. Per-chip and per-member
-            // reporting both count these rows.
-            tagId: tag.id,
-            visitorId: visitor?.id ?? null,
-            type: 'NFC_SCAN',
-            referrer: ctx.referrer,
-            device: { userAgent: ctx.userAgent, ip: ctx.ip },
-            repeat,
-          },
-        }),
-        this.db.nfcTag.update({
-          where: { id: tag.id },
-          data: { ...(repeat ? { repeatTaps: { increment: 1 } } : { activationCount: { increment: 1 } }), lastScanAt: new Date() },
-        }),
+      const known = ctx.visitorId && visitor ? visitor.id : null;
+      const same = known
+        ? Prisma.sql`e."visitorId" = ${known}`
+        : ctx.ip
+          ? Prisma.sql`e.device->>'ip' = ${ctx.ip} AND e.device->>'userAgent' IS NOT DISTINCT FROM ${ctx.userAgent ?? null}`
+          : visitor
+            ? Prisma.sql`e."visitorId" = ${visitor.id}`
+            : Prisma.sql`false`;
+      // One at a time per phone and chip: a phone that reads the chip twice in
+      // the same instant is still one tap, and one person.
+      const who = known ?? `${ctx.ip ?? visitorId}|${ctx.userAgent ?? ''}`;
+      const [, made] = await this.db.$transaction([
+        this.db.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${tag.id}:${who}`}, 0))`),
+        // Which physical chip produced this scan goes with it: per-chip and
+        // per-member reporting both count these rows.
+        this.db.$queryRaw<{ repeat: boolean }[]>(Prisma.sql`
+          WITH before AS (SELECT max(e."createdAt") AS at FROM events e WHERE e."tagId" = ${tag.id} AND e.type = 'NFC_SCAN' AND ${same}),
+          made AS (
+            INSERT INTO events (id, "orgId", "cardId", "tagId", "visitorId", type, referrer, device, "repeat", "createdAt")
+            SELECT ${randomUUID()}, ${tag.orgId}, ${cardId}, ${tag.id}, ${visitor?.id ?? null}, 'NFC_SCAN', ${ctx.referrer ?? null},
+              ${JSON.stringify({ userAgent: ctx.userAgent, ip: ctx.ip })}::jsonb, at IS NOT NULL, ${new Date()}
+            FROM before WHERE at IS NULL OR at < ${new Date(Date.now() - SCAN_DEDUP_MS)}
+            RETURNING "repeat"
+          )
+          UPDATE nfc_tags t SET "activationCount" = t."activationCount" + CASE WHEN made."repeat" THEN 0 ELSE 1 END,
+            "repeatTaps" = t."repeatTaps" + CASE WHEN made."repeat" THEN 1 ELSE 0 END, "lastScanAt" = ${new Date()}, "updatedAt" = ${new Date()}
+          FROM made WHERE t.id = ${tag.id}
+          RETURNING made."repeat"`),
       ]);
+      const [tap] = made;
+      if (!tap) return false;
+      const { repeat } = tap;
       return repeat ? 'repeat' : 'new';
     } catch (err) {
       // Analytics must never break the redirect.

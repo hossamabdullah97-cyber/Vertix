@@ -1,19 +1,23 @@
 import { useMemo } from 'react';
-import { change, eventSeries, periodWindows, type EventType, type Point } from '@/web/analytics';
+import { change, dayKey, numbersPath, startOf, type Did, type Numbers } from '@/web/analytics';
 import { useApi } from './use-api';
 
-export type Metric = EventType | 'LEADS';
-const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+export type Metric = Did;
 
-/** What happened on the cards over whole days ending today, against as many days before them. */
+/**
+ * What people did with the cards over whole days ending today, against as many
+ * days before them: people, each counted once however often they came, and
+ * beside them the times. Counted by the API, the same as on the website.
+ */
 export function useNumbers(days: number) {
-  const windows = useMemo(() => periodWindows(days), [days]);
-  // One question for both: the days, and those they are measured against.
-  const read = useApi<Point[]>(`/analytics/timeseries?from=${encodeURIComponent(windows.prevFrom.toISOString())}`);
+  const read = useApi<Numbers>(numbersPath(days));
+  const from = useMemo(() => startOf(days), [days]);
+  const n = read.data;
+  // Its days, named before the answer is here so the chart has its shape.
+  const keys = useMemo(() => n?.keys ?? Array.from({ length: days }, (_, i) => dayKey(startOf(days - i))), [n, days]);
   const of = (type: Metric) => {
-    const values = eventSeries(read.data ?? [], windows.keys, type);
-    const total = sum(values);
-    return { values, total, pct: change(total, sum(eventSeries(read.data ?? [], windows.prevKeys, type))) };
+    const total = n?.now.people[type] ?? 0;
+    return { values: n?.daily.people[type] ?? keys.map(() => 0), total, times: n?.now.times[type] ?? 0, pct: change(total, n?.before.people[type] ?? 0) };
   };
-  return { ...read, windows, of };
+  return { ...read, from, keys, weeks: n?.weeks ?? null, of };
 }

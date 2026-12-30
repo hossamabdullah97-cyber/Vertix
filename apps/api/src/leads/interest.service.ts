@@ -44,18 +44,21 @@ export class InterestService {
     const week = new Date(now - 7 * 86_400_000);
     const rows = await this.db.$queryRaw<Row[]>(Prisma.sql`
       SELECT "visitorId",
-        -- A tap and the view it opens, and what follows within half an hour, are one visit.
-        count(DISTINCT floor(extract(epoch FROM "createdAt") / 1800)) FILTER (WHERE type IN ('VIEW', 'NFC_SCAN') AND "createdAt" >= ${week})::int AS week,
-        count(DISTINCT floor(extract(epoch FROM "createdAt") / 1800)) FILTER (WHERE type IN ('VIEW', 'NFC_SCAN'))::int AS visits,
+        -- A tap and the view it opens, and what follows with no half hour of quiet between, are one visit.
+        count(*) FILTER (WHERE arrived AND "createdAt" >= ${week})::int AS week,
+        count(*) FILTER (WHERE arrived)::int AS visits,
         count(*) FILTER (WHERE type = 'SAVE')::int AS saves,
         count(DISTINCT coalesce(metadata->>'type', metadata->>'kind')) FILTER (WHERE type = 'CLICK' AND (metadata->>'type' IN (${Prisma.join([...REACHES])}) OR metadata->>'kind' = 'payment'))::int AS reaches,
         count(*) FILTER (WHERE type = 'CLICK' AND NOT (coalesce(metadata->>'type', '') IN (${Prisma.join([...REACHES])}) OR coalesce(metadata->>'kind', '') = 'payment'))::int AS clicks,
         (array_agg(type::text ORDER BY "createdAt" DESC))[1] AS type,
         (array_agg(coalesce(metadata->>'type', metadata->>'kind') ORDER BY "createdAt" DESC))[1] AS action,
         max("createdAt") AS at
-      FROM events
-      WHERE "orgId" = ${orgId} AND "createdAt" >= ${from}
-        AND ${only ? Prisma.sql`"visitorId" IN (${Prisma.join(only)})` : Prisma.sql`"visitorId" IN (SELECT "visitorId" FROM leads WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL)`}
+      FROM (
+        SELECT *, coalesce("createdAt" - lag("createdAt") OVER (PARTITION BY "visitorId" ORDER BY "createdAt") > interval '30 minutes', true) AS arrived
+        FROM events
+        WHERE "orgId" = ${orgId} AND "createdAt" >= ${from}
+          AND ${only ? Prisma.sql`"visitorId" IN (${Prisma.join(only)})` : Prisma.sql`"visitorId" IN (SELECT "visitorId" FROM leads WHERE "orgId" = ${orgId} AND "deletedAt" IS NULL)`}
+      ) e
       GROUP BY "visitorId"
     `);
     return new Map(rows.map((r) => [r.visitorId, { week: r.week, visits: r.visits, saves: r.saves, reaches: r.reaches, clicks: r.clicks, last: { type: r.type, action: r.action, at: r.at } }]));

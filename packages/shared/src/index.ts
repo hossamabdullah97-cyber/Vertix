@@ -994,6 +994,8 @@ export const trackEventSchema = z.object({
   metadata: z.record(z.unknown()).optional(),
   /** The app session of a signed-in browser: the card's own people are not counted. */
   viewer: z.string().max(4000).optional(),
+  /** Kept on the phone while it had no signal: how many ms ago it happened. */
+  ago: z.number().int().nonnegative().optional(),
 });
 export type TrackEventInput = z.infer<typeof trackEventSchema>;
 

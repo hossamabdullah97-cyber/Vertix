@@ -6,7 +6,7 @@ import { LeadsService, CAPTURE_LIMITS } from './leads.service';
  * The public form's guards: how often it may be sent, what a bot gets, and
  * which meeting times are taken.
  */
-function setup(opts: { counts?: Record<string, number>; theme?: unknown; booked?: string[]; recent?: { id: string } | null } = {}) {
+function setup(opts: { counts?: Record<string, number>; theme?: unknown; booked?: string[]; recent?: { id: string; said: boolean } | null } = {}) {
   const counts = new Map(Object.entries(opts.counts ?? {}));
   const throttle = {
     blockedFor: jest.fn(async (key: string, limit: number) => ((counts.get(key) ?? 0) >= limit ? 1800 : 0)),
@@ -18,7 +18,11 @@ function setup(opts: { counts?: Record<string, number>; theme?: unknown; booked?
   const db = {
     card: { findFirst: jest.fn(async () => ({ id: 'card1', orgId: 'org1', ownerId: 'u1', theme: opts.theme ?? null })) },
     pipelineStage: { findFirst: jest.fn(async () => null) },
-    lead: { create: jest.fn(async () => ({ id: 'lead1' })), findFirst: jest.fn(async () => opts.recent ?? null) },
+    lead: { create: jest.fn(async () => ({ id: 'lead1' })), update: jest.fn(async () => ({ id: opts.recent?.id })) },
+    // Whether the same person sent it moments ago (sentBefore).
+    $queryRaw: jest.fn(async () => (opts.recent ? [opts.recent] : [])),
+    $executeRaw: jest.fn(async () => 1),
+    $transaction: jest.fn(),
     leadActivity: {
       create: jest.fn(async () => ({})),
       findMany: jest.fn(async () => (opts.booked ?? []).map((meetingAt) => ({ metadata: { meetingAt } }))),
@@ -26,6 +30,7 @@ function setup(opts: { counts?: Record<string, number>; theme?: unknown; booked?
     nfcTag: { findFirst: jest.fn(async () => null) },
     event: { findFirst: jest.fn(async () => null) },
   };
+  db.$transaction.mockImplementation(async (fn: (tx: typeof db) => unknown) => fn(db));
   const notifications = { notify: jest.fn(async () => {}) };
   const webhooks = { emit: jest.fn(async () => {}), dispatch: jest.fn(async () => {}) };
   const alerts = { leadCaptured: jest.fn(async () => {}) };
@@ -51,13 +56,12 @@ describe('LeadsService.capture guards', () => {
   });
 
   it('takes the same details sent again within minutes as the lead already made', async () => {
-    const { service, db, alerts } = setup({ recent: { id: 'lead0' } });
+    const { service, db, alerts } = setup({ recent: { id: 'lead0', said: true } });
     await expect(service.capture(form, '1.2.3.4')).resolves.toEqual({ ok: true, leadId: 'lead0' });
     expect(db.lead.create).not.toHaveBeenCalled();
     expect(alerts.leadCaptured).not.toHaveBeenCalled();
-    const where = (db.lead.findFirst.mock.calls[0] as unknown as [{ where: { cardId: string; OR: unknown[] } }])[0].where;
-    expect(where.cardId).toBe('card1');
-    expect(where.OR).toEqual([{ email: { equals: 'omar@example.com', mode: 'insensitive' } }]);
+    const { values } = (db.$queryRaw.mock.calls[0] as unknown as [{ values: unknown[] }])[0];
+    expect(values).toEqual(expect.arrayContaining(['card1', 'omar@example.com']));
   });
 
   it('tells a bot all went well, and keeps nothing', async () => {
@@ -134,6 +138,14 @@ describe('LeadsService.capture meetings', () => {
     const { service, db } = setup({ theme });
     await service.capture({ ...form, intent: 'MEETING', meetingAt: slot }, '1.2.3.4');
     expect(db.leadActivity.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ metadata: expect.objectContaining({ meetingAt: slot }) }) }));
+  });
+
+  it('keeps a meeting asked for right after leaving details, on the lead they already are', async () => {
+    const { service, db, alerts } = setup({ theme, recent: { id: 'lead0', said: false } });
+    await expect(service.capture({ ...form, intent: 'MEETING', meetingAt: slot }, '1.2.3.4')).resolves.toEqual({ ok: true, leadId: 'lead0' });
+    expect(db.lead.create).not.toHaveBeenCalled();
+    expect(db.leadActivity.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ leadId: 'lead0', type: 'MEETING' }) }));
+    expect(alerts.leadCaptured).toHaveBeenCalled();
   });
 
   it('refuses a taken time, a time outside the hours, and meetings when they are off', async () => {

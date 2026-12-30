@@ -25,8 +25,8 @@ interface ChipRow {
   lastScanAt: string | null;
 }
 
-/** Each chip tapped in the period: how often, how many people, how many leads. */
-export function ChipsView({ from }: { from: Date }) {
+/** Each chip tapped in the period: how many people, in how many taps, and how many leads. */
+export function ChipsView({ from, people }: { from: Date; /** Everyone who tapped any of them, each once. */ people: number | null }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
   const fmt = (n: number) => formatNumber(n, locale);
@@ -36,7 +36,7 @@ export function ChipsView({ from }: { from: Date }) {
   useEffect(() => {
     let alive = true;
     setRows(null);
-    authFetch<ChipRow[]>('/analytics/nfc-tags' + rangeQuery(from, new Date()))
+    authFetch<ChipRow[]>('/analytics/nfc-tags' + rangeQuery(from, new Date()) + '&limit=500')
       .then((r) => alive && setRows(r))
       .catch((e) => {
         if (!alive) return;
@@ -57,10 +57,9 @@ export function ChipsView({ from }: { from: Date }) {
       {rows.length > 0 && (
         <p className="text-md text-muted">
           {t('chips.summary', {
-            taps: fmt(sum('scans')),
-            repeats: fmt(sum('repeats')),
+            taps: fmt(sum('scans') + sum('repeats')),
             chips: fmt(rows.length),
-            people: fmt(sum('visitors')),
+            people: fmt(people ?? sum('visitors')),
             leads: fmt(sum('leads')),
           })}
         </p>
@@ -86,8 +85,8 @@ export function ChipsView({ from }: { from: Date }) {
                   <th>{t('chips.chip')}</th>
                   <th className="hidden md:table-cell">{t('chips.holder')}</th>
                   <th className="hidden lg:table-cell">{t('chips.card')}</th>
-                  <th className="!text-end">{t('metrics.NFC_SCAN')}</th>
-                  <th className="!text-end">{t('chips.repeats')}</th>
+                  <th className="!text-end">{t('chips.people')}</th>
+                  <th className="!text-end">{t('chips.taps')}</th>
                   <th className="!text-end">{t('metrics.LEADS')}</th>
                   <th className="hidden sm:table-cell">{t('chips.lastTap')}</th>
                 </tr>
@@ -115,8 +114,8 @@ export function ChipsView({ from }: { from: Date }) {
                         <span className="text-muted">—</span>
                       )}
                     </td>
-                    <td className="text-end">{fmt(r.scans)}</td>
-                    <td className="text-end text-muted">{fmt(r.repeats ?? 0)}</td>
+                    <td className="text-end">{fmt(r.visitors)}</td>
+                    <td className="text-end text-muted">{fmt(r.scans + r.repeats)}</td>
                     <td className="text-end">{fmt(r.leads)}</td>
                     <td className="hidden whitespace-nowrap text-muted sm:table-cell">{r.lastScanAt ? formatRelativeTime(r.lastScanAt, locale, 'short') : '—'}</td>
                   </tr>

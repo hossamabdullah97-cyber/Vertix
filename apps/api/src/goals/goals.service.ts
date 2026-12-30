@@ -1,9 +1,10 @@
 import { ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { runWithTenant, type TenantContext } from '@vertex/db';
+import { Prisma, runWithTenant, type TenantContext } from '@vertex/db';
 import type { GoalMetric, GoalPeriod, SetGoalInput } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { AnalyticsService } from '../analytics/analytics.service';
+import { COUNTED } from '../analytics/counting';
 import { NotificationsService } from '../notifications/notifications.service';
 import { goalWindow } from './goal-window';
 import { SWEEP_EVERY_MS } from '../common/background';
@@ -227,7 +228,9 @@ export class GoalsService implements OnModuleInit, OnModuleDestroy {
         this.analytics.memberPerformance(orgId, from, to),
         metric === 'LEADS'
           ? this.db.lead.count({ where: { createdAt: { gte: from, lt: to } } })
-          : this.db.event.count({ where: { type: 'NFC_SCAN', repeat: false, createdAt: { gte: from, lt: to } } }),
+          : this.db.$queryRaw<{ n: number }[]>(Prisma.sql`
+              SELECT count(*)::int AS n FROM events e
+              WHERE e."orgId" = ${orgId} AND e.type = 'NFC_SCAN' AND NOT e."repeat" AND e."createdAt" >= ${from} AND e."createdAt" < ${to} AND ${COUNTED}`).then((r) => r[0]?.n ?? 0),
       ]);
       return { total, byMember: new Map(rows.map((r) => [r.user.id, metric === 'LEADS' ? r.leads : r.scans])) };
     }

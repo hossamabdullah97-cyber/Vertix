@@ -1,64 +1,67 @@
 // Copied from apps/web/lib/analytics.ts by scripts/sync-web.mjs: change it there.
 /**
- * Period maths shared by Home and Analytics, so both count the same days the
- * same way. Days are whole UTC calendar days, matching how
- * /analytics/timeseries groups events.
+ * The numbers Home, Analytics and the phone app show. They are counted in one
+ * place, the API (apps/api/src/analytics/counting.ts), over whole calendar
+ * days where the reader is: people, each once in the period, and beside them
+ * the times.
  */
 
 export const DAY = 86_400_000;
 
 export type EventType = 'VIEW' | 'CLICK' | 'SAVE' | 'SHARE' | 'NFC_SCAN';
+/** What people do with a card. LEFT: left their details on it. */
+export type Did = EventType | 'LEFT';
+type Per<T> = Record<Did, T>;
 
-export interface Overview {
-  /** By event type. NFC_SCAN counts each person's first tap of a chip, not their repeats. */
-  totals: Record<string, number>;
-  /** Taps by someone who had tapped the same chip before. */
-  repeatTaps?: number;
-  uniqueVisitors: number;
+/** One period, from /analytics/numbers. */
+export interface Measure {
+  /** Different people who did each thing. */
+  people: Per<number>;
+  /** How many times it was done. */
+  times: Per<number>;
+  /** Of the taps, those by someone who had tapped the same chip before. */
+  repeatTaps: number;
+  /** Different people who did anything at all. */
+  reached: number;
+  /** Every lead added, whoever added it. */
   leads: number;
 }
-
-/** One day from /analytics/timeseries. Days without events are left out. */
-export interface Point {
-  day: string;
-  VIEW: number;
-  CLICK: number;
-  SAVE: number;
-  SHARE: number;
-  NFC_SCAN: number;
-  /** Leads that came in that day. */
-  LEADS?: number;
+export interface Numbers {
+  days: number;
+  /** Calendar days, oldest first; the last is today. */
+  keys: string[];
+  now: Measure;
+  /** As many days before, up to the same hour of the last one. */
+  before: Measure;
+  /** By day, in the order of `keys`: someone who came on two days is in both, and once in `now`. */
+  daily: { people: Per<number[]>; times: Per<number[]>; leads: number[] };
+  /** Long periods by week, counted back from today: people once a week. */
+  weeks?: { from: string; to: string; people: Per<number>; times: Per<number> }[];
 }
+/** One card over its whole life, from /analytics/cards. */
+export type CardNumbers = Pick<Measure, 'people' | 'times' | 'repeatTaps'>;
 
-export function startOfUtcDay(d: Date): Date {
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+/** Where the reader is, so a day is their day. */
+export function zoneHere(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
 }
+export const numbersPath = (days: number, zone = zoneHere()) => `/analytics/numbers?days=${days}${zone ? `&tz=${encodeURIComponent(zone)}` : ''}`;
 
-/** UTC calendar days, oldest first. */
-export function dayKeys(from: Date, days: number): string[] {
-  return Array.from({ length: days }, (_, i) => new Date(from.getTime() + i * DAY).toISOString().slice(0, 10));
-}
+/** A calendar day's name (YYYY-MM-DD) on the reader's own calendar. */
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/**
- * A window of `days` whole days ending today, and the same number of days
- * immediately before it for comparison.
- */
-export function periodWindows(days: number, now = new Date()) {
-  const today = startOfUtcDay(now);
-  const from = new Date(today.getTime() - (days - 1) * DAY);
-  const prevFrom = new Date(from.getTime() - days * DAY);
-  return { from, prevFrom, keys: dayKeys(from, days), prevKeys: dayKeys(prevFrom, days) };
+/** When the last `days` calendar days began here, today the last of them. */
+export function startOf(days: number, now = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1);
 }
 
 /** `?from=…&to=…` for the analytics endpoints. */
 export function rangeQuery(from: Date, to: Date): string {
   return `?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
-}
-
-/** One event type per day over `keys`, with missing days as zero. */
-export function eventSeries(points: Point[], keys: string[], type: EventType | 'LEADS'): number[] {
-  const byDay = new Map(points.map((p) => [p.day, p]));
-  return keys.map((k) => byDay.get(k)?.[type] ?? 0);
 }
 
 /** A period-over-period change in percent, or null when there is nothing to compare against. */
@@ -75,14 +78,4 @@ export function formatChange(pct: number): string {
 /** `part` as a share of `whole`, or 0 when there is no whole. */
 export function shareOf(part: number, whole: number): number {
   return whole > 0 ? (part / whole) * 100 : 0;
-}
-
-/** Days gathered into weeks, counted back from the last day so the newest week is whole. */
-export function byWeek(values: number[], keys: string[]): { value: number; from: string; to: string }[] {
-  const weeks: { value: number; from: string; to: string }[] = [];
-  for (let end = keys.length; end > 0; end -= 7) {
-    const start = Math.max(0, end - 7);
-    weeks.unshift({ value: values.slice(start, end).reduce((a, b) => a + b, 0), from: keys[start]!, to: keys[end - 1]! });
-  }
-  return weeks;
 }

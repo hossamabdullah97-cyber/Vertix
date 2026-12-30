@@ -32,7 +32,7 @@ test('a card’s video call background is chosen, downloaded, and its visits are
   expect(drawn.headers()['content-type']).toBe('image/png');
   expect((await visitor.request.get(`${WEB}/c/no-such-card-here/backdrop`)).status()).toBe(404);
   await visitor.goto(`${WEB}/c/${card.slug}?via=video`);
-  await expect.poll(async () => (await account.api('/analytics/referrers')).data).toEqual([{ referrer: 'video', events: 1 }]);
+  await expect.poll(async () => (await account.api('/analytics/referrers')).data).toEqual([{ referrer: 'video', events: 1, people: 1 }]);
   await other.close();
   await page.goto('/analytics');
   await expect(page.getByText('Video call background')).toBeVisible();

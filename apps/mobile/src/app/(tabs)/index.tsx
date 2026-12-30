@@ -311,9 +311,9 @@ function Week() {
   if (!numbers.data) return null;
   return (
     <Card padded={false} style={{ flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 4 }}>
-      {(['VIEW', 'SAVE', 'LEADS'] as const).map((m, i) => (
+      {(['VIEW', 'SAVE', 'LEFT'] as const).map((m, i) => (
         <Pressable key={m} accessibilityRole="button" onPress={() => router.navigate({ pathname: '/stats', params: { metric: m } })} testID={`week-${m}`} style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderStartWidth: i ? 1 : 0, borderColor: c.line }}>
-          <Text weight="bold" style={{ fontSize: 23, lineHeight: 33, textAlign: 'center', color: m === 'LEADS' ? c.accentText : c.ink }}>
+          <Text weight="bold" style={{ fontSize: 23, lineHeight: 33, textAlign: 'center', color: m === 'LEFT' ? c.accentText : c.ink }}>
             {number(numbers.of(m).total)}
           </Text>
           <Text size="xs" tone="muted" numberOfLines={1} style={{ textAlign: 'center' }}>

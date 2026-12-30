@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma, TenantContext } from '@vertex/db';
+import { Prisma, type TenantContext } from '@vertex/db';
+import { COUNTED } from '../analytics/counting';
 import type { OnboardingStep, OnboardingUpdate, OnboardingView } from '@vertex/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { leadsVisibleTo } from '../leads/lead-visibility';
@@ -109,7 +110,7 @@ export class OnboardingService {
     const edit = card ? `/cards/${card.id}` : '/cards?new=1';
 
     const [views, leads, chips, org, others] = await Promise.all([
-      card ? this.db.event.count({ where: { cardId: card.id, type: 'VIEW' } }) : Promise.resolve(0),
+      card ? this.db.$queryRaw<unknown[]>(Prisma.sql`SELECT 1 FROM events e WHERE e."cardId" = ${card.id} AND e.type = 'VIEW' AND ${COUNTED} LIMIT 1`).then((r) => r.length) : Promise.resolve(0),
       this.db.lead.count({ where: leadsVisibleTo(tenant) }),
       this.db.nfcTag.count({ where: { cardId: { not: null } } }),
       this.db.organization.findUnique({ where: { id: tenant.orgId }, select: { kind: true } }),

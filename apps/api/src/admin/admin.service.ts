@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, Logger, NotFoundException, ConflictException, Optional } from '@nestjs/common';
 import { BillingService } from '../billing/billing.service';
 import { purgeDate, PURGE_AFTER_DAYS } from './org-purge.service';
-import { ChipStatus, runWithTenant } from '@vertex/db';
+import { ChipStatus, Prisma, runWithTenant } from '@vertex/db';
+import { COUNTED, PERSON } from '../analytics/counting';
 import { planPrices } from '../billing/prices';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
@@ -159,17 +160,18 @@ export class AdminService {
       activeTags,
       totalLeads,
       totalEvents,
-      totalViews,
+      [opened],
     ] = await Promise.all([
       this.prisma.client.user.count({ where: { deletedAt: null } }),
       this.prisma.client.organization.count({ where: { deletedAt: null } }),
-      this.prisma.client.card.count({ where: { deletedAt: null } }),
-      this.prisma.client.card.count({ where: { deletedAt: null, isPublished: true } }),
-      this.prisma.client.nfcTag.count({ where: { deletedAt: null } }),
-      this.prisma.client.nfcTag.count({ where: { deletedAt: null, status: 'ACTIVE' } }),
-      this.prisma.client.lead.count({ where: { deletedAt: null } }),
+      this.prisma.client.card.count({ where: { deletedAt: null, org: { deletedAt: null } } }),
+      this.prisma.client.card.count({ where: { deletedAt: null, isPublished: true, org: { deletedAt: null } } }),
+      this.prisma.client.nfcTag.count({ where: { deletedAt: null, org: { deletedAt: null } } }),
+      this.prisma.client.nfcTag.count({ where: { deletedAt: null, status: 'ACTIVE', org: { deletedAt: null } } }),
+      this.prisma.client.lead.count({ where: { deletedAt: null, org: { deletedAt: null } } }),
       this.prisma.client.event.count(),
-      this.prisma.client.event.count({ where: { type: 'VIEW' } }),
+      // Without the workspaces' own people, as they count it themselves.
+      this.prisma.client.$queryRaw<{ views: number; people: number }[]>(Prisma.sql`SELECT count(*)::int AS views, count(DISTINCT ${PERSON})::int AS people FROM events e WHERE e.type = 'VIEW' AND ${COUNTED}`),
     ]);
 
     // Users who actually hold an active membership somewhere.
@@ -184,7 +186,7 @@ export class AdminService {
     // ENTERPRISE is quoted per contract, so its price is not known here — those
     // subscriptions are counted separately rather than guessed at.
     const activeSubs = await this.prisma.client.subscription.findMany({
-      where: { deletedAt: null, status: 'ACTIVE' },
+      where: { deletedAt: null, status: 'ACTIVE', org: { deletedAt: null } },
       select: { plan: true },
     });
     const prices = planPrices((k) => process.env[k]);
@@ -227,7 +229,8 @@ export class AdminService {
         // the page views alone.
         profileViews: totalEvents,
         events: totalEvents,
-        views: totalViews,
+        views: opened?.views ?? 0,
+        viewers: opened?.people ?? 0,
         mrr,
         arr,
         enterpriseSubs,

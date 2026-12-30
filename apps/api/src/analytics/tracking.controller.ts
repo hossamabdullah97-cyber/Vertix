@@ -59,6 +59,7 @@ export class TrackingController {
       userAgent: req.get('user-agent') || undefined,
       referrer: req.get('referer') || undefined,
       metadata: body.metadata,
+      ago: body.ago,
     });
   }
 }

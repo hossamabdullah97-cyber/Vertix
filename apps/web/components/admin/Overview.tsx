@@ -22,6 +22,8 @@ interface Kpis {
     leads: number;
     events?: number;
     views?: number;
+    /** Different people behind the views. */
+    viewers?: number;
     profileViews: number;
     mrr: number;
     arr: number;
@@ -63,14 +65,13 @@ export function Overview({ orgs, onOpen }: { orgs: AdminOrg[] | null; onOpen: (t
 
   const paid = orgs?.filter((o) => o.plan !== 'FREE').length ?? 0;
   const views = k.totals.views ?? k.totals.profileViews;
-  const events = k.totals.events ?? k.totals.profileViews;
   const metrics: { label: string; value: string; sub?: string; hint?: string }[] = [
     { label: t('overview.people'), value: n(k.totals.users), sub: t('overview.peopleSub', { count: k.totals.activeUsers }) },
     { label: t('overview.workspaces'), value: n(k.totals.organizations), sub: orgs ? t('overview.workspacesSub', { count: paid }) : undefined },
     { label: t('overview.cards'), value: n(k.totals.cards), sub: t('overview.cardsSub', { count: k.totals.publishedCards }) },
     { label: t('overview.chips'), value: n(k.totals.activeNfc), sub: t('overview.chipsSub', { count: k.totals.nfcDevices }) },
     { label: t('overview.leads'), value: n(k.totals.leads) },
-    { label: t('overview.views'), value: n(views), sub: t('overview.viewsSub', { count: events }) },
+    { label: t('overview.views'), value: n(k.totals.viewers ?? views), sub: t('overview.viewsSub', { count: views }) },
     {
       label: t('overview.revenue'),
       value: egp(k.totals.mrr),

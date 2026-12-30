@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { CARD_SURFACE_HEADER } from './lib/surface';
+import { VISITOR_COOKIE } from './lib/visitor-cookie';
+
+const YEAR = 60 * 60 * 24 * 365;
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get('vertex_token')?.value;
@@ -12,7 +15,18 @@ export function middleware(request: NextRequest) {
   if (/^\/c\/[^/]+\/?$/.test(pathname)) {
     const headers = new Headers(request.headers);
     headers.set(CARD_SURFACE_HEADER, '1');
-    return NextResponse.next({ request: { headers } });
+    const res = NextResponse.next({ request: { headers } });
+    // The visitor's anonymous id, set (and renewed) by the server: Safari keeps
+    // what a page writes itself for a week, and would make someone back after
+    // ten days a new person.
+    const known = request.cookies.get(VISITOR_COOKIE)?.value;
+    res.cookies.set(VISITOR_COOKIE, known && /^[\w-]{8,64}$/.test(known) ? known : crypto.randomUUID(), {
+      maxAge: YEAR,
+      path: '/',
+      sameSite: 'lax',
+      secure: request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
+    });
+    return res;
   }
 
   // Define protected and public auth routes

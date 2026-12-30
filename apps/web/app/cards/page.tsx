@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { keepFirstCard, readyCard } from '@/lib/first-card';
+import type { CardNumbers } from '@/lib/analytics';
 import { authFetch, createBlankCard, getToken, PlanLimitError, type Card, type Me, type Member, type NfcTag, peek } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
@@ -24,8 +25,7 @@ import { useIsPhone } from '@/lib/useIsPhone';
 
 /** The list endpoint returns a little more than the shared Card type declares. */
 type ListCard = Card & { updatedAt?: string; _count?: { variants: number } };
-/** All-time event counts for one card, from /analytics/cards/:id. */
-type CardStats = { VIEW: number; CLICK: number; SAVE: number; SHARE: number; NFC_SCAN: number };
+type AllCards = Record<string, CardNumbers>;
 type Status = 'all' | 'live' | 'draft';
 type Sort = 'updated' | 'created' | 'name' | 'views';
 type Layout = 'grid' | 'table';
@@ -43,7 +43,6 @@ function autoStartCard(): Promise<Card> {
   if (!autoCard || Date.now() - autoCard.at > 15_000) autoCard = { at: Date.now(), card: createBlankCard() };
   return autoCard.card;
 }
-const STATS_CONCURRENCY = 4;
 
 const nameOf = (c: Card) => ((c.vcardData?.fullName as string) || '').trim();
 const roleOf = (c: Card) =>
@@ -66,21 +65,14 @@ export default function CardsPage() {
   // Opened again, the page starts from the list it showed last time and refreshes behind it.
   const [cards, setCards] = useState<ListCard[] | null>(() => peek<ListCard[]>('/cards') ?? null);
   // The numbers too start from their last answers, so a card's views do not blank out on each visit.
-  const [stats, setStats] = useState<Record<string, CardStats | null>>(() => {
-    const known: Record<string, CardStats | null> = {};
-    for (const c of peek<ListCard[]>('/cards') ?? []) {
-      const s = peek<CardStats>(`/analytics/cards/${c.id}`);
-      if (s) known[c.id] = s;
-    }
-    return known;
-  });
+  // undefined while on their way, null when they could not be read (a dash, not a zero).
+  const [stats, setStats] = useState<AllCards | null | undefined>(() => peek<AllCards>('/analytics/cards'));
   const [leadsByCard, setLeadsByCard] = useState<Record<string, number> | null>(() => peek<LeadSummary>('/leads/summary')?.byCard ?? null);
   const [chipsByCard, setChipsByCard] = useState<Record<string, number> | null>(() => {
     const tags = peek<NfcTag[]>('/nfc/tags');
     return tags ? chipsPerCard(tags) : null;
   });
   const [owners, setOwners] = useState<Record<string, Member['user']>>(() => ownersOf(peek<Member[]>('/orgs/members') ?? []));
-  const asked = useRef(new Set<string>());
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [creating, setCreating] = useState(false);
@@ -164,6 +156,11 @@ export default function CardsPage() {
       .then(setCards)
       .catch((e) => setError(e.message));
 
+    // Everyone who opened each card, over its whole life.
+    authFetch<AllCards>('/analytics/cards')
+      .then(setStats)
+      .catch(() => setStats((had) => had ?? null));
+
     // Counts that live elsewhere. Each is optional: a role that cannot read
     // leads or members simply does not see that column.
     authFetch<LeadSummary>('/leads/summary')
@@ -177,28 +174,6 @@ export default function CardsPage() {
       .then((me) => (can(me, 'people') ? authFetch<Member[]>('/orgs/members').then((members) => setOwners(ownersOf(members))) : setOwners({})))
       .catch(() => setOwners({}));
   }, [router]);
-
-  // Per-card numbers, a few requests at a time so a large workspace does not
-  // fire a hundred at once. A failed card shows a dash, not a zero.
-  useEffect(() => {
-    if (!cards?.length) return;
-    let cancelled = false;
-    // Each card is asked once per visit; a number from last time stays up until its answer is in.
-    const queue = cards.map((c) => c.id).filter((id) => !asked.current.has(id));
-    const worker = async () => {
-      while (!cancelled && queue.length) {
-        const id = queue.shift()!;
-        asked.current.add(id);
-        const s = await authFetch<CardStats>(`/analytics/cards/${id}`).catch(() => null);
-        // Kept even if the list changed meanwhile: the card was marked asked.
-        setStats((prev) => ({ ...prev, [id]: s ?? prev[id] ?? null }));
-      }
-    };
-    Array.from({ length: STATS_CONCURRENCY }, worker);
-    return () => {
-      cancelled = true;
-    };
-  }, [cards]);
 
   const counts = useMemo(
     () => ({
@@ -217,7 +192,7 @@ export default function CardsPage() {
       .filter((c) => !q || `${nameOf(c)} ${roleOf(c)} ${c.slug}`.toLowerCase().includes(q))
       .sort((a, b) => {
         if (sort === 'name') return (nameOf(a) || a.slug).localeCompare(nameOf(b) || b.slug, locale);
-        if (sort === 'views') return (stats[b.id]?.VIEW ?? -1) - (stats[a.id]?.VIEW ?? -1);
+        if (sort === 'views') return (stats?.[b.id]?.people.VIEW ?? 0) - (stats?.[a.id]?.people.VIEW ?? 0);
         const key = sort === 'created' ? (c: ListCard) => c.createdAt : editedAt;
         return new Date(key(b)).getTime() - new Date(key(a)).getTime();
       });
@@ -226,11 +201,9 @@ export default function CardsPage() {
   // Only worth a column when more than one person owns cards here.
   const showOwner = useMemo(() => new Set(cards?.map((c) => c.ownerId)).size > 1 && Object.keys(owners).length > 0, [cards, owners]);
 
-  const totalViews = useMemo(
-    () => (cards ?? []).reduce((sum, c) => sum + (stats[c.id]?.VIEW ?? 0), 0),
-    [cards, stats],
-  );
-  const statsReady = !!cards && cards.every((c) => c.id in stats);
+  // Someone who opened two of the cards is one person.
+  const totalViews = stats?._?.people.VIEW ?? 0;
+  const statsReady = !!cards && !!stats;
 
   async function copyLink(card: ListCard) {
     try {
@@ -278,7 +251,7 @@ export default function CardsPage() {
 
   const rowProps = (card: ListCard): RowProps => ({
     card,
-    stats: card.id in stats ? stats[card.id] : undefined,
+    people: stats && { VIEW: stats[card.id]?.people.VIEW ?? 0, NFC_SCAN: stats[card.id]?.people.NFC_SCAN ?? 0 },
     leads: leadsByCard ? leadsByCard[card.id] ?? 0 : null,
     chips: chipsByCard ? chipsByCard[card.id] ?? 0 : null,
     owner: showOwner ? owners[card.ownerId] ?? null : undefined,
@@ -421,7 +394,8 @@ export default function CardsPage() {
 interface RowProps {
   card: ListCard;
   /** undefined while loading, null when it could not be read. */
-  stats: CardStats | null | undefined;
+  /** Different people who opened it, and who tapped a chip that opens it. */
+  people: { VIEW: number; NFC_SCAN: number } | null | undefined;
   /** null when this role cannot read leads or chips. */
   leads: number | null;
   chips: number | null;
@@ -486,12 +460,12 @@ function Num({ value }: { value: number | null | undefined }) {
   return <>{formatNumber(value, locale)}</>;
 }
 
-function CardTile({ card, stats, leads, chips, owner, onCopy, onPublish, onDelete }: RowProps) {
+function CardTile({ card, people, leads, chips, owner, onCopy, onPublish, onDelete }: RowProps) {
   const { t } = useTranslation('cards');
   const { locale } = useLocale();
   const metrics: { key: string; value: number | null | undefined }[] = [
-    { key: 'views', value: stats === undefined ? undefined : stats?.VIEW ?? null },
-    { key: 'taps', value: stats === undefined ? undefined : stats?.NFC_SCAN ?? null },
+    { key: 'views', value: people && people.VIEW },
+    { key: 'taps', value: people && people.NFC_SCAN },
     { key: 'leads', value: leads },
   ];
 
@@ -577,7 +551,7 @@ function CardsTable({ rows, showOwner }: { rows: RowProps[]; showOwner: boolean 
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ card, stats, leads, chips, owner, onCopy, onPublish, onDelete }) => (
+            {rows.map(({ card, people, leads, chips, owner, onCopy, onPublish, onDelete }) => (
               <tr
                 key={card.id}
                 tabIndex={0}
@@ -603,10 +577,10 @@ function CardsTable({ rows, showOwner }: { rows: RowProps[]; showOwner: boolean 
                 </td>
                 {showOwner && <td className="hidden whitespace-nowrap text-muted md:table-cell">{owner ? owner.name || owner.email : '—'}</td>}
                 <td className="text-end">
-                  <Num value={stats === undefined ? undefined : stats?.VIEW ?? null} />
+                  <Num value={people && people.VIEW} />
                 </td>
                 <td className="hidden text-end sm:table-cell">
-                  <Num value={stats === undefined ? undefined : stats?.NFC_SCAN ?? null} />
+                  <Num value={people && people.NFC_SCAN} />
                 </td>
                 <td className="hidden text-end sm:table-cell">
                   <Num value={leads} />

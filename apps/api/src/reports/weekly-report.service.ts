@@ -135,13 +135,13 @@ export class WeeklyReportService implements OnModuleInit, OnModuleDestroy {
       this.analytics.overview(orgId, from, now),
       this.analytics.overview(orgId, before, from),
       this.analytics.memberPerformance(orgId, from, now),
-      this.analytics.tagPerformance(from, now, 1),
+      this.analytics.tagPerformance(orgId, from, now, 1),
     ]);
 
     const meetings = async (a: Date, b: Date) => {
       const [row] = await this.db.$queryRaw<{ n: number }[]>`
         SELECT count(*)::int AS n FROM lead_activities la JOIN leads l ON l.id = la."leadId"
-        WHERE l."orgId" = ${orgId} AND la.type = 'MEETING' AND la."createdAt" >= ${a} AND la."createdAt" < ${b}
+        WHERE l."orgId" = ${orgId} AND l."deletedAt" IS NULL AND la.type = 'MEETING' AND la."createdAt" >= ${a} AND la."createdAt" < ${b}
           AND NOT coalesce((la.metadata->>'manual')::boolean, false)`;
       return row?.n ?? 0;
     };

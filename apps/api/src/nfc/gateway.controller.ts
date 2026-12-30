@@ -42,7 +42,8 @@ export class GatewayController {
   @Public()
   @Get(':uid/resolve')
   async resolve(@Param('uid') uid: string, @Req() req: Request) {
-    const result = await this.gateway.resolve(uid, this.buildContext(req));
+    // Its holder checking what a chip opens, in the app: nobody was reached.
+    const result = await this.gateway.resolve(uid, { ...this.buildContext(req), look: true });
     // An app renders its own message for these; the redirect sends a browser
     // to the web's page instead.
     if (result.state === 'unknown' || result.state === 'disabled') {

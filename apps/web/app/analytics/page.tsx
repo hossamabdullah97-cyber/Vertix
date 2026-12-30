@@ -7,18 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { authFetch, getToken, type Card, type Me, type Member } from '@/lib/client';
 import { useLocale } from '@/components/i18n/LanguageProvider';
 import { formatDate, formatNumber } from '@/lib/format';
-import {
-  change,
-  byWeek,
-  eventSeries,
-  formatChange,
-  periodWindows,
-  rangeQuery,
-  shareOf,
-  type EventType,
-  type Overview,
-  type Point,
-} from '@/lib/analytics';
+import { change, formatChange, numbersPath, rangeQuery, shareOf, startOf, type Did, type Measure, type Numbers } from '@/lib/analytics';
 import { type Stage } from '@/lib/crm';
 import { kindOf, shortName } from '@/lib/link-kinds';
 import type { LeadSummary } from '@/lib/lead-lists';
@@ -39,33 +28,34 @@ import { isVia } from '@/lib/visit-source';
 
 type Period = 7 | 14 | 30 | 90;
 type View = 'overview' | 'cards' | 'chips' | 'team' | 'leads';
-type Metric = EventType | 'LEADS';
+type Metric = Did;
 
 const PERIODS: Period[] = [7, 14, 30, 90];
 const VIEWS: View[] = ['overview', 'cards', 'chips', 'team', 'leads'];
-const METRICS: Metric[] = ['VIEW', 'SAVE', 'LEADS', 'CLICK', 'NFC_SCAN'];
+const METRICS: Metric[] = ['VIEW', 'SAVE', 'LEFT', 'CLICK', 'NFC_SCAN'];
 
 /** Taps on one kind of button, as /analytics/links counts them. */
 interface Tapped {
   type: string;
   platform: string | null;
   url: string | null;
-  count: number;
+  /** Different people who pressed it. */
+  people: number;
 }
 interface TopCard {
   cardId: string;
   /** null when the card has since been deleted. */
   slug: string | null;
-  events: number;
+  /** Different people who opened it. */
+  people: number;
 }
 interface Referrer {
   referrer: string;
-  events: number;
+  /** Different people who came that way. */
+  people: number;
 }
 interface PeriodData {
-  ov: Overview | null;
-  ovPrev: Overview | null;
-  ts: Point[];
+  n: Numbers;
   top: TopCard[];
   refs: Referrer[];
   taps: Tapped[];
@@ -99,7 +89,7 @@ export default function AnalyticsPage() {
   const [occasions, setOccasions] = useState<Occasion[]>([]);
   const [error, setError] = useState('');
 
-  const windows = useMemo(() => periodWindows(period), [period]);
+  const from = useMemo(() => startOf(period), [period]);
 
   // The tab lives in the address so a view can be linked to and survives a reload.
   useEffect(() => {
@@ -133,46 +123,42 @@ export default function AnalyticsPage() {
   // Everything measured over the chosen period, plus the period before it.
   useEffect(() => {
     if (!getToken()) return;
-    const now = new Date();
-    const cur = rangeQuery(windows.from, now);
-    const prev = rangeQuery(windows.prevFrom, windows.from);
+    const cur = rangeQuery(from, new Date());
     let alive = true;
     setData(null);
     Promise.all([
-      authFetch<Overview>('/analytics/overview' + cur),
-      authFetch<Overview>('/analytics/overview' + prev).catch(() => null),
-      authFetch<Point[]>('/analytics/timeseries' + cur).catch(() => []),
+      // Every number and its days in one answer, counted together.
+      authFetch<Numbers>(numbersPath(period)),
       authFetch<TopCard[]>('/analytics/top-cards' + cur).catch(() => []),
       authFetch<Referrer[]>('/analytics/referrers' + cur).catch(() => []),
       authFetch<Tapped[]>('/analytics/links' + cur).catch(() => []),
-      authFetch<LeadSummary>(`/leads/summary?from=${encodeURIComponent(windows.from.toISOString())}`).catch(() => null),
+      authFetch<LeadSummary>(`/leads/summary?from=${encodeURIComponent(from.toISOString())}`).catch(() => null),
     ])
-      .then(([ov, ovPrev, ts, top, refs, taps, came]) => {
+      .then(([n, top, refs, taps, came]) => {
         if (!alive) return;
-        setData({ ov, ovPrev, ts, top, refs, taps, came });
+        setData({ n, top, refs, taps, came });
         setError('');
       })
       .catch((e) => alive && setError((e as Error).message));
     return () => {
       alive = false;
     };
-  }, [windows]);
+  }, [from, period]);
 
   /** The period's numbers, day by day, as a spreadsheet. */
   function exportCsv() {
     if (!data) return;
-    const leadDays = eventSeries(data.ts, windows.keys, 'LEADS');
-    const types: EventType[] = ['VIEW', 'CLICK', 'SAVE', 'SHARE', 'NFC_SCAN'];
-    const series = types.map((type) => eventSeries(data.ts, windows.keys, type));
-    const header = [t('csv.day'), ...types.map((type) => t(`metrics.${type}`)), t('metrics.LEADS')];
-    const rows = windows.keys.map((day, i) => [day, ...series.map((s) => s[i]), leadDays[i]]);
+    const { keys, daily } = data.n;
+    const types: Did[] = ['VIEW', 'CLICK', 'SAVE', 'SHARE', 'NFC_SCAN', 'LEFT'];
+    const header = [t('csv.day'), ...types.flatMap((type) => [t('csv.people', { what: t(`metrics.${type}`) }), t('csv.times', { what: t(`metrics.${type}`) })]), t('metrics.LEADS')];
+    const rows = keys.map((day, i) => [day, ...types.flatMap((type) => [daily.people[type][i], daily.times[type][i]]), daily.leads[i]]);
     const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     // The byte-order mark makes spreadsheet apps read Arabic headers correctly.
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vertex-analytics-${windows.keys[0]}-${windows.keys[windows.keys.length - 1]}.csv`;
+    a.download = `vertex-analytics-${keys[0]}-${keys[keys.length - 1]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -218,10 +204,10 @@ export default function AnalyticsPage() {
       )}
 
       <div className="mt-4 md:mt-5">
-        {shown === 'overview' && <OverviewView data={data} cards={cards} windows={windows} period={period} metric={metric} onMetric={setMetric} onView={chooseView} occasions={occasions} />}
+        {shown === 'overview' && <OverviewView data={data} cards={cards} metric={metric} onMetric={setMetric} onView={chooseView} occasions={occasions} />}
         {shown === 'cards' && <CardsView cards={cards} leads={leadsByCard} />}
-        {shown === 'chips' && <ChipsView from={windows.from} />}
-        {shown === 'team' && (memberCount === null ? <div className="v-skeleton h-64 w-full rounded-[24px]" /> : <TeamView from={windows.from} />)}
+        {shown === 'chips' && <ChipsView from={from} people={data?.n.now.people.NFC_SCAN ?? null} />}
+        {shown === 'team' && (memberCount === null ? <div className="v-skeleton h-64 w-full rounded-[24px]" /> : <TeamView from={from} />)}
         {shown === 'leads' && <LeadsView summary={data?.came ?? null} stages={stages} />}
       </div>
     </AppShell>
@@ -233,8 +219,6 @@ export default function AnalyticsPage() {
 function OverviewView({
   data,
   cards,
-  windows,
-  period,
   metric,
   onMetric,
   onView,
@@ -242,8 +226,6 @@ function OverviewView({
 }: {
   data: PeriodData | null;
   cards: Card[];
-  windows: ReturnType<typeof periodWindows>;
-  period: Period;
   metric: Metric;
   onMetric: (m: Metric) => void;
   onView: (v: View) => void;
@@ -266,23 +248,23 @@ function OverviewView({
     );
   }
 
-  const valueOf = (m: Metric, ov: Overview | null) => (m === 'LEADS' ? ov?.leads : ov?.totals[m]) ?? 0;
-  const value = valueOf(metric, data.ov);
-  const pct = change(value, valueOf(metric, data.ovPrev));
-  const daily = eventSeries(data.ts, windows.keys, metric);
+  const { keys, now, before, daily } = data.n;
+  const value = now.people[metric];
+  const times = now.times[metric];
+  const pct = change(value, before.people[metric]);
   // Ninety days are read as weeks; fewer, as days.
-  const weeks = period === 90 ? byWeek(daily, windows.keys) : null;
-  const bars = weeks ? weeks.map((w) => w.value) : daily;
-  const weekOf = (i: number) => (weeks ? weeks.findIndex((w) => windows.keys[i]! <= w.to) : i);
-  const markers = markersFor(occasions, windows.keys).map((m) => ({ ...m, from: weekOf(m.from), to: weekOf(m.to) }));
+  const weeks = data.n.weeks ?? null;
+  const bars = weeks ? weeks.map((w) => w.people[metric]) : daily.people[metric];
+  const weekOf = (i: number) => (weeks ? weeks.findIndex((w) => keys[i]! <= w.to) : i);
+  const markers = markersFor(occasions, keys).map((m) => ({ ...m, from: weekOf(m.from), to: weekOf(m.to) }));
   const best = bars.indexOf(Math.max(...bars));
-  const during = weeks ? undefined : occasionOn(occasions, windows.keys[best]!)?.occasion.name;
-  const high = weeks ? t('bestWeek', { day: day(weeks[best]!.from) }) : during ? t('bestDuring', { day: day(windows.keys[best]!), occasion: during }) : t('best', { day: day(windows.keys[best]!) });
-  const repeats = metric === 'NFC_SCAN' ? (data.ov?.repeatTaps ?? 0) : 0;
+  const during = weeks ? undefined : occasionOn(occasions, keys[best]!)?.occasion.name;
+  const high = weeks ? t('bestWeek', { day: day(weeks[best]!.from) }) : during ? t('bestDuring', { day: day(keys[best]!), occasion: during }) : t('best', { day: day(keys[best]!) });
+  const did = (m: Metric, of: Measure) => t(`times.${m}`, { count: of.times[m], value: fmt(of.times[m]) });
   const under = [
+    times > value ? did(metric, now) : '',
     pct === null ? '' : t('against', { pct: `\u2066${formatChange(pct)}\u2069` }),
     high,
-    repeats ? t('metrics.repeatTaps', { count: repeats, value: fmt(repeats) }) : '',
   ].filter(Boolean);
 
   // Buttons of one kind together (three WhatsApp numbers are WhatsApp), by their own logos.
@@ -291,19 +273,19 @@ function OverviewView({
     const kind = x.type === 'PAYMENT' ? null : kindOf({ type: x.type, config: { url: x.url ?? '' } });
     const key = kind?.key ?? `pay-${x.platform}`;
     const had = tapped.get(key);
-    if (had) had.count += x.count;
+    if (had) had.count += x.people;
     else
       tapped.set(key, {
         label: kind ? shortName(kind, locale) : (paymentBrand(x.platform ?? '').label),
         mark: kind ? <BrandTile icon={kind.icon} color={kind.color} size={40} radius={11} /> : <PaymentBrandLogo platform={x.platform ?? ''} size={40} />,
-        count: x.count,
+        count: x.people,
       });
   }
   const taps = [...tapped].sort((a, b) => b[1].count - a[1].count).slice(0, 6);
 
   const cardById = new Map(cards.map((c) => [c.id, c]));
   const cardName = (c: Card) => ((c.vcardData?.fullName as string) || '').trim() || `/c/${c.slug}`;
-  const refTotal = data.refs.reduce((s, r) => s + r.events, 0);
+  const refTotal = data.refs.reduce((s, r) => s + r.people, 0);
 
   return (
     <div className="space-y-5">
@@ -318,13 +300,14 @@ function OverviewView({
             <div className="mt-4">
               <DayBars
                 values={bars}
-                labels={weeks ? weeks.map((w) => day(w.from, { day: 'numeric', month: 'numeric' })) : windows.keys.map((k) => fmt(Number(k.slice(8))))}
-                names={weeks ? weeks.map((w) => t('week', { from: day(w.from), to: day(w.to) })) : windows.keys.map((k) => day(k, { weekday: 'long', day: 'numeric', month: 'long' }))}
+                labels={weeks ? weeks.map((w) => day(w.from, { day: 'numeric', month: 'numeric' })) : keys.map((k) => fmt(Number(k.slice(8))))}
+                names={weeks ? weeks.map((w) => t('week', { from: day(w.from), to: day(w.to) })) : keys.map((k) => day(k, { weekday: 'long', day: 'numeric', month: 'long' }))}
                 label={t(`metrics.${metric}`)}
                 height={250}
                 markers={markers}
               />
             </div>
+            {bars.reduce((a, b) => a + b, 0) > value && <p className="mt-3 text-sm text-muted">{t(weeks ? 'onceWeeks' : 'once')}</p>}
           </>
         ) : (
           <div className="py-8">
@@ -343,7 +326,7 @@ function OverviewView({
 
       <section className={PANEL}>
           <PanelHeader title={t('did.title')} />
-          <BarList rows={METRICS.map((m) => ({ key: m, label: <span className="inline-block first-letter:uppercase">{t(`did.${m}`)}</span>, value: valueOf(m, data.ov), onPick: () => onMetric(m), picked: m === metric }))} />
+          <BarList rows={METRICS.map((m) => ({ key: m, label: <span className="inline-block first-letter:uppercase">{t(`did.${m}`)}</span>, value: now.people[m], aside: now.times[m] > now.people[m] ? did(m, now) : undefined, onPick: () => onMetric(m), picked: m === metric }))} />
         </section>
       </div>
 
@@ -362,8 +345,8 @@ function OverviewView({
               rows={data.refs.map((r) => ({
                 key: r.referrer,
                 label: r.referrer === 'direct' || isVia(r.referrer) ? t(`sources.${r.referrer}`) : <span dir="ltr">{referrerHost(r.referrer)}</span>,
-                value: r.events,
-                aside: `${fmt(Math.round(shareOf(r.events, refTotal)))}%`,
+                value: r.people,
+                aside: `${fmt(Math.round(shareOf(r.people, refTotal)))}%`,
               }))}
             />
           )}
@@ -389,7 +372,7 @@ function OverviewView({
                     key: row.cardId,
                     href: card ? `/cards/${card.id}` : undefined,
                     label: card ? cardName(card) : row.slug ? `/c/${row.slug}` : t('deletedCard'),
-                    value: row.events,
+                    value: row.people,
                     aside: t('topCards.leads', { count: data.came?.byCard[row.cardId] ?? 0 }),
                   };
                 })}
