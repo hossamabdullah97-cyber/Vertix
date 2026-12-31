@@ -32,8 +32,8 @@ test('a personal account removes a tapped chip after a warning, and it can be ad
   try {
     expect((await first.api('/nfc/tags', { body: { uid } })).status).toBe(201);
     await fetch(`${API}/t/${encodeURIComponent(uid)}`, { redirect: 'manual' });
-    const [tag] = (await first.api<{ id: string; activationCount: number }[]>('/nfc/tags')).data;
-    expect(tag!.activationCount).toBeGreaterThan(0);
+    // The phone is sent on its way before its tap is written down.
+    await expect.poll(async () => (await first.api<{ activationCount: number }[]>('/nfc/tags')).data[0]!.activationCount).toBeGreaterThan(0);
 
     await signIn(page, first);
     await page.goto('/tags');

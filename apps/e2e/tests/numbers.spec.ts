@@ -123,6 +123,8 @@ test('two of the same in one instant are one: a look, a tap, a lead', async ({ a
   await five(() => call('/track', { body: { slug: card.slug, type: 'VIEW', visitorId } }));
   await five(() => fetch(`${API}/t/${encodeURIComponent(uid)}?v=${visitorId}`, { redirect: 'manual' }));
   await five(() => call('/leads/capture', { body: { slug: card.slug, name: 'Sara', phone: '01009990000', visitorId } }));
+  // The phone is sent on its way before its tap is written down.
+  await expect.poll(async () => (await numbersOf(account)).now.times.NFC_SCAN).toBe(1);
   const n = await numbersOf(account);
   expect(n.now).toMatchObject({ people: { VIEW: 1, NFC_SCAN: 1, LEFT: 1 }, times: { VIEW: 1, NFC_SCAN: 1, LEFT: 1 }, reached: 1, leads: 1 });
   expect(sql(`SELECT "activationCount", "repeatTaps" FROM nfc_tags WHERE id = '${tag}'`)).toBe('1|0');

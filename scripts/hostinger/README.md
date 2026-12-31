@@ -83,7 +83,18 @@ succeeds, so the site keeps serving while it builds. What this setup adds:
   touches the database, so Neon still sleeps between the API's hourly
   background passes. `KEEP_AWAKE=0` turns it off.
 
+- The database (Neon) sleeps after five quiet minutes and takes about a second
+  to wake. A card or a chip opened then is answered from a copy the API keeps
+  in memory (`apps/api/src/common/kept.ts`), read after the last change to it,
+  while the database wakes. Right for one API server: with several, set
+  `KEEP_PUBLIC=0`. When the database closes its connections, the first question
+  to notice renews them all (`packages/db/src/connection.ts`).
+
 ## Checking it
+
+- Slow for someone? They open `https://app.<your domain>/healthz/speed` and send
+  a picture: how long an answer takes from their phone, and which point of the
+  host's network gave it. The server is in Germany; some points are far from it.
 
 - `https://api.<your domain>/api/health` answers `{"status":"ok","db":"up",…}`.
 - `https://app.<your domain>/login` opens, and signing up works.
