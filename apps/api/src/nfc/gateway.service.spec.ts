@@ -20,7 +20,13 @@ function setup(
   const webhooks = { emit: jest.fn().mockResolvedValue(undefined) };
   const config = { get: (_k: string, d: string) => (_k === 'APP_PUBLIC_URL' ? 'https://web.test' : d) };
   const gateway = new GatewayService({ client: db } as never, config as never, webhooks as never);
-  return { gateway, db, webhooks };
+  /** The answer, once the tap behind it is written down too. */
+  const tap = async (uid: string, as: Parameters<GatewayService['resolve']>[1]) => {
+    const r = await gateway.resolve(uid, as);
+    await gateway.settled();
+    return r;
+  };
+  return { gateway: { resolve: tap }, raw: gateway, db, webhooks };
 }
 
 const ctx = { visitorId: 'v-1', ip: '1.2.3.4', userAgent: 'phone', apiBaseUrl: 'https://api.test/api' };
@@ -126,5 +132,22 @@ describe('GatewayService', () => {
     const { gateway, db } = setup({ userId: 'stranger', insider: false });
     await gateway.resolve('04A1B2C3', ctx);
     expect(db.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the phone on its way before the tap is written down, with the time it happened', async () => {
+    const { raw, db } = setup();
+    let wake!: () => void;
+    db.visitor.upsert.mockReturnValue(new Promise((done) => (wake = () => done({}))));
+    const before = Date.now();
+    expect((await raw.resolve('04A1B2C3', ctx)).redirectUrl).toContain('/c/jane');
+    const answered = Date.now();
+    expect(db.$transaction).not.toHaveBeenCalled();
+    await new Promise((r) => setTimeout(r, 30));
+    wake();
+    await raw.settled();
+    expect(db.$transaction).toHaveBeenCalledTimes(1);
+    // Two of its times are the tap's own: when the event was, and when the chip was last tapped.
+    const at = (db.$queryRaw.mock.calls[0]![0].values.filter((v) => v instanceof Date) as Date[]).map(Number);
+    expect(at.filter((x) => x >= before && x <= answered)).toHaveLength(2);
   });
 });

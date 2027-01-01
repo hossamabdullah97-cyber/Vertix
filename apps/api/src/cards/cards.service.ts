@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { LimitsService } from '../billing/limits.service';
 import { isPlaceholderSlug, slugFromName } from './card-slug';
 import { recentlyDeleted } from './restore-window';
+import { kept } from '../common/kept';
 import { LIVE_ORG } from '../common/live-org';
 
 const MANAGER_ROLES = ['OWNER', 'ADMIN', 'MANAGER'];
@@ -239,10 +240,11 @@ export class CardsService {
     slug: string,
     opts: { p?: string; code?: string; req?: any } = {},
   ) {
-    const card = await this.db.card.findFirst({
+    const card = await kept.read(`card:${slug}`, () => this.db.card.findFirst({
       where: { slug, isPublished: true, ...LIVE_ORG },
       select: {
         id: true,
+        orgId: true,
         slug: true,
         templateId: true,
         theme: true,
@@ -283,7 +285,7 @@ export class CardsService {
           },
         },
       },
-    });
+    }));
     if (!card) return null;
 
     const req = opts.req || { headers: {}, query: {} };
@@ -382,7 +384,8 @@ export class CardsService {
       };
     }
 
-    const [sections, actions, paymentLinks] = await Promise.all([
+    const { sections, actions, paymentLinks } = await kept.read(`identity:${chosen.id}`, async () => {
+      const [sections, actions, paymentLinks] = await Promise.all([
       this.db.cardSection.findMany({
         where: { variantId: chosen.id, isVisible: true, deletedAt: null },
         orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
@@ -399,7 +402,9 @@ export class CardsService {
         orderBy: { order: 'asc' },
         select: { id: true, platform: true, displayName: true, url: true, description: true, order: true },
       }),
-    ]);
+      ]);
+      return { orgId: card.orgId, sections, actions, paymentLinks };
+    });
 
     // Payment methods are usually the same across identities, so when an
     // identity defines none of its own we fall back to the base profile's

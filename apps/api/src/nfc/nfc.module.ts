@@ -7,12 +7,14 @@ import { TagsController } from './tags.controller';
 import { ChipTicketController } from './chip-ticket.controller';
 import { ChipTicketService } from './chip-ticket.service';
 import { GatewayService } from './gateway.service';
+import { KeepReadyService } from './keep-ready.service';
+import { CardsModule } from '../cards/cards.module';
 import { GatewayController } from './gateway.controller';
 
 @Module({
-  imports: [BillingModule, IntegrationsModule, JwtModule.register({})],
+  imports: [BillingModule, CardsModule, IntegrationsModule, JwtModule.register({})],
   controllers: [TagsController, ChipTicketController, GatewayController],
-  providers: [TagsService, ChipTicketService, GatewayService],
+  providers: [TagsService, ChipTicketService, GatewayService, KeepReadyService],
   exports: [TagsService],
 })
 export class NfcModule {}

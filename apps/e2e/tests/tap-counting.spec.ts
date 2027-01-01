@@ -28,23 +28,23 @@ test('a chip counts the people who tap it, apart from repeats, and never its own
     await signIn(page, account);
     await claimed;
     await tapFrom(page);
-    expect(await counts()).toEqual({ people: 0, repeats: 0 });
+    await expect.poll(counts).toEqual({ people: 0, repeats: 0 });
 
     // Someone else: one person reached.
     const visitor = await browser.newContext();
     const theirs = await visitor.newPage();
     await tapFrom(theirs);
-    expect(await counts()).toEqual({ people: 1, repeats: 0 });
+    await expect.poll(counts).toEqual({ people: 1, repeats: 0 });
 
     // The same person again later (not moments later, which is the same visit): a repeat.
     sql(`UPDATE events SET "createdAt" = now() - interval '2 hours' WHERE "tagId" = '${tag.data.id}'`);
     await tapFrom(theirs);
-    expect(await counts()).toEqual({ people: 1, repeats: 1 });
+    await expect.poll(counts).toEqual({ people: 1, repeats: 1 });
 
     // A second person.
     const other = await browser.newContext();
     await tapFrom(await other.newPage());
-    expect(await counts()).toEqual({ people: 2, repeats: 1 });
+    await expect.poll(counts).toEqual({ people: 2, repeats: 1 });
 
     // The reports count people, with the repeats beside them.
     const from = new Date(Date.now() - 86_400_000).toISOString();

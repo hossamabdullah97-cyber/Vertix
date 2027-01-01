@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { type BeforeApplicationShutdown, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { normalizeUid, type ActionType, type NfcResolution } from '@vertex/shared';
@@ -7,6 +7,7 @@ import { isProgram } from '../analytics/counting';
 import { PrismaService } from '../prisma/prisma.service';
 import { resolveActionTarget } from './action-resolver';
 import { WebhookService } from '../integrations/webhook.service';
+import { kept } from '../common/kept';
 import { LIVE_ORG } from '../common/live-org';
 
 export interface ScanContext {
@@ -35,7 +36,7 @@ export const SCAN_DEDUP_MS = 30_000;
  *   6) Analytics       — record the scan (non-blocking on failure)
  */
 @Injectable()
-export class GatewayService {
+export class GatewayService implements BeforeApplicationShutdown {
   private readonly logger = new Logger(GatewayService.name);
 
   constructor(
@@ -56,13 +57,14 @@ export class GatewayService {
 
     // The URL on the chip carries the serial in whatever spelling the writer
     // used; the registry holds one (see normalizeUid).
+    const at = new Date();
     uid = normalizeUid(uid);
     const tapPage = (state: string) => `${appUrl}/tap/${encodeURIComponent(uid)}?s=${state}`;
 
     // --- Stage 1: Verification ---
     // A chip that is not ours, or that its owner turned off, gets a page
     // saying so rather than an error the visitor's browser shows as raw JSON.
-    const tag = await this.db.nfcTag.findFirst({ where: { uid, ...LIVE_ORG } });
+    const tag = await kept.read(`chip:${uid}`, () => this.db.nfcTag.findFirst({ where: { uid, ...LIVE_ORG } }));
     if (!tag || tag.status === 'DISABLED') {
       // One of ours that nobody added yet is in the hands of whoever just got
       // it: they are shown the way to link it, not told it is unknown.
@@ -73,10 +75,11 @@ export class GatewayService {
 
     // --- Stage 2: Profile resolution ---
     const card = tag.cardId
-      ? await this.db.card.findFirst({
-          where: { id: tag.cardId, isPublished: true, ...LIVE_ORG },
+      ? await kept.read(`chip-card:${tag.cardId}`, () => this.db.card.findFirst({
+          where: { id: tag.cardId!, isPublished: true, ...LIVE_ORG },
           select: {
             id: true,
+            orgId: true,
             slug: true,
             actions: {
               where: { isActive: true, deletedAt: null },
@@ -84,14 +87,14 @@ export class GatewayService {
               select: { type: true, config: true },
             },
           },
-        })
+        }))
       : null;
 
     // Not linked to a card yet, or its card is unpublished: a page that says
     // so, with the way to link it for whoever holds it.
     if (!card) {
-      const visitorId = await this.attribute(ctx, tag.orgId, null);
-      await this.recordScan(tag, null, visitorId, ctx);
+      const visitorId = ctx.visitorId || randomUUID();
+      this.later(() => this.record(tag, null, visitorId, ctx, at));
       return {
         tagUid: uid,
         cardSlug: '',
@@ -109,7 +112,7 @@ export class GatewayService {
     const vcardUrl = `${ctx.apiBaseUrl}/c/${card.slug}/vcard`;
 
     // --- Stage 3: Attribution ---
-    const visitorId = await this.attribute(ctx, tag.orgId, card.id);
+    const visitorId = ctx.visitorId || randomUUID();
 
     // --- Stage 4: Personalization ---
     // Use the action explicitly flagged primary; otherwise default to the card page.
@@ -130,11 +133,13 @@ export class GatewayService {
     const redirectUrl = action?.target ?? cardPageUrl;
 
     // --- Stage 6: Analytics ---
-    const counted = await this.recordScan(tag, card.id, visitorId, ctx);
-
-    // Notify subscribed integrations of the physical tap (best-effort), once
-    // per visit like the count, and never for the workspace's own taps.
-    if (counted) void this.webhooks
+    // Not waited for: whoever holds the phone is sent on their way, and the
+    // tap is written down behind them, with the time it happened.
+    this.later(async () => {
+      const counted = await this.record(tag, card.id, visitorId, ctx, at);
+      // Notify subscribed integrations of the physical tap (best-effort), once
+      // per visit like the count, and never for the workspace's own taps.
+      if (counted) await this.webhooks
       .emit(tag.orgId, 'nfc.tapped', {
         tagUid: uid,
         cardId: card.id,
@@ -144,17 +149,33 @@ export class GatewayService {
         repeat: counted === 'repeat',
       })
       .catch(() => undefined);
+    });
 
     return { tagUid: uid, cardSlug: card.slug, action, redirectUrl, visitorId, state: 'ok' };
   }
 
-  /** Stage 3 helper — resolve or create the visitor identity. */
-  private async attribute(
-    ctx: ScanContext,
-    _orgId: string,
-    _cardId: string | null,
-  ): Promise<string> {
-    const anonymousId = ctx.visitorId || randomUUID();
+  /** Taps still being written down. */
+  private readonly writing = new Set<Promise<unknown>>();
+  private later(work: () => Promise<unknown>) {
+    const p: Promise<unknown> = work().catch((err) => this.logger.warn(`Tap not recorded: ${(err as Error).message}`)).finally(() => this.writing.delete(p));
+    this.writing.add(p);
+  }
+  /** Once every tap so far is written down: before the process stops, and in tests. */
+  async settled(): Promise<void> {
+    await Promise.all(this.writing);
+  }
+  async beforeApplicationShutdown() {
+    await this.settled();
+  }
+
+  private async record(tag: { id: string; orgId: string }, cardId: string | null, visitorId: string, ctx: ScanContext, at: Date) {
+    if (ctx.look) return false;
+    await this.attribute(ctx, visitorId);
+    return this.recordScan(tag, cardId, visitorId, ctx, at);
+  }
+
+  /** Stage 3 helper — the visitor, made if this is the first of them. */
+  private async attribute(ctx: ScanContext, anonymousId: string): Promise<void> {
     try {
       await this.db.visitor.upsert({
         where: { anonymousId },
@@ -167,7 +188,6 @@ export class GatewayService {
     } catch (err) {
       this.logger.warn(`Visitor attribution failed: ${(err as Error).message}`);
     }
-    return anonymousId;
   }
 
   /**
@@ -191,6 +211,7 @@ export class GatewayService {
     cardId: string | null,
     visitorId: string,
     ctx: ScanContext,
+    at: Date,
   ): Promise<'new' | 'repeat' | false> {
     // A link preview or a crawler following the address is nobody tapping.
     if (ctx.look || isProgram(ctx.userAgent)) return false;
@@ -229,12 +250,12 @@ export class GatewayService {
           made AS (
             INSERT INTO events (id, "orgId", "cardId", "tagId", "visitorId", type, referrer, device, "repeat", "createdAt")
             SELECT ${randomUUID()}, ${tag.orgId}, ${cardId}, ${tag.id}, ${visitor?.id ?? null}, 'NFC_SCAN', ${ctx.referrer ?? null},
-              ${JSON.stringify({ userAgent: ctx.userAgent, ip: ctx.ip })}::jsonb, at IS NOT NULL, ${new Date()}
-            FROM before WHERE at IS NULL OR at < ${new Date(Date.now() - SCAN_DEDUP_MS)}
+              ${JSON.stringify({ userAgent: ctx.userAgent, ip: ctx.ip })}::jsonb, at IS NOT NULL, ${at}
+            FROM before WHERE at IS NULL OR at < ${new Date(at.getTime() - SCAN_DEDUP_MS)}
             RETURNING "repeat"
           )
           UPDATE nfc_tags t SET "activationCount" = t."activationCount" + CASE WHEN made."repeat" THEN 0 ELSE 1 END,
-            "repeatTaps" = t."repeatTaps" + CASE WHEN made."repeat" THEN 1 ELSE 0 END, "lastScanAt" = ${new Date()}, "updatedAt" = ${new Date()}
+            "repeatTaps" = t."repeatTaps" + CASE WHEN made."repeat" THEN 1 ELSE 0 END, "lastScanAt" = ${at}, "updatedAt" = ${new Date()}
           FROM made WHERE t.id = ${tag.id}
           RETURNING made."repeat"`),
       ]);
